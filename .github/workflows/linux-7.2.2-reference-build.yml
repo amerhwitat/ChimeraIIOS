@@ -71,7 +71,133 @@ jobs:
           cd busybox-1.37.0
           make defconfig
           sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' .config
+          # The minimal initramfs does not use iproute2 traffic control. BusyBox
+          # tc's CBQ parser depends on legacy host UAPI definitions that are not
+          # consistently exposed by current distro headers; do not weaken the
+          # compiler or add fabricated kernel headers for an unused applet.
+          if grep -q '^CONFIG_TC=y
+          make CONFIG_PREFIX="$GITHUB_WORKSPACE/linux-rootfs" install
+          cd "$GITHUB_WORKSPACE"
+          ROOTFS="$GITHUB_WORKSPACE/linux-rootfs"
+          mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/tmp" "$ROOTFS/etc"
+          cat > "$ROOTFS/init" <<'INIT'
+          #!/bin/sh
+          mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+          mount -t proc proc /proc
+          mount -t sysfs sysfs /sys
+          echo "[LINUX-REF] Linux v7.2.2 initramfs PID1 reached"
+          cat /proc/version
+          uname -a
+          busybox | head -n 1
+          echo "[LINUX-REF] BusyBox userspace ready"
+          exec /bin/sh
+          INIT
+          chmod 0755 "$ROOTFS/init"
+          (cd "$ROOTFS" && find . -print0 | cpio --null --create --format=newc | gzip -9) > linux-reference-initramfs.cpio.gz
+          test -s linux-reference-initramfs.cpio.gz
+
+      - name: Boot Linux plus BusyBox in QEMU
+        run: |
+          set +e
+          timeout 30s qemu-system-x86_64 \
+            -machine pc -cpu max -m 512 \
+            -kernel linux-v7.2.2/arch/x86/boot/bzImage \
+            -initrd linux-reference-initramfs.cpio.gz \
+            -append "console=ttyS0 rdinit=/init panic=-1" \
+            -nographic -monitor none -no-reboot > linux-reference-qemu.log 2>&1
+          rc=$?
+          set -e
+          [[ "$rc" -eq 124 || "$rc" -eq 0 ]]
+          grep -Fq "Linux version 7.2.2" linux-reference-qemu.log
+          grep -Fq "[LINUX-REF] Linux v7.2.2 initramfs PID1 reached" linux-reference-qemu.log
+          grep -Fq "BusyBox v1.37.0" linux-reference-qemu.log
+          grep -Fq "[LINUX-REF] BusyBox userspace ready" linux-reference-qemu.log
+          echo "LINUX_QEMU_EXIT=$rc" | tee linux-reference-result.txt
+          echo "LINUX_VERSION=7.2.2" | tee -a linux-reference-result.txt
+          echo "BUSYBOX_VERSION=1.37.0" | tee -a linux-reference-result.txt
+          echo "LINUX_DESKTOP=not_built_by_this_reference_job" | tee -a linux-reference-result.txt
+
+      - name: Upload Linux reference build and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-7.2.2-busybox-1.37.0-reference
+          path: |
+            linux-source-commit.txt
+            linux-v7.2.2/.config
+            linux-v7.2.2/vmlinux
+            linux-v7.2.2/arch/x86/boot/bzImage
+            linux-rootfs/bin/busybox
+            linux-reference-initramfs.cpio.gz
+            linux-reference-qemu.log
+            linux-reference-result.txt
+          if-no-files-found: warn
+          retention-days: 90
+ .config; then
+            sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config
+          elif ! grep -q '^# CONFIG_TC is not set
+          make CONFIG_PREFIX="$GITHUB_WORKSPACE/linux-rootfs" install
+          cd "$GITHUB_WORKSPACE"
+          ROOTFS="$GITHUB_WORKSPACE/linux-rootfs"
+          mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/tmp" "$ROOTFS/etc"
+          cat > "$ROOTFS/init" <<'INIT'
+          #!/bin/sh
+          mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+          mount -t proc proc /proc
+          mount -t sysfs sysfs /sys
+          echo "[LINUX-REF] Linux v7.2.2 initramfs PID1 reached"
+          cat /proc/version
+          uname -a
+          busybox | head -n 1
+          echo "[LINUX-REF] BusyBox userspace ready"
+          exec /bin/sh
+          INIT
+          chmod 0755 "$ROOTFS/init"
+          (cd "$ROOTFS" && find . -print0 | cpio --null --create --format=newc | gzip -9) > linux-reference-initramfs.cpio.gz
+          test -s linux-reference-initramfs.cpio.gz
+
+      - name: Boot Linux plus BusyBox in QEMU
+        run: |
+          set +e
+          timeout 30s qemu-system-x86_64 \
+            -machine pc -cpu max -m 512 \
+            -kernel linux-v7.2.2/arch/x86/boot/bzImage \
+            -initrd linux-reference-initramfs.cpio.gz \
+            -append "console=ttyS0 rdinit=/init panic=-1" \
+            -nographic -monitor none -no-reboot > linux-reference-qemu.log 2>&1
+          rc=$?
+          set -e
+          [[ "$rc" -eq 124 || "$rc" -eq 0 ]]
+          grep -Fq "Linux version 7.2.2" linux-reference-qemu.log
+          grep -Fq "[LINUX-REF] Linux v7.2.2 initramfs PID1 reached" linux-reference-qemu.log
+          grep -Fq "BusyBox v1.37.0" linux-reference-qemu.log
+          grep -Fq "[LINUX-REF] BusyBox userspace ready" linux-reference-qemu.log
+          echo "LINUX_QEMU_EXIT=$rc" | tee linux-reference-result.txt
+          echo "LINUX_VERSION=7.2.2" | tee -a linux-reference-result.txt
+          echo "BUSYBOX_VERSION=1.37.0" | tee -a linux-reference-result.txt
+          echo "LINUX_DESKTOP=not_built_by_this_reference_job" | tee -a linux-reference-result.txt
+
+      - name: Upload Linux reference build and runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-7.2.2-busybox-1.37.0-reference
+          path: |
+            linux-source-commit.txt
+            linux-v7.2.2/.config
+            linux-v7.2.2/vmlinux
+            linux-v7.2.2/arch/x86/boot/bzImage
+            linux-rootfs/bin/busybox
+            linux-reference-initramfs.cpio.gz
+            linux-reference-qemu.log
+            linux-reference-result.txt
+          if-no-files-found: warn
+          retention-days: 90
+ .config; then
+            printf '\\n# CONFIG_TC is not set\\n' >> .config
+          fi
           yes "" | make oldconfig
+          grep -qx '# CONFIG_TC is not set' .config
           make -j2
           make CONFIG_PREFIX="$GITHUB_WORKSPACE/linux-rootfs" install
           cd "$GITHUB_WORKSPACE"
