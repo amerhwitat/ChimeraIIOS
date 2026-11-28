@@ -75,7 +75,14 @@ jobs:
           # tc's CBQ parser depends on legacy host UAPI definitions that are not
           # consistently exposed by current distro headers; do not weaken the
           # compiler or add fabricated kernel headers for an unused applet.
-          if grep -q '^CONFIG_TC=y
+          if grep -q '^CONFIG_TC=y$' .config; then
+            sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config
+          elif ! grep -q '^# CONFIG_TC is not set$' .config; then
+            printf '\n# CONFIG_TC is not set\n' >> .config
+          fi
+          yes "" | make oldconfig
+          grep -qx '# CONFIG_TC is not set' .config
+          make -j2
           make CONFIG_PREFIX="$GITHUB_WORKSPACE/linux-rootfs" install
           cd "$GITHUB_WORKSPACE"
           ROOTFS="$GITHUB_WORKSPACE/linux-rootfs"
