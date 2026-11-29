@@ -118,3 +118,27 @@ The following are design constraints distilled from the supplied W2K-ASM notes. 
 - **Required Koronos regression tests:** competing ready tasks with affinity constraints; a task blocked while another is woken; repeated switch-out/switch-in with stack canaries; same-process and cross-process address-space switches; user syscall number out of range; invalid/overflowing user argument spans; unmapped read, read-only write, supervisor-only access, and CR2 stability under interrupt pressure.
 
 These notes refine the implementation/test sequence. They do not establish that the corresponding Koronos mechanisms exist today.
+
+
+## Verification rerun — 2026-11-29 (PR #337 head `8e0521112da4ec544a7588b7f0eb025bc0ae98d4`)
+
+The documentation-only head was re-tested by GitHub Actions. All 19 workflow runs completed successfully. The full ISO, native gates, firmware matrix, Linux reference build, and compatibility checks produced the following evidence:
+
+| Evidence | Workflow run | Observed result | Boundary |
+|---|---:|---|---|
+| Full Chimera ISO build and QEMU target probes | [46249915720](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915720) | Full ISO artifact uploaded (compressed ISO 1,242,134,146 bytes); kernel reached `[KRN ] KORONOS READY`; AP/two-CPU overlap marker verified; Live, Installer and Recovery each passed kernel-verified ring-3 resident PID 1 readiness probes. Target manifest hashes: Live `f9f67d11c9ee988273c30bb60e62b26c0bfc0773af590c85fb858099d833a7a8`, Installer `80a2197404e68052cb17a863ea2c73da0b8d83512daa9e91e560c99bc7146611`, Recovery `2028d5906fe954706367d9ae5d989fb548a461c688560989efce24e037332445`. | Each target manifest remains `production_ready=false`; the job explicitly reports production release blocked. |
+| Native preemption and AP/SMP | [46249915853](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915853) | Preemption self-test: TASK_A=8, TASK_B=8, TIMER_PREEMPTIONS=272, CONTEXT_SWITCHES=275, INTERLEAVINGS=13, GUARD_FAILURES=0. AP/SMP self-test: BSP APIC ID 0, AP APIC ID 1, AP online, 256 overlap samples, 256 BSP rounds observed, AP stopped cleanly. | Isolated kernel-task and AP overlap self-tests. They do not integrate APs into the callback-based production process scheduler. |
+| Native block/VFS/PID1 test | [46249915853](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915853) | Opt-in test volume mounted and persistence read passed; ordinary boot disk safety preflight; child progress/exit/reap assertions passed. | Child model explicitly reports `synchronous-callback`; it is not a scheduler-owned child process. Filesystem remains a bounded custom test-volume implementation, not a general VFS. |
+| Installer/recovery test volume | [46249915853](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915853) | Synthetic journal write/commit, installed handoff, rollback, metadata repair and final verification passed. | Test-volume state machine only; no arbitrary disk partitioning, production filesystem mounting, complete installation, or general recovery utility. |
+| Immutable BIOS/UEFI matrix | [46249915849](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915849) | Six Live/Installer/Recovery × BIOS/UEFI handoff cases passed; each reported kernel-ready, init syscall and userspace-ready. | Matrix cases are single-vCPU handoff probes; not installed-disk or production SMP evidence. |
+| Linux v7.2.2 + BusyBox reference | [46249915758](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915758) | Pinned Linux source, x86_64 `vmlinux`/`bzImage`, BusyBox 1.37.0 and initramfs built; QEMU reached Linux PID 1 and BusyBox shell. | Explicitly `LINUX_DESKTOP=not_built_by_this_reference_job`; separate from Koronos and not merged into the Chimera ISO. |
+| Desktop compatibility | [46249915880](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915880) | Portable host-side compatibility job passed. | Does not prove a native Koronos compositor, graphics/input stack, or desktop session. |
+
+Artifacts:
+- [Full ISO and target traces](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915720/artifacts/15305938905)
+- [Target userspace traces](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915720/artifacts/15306572813)
+- [Immutable six-case matrix](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915849/artifacts/15305891044)
+- [Native CPU, block/VFS and recovery diagnostics](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915853)
+- [Linux v7.2.2 reference build](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915758/artifacts/15306337221)
+
+The run set validates the corrected build-and-boot loop. It does not close the production gaps listed above. The public scheduler remains callback-based and BSP-only; `chimera_sched_run_parallel()` returns zero. The ring-3 PID1 checks establish target handoff/readiness, not a fully supervised multi-process userspace. Production release remains blocked, and this PR remains draft/unmerged.
