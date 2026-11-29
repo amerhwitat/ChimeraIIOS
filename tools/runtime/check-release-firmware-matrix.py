@@ -144,6 +144,9 @@ def main() -> int:
     qemu_version = subprocess.check_output(
         ["qemu-system-x86_64", "--version"], text=True
     ).splitlines()[0]
+    source_commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
 
     cases = [(target, firmware) for firmware in FIRMWARES for target in TARGETS]
     if args.only:
@@ -249,6 +252,7 @@ def main() -> int:
 
         result = {
             "case": case_name,
+            "source_commit": source_commit,
             "target": target,
             "firmware": firmware,
             "smp_vcpus": SMP_VCPUS,
@@ -298,6 +302,7 @@ def main() -> int:
     summary = {
         "iso": str(iso),
         "iso_sha256": iso_hash,
+        "source_commit": source_commit,
         "iso_sha256_after": final_iso_hash,
         "iso_immutable": iso_immutable,
         "smp_vcpus": SMP_VCPUS,
