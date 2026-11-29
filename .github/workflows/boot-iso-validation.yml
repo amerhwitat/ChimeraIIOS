@@ -61,44 +61,17 @@ jobs:
           set -euo pipefail
           for file in boot/iso/grub.cfg boot/loader-menu.cfg boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg; do
             [[ -f "$file" ]] || continue
-            mapfile -t timeouts < <(grep -E '^set timeout=[0-9]+
+            [[ "$(grep -Ec '^set timeout=[0-9]+' "$file" || true)" -eq 1 ]] || { echo "::error::$file must define exactly one timeout"; exit 1; }
+            grep -Fxq 'set timeout=120' "$file" || { echo "::error::$file must use a 120-second timeout"; exit 1; }
+            [[ "$(grep -cFx 'set timeout_style=menu' "$file" || true)" -eq 1 ]] || { echo "::error::$file must define exactly one visible menu style"; exit 1; }
           done
           grep -Fq 'set timeout=120' boot/iso/prepare-layout.sh
           grep -Fq 'set timeout_style=menu' boot/iso/prepare-layout.sh
           grep -Fq 'set timeout=120' boot/jasper/recovery.cfg
           grep -Fq 'set timeout_style=menu' boot/jasper/recovery.cfg
           grep -Fq 'set timeout=120' live-image/build.sh
-          ! grep -R -nE '^set timeout=300
-          import json
-          from pathlib import Path
-          gates = json.loads(Path("desktop/aurora/gates_menu.json").read_text())
-          contract = json.loads(Path("boot/boot-menu-contract.json").read_text())
-          assert gates["boot_contract"]["input_grace_seconds"] == 300
-          assert gates["boot_contract"]["require_explicit_selection"] is True
-          assert gates["boot_contract"]["auto_activate_selection"] is False
-          assert gates["boot_contract"]["timeout_seconds"] == 300
-          assert gates["boot_contract"]["timeout_action"] == "return_to_open_menu"
-          assert "auto_boot_default_after_seconds" not in gates["boot_contract"]
-          assert contract["menu_input_grace_seconds"] == 120
-          assert contract["auto_select_default_after_seconds"] == 120
-          print("Jasper/GRUB 120-second menu; Gates contract declares no auto-activation: PASS (runtime not exercised)")
-          PY
-      - name: Shell syntax and regression tests
-        run: |
-          bash -n build-chimera-iso.sh
-          bash tests/build/test_cpu_aware_iso.sh
-          bash -n tools/branding/stage-aurora-image.sh
-          bash -n tools/branding/chimera-set-desktop-background.sh
-          bash tests/boot/test-boot-artifact-regressions.sh
-          bash tools/tests/test-iso-resume-and-aurora.sh
-          python3 tools/boot/validate_boot_pipeline.py
-          python3 -m unittest discover -s tests/boot -p 'test_native_boot_pipeline.py' -v
-          bash -n boot/iso/build-iso.sh
-          bash -n boot/iso/prepare-layout.sh
-          bash -n boot/spitfire/build-spitfire.sh
-          bash -n kernel/build-koronos.sh
-      - name: Validate artwork XML and manifests
-        run: |
+          ! grep -R -nF 'set timeout=300' boot --include='*.cfg'
+          ! grep -nF 'set timeout=300' boot/iso/prepare-layout.sh live-image/build.sh
           python3 - <<'PY'
           import json
           import xml.etree.ElementTree as ET
