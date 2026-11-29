@@ -169,7 +169,7 @@ def main() -> int:
         qemu_args = [
             "qemu-system-x86_64",
             "-m", "512",
-            "-smp", "1",
+            "-smp", "2",
             "-cdrom", str(iso),
             "-hda", str(disk),
             "-serial", f"file:{serial_trace}",
@@ -204,6 +204,12 @@ def main() -> int:
                     kernel_trace,
                     [
                         "[KRN ] KORONOS READY",
+                        "[SMP ] ap_online=1",
+                        "[SMP ] overlap_samples=256",
+                        "[SMP ] ap_rounds=256",
+                        "[SMP ] ap_saw_bsp_rounds=256",
+                        "[SMP ] tsc_overlap=1",
+                        "[SMP ] SELFTEST PASS",
                         f"USER INIT SYSCALL: target={target}",
                         f"USERSPACE READY: target={target}",
                     ],
