@@ -122,6 +122,7 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
     jb .wait_bsp
     mov dword [r12 + 16], ecx
     mov dword [r12 + 20], ecx
+    mfence
     inc ecx
     cmp ecx, 256
     jbe .round
