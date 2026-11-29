@@ -173,6 +173,9 @@ def main() -> int:
         qemu_args = [
             "qemu-system-x86_64",
             "-m", "512",
+            # Match the proven AP gate's CPU feature set; QEMU's default
+            # qemu64 model lacks x2APIC and would invalidate SMP evidence.
+            "-cpu", "max",
             "-smp", str(SMP_VCPUS),
             "-cdrom", str(iso),
             "-hda", str(disk),
