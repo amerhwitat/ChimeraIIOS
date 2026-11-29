@@ -55,7 +55,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y nasm gcc g++ binutils grub-pc-bin grub-common xorriso librsvg2-bin python3-pytest
-      - name: Require 120-second explicit-selection GRUB menus and non-activating Gates timeout
+      - name: Verify 120-second explicit-selection GRUB menus and Gates non-activation contract
         shell: bash
         run: |
           set -euo pipefail
@@ -79,7 +79,7 @@ jobs:
           assert gates["boot_contract"]["timeout_action"] == "return_to_open_menu"
           assert contract["menu_input_grace_seconds"] == 120
           assert contract["auto_select_default_after_seconds"] == 120
-          print("Jasper/GRUB 120-second menu; Gates remains open without auto-activation: PASS")
+          print("Jasper/GRUB 120-second menu; Gates contract declares no auto-activation: PASS (runtime not exercised)")
           PY
       - name: Shell syntax and regression tests
         run: |
