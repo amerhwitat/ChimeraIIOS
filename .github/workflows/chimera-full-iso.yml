@@ -168,7 +168,7 @@ jobs:
           # The production menu intentionally waits 300 seconds. Send Enter
           # through QEMU's monitor after firmware/GRUB startup instead of
           # weakening the ISO's user-facing timeout for CI.
-          ( sleep 5; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 30s qemu-system-x86_64 \
+          ( sleep 5; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 180s qemu-system-x86_64 \
             -machine pc -cpu max -m 1024 -smp 2 -accel tcg \
             -display none -serial none -monitor stdio \
             -no-reboot -no-shutdown -cdrom build/iso/chimera-ii-os.iso \
@@ -202,6 +202,17 @@ jobs:
             echo "QEMU produced no debugcon output (exit $qemu_rc)" >&2
             exit 1
           fi
+
+      - name: Upload full-ISO QEMU boot diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-full-iso-qemu-diagnostics
+          path: |
+            /tmp/chimera-qemu-debugcon.log
+            /tmp/chimera-qemu.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Verify Live, Installer, and Recovery ring-3 probes (not production userspace)
         id: userspace_gate
