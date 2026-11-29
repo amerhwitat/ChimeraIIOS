@@ -80,3 +80,29 @@ The Linux reference workflow is expected to prove:
 - QEMU boot reaching Linux PID 1 and a working BusyBox shell.
 
 It does **not** claim a complete Linux distribution, graphical Linux desktop, or Linux payload shipped in ChimeraIIOS. Koronos and Chimera acceptance remain separate gates, and the release manifest must not be promoted until production userspace and desktop gates pass.
+
+
+## Verification snapshot — 2026-11-29 (PR #337 head `68dac8db1aea259dcc044ee067c71cd753286f9e`)
+
+This section records the actual CI artifacts inspected for this source revision. These results supersede older run numbers in earlier notes, but do not change the production limitations above.
+
+| Evidence | Workflow run | Observed result | Boundary |
+|---|---:|---|---|
+| Full Chimera ISO build + BIOS/QEMU boot | [46245092749](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092749) | ISO composed and uploaded; full boot reached x86 entry, long mode, Koronos readiness, timer-preemption PASS, and AP/two-CPU overlap PASS; Live, Installer, Recovery isolated ring-3 target probes each reached PID 1 and passed their AP handshake | Target payloads are still `ring3-readiness-probe`; all three production target manifests remain `production_ready=false`. This is a bootable development candidate, not a production release. |
+| Native CPU gates | [46245092823](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092823) | Preemption and AP/SMP self-tests passed. SMP trace: BSP APIC ID 0, AP APIC ID 1, AP online, 256 overlap samples, 256 BSP rounds observed, AP stopped cleanly | AP handshake is not integration of APs into the public scheduler. `chimera_sched_run_parallel()` still returns zero. |
+| Native block/VFS/PID1 self-test | [46245092823](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092823) | Opt-in virtio-blk test-volume write/read across reset passed; ordinary boot left the test disk SHA-256 unchanged | Filesystem is a small custom test volume. Child/reap is synchronous callback simulation, not a scheduler-owned process. |
+| Installer/recovery test-volume phases | [46245092823](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092823) | Synthetic journal, metadata-state, interrupted-write rollback and verification phases passed | Does not partition arbitrary disks, mount production ext4/FAT, install a root OS, or repair arbitrary filesystems. |
+| Immutable BIOS/UEFI matrix | [46245092795](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092795) | Six Live/Installer/Recovery × BIOS/UEFI CPL3 handoff probes passed against one ISO (SHA-256 `98ecd6b4a3f291bd5c579105fe866f45cfdbbfc9d6bbdea69578de21d6e7148a`) | Each matrix case uses one vCPU and validates target handoff/PID readiness, not production SMP or installed-disk behavior. |
+| Linux v7.2.2 + BusyBox reference | [46245092786](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092786) | Pinned source commit `52c36105f76e96b638152a42e735f2e7767ed946`; x86_64 `bzImage`, `vmlinux`, BusyBox 1.37.0 and initramfs built; QEMU log shows Linux 7.2.2 executing `/init`, PID1 marker, BusyBox shell marker and interactive shell prompt | Separate Linux reference artifact; no Linux graphical desktop was built and no Linux binaries were merged into Koronos. |
+| Desktop compatibility | [46245092902](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46245092902) | Host-side compatibility checks passed | Not evidence of a native Koronos compositor, input stack, shell, or desktop session. |
+
+### Remaining production gates after this snapshot
+
+1. Replace the callback scheduler with scheduler-owned task contexts and complete save/restore, ready queues, blocking/wakeup, wait/reap, fault/exit cleanup, and address-space switching.
+2. Integrate AP startup with per-CPU scheduler state, idle tasks/run queues, remote wakeups/IPIs, locking and measured concurrent task execution. The AP overlap test alone does not satisfy this.
+3. Turn the small custom test filesystem into a general VFS with mount/path/dentry/inode/file/descriptor semantics, real block queues, filesystem drivers, and durable storage.
+4. Implement actual Live, Installer and Recovery userspace programs; the current target ELFs are explicitly probe payloads.
+5. Implement the native Aurora compositor/backend, DRM/KMS or framebuffer presentation, input/seat handling, Wayland protocol object lifetimes, session manager, shell and applications. Host GTK/OpenGL/OpenCV success is component evidence only.
+6. Produce immutable installed-disk and recovery evidence, then create a production acceptance manifest only after independent tests pass.
+
+Do not promote the release manifest or change any `production_ready` field based on these probe/self-test results. The full ISO build is useful and bootable, but production release remains blocked.
