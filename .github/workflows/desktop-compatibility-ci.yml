@@ -10,8 +10,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install OpenGL and OpenCV development runtimes
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgl1-mesa-dev libglfw3-dev libopencv-dev xvfb mesa-utils pkg-config
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libglfw3-dev libopencv-dev xvfb mesa-utils pkg-config; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Test explicit VSCodium installer plans
         run: |
           python3 -m unittest discover -s tests/ide -p test_install_vscodium.py -v
