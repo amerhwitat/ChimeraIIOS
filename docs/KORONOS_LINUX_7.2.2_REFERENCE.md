@@ -142,3 +142,53 @@ Artifacts:
 - [Linux v7.2.2 reference build](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/46249915758/artifacts/15306337221)
 
 The run set validates the corrected build-and-boot loop. It does not close the production gaps listed above. The public scheduler remains callback-based and BSP-only; `chimera_sched_run_parallel()` returns zero. The ring-3 PID1 checks establish target handoff/readiness, not a fully supervised multi-process userspace. Production release remains blocked, and this PR remains draft/unmerged.
+
+
+## Architecture source audit and next implementation contract — 2026-11-29
+
+This audit was performed against source at `68dea6e20b5b1012f1be5eabed35c4e93f335639`. It is deliberately a source assessment, not a claim that the following runtime features have been implemented.
+
+### Koronos source findings
+
+- `kernel/core/scheduler.cpp` is a bounded callback dispatcher. It selects a callback, marks it running, unlocks, calls `fn(arg)` synchronously on the caller's stack, then records yield/block/exit after the callback returns. This is cooperative callback dispatch, not saved task contexts.
+- `kernel/core/preemptive_sched.cpp` owns a separate four-task, fixed-stack timer-preemption self-test. Its context frame and assembly trampoline demonstrate a useful x86-64 mechanism, but it is not wired into the public process table, PID lifecycle, wait queues, or production AP runqueues.
+- `kernel/core/process.cpp` validates and admits ELF metadata into a fixed slot table and updates process state. It does not allocate/own runnable kernel stacks, construct a scheduler context, perform an exec handoff, or supervise children.
+- `kernel/core/target_launch.cpp` establishes the selected ring-3 target and verifies a DPL3 syscall acknowledgement. That is a real user-mode handoff/readiness signal, but it does not establish general process scheduling or long-lived supervision.
+- `kernel/core/syscall.cpp` contains compatibility dispatch and a bounded initramfs/tmpfs descriptor path. The compatibility dispatcher explicitly rejects GETPID/EXIT when it lacks a process context. The current file path does not amount to a mountable, multi-filesystem VFS.
+- `kernel/core/native_stack.cpp` discovers a legacy virtio-blk device and exercises a custom superblock/data-sector test format. Its test child/reap evidence remains synchronous-callback, not scheduler-owned process execution.
+- `kernel/core/smp.cpp` starts an AP and proves concurrent overlap in a dedicated test loop. It does not enqueue work on the public task scheduler or provide production per-CPU idle/current/runqueue state.
+
+### Linux design references and constraints
+
+The requested Bootlin v7.2.2 source browser is blocked to the current retrieval client by robots policy. The repository's pinned Linux v7.2.2 reference build remains the version-specific build/boot evidence; the following kernel documentation provides the design cross-check, not copied Linux implementation code:
+
+- Linux CFS documentation describes per-runqueue runnable entities, enqueue/dequeue, pick-next, tick accounting, wakeup preemption and scheduling classes. A Koronos scheduler needs equivalent explicit runnable ownership and scheduling transitions before a self-test can be treated as production scheduling.
+- Linux architecture scheduler guidance highlights runqueue lock ordering, interrupt/preemption state, idle-thread reschedule rules and the need to avoid lost wakeups.
+- Linux VFS documentation separates pathname/dentry lookup, inode identity, file objects and per-process descriptor tables. Koronos needs those interfaces and lifetime rules before its initramfs/tmpfs helpers can be called a general VFS.
+- Linux boot/init documentation and kernel source illustrate that PID 1 is a persistent process launched by the kernel's init handoff, not merely a userspace marker emitted by a short-lived probe.
+
+### W2K-ASM cross-reference
+
+The supplied W2K-ASM PDF's dispatcher material (pp. 248–261) reinforces a locked ready-queue selection, processor affinity checks, exactly-once removal from ready lists, current/next thread ownership, preservation of nonvolatile state, stack installation, address-space switch only when process identity changes, and switch accounting. The system-service entry material (pp. 417–418) reinforces validating the service index, deriving argument size from the service table, and copying user arguments into kernel-owned storage with a fault-safe path. The page-fault material (pp. 472–474) explicitly requires capturing CR2 before enabling interrupts and retaining fault address, error code, access type and privilege context.
+
+### Required implementation sequence (do not skip gates)
+
+1. Define a single kernel-owned task object shared by process admission, scheduler, syscall dispatch, and exit/reap. Include immutable PID, parent PID, lifecycle state, saved register context, kernel stack bounds/canaries, address-space root, file table, CPU affinity, exit status and reference/lifetime ownership.
+2. Implement architecture context-switch entry/exit for x86-64 with a documented assembly/C ABI. Preserve callee-saved registers and interrupt frame, switch kernel stack, update per-CPU current task, switch CR3 only when required, and make first-run user entry distinct from resumed kernel continuation.
+3. Replace callback dispatch as the production path with per-CPU runqueues and idle tasks. Enqueue/dequeue must be exactly-once under defined locks; timer interrupt only requests reschedule; actual scheduling occurs at a safe interrupt-return/preemption point. Add IPI reschedule and AP per-CPU initialization before allowing APs to run general tasks.
+4. Implement blocking/wakeup and parent-child wait/reap with race-safe state transitions, zombie ownership and no reuse until references are dropped. Syscalls must use current task identity and validated user buffers/paths; GETPID/EXIT must not use global target PID state.
+5. Introduce VFS interfaces (mount, dentry/path lookup, inode operations, file object, per-task fd table) and implement initramfs plus writable RAM tmpfs first. Add block-backed filesystem as a distinct driver/filesystem implementation; preserve read-only root and RAM fallback semantics.
+6. Convert installer/recovery to a disk-backed transaction with explicit device/partition/filesystem selection, durable journal and reboot verification. Never format without an explicit user-selected target and destructive confirmation.
+7. Build native graphics stack in layers: framebuffer/KMS or virtio-gpu driver, modesetting/presentation, input events, compositor/window protocol, session manager, then desktop shell/apps. Host GTK/OpenGL/OpenCV checks remain separate compatibility evidence.
+
+### Required regression gates
+
+- Two or more real kernel tasks alternate through timer-driven context switches while retaining independent stacks and register canaries; voluntary yield and blocking/wakeup are separately tested.
+- PID creation, parent-child exit, wait/reap, invalid syscall number, invalid/cross-page user argument, invalid pointer, and process fault/termination are tested with kernel-owned task records.
+- Per-CPU runqueue stress covers affinity, concurrent enqueue/dequeue, wakeup races, reschedule IPIs, idle wakeup and no double-running of one task.
+- CR3/address-space isolation tests prove one task cannot read/write another task's mappings; page-fault tests capture CR2 and decode present/write/user/reserved/instruction-fetch bits before any interrupt enable.
+- VFS tests cover path traversal, directory lookup, open/read/write/seek/close, descriptor ownership, tmpfs quota, mount failure and RAM fallback.
+- Installer/recovery tests use disposable virtual disks, verify pre/post SHA and reboot persistence, and prove the normal boot disk is unchanged.
+- Native desktop acceptance requires actual framebuffer/compositor/input session logs and screenshots from the target ISO, not host-only package/profile tests.
+
+No runtime code was changed by this source audit. Do not promote the ISO to production acceptance until these gates are exercised by the actual target binaries and immutable artifacts.
