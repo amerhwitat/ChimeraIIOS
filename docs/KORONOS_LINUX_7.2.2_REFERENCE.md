@@ -106,3 +106,15 @@ This section records the actual CI artifacts inspected for this source revision.
 6. Produce immutable installed-disk and recovery evidence, then create a production acceptance manifest only after independent tests pass.
 
 Do not promote the release manifest or change any `production_ready` field based on these probe/self-test results. The full ISO build is useful and bootable, but production release remains blocked.
+
+
+### W2K-ASM cross-check expanded — dispatcher, service entry, and page faults
+
+The following are design constraints distilled from the supplied W2K-ASM notes. They are not copied implementation code.
+
+- **Dispatcher selection and switch (PDF pp. 248–261):** choose a runnable thread under a defined run-queue/dispatcher synchronization protocol; maintain per-CPU current/next thread identity; respect affinity; remove the selected thread from exactly one ready queue; preserve the outgoing kernel stack and nonvolatile register state; install the incoming stack; switch address-space roots only when the process changes; update per-thread and per-CPU switch accounting. Koronos must also define the lock handoff and interrupt/preemption state around the switch. The current callback scheduler has none of the required saved-task-context or CR3-switch behavior.
+- **System-service dispatch (PDF pp. 417–418):** validate the service-table index before dereferencing a service entry; derive the exact argument byte count from the ABI metadata; validate the user stack range and copy arguments into kernel-owned storage before calling a service; distinguish user-originated access faults from kernel faults; return a defined error without continuing with partially captured arguments. Koronos syscall dispatch must apply the same rules to its own syscall ABI, not Windows service numbers or layouts.
+- **Page-fault entry (PDF pp. 472–474):** capture CR2 before enabling interrupts or allowing code to overwrite the fault address; preserve the architectural error code and saved privilege context; distinguish not-present faults from protection violations and read from write; validate the faulting address against the current process's mappings and access rights; treat faults during syscall argument capture as user-originated failures rather than blindly resuming a kernel copy. Koronos's page-fault path must be tied to the active address-space owner and terminate/fault the offending process when resolution is invalid.
+- **Required Koronos regression tests:** competing ready tasks with affinity constraints; a task blocked while another is woken; repeated switch-out/switch-in with stack canaries; same-process and cross-process address-space switches; user syscall number out of range; invalid/overflowing user argument spans; unmapped read, read-only write, supervisor-only access, and CR2 stability under interrupt pressure.
+
+These notes refine the implementation/test sequence. They do not establish that the corresponding Koronos mechanisms exist today.
