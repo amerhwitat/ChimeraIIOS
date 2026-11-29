@@ -99,7 +99,7 @@ terminal_input serial
 terminal_output serial
 menuentry "Koronos native block/VFS/PID1 self-test" {
   multiboot2 /boot/koronos.elf
-  module2 /boot/native-stack.mode "koronos-native-stack selftest=1"
+  module2 /boot/native-stack.mode koronos-native-stack selftest=1
   boot
 }
 GRUB
@@ -145,7 +145,7 @@ field() {
 echo "== Normal boot safety preflight: disk must remain untouched without explicit module =="
 disk_before="$(sha256sum "$DISK" | awk '{print $1}')"
 set +e
-qemu_boot "$NORMAL_ISO" "$OUT/debugcon-normal.log" "$OUT/serial-normal.log" 30
+qemu_boot "$NORMAL_ISO" "$OUT/debugcon-normal.log" "$OUT/serial-normal.log" 60
 normal_rc=$?
 set -e
 [[ "$normal_rc" -eq 0 || "$normal_rc" -eq 124 ]] || fail "normal boot preflight exited with $normal_rc"
