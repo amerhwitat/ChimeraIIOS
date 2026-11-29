@@ -260,6 +260,9 @@ extern "C" int koronos_smp_selftest(void) {
     debug_u32("[SMP ] ap_apic_id=", state.ap_apic_id);
     debug_u32("[SMP ] ap_online=", online ? 1u : 0u);
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
+    debug_u32("[SMP ] ap_rounds=", state.ap_round);
+    debug_u32("[SMP ] bsp_rounds=", state.bsp_round);
+    debug_u32("[SMP ] start_round=", state.start_round);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);
     debug_u32("[SMP ] tsc_overlap=", tsc_overlap ? 1u : 0u);
     debug_u32("[SMP ] bsp_tsc_start_lo=", static_cast<uint32_t>(state.bsp_start_tsc));
