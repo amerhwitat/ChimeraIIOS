@@ -31,8 +31,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run native context-switch/timer-preemption gate
         run: |
           chmod +x tools/runtime/check-koronos-preemption.sh
@@ -59,8 +66,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run native AP startup/two-CPU overlap gate
         run: |
           chmod +x tools/runtime/check-koronos-smp.sh
@@ -87,8 +101,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run native block/VFS/PID1 gate
         run: |
           chmod +x tools/runtime/check-koronos-native-stack.sh
@@ -119,8 +140,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run four-phase synthetic test-volume journal/rollback gate
         run: |
           chmod +x tools/runtime/check-koronos-install-recovery.sh
