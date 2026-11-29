@@ -31,8 +31,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run native context-switch/timer-preemption gate
         run: |
           chmod +x tools/runtime/check-koronos-preemption.sh
@@ -59,8 +66,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run native AP startup/two-CPU overlap gate
         run: |
           chmod +x tools/runtime/check-koronos-smp.sh
@@ -87,8 +101,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
       - name: Run native block/VFS/PID1 gate
         run: |
           chmod +x tools/runtime/check-koronos-native-stack.sh
@@ -101,6 +122,10 @@ jobs:
           path: |
             build/koronos-native-stack/result.txt
             build/koronos-native-stack/iso.sha256
+            build/koronos-native-stack/debugcon-normal.log
+            build/koronos-native-stack/serial-normal.log
+            build/koronos-native-stack/normal-boot.iso
+            build/koronos-native-stack/normal-iso.sha256
             build/koronos-native-stack/debugcon-write.log
             build/koronos-native-stack/debugcon-read.log
             build/koronos-native-stack/serial-write.log
@@ -108,16 +133,23 @@ jobs:
             build/koronos-native-stack/koronos-native-stack-gate.iso
             build/koronos/x86_64/koronos.elf
 
-  x86_64-install-recovery:
+  x86_64-test-volume-recovery:
     needs: x86_64-native-stack
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
-      - name: Run native installer/installed-root/recovery gate
+          for attempt in 1 2 3 4 5; do
+            echo "apt dependency install attempt ${attempt}"
+            if sudo apt-get update && sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "apt dependency installation failed after 5 attempts" >&2
+          exit 1
+      - name: Run four-phase synthetic test-volume journal/rollback gate
         run: |
           chmod +x tools/runtime/check-koronos-install-recovery.sh
           tools/runtime/check-koronos-install-recovery.sh
@@ -125,7 +157,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: koronos-install-recovery-diagnostics
+          name: koronos-test-volume-recovery-diagnostics
           path: |
             build/koronos-install-recovery/result.txt
             build/koronos-install-recovery/iso.sha256

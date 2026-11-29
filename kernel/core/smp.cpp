@@ -32,6 +32,7 @@ constexpr uint32_t ROUNDS = 256u;
 constexpr uint64_t BOOT_DELAY = 5000000ull;
 constexpr uint64_t ONLINE_TIMEOUT = 50000000ull;
 constexpr uint64_t ROUND_TIMEOUT = 500000ull;
+constexpr uint64_t STOP_TIMEOUT = 2000000000ull;
 
 struct SharedState {
     volatile uint32_t ap_online;        /* 0  */
@@ -228,24 +229,24 @@ extern "C" int koronos_smp_selftest(void) {
              * stopping early here would strand it in its handshake loop. */
         }
     }
+    state.bsp_end_tsc = rdtsc64();
+    state.stop_ap = 1;
+    fence();
     if (online) {
-        /* Give the AP time to complete every round it acknowledged. */
-        uint64_t final_wait = 0;
-        while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
-               final_wait++ < 200000000ull) pause_cpu();
+        /* Read AP counters only after it has stopped, so late progress cannot
+         * mutate the snapshot used for the pass decision. */
+        uint64_t stop_wait = 0;
+        while (!state.ap_stopped && stop_wait++ < STOP_TIMEOUT) pause_cpu();
+    }
+    fence();
+    if (online) {
+        /* Reconcile only after the AP has stopped. This preserves the existing
+         * late-AP overlap accounting while removing the mutable snapshot race. */
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
         state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
         if (state.overlap_samples > ROUNDS) state.overlap_samples = ROUNDS;
     }
-    state.bsp_end_tsc = rdtsc64();
-    state.stop_ap = 1;
-    fence();
-    if (online) {
-        uint64_t stop_wait = 0;
-        while (!state.ap_stopped && stop_wait++ < 200000000ull) pause_cpu();
-    }
-    fence();
 
     /* QEMU TCG keeps a per-vCPU TSC, not a shared wall clock, so a raw
      * interval comparison is not meaningful. Concurrency is established by
@@ -254,13 +255,17 @@ extern "C" int koronos_smp_selftest(void) {
                              state.ap_end_tsc != state.ap_start_tsc &&
                              state.bsp_end_tsc > state.bsp_start_tsc;
     const bool pass = online && state.bsp_apic_id != state.ap_apic_id &&
-                      state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap;
+                      state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS &&
+                      state.ap_stopped == 1 && tsc_overlap;
 
     debug_u32("[SMP ] bsp_apic_id=", state.bsp_apic_id);
     debug_u32("[SMP ] ap_apic_id=", state.ap_apic_id);
     debug_u32("[SMP ] ap_online=", online ? 1u : 0u);
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
+    debug_u32("[SMP ] bsp_round=", state.bsp_round);
+    debug_u32("[SMP ] ap_round=", state.ap_round);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);
+    debug_u32("[SMP ] ap_stopped=", state.ap_stopped);
     debug_u32("[SMP ] tsc_overlap=", tsc_overlap ? 1u : 0u);
     debug_u32("[SMP ] bsp_tsc_start_lo=", static_cast<uint32_t>(state.bsp_start_tsc));
     debug_u32("[SMP ] ap_tsc_start_lo=", static_cast<uint32_t>(state.ap_start_tsc));
