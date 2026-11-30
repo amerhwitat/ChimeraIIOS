@@ -378,14 +378,14 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
                 if (rc!=0) return static_cast<uint64_t>(static_cast<int64_t>(rc));
                 volatile koronos_pty_winsize *out=reinterpret_cast<volatile koronos_pty_winsize*>(arg);
                 out->rows=size.rows; out->columns=size.columns;
-                out->xpixel=size.xpixel; out->ypixel=size.ypixel;
+                out->pixel_width=size.pixel_width; out->pixel_height=size.pixel_height;
                 return 0;
             }
             if (request==TIOCSWINSZ) {
                 if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(koronos_pty_winsize),0u)!=0)
                     return static_cast<uint64_t>(-14ll);
                 const volatile koronos_pty_winsize *in=reinterpret_cast<const volatile koronos_pty_winsize*>(arg);
-                const koronos_pty_winsize size{in->rows,in->columns,in->xpixel,in->ypixel};
+                const koronos_pty_winsize size{in->rows,in->columns,in->pixel_width,in->pixel_height};
                 const int rc=chimera_process_fd_set_winsize(pid,static_cast<uint32_t>(fd),&size);
                 return static_cast<uint64_t>(static_cast<int64_t>(rc));
             }
