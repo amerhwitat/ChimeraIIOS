@@ -44,7 +44,7 @@ int main() {
     assert(koronos_pty_get_termios(slave,30,&actual_termios)==0);
     assert(actual_termios.flags==termios.flags);
     assert(koronos_pty_set_termios(slave,30,&termios)==-13);
-    const char empty_erase='\\x7F';
+    const char empty_erase='\x7F';
     assert(koronos_pty_write(master,30,&empty_erase,1)==1);
     assert(koronos_pty_read(master,30,buffer,sizeof(buffer))==-11);
     const char partial[]="hel";
