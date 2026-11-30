@@ -81,22 +81,11 @@ def read_until_any(channel: socket.socket, transcript: bytearray, markers: tuple
         transcript.extend(chunk)
 
 
-def monitor_command(path: str, process: subprocess.Popen, command: bytes) -> None:
-    monitor = connect_unix(path, process, 15)
-    try:
-        monitor.setblocking(True)
-        monitor.settimeout(2)
-        try:
-            monitor.recv(4096)  # QEMU monitor greeting and prompt
-        except socket.timeout:
-            pass
-        monitor.sendall(command + b"\n")
-        try:
-            monitor.recv(4096)
-        except socket.timeout:
-            pass
-    finally:
-        monitor.close()
+def monitor_command(process: subprocess.Popen, command: bytes) -> None:
+    if process.stdin is None:
+        raise RuntimeError("QEMU monitor stdin is unavailable")
+    process.stdin.write(command + b"\\n")
+    process.stdin.flush()
 
 
 def main() -> int:
@@ -107,7 +96,6 @@ def main() -> int:
         raise SystemExit(f"ISO not found: {iso}")
 
     with tempfile.TemporaryDirectory(prefix="chimera-live-terminal-") as temp:
-        monitor_path = str(Path(temp) / "monitor.sock")
         serial_path = str(Path(temp) / "serial.sock")
         debugcon_path = str(Path(temp) / "debugcon.log")
         command = [
@@ -119,7 +107,7 @@ def main() -> int:
             "-display", "none",
             "-chardev", f"socket,id=serial0,path={serial_path},server=on,wait=off",
             "-serial", "chardev:serial0",
-            "-monitor", f"unix:{monitor_path},server=on,wait=off",
+            "-monitor", "stdio",
             "-no-reboot",
             "-no-shutdown",
             "-boot", "order=d",
@@ -138,7 +126,7 @@ def main() -> int:
             # Allow firmware and GRUB to initialize, then select the default
             # menu entry through QEMU's keyboard-event monitor command.
             time.sleep(8)
-            monitor_command(monitor_path, process, b"sendkey ret")
+            monitor_command(process, b"sendkey ret")
             pty_result = read_until_any(
                 serial, transcript,
                 (b"[PTY] PTY_FD_SELFTEST PASS", b"[PTY] PTY_FD_SELFTEST FAIL"),
