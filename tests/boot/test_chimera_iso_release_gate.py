@@ -35,5 +35,22 @@ class ChimeraIsoReleaseGateTests(unittest.TestCase):
         self.assertIn("no release will be published", self.text)
         self.assertIn("name: Upload target-specific userspace acceptance traces", self.text)
 
+    def test_full_iso_runs_same_image_through_six_case_bios_uefi_matrix(self):
+        self.assertIn("Run six-case BIOS/UEFI matrix on the exact full ISO", self.text)
+        self.assertIn('--iso "$GITHUB_WORKSPACE/build/iso/chimera-ii-os.iso"', self.text)
+        self.assertIn('--ovmf "$OVMF_PATH"', self.text)
+        self.assertIn("chimera-full-iso-six-case-firmware-matrix", self.text)
+        self.assertIn('data.get("production_ready") is True', self.text)
+        runner = (ROOT / "tools/runtime/check-release-firmware-matrix.py").read_text(encoding="utf-8")
+        self.assertIn('"-machine", "pc,accel=tcg"', runner)
+        self.assertIn('"-smp", "2"', runner)
+        self.assertIn("time.sleep(12)", runner)
+
+    def test_minimal_kernel_matrix_is_not_labelled_as_full_iso_acceptance(self):
+        probe = (ROOT / ".github/workflows/koronos-release-firmware-matrix.yml").read_text(encoding="utf-8")
+        self.assertIn("Koronos Minimal Kernel Firmware Probe", probe)
+        self.assertIn("minimal-kernel-six-case-probe", probe)
+        self.assertIn("not the full Chimera image", probe)
+
 if __name__ == "__main__":
     unittest.main()

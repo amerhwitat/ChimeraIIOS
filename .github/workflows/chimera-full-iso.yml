@@ -14,6 +14,7 @@ on:
       - "tools/build-live-boot-binaries.sh"
       - "tools/build-full-iso.sh"
       - "tools/build-full-iso.*"
+      - "tools/runtime/check-release-firmware-matrix.py"
       - "CMakeLists.txt"
       - "tests/boot/**"
       - ".github/workflows/chimera-full-iso.yml"
@@ -36,6 +37,7 @@ on:
       - "userland/**"
       - "iso/**"
       - "tools/build-full-iso.*"
+      - "tools/runtime/check-release-firmware-matrix.py"
       - "sdk/**"
       - "CMakeLists.txt"
       - "tests/boot/**"
@@ -61,7 +63,14 @@ jobs:
       - name: Install ISO and cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd
+          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 ovmf gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd
+          OVMF_PATH=""
+          for candidate in /usr/share/ovmf/OVMF.fd /usr/share/OVMF/OVMF.fd /usr/share/qemu/OVMF.fd; do
+            if test -s "$candidate"; then OVMF_PATH="$candidate"; break; fi
+          done
+          test -n "$OVMF_PATH"
+          echo "OVMF_PATH=$OVMF_PATH" >> "$GITHUB_ENV"
+          dpkg-query -W -f='${Version}' ovmf
 
       - name: Validate boot target routing and embedded artwork contract
         run: python3 tests/boot/test_iso_target_routing_artwork.py
@@ -75,6 +84,37 @@ jobs:
           python3 -m unittest discover -s tests/boot -p "test_chimera_iso_release_gate.py" -v
           python3 -m unittest discover -s tests/boot -p "test_verify_production_release.py" -v
 
+      - name: Validate visible 120-second boot menus and explicit Gates selection
+        run: |
+          set -euo pipefail
+          menu_files=(boot/iso/grub.cfg boot/loader-menu.cfg boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg boot/iso/prepare-layout.sh live-image/build.sh)
+          for file in "${menu_files[@]}"; do
+            test -f "$file" || continue
+            grep -Fq 'set timeout=120' "$file" || { echo "menu timeout must be 120 seconds: $file"; exit 1; }
+            grep -Fq 'set timeout_style=menu' "$file" || { echo "menu must remain visible: $file"; exit 1; }
+          done
+          for file in boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg; do
+            if grep -Fq 'terminal_output gfxterm' "$file"; then
+              grep -Fq 'terminal_output gfxterm serial console' "$file" || { echo "nested graphical menu must retain serial and text-console output: $file"; exit 1; }
+            fi
+          done
+          python3 - <<'PY'
+          import json
+          boot = json.load(open("boot/boot-menu-contract.json", encoding="utf-8"))
+          gates = json.load(open("desktop/aurora/gates_menu.json", encoding="utf-8"))["boot_contract"]
+          assert boot["menu_input_grace_seconds"] == 120
+          assert boot["auto_select_default_after_seconds"] == 120
+          assert boot["keypress_cancels_countdown"] is True
+          assert boot["keypress_requires_explicit_selection"] is True
+          assert gates["input_grace_seconds"] == 300
+          assert gates["auto_boot_default_after_seconds"] == 0
+          assert gates["require_explicit_selection"] is True
+          assert gates["idle_timeout_seconds"] == 300
+          assert gates["idle_timeout_action"] == "return_to_open_menu"
+          assert gates["reset_idle_timeout_on_input"] is True
+          print("Boot menus: visible, 120-second timeout, keypress-cancel contract verified.")
+          print("Gates: explicit selection, no auto-activation, five-minute idle return contract verified (runtime consumer remains separate).")
+          PY
       - name: Build ASM/C/C++ and compose ISO
         env:
           CHIMERA_AURORA_BACKGROUND: ""
@@ -165,7 +205,7 @@ jobs:
       - name: QEMU headless Koronos boot smoke test
         run: |
           set +e
-          # The production menu intentionally waits 300 seconds. Send Enter
+          # The production menu intentionally waits 120 seconds. Send Enter
           # through QEMU's monitor after firmware/GRUB startup instead of
           # weakening the ISO's user-facing timeout for CI.
           ( sleep 5; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 180s qemu-system-x86_64 \
@@ -202,6 +242,25 @@ jobs:
             echo "QEMU produced no debugcon output (exit $qemu_rc)" >&2
             exit 1
           fi
+
+      - name: Run six-case BIOS/UEFI matrix on the exact full ISO
+        run: |
+          set -euo pipefail
+          ovmf_version="$(dpkg-query -W -f='${Version}' ovmf)"
+          python3 tools/runtime/check-release-firmware-matrix.py \
+            --iso "$GITHUB_WORKSPACE/build/iso/chimera-ii-os.iso" \
+            --ovmf "$OVMF_PATH" \
+            --work "$GITHUB_WORKSPACE/build/release-matrix" \
+            --ovmf-version "$ovmf_version"
+
+      - name: Upload full-ISO six-case BIOS/UEFI traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-full-iso-six-case-firmware-matrix
+          path: build/release-matrix/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload full-ISO QEMU boot diagnostics
         if: always()

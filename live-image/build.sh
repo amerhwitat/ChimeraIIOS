@@ -354,7 +354,7 @@ cat > "$ISODIR/boot/grub/grub.cfg" <<EOF
 set default=0
 # Wait for an explicit choice: a 5-minute countdown in full menu style, so the
 # Jasper/Gates/profile entries are never skipped by an impatient default.
-set timeout=300
+set timeout=120
 set timeout_style=menu
 insmod all_video
 insmod gfxterm
@@ -363,7 +363,7 @@ insmod jpeg
 insmod font
 set gfxmode=1920x1080,1280x1024,1024x768,auto
 set gfxpayload=keep
-terminal_output gfxterm
+terminal_output gfxterm console
 if [ -f /boot/grub/background.jpg ]; then background_image /boot/grub/background.jpg; fi
 
 menuentry "$TITLE $VERSION — Live desktop" {
