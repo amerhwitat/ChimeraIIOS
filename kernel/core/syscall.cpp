@@ -344,6 +344,9 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             entry.offset+=written;
             return written;
         }
+        /* PTY ioctl support is intentionally explicit: these four requests
+           are wired to process-owned PTY descriptors. Unknown TTY requests
+           fail closed until the complete POSIX termios/session ABI exists. */
         case CHM_SYS_IOCTL: {
             constexpr uint64_t TIOCGPTN=0x80045430u;
             constexpr uint64_t TIOCSPTLCK=0x40045431u;
