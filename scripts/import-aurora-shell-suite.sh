@@ -23,8 +23,11 @@ DEST="${CHIMERA_ROOTFS_DIR:-${ROOT}/build/iso/rootfs}"
 PREFIX="${DEST}/usr"
 CACHE="${CHIMERA_SHELL_CACHE:-/var/tmp/chimera-shell-cache-${UID:-$(id -u)}}"
 MODE="${CHIMERA_SHELL_MODE:-source-first}"
-mkdir -p "$PREFIX/bin" "$PREFIX/share/chimera/aurora/shells" "$CACHE"
+mkdir -p "$PREFIX/bin" "$PREFIX/share/chimera/aurora/shells" "$PREFIX/share/chimera/shells" "$PREFIX/share/chimera/terminal" "$CACHE"
 cp "$ROOT/aurora/shells/registry.json" "$PREFIX/share/chimera/aurora/shells/registry.json"
+cp "$ROOT/aurora/shells/binary-manifest.json" "$PREFIX/share/chimera/aurora/shells/binary-manifest.json"
+cp "$ROOT/userland/shell/shell_profiles.json" "$PREFIX/share/chimera/shells/shell_profiles.json"
+cp "$ROOT/system/terminal/shell_adapters.json" "$PREFIX/share/chimera/terminal/shell_adapters.json"
 log(){ printf '[AURORA-SHELL] %s\n' "$*"; }
 have(){ command -v "$1" >/dev/null 2>&1; }
 TARGET_ARCH="${CHIMERA_TARGET_ARCH:-$(uname -m)}"
