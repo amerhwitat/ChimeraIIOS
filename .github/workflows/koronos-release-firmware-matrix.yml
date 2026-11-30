@@ -1,4 +1,4 @@
-name: Koronos Immutable ISO Firmware Acceptance
+name: Koronos Immutable ISO Boot and Handoff Matrix (not production certification)
 
 on:
   workflow_dispatch:
@@ -63,7 +63,7 @@ jobs:
           file "$GITHUB_WORKSPACE/build/release-matrix/chimera-release-matrix.iso"
           sha256sum "$GITHUB_WORKSPACE/build/release-matrix/chimera-release-matrix.iso"
 
-      - name: Run Live/Installer/Recovery x BIOS/UEFI against one ISO
+      - name: Run Live/Installer/Recovery boot and PID1 handoff x BIOS/UEFI against one ISO
         run: |
           set -euo pipefail
           ovmf_version="$(dpkg-query -W -f='${Version}' ovmf)"
