@@ -195,6 +195,10 @@ jobs:
             exit 1
           fi
 
+      - name: Exercise native Live terminal over QEMU COM1 (not a production scheduler gate)
+        run: |
+          python3 tests/boot/test_live_serial_terminal.py build/iso/chimera-ii-os.iso
+
       - name: Verify Live, Installer, and Recovery ring-3 probes (not production userspace)
         id: userspace_gate
         shell: bash
