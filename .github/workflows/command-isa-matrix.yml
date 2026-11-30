@@ -5,6 +5,8 @@ on:
       - 'src/chimera-command-compat/chimera-cmd.c'
       - 'system/commands/compatibility-binary-policy.json'
       - 'tools/commands/build_native_command_matrix.py'
+      - 'tools/audit_native_command_isa.py'
+      - 'system/commands/command-isa-coverage.json'
       - '.github/workflows/command-isa-matrix.yml'
   pull_request:
     paths:
