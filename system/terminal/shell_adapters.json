@@ -16,7 +16,7 @@
     "bash": {
       "family": "posix",
       "argv": [
-        "/bin/bash",
+        "/usr/bin/bash",
         "--noprofile",
         "--norc"
       ],
@@ -28,7 +28,7 @@
     "dash": {
       "family": "posix",
       "argv": [
-        "/bin/dash"
+        "/usr/bin/dash"
       ],
       "platforms": [
         "chimera-native"
@@ -49,7 +49,7 @@
     "zsh": {
       "family": "posix-extension",
       "argv": [
-        "/bin/zsh",
+        "/usr/bin/zsh",
         "-f"
       ],
       "platforms": [
@@ -70,7 +70,7 @@
     "mksh": {
       "family": "kornshell",
       "argv": [
-        "/bin/mksh"
+        "/usr/bin/mksh"
       ],
       "platforms": [
         "chimera-native"
@@ -80,7 +80,7 @@
     "oksh": {
       "family": "kornshell",
       "argv": [
-        "/bin/oksh"
+        "/usr/bin/oksh"
       ],
       "platforms": [
         "chimera-native"
@@ -90,7 +90,7 @@
     "csh": {
       "family": "csh",
       "argv": [
-        "/bin/csh"
+        "/usr/bin/csh"
       ],
       "platforms": [
         "chimera-native"
@@ -100,7 +100,7 @@
     "tcsh": {
       "family": "csh",
       "argv": [
-        "/bin/tcsh"
+        "/usr/bin/tcsh"
       ],
       "platforms": [
         "chimera-native"
