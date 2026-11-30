@@ -25,6 +25,7 @@ CACHE="${CHIMERA_TERMINAL_CACHE:-${ROOT}/build/terminal-cache}"
 MODE="${CHIMERA_TERMINAL_MODE:-source-first}"
 mkdir -p "$PREFIX/bin" "$PREFIX/share/chimera/aurora/terminals" "$PREFIX/share/applications" "$CACHE"
 cp "$ROOT/aurora/terminals/registry.json" "$PREFIX/share/chimera/aurora/terminals/registry.json"
+cp "$ROOT/aurora/terminals/binary-manifest.json" "$PREFIX/share/chimera/aurora/terminals/binary-manifest.json"
 log(){ printf '[AURORA-TERMINAL] %s\n' "$*"; }
 have(){ command -v "$1" >/dev/null 2>&1; }
 TARGET_ARCH="${CHIMERA_TARGET_ARCH:-$(uname -m)}"
