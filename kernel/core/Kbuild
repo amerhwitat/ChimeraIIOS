@@ -32,6 +32,7 @@ obj-y += platform_features.o
 obj-y += compat.o
 obj-y += interrupt.o
 obj-y += console_input.o
+obj-y += pty.o
 obj-y += syscall.o
 obj-y += isa_registry.o
 obj-y += ai_model.o
@@ -47,4 +48,3 @@ obj-y += install_recovery.o
 # Linux-style per-object flag override
 KORONOS_CXXFLAGS_nbit_note.o := -DCHIMERA_NBIT_IMAGE_BITS=$(CONFIG_KORONOS_NBIT_WIDTH)
 obj-y += nbit_note.o
-
