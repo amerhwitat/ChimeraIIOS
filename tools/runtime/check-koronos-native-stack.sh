@@ -73,7 +73,7 @@ insmod serial
 serial --unit=0 --speed=115200
 terminal_input serial
 terminal_output serial
-menuentry "Koronos native block/VFS/PID1 gate" {
+menuentry "Koronos native virtio-blk persistence model test" {
   multiboot2 /boot/koronos.elf
   boot
 }
@@ -122,10 +122,10 @@ field() {
   grep -aF "$token" "$file" | tail -n 1 | tr -d '\r' | awk -F= '{print $2}'
 }
 
-assert_token "$WRITE_LOG" "[NST ] PERSIST WRITE PASS"
+assert_token "$WRITE_LOG" "[NST ] SECTOR WRITE PASS"
 assert_token "$WRITE_LOG" "[NST ] REBOOTING FOR PERSISTENCE CHECK"
 
-echo "== Boot 2: mounting filesystem, verifying persistence and PID 1 =="
+echo "== Boot 2: verify test-sector persistence and supervisor model =="
 set +e
 qemu_boot "$READ_LOG" "$OUT/serial-read.log"
 read_rc=$?
@@ -150,12 +150,12 @@ reaped_status="$(field "$READ_LOG" '[NST ] model_reaped_status=')"
 zombies="$(field "$READ_LOG" '[NST ] model_zombies_after_reap=')"
 
 [[ -n "$sectors" && "$sectors" -gt 1 ]] || fail "virtio-blk capacity not reported: $sectors"
-[[ "$mounted" == "1" ]] || fail "filesystem not mounted: $mounted"
-[[ "$child_progress" == "1000" ]] || fail "child did not complete work: $child_progress"
-[[ "$child_status" == "7" ]] || fail "unexpected child exit status: $child_status"
-[[ "$reaped_pid" == "2" ]] || fail "PID 1 did not reap child: $reaped_pid"
-[[ "$reaped_status" == "7" ]] || fail "reaped status mismatch: $reaped_status"
-[[ "$zombies" == "0" ]] || fail "zombies remain after reap: $zombies"
+[[ "$mounted" == "1" ]] || fail "test superblock was not validated: $mounted"
+[[ "$child_progress" == "1000" ]] || fail "supervisor model child did not complete work: $child_progress"
+[[ "$child_status" == "7" ]] || fail "unexpected supervisor model child exit status: $child_status"
+[[ "$reaped_pid" == "2" ]] || fail "supervisor model did not reap child: $reaped_pid"
+[[ "$reaped_status" == "7" ]] || fail "supervisor model reaped status mismatch: $reaped_status"
+[[ "$zombies" == "0" ]] || fail "supervisor model reports zombies after reap: $zombies"
 
 {
   echo "PASS: Koronos x86_64 virtio-blk sector persistence + supervisor model"
@@ -171,4 +171,4 @@ zombies="$(field "$READ_LOG" '[NST ] model_zombies_after_reap=')"
   echo "MODEL_ZOMBIES_AFTER_REAP=$zombies"
 } | tee "$RESULT"
 
-echo "PASS: native block/VFS/PID1 evidence written to $RESULT"
+echo "PASS: virtio-blk persistence and supervisor-model evidence written to $RESULT"
