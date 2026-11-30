@@ -37,6 +37,7 @@ on:
       - "userland/**"
       - "iso/**"
       - "tools/build-full-iso.*"
+      - "tools/runtime/check-release-firmware-matrix.py"
       - "sdk/**"
       - "CMakeLists.txt"
       - "tests/boot/**"
@@ -215,10 +216,10 @@ jobs:
         run: |
           set -euo pipefail
           ovmf_version="$(dpkg-query -W -f='${Version}' ovmf)"
-          python3 tools/runtime/check-release-firmware-matrix.py \\
-            --iso "$GITHUB_WORKSPACE/build/iso/chimera-ii-os.iso" \\
-            --ovmf "$OVMF_PATH" \\
-            --work "$GITHUB_WORKSPACE/build/release-matrix" \\
+          python3 tools/runtime/check-release-firmware-matrix.py \
+            --iso "$GITHUB_WORKSPACE/build/iso/chimera-ii-os.iso" \
+            --ovmf "$OVMF_PATH" \
+            --work "$GITHUB_WORKSPACE/build/release-matrix" \
             --ovmf-version "$ovmf_version"
 
       - name: Upload full-ISO six-case BIOS/UEFI traces
