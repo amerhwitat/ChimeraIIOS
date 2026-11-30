@@ -128,3 +128,19 @@ logs. Catalog presence alone never passes an acceptance gate.
 - Hyper: https://github.com/vercel/hyper
 - tmux: https://github.com/tmux/tmux
 - Zellij: https://github.com/zellij-org/zellij
+
+
+## Additional inventory from the platform survey
+
+The registry also tracks the following terminal frontends and host-specific families discovered during the expanded survey:
+
+- Cross-platform: Warp, Extraterm, Wave Terminal.
+- macOS: cmux.
+- Linux desktop: Guake, Yakuake, Tilda, rxvt-unicode, Zutty, and suckless st.
+- Windows: ConEmu, Cmder, and mintty.
+
+These entries are candidate records only. Their native UI toolkits, graphics backends, host console APIs, runtime dependencies and PTY bridges must be replaced or ported to Chimera interfaces. In particular, Cmder is a Windows-oriented bundle rather than a standalone terminal emulator; it must not be presented as a native Chimera binary. All added artifacts remain unverified.
+
+## Critical shell runtime limitation
+
+The existing C++ shell dispatcher still routes external commands through the C library `popen()` path. That is not proof of a Koronos-native spawn/exec implementation. Before marking external commands or imported shells usable, replace that hosted-process dependency with the native process/session API, validated argv/environment handling, file-descriptor plumbing, wait/reap, signal delivery and PTY attachment. The current COM1 input ring is a serial console input path, not a general multi-session PTY subsystem. A native terminal frontend must not be enabled until the kernel exposes the full PTY/session contract.
