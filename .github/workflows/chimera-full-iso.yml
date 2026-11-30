@@ -165,9 +165,9 @@ jobs:
       - name: QEMU headless Koronos boot smoke test
         run: |
           set +e
-          # The production menu intentionally waits 300 seconds. Send Enter
-          # through QEMU's monitor after firmware/GRUB startup instead of
-          # weakening the ISO's user-facing timeout for CI.
+          # The production menu waits 120 seconds. Send Enter through QEMU's
+          # monitor after firmware/GRUB startup instead of weakening the
+          # ISO's user-facing timeout for CI.
           ( sleep 5; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 30s qemu-system-x86_64 \
             -machine pc -m 1024 -smp 1 -accel tcg \
             -display none -serial none -monitor stdio \
