@@ -1,16 +1,141 @@
 {
-  "schema_version": 1,
-  "architecture_policy": ["linux-amd64","linux-arm64","linux-armhf","linux-riscv64"],
-  "acquisition": "source-first; verified upstream release/package fallback",
+  "schema_version": 2,
+  "architecture_policy": [
+    "x86_64",
+    "aarch64",
+    "arm",
+    "riscv64"
+  ],
+  "acquisition": "source-first; verified upstream release/package fallback; never stage host-OS binaries as native target payloads",
   "shells": {
-    "bash":{"source":"https://git.savannah.gnu.org/git/bash.git/","build":"autotools","license":"GPL-3.0-or-later"},
-    "zsh":{"source":"https://github.com/zsh-users/zsh","build":"autotools","license":"Zsh-license-with-GPL-components"},
-    "fish":{"source":"https://github.com/fish-shell/fish-shell","build":"cmake/cargo","license":"GPL/LGPL/MIT/PSF"},
-    "dash":{"source":"https://git.kernel.org/pub/scm/utils/dash/dash.git/","build":"autotools","license":"BSD-3-Clause"},
-    "mksh":{"source":"https://github.com/MirBSD/mksh","build":"make","license":"MirOS"},
-    "yash":{"source":"https://github.com/magicant/yash","build":"configure/make","license":"GPL-2.0-or-later"},
-    "elvish":{"source":"https://github.com/elves/elvish","build":"go","license":"BSD-2-Clause-with-component-exceptions"},
-    "nushell":{"source":"https://github.com/nushell/nushell","build":"cargo-or-release","license":"MIT"}
+    "bash": {
+      "source": "https://git.savannah.gnu.org/git/bash.git/",
+      "build": "autotools",
+      "license": "GPL-3.0-or-later",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "zsh": {
+      "source": "https://github.com/zsh-users/zsh",
+      "build": "autotools",
+      "license": "Zsh-license-with-GPL-components",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "fish": {
+      "source": "https://github.com/fish-shell/fish-shell",
+      "build": "cmake/cargo",
+      "license": "GPL/LGPL/MIT/PSF",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "dash": {
+      "source": "https://git.kernel.org/pub/scm/utils/dash/dash.git/",
+      "build": "autotools",
+      "license": "BSD-3-Clause",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "mksh": {
+      "source": "https://github.com/MirBSD/mksh",
+      "build": "make",
+      "license": "MirOS",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "yash": {
+      "source": "https://github.com/magicant/yash",
+      "build": "configure/make",
+      "license": "GPL-2.0-or-later",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "elvish": {
+      "source": "https://github.com/elves/elvish",
+      "build": "go",
+      "license": "BSD-2-Clause-with-component-exceptions",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "nu": {
+      "source": "https://github.com/nushell/nushell",
+      "build": "cargo",
+      "license": "MIT",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "ash": {
+      "source": "https://busybox.net/",
+      "build": "busybox-configure-make",
+      "license": "GPL-2.0-only",
+      "support_state": "source-build-supported",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "ksh": {
+      "source": "https://github.com/ksh93/ksh",
+      "build": "meson",
+      "license": "EPL-1.0",
+      "support_state": "port-build-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "oksh": {
+      "source": "https://github.com/ibara/oksh",
+      "build": "make",
+      "license": "ISC",
+      "support_state": "port-build-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "csh": {
+      "source": "https://github.com/ibara/oksh",
+      "build": "make",
+      "license": "BSD-3-Clause",
+      "support_state": "port-build-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "tcsh": {
+      "source": "https://github.com/tcsh-org/tcsh",
+      "build": "autotools",
+      "license": "BSD-3-Clause",
+      "support_state": "port-build-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "xonsh": {
+      "source": "https://github.com/xonsh/xonsh",
+      "build": "python-package",
+      "license": "BSD-3-Clause",
+      "support_state": "runtime-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "pwsh": {
+      "source": "https://github.com/PowerShell/PowerShell",
+      "build": "dotnet-sdk-and-runtime",
+      "license": "MIT",
+      "support_state": "dotnet-runtime-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "chimera-cmd": {
+      "source": "",
+      "build": "native-cpp",
+      "license": "Chimera-native",
+      "support_state": "native-implementation-required",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    }
   },
-  "note":"For release binaries, the importer must obtain an upstream checksum/signature and verify it before staging the executable."
+  "note": "This manifest is a build plan, not a payload manifest. verified_artifact remains false until the importer stages and tests a target-native executable. Windows cmd.exe and Windows PowerShell 5.1 are proprietary and are not redistributed."
 }
