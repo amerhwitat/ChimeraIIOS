@@ -481,7 +481,15 @@ extern "C" int64_t koronos_console_write_user(uint64_t address, uint64_t length)
     koronos_syscall_trace("[SYSC] WRITE user range validated");
     const auto *bytes = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address));
     koronos_syscall_trace("[SYSC] WRITE copying bytes to debug console");
-    for (uint64_t i = 0; i < length; ++i) debugcon_write8(bytes[i]);
+    for (uint64_t i = 0; i < length; ++i) {
+        /* Keep the debugcon trace authoritative while also making user-mode
+         * console output visible on the VGA text console.  Use a bounded
+         * one-byte NUL-terminated view so vga_write never reads beyond the
+         * already-validated user range. */
+        debugcon_write8(bytes[i]);
+        const char visible_byte[2] = { static_cast<char>(bytes[i]), 0 };
+        vga_write(visible_byte);
+    }
     /* Preserve trace causality: user readiness bytes precede kernel PID1 ACTIVE. */
     if (koronos_target_note_user_write(reinterpret_cast<const char *>(bytes), length))
         koronos_syscall_trace("[USER] target-specific readiness marker accepted");
