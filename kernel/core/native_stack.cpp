@@ -1,13 +1,13 @@
 #include "chimera/native_stack.h"
 #include "chimera/multiboot_modules.h"
 
-/* Native block/VFS/PID 1 acceptance stack.
+/* Native virtio-blk sector-persistence and supervisor-model self-test.
  *
- * This file implements the real device path used by the native stack gate:
- * legacy virtio-blk PCI discovery, virtqueue descriptor chains, 512-byte block
- * reads/writes, a block-backed mount with superblock validation, a PID 1
- * supervisor with child exit/reaping, and a machine reset used to prove that
- * written data survives a reboot. No Linux-hosted facility is involved. */
+ * This code discovers a legacy virtio-blk PCI device, performs real 512-byte
+ * sector reads/writes, validates a tiny Koronos test superblock, and proves
+ * that a marker survives a machine reset. The child/reap portion is deliberately
+ * a synchronous in-kernel model, NOT a scheduled process or production PID 1.
+ * This is device/persistence evidence only; it is not a general VFS. */
 
 namespace {
 
@@ -359,10 +359,10 @@ extern "C" int koronos_native_stack_selftest(void) {
     selftest_result_ = -1;
     if (install_module_present_()) {
         debug_("[NST ] SKIPPED: install target selected");
-        selftest_result_ = 0;
+        selftest_result_ = 1; /* Explicitly skipped: target-mode test owns this boot. */
         return selftest_result_;
     }
-    debug_("[NST ] starting native block/VFS/PID1 gate");
+    debug_("[NST ] starting virtio-blk sector persistence and synchronous supervisor-model test");
     if (!virtio_blk_init_()) {
         debug_("[NST ] SELFTEST FAIL: no virtio-blk device");
         return selftest_result_;
@@ -370,31 +370,31 @@ extern "C" int koronos_native_stack_selftest(void) {
     debug_u32_("[NST ] block_sectors=", block_sectors_);
 
     const bool supervisor_ok = supervisor_selftest_();
-    debug_u32_("[NST ] pid1_pid=", 1u);
-    debug_u32_("[NST ] child_pid=", 2u);
-    debug_u32_("[NST ] child_progress=", child_progress_);
-    debug_u32_("[NST ] child_exit_status=", reaped_status_);
-    debug_u32_("[NST ] reaped_pid=", reaped_pid_);
-    debug_u32_("[NST ] reaped_status=", reaped_status_);
-    debug_u32_("[NST ] zombies_after_reap=", zombies_after_reap_);
+    debug_u32_("[NST ] model_parent_pid=", 1u);
+    debug_u32_("[NST ] model_child_pid=", 2u);
+    debug_u32_("[NST ] model_child_progress=", child_progress_);
+    debug_u32_("[NST ] model_child_exit_status=", reaped_status_);
+    debug_u32_("[NST ] model_reaped_pid=", reaped_pid_);
+    debug_u32_("[NST ] model_reaped_status=", reaped_status_);
+    debug_u32_("[NST ] model_zombies_after_reap=", zombies_after_reap_);
 
     if (!block_read_(SUPERBLOCK_SECTOR, io_buffer_) || !superblock_valid_(io_buffer_)) {
         if (!vfs_write_marker_()) {
             debug_("[NST ] SELFTEST FAIL: block write failed");
             return selftest_result_;
         }
-        debug_("[NST ] PERSIST WRITE PASS");
+        debug_("[NST ] SECTOR WRITE PASS");
         debug_("[NST ] REBOOTING FOR PERSISTENCE CHECK");
         machine_reset_();
     }
 
     const bool mounted_ok = vfs_mount_();
     const bool marker_ok = vfs_read_marker_();
-    debug_u32_("[NST ] mounted=", mounted_);
-    debug_("[NST ] PERSIST READ PASS");
+    debug_u32_("[NST ] superblock_validated=", mounted_);
+    debug_("[NST ] SECTOR READ PASS");
     const bool pass = supervisor_ok && mounted_ok && marker_ok;
-    if (pass) debug_("[NST ] self-tests passed");
-    debug_(pass ? "[NST ] SELFTEST PASS" : "[NST ] SELFTEST FAIL");
+    if (pass) debug_("[NST ] block persistence and synchronous supervisor-model checks passed");
+    debug_(pass ? "[NST ] MODEL SELFTEST PASS" : "[NST ] MODEL SELFTEST FAIL");
     selftest_result_ = pass ? 0 : -1;
     return selftest_result_;
 }

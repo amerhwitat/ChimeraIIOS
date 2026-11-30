@@ -89,7 +89,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
-      - name: Run native block/VFS/PID1 gate
+      - name: Run virtio-blk sector persistence + synchronous supervisor-model test
         run: |
           chmod +x tools/runtime/check-koronos-native-stack.sh
           tools/runtime/check-koronos-native-stack.sh
@@ -117,7 +117,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
-      - name: Run native installer/installed-root/recovery gate
+      - name: Run raw-sector install/recovery transaction-model test
         run: |
           chmod +x tools/runtime/check-koronos-install-recovery.sh
           tools/runtime/check-koronos-install-recovery.sh

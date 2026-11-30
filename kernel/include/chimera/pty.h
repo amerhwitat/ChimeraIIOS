@@ -1,0 +1,40 @@
+#pragma once
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define KORONOS_PTY_ABI 1u
+#define KORONOS_PTY_MAX_PAIRS 16u
+#define KORONOS_PTY_BUFFER_CAPACITY 4096u
+
+typedef struct koronos_pty_winsize {
+    uint16_t rows;
+    uint16_t columns;
+    uint16_t pixel_width;
+    uint16_t pixel_height;
+} koronos_pty_winsize;
+
+/* A PTY pair is a byte-stream transport, not yet a complete POSIX TTY.
+ * All operations are nonblocking. Empty reads return -EAGAIN; a scheduler-
+ * integrated blocking read/poll path is deliberately a later layer. */
+int koronos_pty_init(void);
+int koronos_pty_create(uint32_t owner_pid, uint32_t *master_handle,
+                       uint32_t *slave_handle);
+int koronos_pty_set_owner(uint32_t handle, uint32_t caller_pid,
+                          uint32_t new_owner_pid);
+int64_t koronos_pty_read(uint32_t handle, uint32_t caller_pid,
+                         void *buffer, uint64_t length);
+int64_t koronos_pty_write(uint32_t handle, uint32_t caller_pid,
+                          const void *buffer, uint64_t length);
+int koronos_pty_close(uint32_t handle, uint32_t caller_pid);
+int koronos_pty_set_winsize(uint32_t master_handle, uint32_t caller_pid,
+                            const koronos_pty_winsize *size);
+int koronos_pty_get_winsize(uint32_t handle, uint32_t caller_pid,
+                            koronos_pty_winsize *size);
+uint32_t koronos_pty_readable(uint32_t handle, uint32_t caller_pid);
+uint32_t koronos_pty_writable(uint32_t handle, uint32_t caller_pid);
+
+#ifdef __cplusplus
+}
+#endif
