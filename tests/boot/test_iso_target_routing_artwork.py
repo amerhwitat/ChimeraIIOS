@@ -92,6 +92,17 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("not supported by this x86-64 ISO build", entry)
         self.assertNotIn("multiboot2", entry)
 
+    def test_live_iso_stages_every_multiboot_payload_referenced_by_grub(self):
+        # GRUB references these as Multiboot2 modules. Missing files do not
+        # prevent kernel startup, but silently drop boot-time context/assets.
+        self.assertIn('"$ROOT/config/ai/knowledge-db.json"', LIVE_BUILDER)
+        self.assertIn('"$STAGE/boot/ai/knowledge-db.json"', LIVE_BUILDER)
+        self.assertIn('knowledge-db.json.sha256', LIVE_BUILDER)
+        self.assertIn('module2 /boot/ai/knowledge-db.json ai-knowledge-db', GRUB)
+        self.assertIn('module2 /boot/grub/aurora-wayland-glass.jpg aurora-background', GRUB)
+        self.assertNotIn('/boot/visual/aurora-installer.png', GRUB)
+        self.assertIn('aurora-wayland-glass.jpg.b64', LIVE_BUILDER)
+
     def test_boot_artwork_is_staged_offline_by_both_builders(self):
         for builder in (FULL_BUILDER, LIVE_BUILDER):
             self.assertTrue(
