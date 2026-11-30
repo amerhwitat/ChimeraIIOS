@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Native x86_64 Koronos block/VFS/PID 1 gate.
+# Native x86_64 virtio-blk sector-persistence + supervisor-model test.
 #
 # Boots the real kernel with a persistent virtio-blk disk. On the first boot
-# the kernel writes a marker through the real block device and resets the
-# machine; on the second boot it mounts the block filesystem, reads the marker
-# back, and exercises PID 1 child creation/exit/reaping. All preemption and
-# AP/SMP evidence must also be present in the final boot trace.
+# it writes a test superblock/data marker through real block I/O and resets;
+# on the second it validates the marker after reboot. A synchronous in-kernel
+# model checks parent/child exit/reap bookkeeping. This is NOT a VFS mount,
+# scheduled child process, or production PID 1 acceptance test.
 #
 # Usage: tools/runtime/check-koronos-native-stack.sh [--help]
 
 CHIMERA_HELP="Usage: $(basename "$0") [--help]
 
 Builds and boots the native Koronos ELF64 kernel twice against one persistent
-virtio-blk disk image and verifies block I/O, mount, reboot persistence, and
-PID 1 supervision/reaping.
+virtio-blk disk image and verifies sector I/O and reboot persistence plus a
+synchronous in-kernel supervisor-model check. It does not test a VFS or PID 1.
 
 Options:
   --help    Show this help and exit.
@@ -135,19 +135,19 @@ set -e
 # Ordered native gates: earlier evidence must precede the final gate.
 assert_token "$READ_LOG" "[PMT ] SELFTEST PASS"
 assert_token "$READ_LOG" "[SMP ] SELFTEST PASS"
-assert_token "$READ_LOG" "[NST ] PERSIST READ PASS"
-assert_token "$READ_LOG" "[NST ] mounted=1"
-assert_token "$READ_LOG" "[NST ] self-tests passed"
-assert_token "$READ_LOG" "[NST ] SELFTEST PASS"
-assert_token "$READ_LOG" "[NST ] Native block/VFS/PID1 gate passed"
+assert_token "$READ_LOG" "[NST ] SECTOR READ PASS"
+assert_token "$READ_LOG" "[NST ] superblock_validated=1"
+assert_token "$READ_LOG" "[NST ] block persistence and synchronous supervisor-model checks passed"
+assert_token "$READ_LOG" "[NST ] MODEL SELFTEST PASS"
+assert_token "$READ_LOG" "[NST ] virtio-blk sector persistence + synchronous supervisor model passed"
 
 sectors="$(field "$READ_LOG" '[NST ] block_sectors=')"
-mounted="$(field "$READ_LOG" '[NST ] mounted=')"
-child_progress="$(field "$READ_LOG" '[NST ] child_progress=')"
-child_status="$(field "$READ_LOG" '[NST ] child_exit_status=')"
-reaped_pid="$(field "$READ_LOG" '[NST ] reaped_pid=')"
-reaped_status="$(field "$READ_LOG" '[NST ] reaped_status=')"
-zombies="$(field "$READ_LOG" '[NST ] zombies_after_reap=')"
+mounted="$(field "$READ_LOG" '[NST ] superblock_validated=')"
+child_progress="$(field "$READ_LOG" '[NST ] model_child_progress=')"
+child_status="$(field "$READ_LOG" '[NST ] model_child_exit_status=')"
+reaped_pid="$(field "$READ_LOG" '[NST ] model_reaped_pid=')"
+reaped_status="$(field "$READ_LOG" '[NST ] model_reaped_status=')"
+zombies="$(field "$READ_LOG" '[NST ] model_zombies_after_reap=')"
 
 [[ -n "$sectors" && "$sectors" -gt 1 ]] || fail "virtio-blk capacity not reported: $sectors"
 [[ "$mounted" == "1" ]] || fail "filesystem not mounted: $mounted"
@@ -158,17 +158,17 @@ zombies="$(field "$READ_LOG" '[NST ] zombies_after_reap=')"
 [[ "$zombies" == "0" ]] || fail "zombies remain after reap: $zombies"
 
 {
-  echo "PASS: Koronos x86_64 native block/VFS/PID1 gate"
+  echo "PASS: Koronos x86_64 virtio-blk sector persistence + supervisor model"
   echo "BOOT1_QEMU_EXIT=$write_rc"
   echo "BOOT2_QEMU_EXIT=$read_rc"
   echo "ISO_SHA256=$(awk '{print $1}' "$OUT/iso.sha256")"
   echo "BLOCK_SECTORS=$sectors"
-  echo "MOUNTED=$mounted"
-  echo "CHILD_PROGRESS=$child_progress"
-  echo "CHILD_EXIT_STATUS=$child_status"
-  echo "REAPED_PID=$reaped_pid"
-  echo "REAPED_STATUS=$reaped_status"
-  echo "ZOMBIES_AFTER_REAP=$zombies"
+  echo "TEST_SUPERBLOCK_VALIDATED=$mounted"
+  echo "MODEL_CHILD_PROGRESS=$child_progress"
+  echo "MODEL_CHILD_EXIT_STATUS=$child_status"
+  echo "MODEL_REAPED_PID=$reaped_pid"
+  echo "MODEL_REAPED_STATUS=$reaped_status"
+  echo "MODEL_ZOMBIES_AFTER_REAP=$zombies"
 } | tee "$RESULT"
 
 echo "PASS: native block/VFS/PID1 evidence written to $RESULT"
