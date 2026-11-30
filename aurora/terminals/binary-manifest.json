@@ -226,6 +226,153 @@
       ],
       "support_state": "linux-desktop-stack-and-native-pty-port-required",
       "verified_artifact": false
+    },
+    "warp": {
+      "repo": "https://github.com/warpdotdev/Warp",
+      "build": "rust-source-port",
+      "license": "AGPL-3.0",
+      "support_state": "native-ui-runtime-and-service-port-required",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "extraterm": {
+      "repo": "https://github.com/sedwards2009/extraterm",
+      "build": "qt-node-source-port",
+      "license": "MIT",
+      "support_state": "qt-node-runtime-and-native-pty-port-required",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "wave": {
+      "repo": "https://github.com/wavetermdev/waveterm",
+      "build": "go-webview-source-port",
+      "license": "Apache-2.0",
+      "support_state": "webview-runtime-and-native-pty-port-required",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "cool-retro-term": {
+      "repo": "https://github.com/Swordfish90/cool-retro-term",
+      "build": "qt-source-port",
+      "license": "GPL-3.0",
+      "support_state": "qt-opengl-and-native-pty-port-required",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "cmux": {
+      "repo": "https://github.com/manaflow-ai/cmux",
+      "build": "swift-appkit-source-port",
+      "license": "MIT",
+      "support_state": "swift-appkit-and-native-pty-port-required",
+      "platforms": [
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "guake": {
+      "repo": "https://github.com/Guake/guake",
+      "build": "python-gtk-source-port",
+      "license": "GPL-3.0",
+      "support_state": "python-gtk-desktop-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "yakuake": {
+      "repo": "https://invent.kde.org/utilities/yakuake",
+      "build": "qt-kde-source-port",
+      "license": "GPL-2.0-or-later",
+      "support_state": "qt-kde-desktop-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "tilda": {
+      "repo": "https://github.com/lanoxx/tilda",
+      "build": "gtk-source-port",
+      "license": "GPL-2.0-or-later",
+      "support_state": "gtk-desktop-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "urxvt": {
+      "repo": "https://github.com/exg/rxvt-unicode",
+      "build": "autotools-source-port",
+      "license": "GPL-3.0-or-later",
+      "support_state": "x11-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "zutty": {
+      "repo": "https://github.com/tomscii/zutty",
+      "build": "cmake-source-port",
+      "license": "GPL-3.0",
+      "support_state": "x11-opengl-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "st": {
+      "repo": "https://git.suckless.org/st",
+      "build": "patch-configure-source-port",
+      "license": "MIT",
+      "support_state": "x11-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "conemu": {
+      "repo": "https://github.com/Maximus5/ConEmu",
+      "build": "win32-console-ui-port",
+      "license": "BSD-3-Clause",
+      "support_state": "win32-ui-and-native-pty-port-required",
+      "platforms": [
+        "windows"
+      ],
+      "verified_artifact": false
+    },
+    "cmder": {
+      "repo": "https://github.com/cmderdev/cmder",
+      "build": "windows-bundle-not-native-port",
+      "license": "MIT",
+      "support_state": "windows-bundle-dependency-port-required",
+      "platforms": [
+        "windows"
+      ],
+      "verified_artifact": false
+    },
+    "mintty": {
+      "repo": "https://github.com/mintty/mintty",
+      "build": "win32-gtk-source-port",
+      "license": "GPL-3.0-or-later",
+      "support_state": "win32-backend-and-native-pty-port-required",
+      "platforms": [
+        "windows"
+      ],
+      "verified_artifact": false
     }
   },
   "note": "This is a candidate/build manifest, not an installed payload manifest. Every verified_artifact remains false until a target-native build, PTY integration, input/output, resize, Unicode and lifecycle tests pass. Never redistribute proprietary Apple Terminal."
