@@ -81,5 +81,61 @@ class RuntimeRegistryTests(unittest.TestCase):
             self.assertEqual(p.returncode, 2)
             self.assertIn("metacharacters", p.stderr)
             self.assertFalse(capture.exists())
+class BinaryFormatDispatchTests(unittest.TestCase):
+    @staticmethod
+    def load_runner():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("chimera_run_test_module", RUNNER)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        return module
+
+    def test_pe_header_beyond_first_4096_bytes_is_still_pe(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "late-header.exe"
+            offset = 0x2000
+            data = bytearray(offset + 24)
+            data[:2] = b"MZ"
+            data[0x3C:0x40] = offset.to_bytes(4, "little")
+            data[offset:offset + 4] = b"PE\\0\\0"
+            path.write_bytes(data)
+            self.assertEqual(self.load_runner().classify(path), "pe-coff")
+
+    def test_universal_macho_endian_variants_are_recognized(self):
+        import tempfile
+        magics = (
+            b"\\xca\\xfe\\xba\\xbe", b"\\xbe\\xba\\xfe\\xca",
+            b"\\xca\\xfe\\xba\\xbf", b"\\xbf\\xba\\xfe\\xca",
+        )
+        with tempfile.TemporaryDirectory() as td:
+            module = self.load_runner()
+            for index, magic in enumerate(magics):
+                path = Path(td) / f"universal-{index}"
+                path.write_bytes(magic + b"\\0" * 32)
+                self.assertEqual(module.classify(path), "macho")
+
+    def test_elf_machine_uses_declared_endianness_and_class(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "test.elf"
+            module = self.load_runner()
+            little = bytearray(64)
+            little[:4] = b"\\x7fELF"
+            little[4:6] = bytes((2, 1))
+            little[18:20] = (62).to_bytes(2, "little")
+            path.write_bytes(little)
+            with patch.object(module.platform, "machine", return_value="x86_64"):
+                self.assertEqual(module.classify(path), "elf-native")
+            big_foreign = bytearray(little)
+            big_foreign[5] = 2
+            big_foreign[18:20] = (183).to_bytes(2, "big")
+            path.write_bytes(big_foreign)
+            with patch.object(module.platform, "machine", return_value="x86_64"):
+                self.assertEqual(module.classify(path), "elf-other-architecture")
+
+
 if __name__ == "__main__":
     unittest.main()
