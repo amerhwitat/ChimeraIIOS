@@ -101,7 +101,8 @@ static uint32_t linux_canonical(uint32_t n, uint32_t bits) {
             case 5: return 5;
             case 6: return 6;
             case 20: return 2;
-            case 45: return 12;
+            case 45: return 0xFFFFFFFFu; // brk is not implemented
+            case 54: return 12; // ioctl
             case 90: return 10;
             case 91: return 11;
             case 162: return 13;
@@ -115,8 +116,8 @@ static uint32_t linux_canonical(uint32_t n, uint32_t bits) {
         case 3: return 6;
         case 9: return 10;
         case 11: return 11;
-        case 12: return 12;
-        case 16: return 11;
+        case 12: return 0xFFFFFFFFu; // brk is not implemented
+        case 16: return 12; // ioctl
         case 24: return 3;
         case 35: return 13;
         case 39: return 2;
