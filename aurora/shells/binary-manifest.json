@@ -128,19 +128,19 @@
       "artifact_policy": "target-native-ELF-or-script-only",
       "verified_artifact": false
     },
-    "chimera-cmd": {
-      "source": "",
-      "build": "native-cpp",
-      "license": "Chimera-native",
-      "support_state": "native-implementation-required",
-      "artifact_policy": "target-native-ELF-or-script-only",
-      "verified_artifact": false
-    },
     "sh": {
       "source": "",
       "build": "target-rootfs-or-native-minimal-implementation",
       "license": "BSD-3-Clause-or-platform-provider",
       "support_state": "native-baseline-candidate",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
+    },
+    "cmd": {
+      "source": "",
+      "build": "native-cpp",
+      "license": "Chimera-native",
+      "support_state": "native-implementation-required",
       "artifact_policy": "target-native-ELF-or-script-only",
       "verified_artifact": false
     }
