@@ -31,6 +31,7 @@ obj-y += utf8.o
 obj-y += platform_features.o
 obj-y += compat.o
 obj-y += interrupt.o
+obj-y += console_input.o
 obj-y += syscall.o
 obj-y += isa_registry.o
 obj-y += ai_model.o

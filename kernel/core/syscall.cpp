@@ -5,6 +5,7 @@
 #include "chimera/scheduler.h"
 #include "chimera/timer.h"
 #include "chimera/initramfs_fs.h"
+#include "chimera/console_input.h"
 
 namespace {
 static volatile uint32_t g_initialized = 0;
@@ -248,6 +249,11 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             return static_cast<uint64_t>(static_cast<int64_t>(
                 close_initramfs_file(frame->rdi,koronos_target_active_pid())));
         case CHM_SYS_READ: {
+            /* fd 0 is the kernel-owned console. This blocks (HLT) until IRQ4
+             * delivers a line, so an idle PID 1 consumes no CPU. */
+            if (frame->rdi == 0u)
+                return static_cast<uint64_t>(
+                    koronos_console_read_user(frame->rsi, frame->rdx));
             const int64_t count=read_initramfs_file(frame->rdi,frame->rsi,frame->rdx,
                 active_cr3_root(),koronos_target_active_pid());
             return static_cast<uint64_t>(count);

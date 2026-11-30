@@ -113,6 +113,15 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/boot" "$STAGE/install" "$STAGE/system" "$STAGE/sdk" "$STAGE/desktop"
 [[ -n "$KERNEL" && -f "$KERNEL" ]] && cp "$KERNEL" "$STAGE/boot/koronos.elf"
 if [[ -d "$ROOT/build/live-boot/boot" ]]; then cp -a "$ROOT/build/live-boot/boot/." "$STAGE/boot/"; fi
+# GRUB loads /boot/koronos/koronos.elf. The live-boot tree is assembled before
+# the kernel rebuild in some flows, so pin the just-built kernel last to keep
+# the runtime code (console input, syscalls) in lockstep with the source tree.
+FRESH_KERNEL="$ROOT/build/koronos/x86_64/koronos.elf"
+if [[ -f "$FRESH_KERNEL" ]]; then
+  mkdir -p "$STAGE/boot/koronos"
+  cp -f "$FRESH_KERNEL" "$STAGE/boot/koronos/koronos.elf"
+  sha256sum "$STAGE/boot/koronos/koronos.elf" > "$STAGE/boot/koronos/koronos.elf.sha256"
+fi
 
 # Stage the exact target init ELFs referenced by the Jasper/GRUB target entries.
 # The earlier full-ISO path copied the initramfs and installer metadata but
@@ -126,6 +135,13 @@ for target in live installer recovery; do
     echo "ERROR: $target_elf is not an executable ELF" >&2; exit 2;
   }
   cp -f "$target_elf" "$STAGE/boot/targets/"
+  python3 "$ROOT/tools/boot/generate-target-init-manifest.py" \
+    --target "$target" \
+    --elf "$STAGE/boot/targets/target-init-$target.elf" \
+    --output "$STAGE/boot/targets/target-init-$target.manifest.json"
+  test -s "$STAGE/boot/targets/target-init-$target.manifest.json" || {
+    echo "ERROR: $target target-init manifest was not generated" >&2; exit 2;
+  }
 done
 # Do not inherit a stale GRUB menu from a base ISO. The canonical menu
 # attaches one target=... USER_INIT_ELF module to each selected target.
