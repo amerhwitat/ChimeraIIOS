@@ -38,40 +38,40 @@ int main() {
 
     assert(koronos_pty_create(30,&master,&slave)==0);
     // Canonical TTY line discipline: buffering, echo, erase, kill, EOF and SIGINT event.
-    koronos_pty_termios termios{KORONOS_TTY_ICANON|KORONOS_TTY_ECHO|KORONOS_TTY_ISIG,0x7F,0x15,0x04,0x03,'\\n'};
+    koronos_pty_termios termios{KORONOS_TTY_ICANON|KORONOS_TTY_ECHO|KORONOS_TTY_ISIG,0x7F,0x15,0x04,0x03,'\n'};
     assert(koronos_pty_set_termios(master,30,&termios)==0);
     const char partial[]="hel";
     assert(koronos_pty_write(master,30,partial,3)==3);
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==-11);
-    const char erase='\\x7F';
+    const char erase='\x7F';
     assert(koronos_pty_write(master,30,&erase,1)==1);
-    const char finish[]="lo\\n";
+    const char finish[]="lo\n";
     assert(koronos_pty_write(master,30,finish,3)==3);
     std::memset(buffer,0,sizeof(buffer));
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==5);
-    assert(std::memcmp(buffer,"helo\\n",5)==0);
+    assert(std::memcmp(buffer,"helo\n",5)==0);
     std::memset(buffer,0,sizeof(buffer));
-    const char expected_echo[]="hel\\b \\blo\\n";
+    const char expected_echo[]="hel\b \blo\n";
     assert(koronos_pty_read(master,30,buffer,sizeof(buffer))==static_cast<int64_t>(sizeof(expected_echo)-1));
     assert(std::memcmp(buffer,expected_echo,sizeof(expected_echo)-1)==0);
 
-    const char kill_input[]="bad\\x15ok\\n";
+    const char kill_input[]="bad\x15ok\n";
     assert(koronos_pty_write(master,30,kill_input,sizeof(kill_input)-1)==static_cast<int64_t>(sizeof(kill_input)-1));
     std::memset(buffer,0,sizeof(buffer));
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==3);
-    assert(std::memcmp(buffer,"ok\\n",3)==0);
+    assert(std::memcmp(buffer,"ok\n",3)==0);
 
-    const char eof_input[]="xyz\\x04";
+    const char eof_input[]="xyz\x04";
     assert(koronos_pty_write(master,30,eof_input,sizeof(eof_input)-1)==static_cast<int64_t>(sizeof(eof_input)-1));
     std::memset(buffer,0,sizeof(buffer));
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==3);
     assert(std::memcmp(buffer,"xyz",3)==0);
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==0);
-    const char empty_eof='\\x04';
+    const char empty_eof='\x04';
     assert(koronos_pty_write(master,30,&empty_eof,1)==1);
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==0);
 
-    const char interrupt='\\x03';
+    const char interrupt='\x03';
     assert(koronos_pty_write(master,30,&interrupt,1)==1);
     assert(koronos_pty_take_signal(master,30)==KORONOS_TTY_SIGINT);
     assert(koronos_pty_take_signal(master,30)==0);
