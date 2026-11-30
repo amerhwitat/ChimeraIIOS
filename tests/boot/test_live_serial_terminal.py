@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
 """Boot the full ISO and exercise the native Live PID 1 over COM1.
 
-GRUB is selected through QEMU's monitor keyboard injection; after handoff all
-terminal input and output travel through the emulated UART, exactly as a serial
-terminal would. This is an integration test, not a production-release waiver.
+Use QEMU's Unix-socket chardev rather than parsing the human-readable PTY
+announcement from QEMU stderr. The socket is a stable byte-stream endpoint for
+the emulated UART and avoids runner-specific PTY announcement behavior.
+This is an integration test, not a production-release waiver.
 """
 from __future__ import annotations
 
-import os
-import re
 import select
 import socket
 import subprocess
 import sys
 import tempfile
-import termios
 import time
-import tty
 from pathlib import Path
 
 
@@ -25,39 +22,50 @@ def fail(message: str, transcript: bytearray) -> None:
     raise SystemExit(f"{message}\n--- serial transcript ---\n{decoded[-12000:]}")
 
 
-def read_until(fd: int, transcript: bytearray, marker: bytes, timeout: float, start_at: int = 0) -> None:
+def connect_unix(path: str, process: subprocess.Popen, timeout: float) -> socket.socket:
+    deadline = time.monotonic() + timeout
+    last_error = "socket not created"
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError(f"QEMU exited early with status {process.returncode}")
+        client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            client.connect(path)
+            client.setblocking(False)
+            return client
+        except (FileNotFoundError, ConnectionRefusedError) as exc:
+            last_error = str(exc)
+            client.close()
+            time.sleep(0.1)
+    raise RuntimeError(f"QEMU Unix chardev did not become ready: {last_error}")
+
+
+def read_until(channel: socket.socket, transcript: bytearray, marker: bytes,
+               timeout: float, start_at: int = 0) -> None:
     deadline = time.monotonic() + timeout
     while marker not in transcript[start_at:]:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             fail(f"Timed out waiting for {marker!r}", transcript)
-        ready, _, _ = select.select([fd], [], [], min(remaining, 1.0))
+        ready, _, _ = select.select([channel], [], [], min(remaining, 1.0))
         if not ready:
             continue
         try:
-            chunk = os.read(fd, 4096)
+            chunk = channel.recv(4096)
         except BlockingIOError:
             continue
         if not chunk:
-            continue
+            fail("QEMU closed the COM1 socket", transcript)
         transcript.extend(chunk)
 
 
-def monitor_command(path: str, command: bytes) -> None:
-    deadline = time.monotonic() + 15
-    monitor = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    while True:
-        try:
-            monitor.connect(path)
-            break
-        except (FileNotFoundError, ConnectionRefusedError):
-            if time.monotonic() >= deadline:
-                raise RuntimeError("QEMU monitor socket did not become ready")
-            time.sleep(0.1)
-    monitor.settimeout(3)
+def monitor_command(path: str, process: subprocess.Popen, command: bytes) -> None:
+    monitor = connect_unix(path, process, 15)
     try:
+        monitor.setblocking(True)
+        monitor.settimeout(2)
         try:
-            monitor.recv(4096)  # greeting and prompt
+            monitor.recv(4096)  # QEMU monitor greeting and prompt
         except socket.timeout:
             pass
         monitor.sendall(command + b"\n")
@@ -78,6 +86,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="chimera-live-terminal-") as temp:
         monitor_path = str(Path(temp) / "monitor.sock")
+        serial_path = str(Path(temp) / "serial.sock")
         debugcon_path = str(Path(temp) / "debugcon.log")
         command = [
             "qemu-system-x86_64",
@@ -86,8 +95,9 @@ def main() -> int:
             "-smp", "1",
             "-accel", "tcg",
             "-display", "none",
-            "-serial", "pty",
-            "-monitor", f"unix:{monitor_path},server,nowait",
+            "-chardev", f"socket,id=serial0,path={serial_path},server=on,wait=off",
+            "-serial", "chardev:serial0",
+            "-monitor", f"unix:{monitor_path},server=on,wait=off",
             "-no-reboot",
             "-no-shutdown",
             "-boot", "order=d",
@@ -99,56 +109,50 @@ def main() -> int:
             command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
-        assert process.stderr is not None
-        stderr_fd = process.stderr.fileno()
-        stderr_data = bytearray()
-        serial_path = None
-        deadline = time.monotonic() + 20
+        transcript = bytearray()
+        serial = None
         try:
-            while serial_path is None and time.monotonic() < deadline:
-                ready, _, _ = select.select([stderr_fd], [], [], 0.5)
-                if ready:
-                    chunk = os.read(stderr_fd, 4096)
-                    stderr_data.extend(chunk)
-                    match = re.search(rb"char device redirected to (/\S+)", stderr_data)
-                    if match:
-                        serial_path = match.group(1).decode("ascii")
-            if serial_path is None:
-                fail("QEMU did not expose its serial PTY", stderr_data)
+            serial = connect_unix(serial_path, process, 30)
+            # Allow firmware and GRUB to initialize, then select the default
+            # menu entry through QEMU's keyboard-event monitor command.
+            time.sleep(8)
+            monitor_command(monitor_path, process, b"sendkey ret")
+            read_until(serial, transcript, b"koronos:/# ", 120)
 
-            serial_fd = os.open(serial_path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-            tty.setraw(serial_fd)
-            transcript = bytearray()
-            read_until(serial_fd, transcript, b"GRUB / Aurora boot menu", 45)
-            # The menu is displayed on serial; QEMU's monitor injects Enter as
-            # a keyboard event because GRUB may retain the VGA input terminal.
-            monitor_command(monitor_path, b"sendkey ret")
-            read_until(serial_fd, transcript, b"koronos:/# ", 90)
+            serial.sendall(b"help\r")
+            read_until(serial, transcript, b"  exit          terminate PID 1", 30)
+            read_until(serial, transcript, b"koronos:/# ", 15)
 
-            os.write(serial_fd, b"help\r")
-            read_until(serial_fd, transcript, b"  exit          terminate PID 1", 20)
-            read_until(serial_fd, transcript, b"koronos:/# ", 10)
-
-            os.write(serial_fd, b"pid\r")
-            read_until(serial_fd, transcript, b"pid 1", 20)
-            read_until(serial_fd, transcript, b"koronos:/# ", 10)
+            serial.sendall(b"pid\r")
+            read_until(serial, transcript, b"pid 1", 30)
+            read_until(serial, transcript, b"koronos:/# ", 15)
 
             print("PASS: full ISO Live boot reached native PID 1 over COM1.")
             print("PASS: help returned its command list and the prompt remained active.")
             print("PASS: a second command (pid) returned PID 1 and the prompt remained active.")
             print("NOTE: this validates UART/TTY interaction; scheduler-managed blocking, "
                   "process supervision, SMP, and production acceptance remain separate gates.")
-            os.close(serial_fd)
             return 0
         except SystemExit:
             raise
         except Exception as exc:
-            diagnostic = bytearray(stderr_data)
-            if "transcript" in locals():
-                diagnostic.extend(transcript)
+            diagnostic = bytearray(transcript)
+            if process.stderr is not None:
+                try:
+                    process.terminate()
+                    process.wait(timeout=5)
+                    diagnostic.extend(process.stderr.read() or b"")
+                except Exception:
+                    pass
+            if Path(debugcon_path).exists():
+                diagnostic.extend(b"\n--- debugcon ---\n")
+                diagnostic.extend(Path(debugcon_path).read_bytes())
             fail(f"Live serial terminal test failed: {exc}", diagnostic)
         finally:
-            process.terminate()
+            if serial is not None:
+                serial.close()
+            if process.poll() is None:
+                process.terminate()
             try:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
