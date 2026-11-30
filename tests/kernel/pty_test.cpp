@@ -40,8 +40,16 @@ int main() {
     // Canonical TTY line discipline: buffering, echo, erase, kill, EOF and SIGINT event.
     koronos_pty_termios termios{KORONOS_TTY_ICANON|KORONOS_TTY_ECHO|KORONOS_TTY_ISIG,0x7F,0x15,0x04,0x03,'\n'};
     assert(koronos_pty_set_termios(master,30,&termios)==0);
+    koronos_pty_termios actual_termios{};
+    assert(koronos_pty_get_termios(slave,30,&actual_termios)==0);
+    assert(actual_termios.flags==termios.flags);
+    assert(koronos_pty_set_termios(slave,30,&termios)==-13);
+    const char empty_erase='\\x7F';
+    assert(koronos_pty_write(master,30,&empty_erase,1)==1);
+    assert(koronos_pty_read(master,30,buffer,sizeof(buffer))==-11);
     const char partial[]="hel";
     assert(koronos_pty_write(master,30,partial,3)==3);
+    assert(koronos_pty_set_termios(master,30,&termios)==-16);
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==-11);
     const char erase='\x7F';
     assert(koronos_pty_write(master,30,&erase,1)==1);
