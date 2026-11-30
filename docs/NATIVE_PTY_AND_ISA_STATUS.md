@@ -1,18 +1,42 @@
-# Koronos native PTY and ISA/command audit
+# Koronos native PTY, process-FD and ISA/command audit
 
-## What this change implements
+## Implemented source layers
 
-This change adds a kernel-resident, bounded PTY byte-stream pair API. Each pair has generation-tagged master/slave handles, per-endpoint owner checks, 4096-byte directional rings, partial reads/writes, peer-close semantics, and terminal window-size metadata. Operations are deliberately nonblocking: an empty live stream returns -EAGAIN. The code does not pretend to provide canonical TTY editing, blocking wait queues, process groups, session leadership, foreground job control, signal delivery, or syscall FD integration.
+The PTY work is now layered across the stacked changes:
 
-The host unit test exercises directionality, ownership transfer, buffer-full behavior, window sizing, peer-close behavior, and stale handles. The kernel build includes the same source.
+1. **Transport:** 16 generation-tagged PTY pairs, each with independent 4096-byte directional rings, endpoint PID ownership, nonblocking partial reads/writes, peer-close semantics and window-size metadata.
+2. **TTY line discipline:** raw/canonical input, canonical buffering until EOL, echo, erase, kill, EOF handling and a retrievable SIGINT event. The SIGINT event is not delivered to a process signal queue.
+3. **Process descriptors:** per-PID descriptor tables with PTY FDs 16–31, master/slave ownership, PTY lock/unlock, stable PTY number, descriptor reuse and close-all cleanup.
+4. **Syscall integration:** Linux x86-64 `open`, `read`, `write`, `close` and `ioctl` paths for `/dev/ptmx` and `/dev/pts/N`; supported ioctls are `TIOCGPTN`, `TIOCSPTLCK`, `TIOCGWINSZ` and `TIOCSWINSZ`. Linux syscall-number translation tests cover x86-64 and i386 ioctl mappings.
+5. **Ring-3 integration probe:** Live PID 1 opens a PTY master, queries/unlocks it, opens the slave, exercises canonical input/echo and slave output, changes window size, and closes both descriptors through the actual syscall ABI.
+
+The host suite covers transport, line discipline, process ownership/isolation, descriptor cleanup and syscall translation. The kernel build compiles the process-FD and syscall integration code. A full ISO COM1 test requires the explicit `[PTY] PTY_FD_SELFTEST PASS` marker before issuing Live shell commands.
+
+## Explicit PTY/process limitations
+
+- PTY reads are nonblocking; empty reads return `-EAGAIN`. There are no scheduler wait queues, poll/select wakeups or blocking TTY reads.
+- There is still one active native userspace target process. The current process table/ELF loader does not yet create independently scheduled child contexts.
+- No native `fork`/`execve`/`spawn`/wait/reap lifecycle, inherited descriptor table, `dup`/`dup2`, pipelines or shell job control.
+- No controlling sessions, process groups, foreground job ownership or delivery of terminal-generated signals to a process.
+- No complete devpts filesystem/permissions or full POSIX `termios` ABI (`TCGETS/TCSETS`, flow control, output post-processing and complete control-character semantics).
+- The current Live REPL is a ring-3 interactive command loop, not a POSIX shell and not a process supervisor.
+- Alacritty and Rio are not yet ported, built or runnable as native Koronos GUI applications.
 
 ## Current catalogue audit
 
-The checked-in canonical database currently contains 104 architecture rows and 154 instruction forms: 57 CISC, 92 RISC, and 5 project-defined custom forms. Only 14 architecture rows have any instruction forms; 90 are catalog-only. The generated encoding registry contains 154 templates and 54 worked samples. These are catalog figures, not proof of a complete encoder, decoder, interpreter, JIT, or hardware implementation.
+The checked-in canonical database contains 104 architecture rows and 154 instruction forms: 57 CISC, 92 RISC, and 5 project-defined custom forms. Only 14 architecture rows have any instruction forms; 90 are catalog-only. The generated encoding registry contains 154 templates and 54 worked samples. These are catalog figures, not proof of a complete encoder, decoder, interpreter, JIT, or hardware implementation.
 
 The command/ISA coverage manifest declares 853 unique command names and 104 architecture rows. It declares 15 native command-source handlers: `pwd`, `echo`, `ls`, `cp`, `mv`, `touch`, `mkdir`, `rm`, `cat`, `clear`, `whoami`, `hostname`, `date`, `true`, and `false`. Those are source handlers, not 853 built command binaries. The Linux command registry has 111 entries across eight command groups before cross-platform aliases and deduplication.
 
 The report script computes counts from canonical files instead of trusting a stale summary. It fails on an inconsistent declared native-source command count.
+
+## Executable identification and compatibility
+
+- `tools/binary/inspect_binary.py` passively identifies ELF, PE/COFF, Mach-O (including universal binaries) and WebAssembly headers, architecture and selected format metadata. It never executes the inspected file.
+- `tools/commands/chimera-run` searches PATH, identifies scripts and binary formats, runs native host-compatible ELF/scripts, and routes foreign ELF/PE/Mach-O/WASM/DOS payloads only when an explicitly configured provider is installed.
+- The dispatcher fails closed when a compatibility provider is missing. Format detection is not ABI compatibility: PE imports/relocations/TLS/SEH, Mach-O dyld/runtime, WASM WASI, foreign ELF sysroots and OS service APIs still require actual implementations.
+- The native command multicall source has 15 handlers. Cross-built x86-64, AArch64 and RISC-V64 artifacts target GNU/Linux ABI; they are not independent Koronos-native binaries and have not been proven to execute under Koronos.
+- 853 catalogue names do not mean 853 executable artifacts exist. Candidate-only commands remain blocked until an actual native or compatibility provider is built, staged and tested.
 
 ## Architecture boundary
 
@@ -23,17 +47,20 @@ The report script computes counts from canonical files instead of trusting a sta
 
 The 104-row ISA database is an inventory. It is not a universal native implementation. Each enabled target needs a versioned profile, complete instruction/extension scope, encoder/decoder, semantic backend, privilege/exception model, ABI, linker/loader support, toolchain, emulator/hardware target and conformance suite. Never mark a target native based only on catalog presence.
 
-## Remaining work, explicitly blocked
+## Remaining implementation priorities
 
-1. Integrate PTY handles into per-process file descriptors and syscall read/write/ioctl/poll.
-2. Add scheduler wait queues and wakeups so blocking reads consume no CPU; add process-group/session/foreground-job control and signal delivery.
-3. Add canonical/raw TTY line discipline, echo, control characters, UTF-8, resize propagation and controlling-terminal ownership.
-4. Replace the shell's hosted `popen()` with native spawn/exec, pipes, environment, wait/reap and signals; add a command provider registry that requires actual built artifacts.
-5. Port the POSIX shell baseline and run command acceptance against native syscalls.
-6. Port and build Alacritty and Rio only after native graphics, input, font, GPU/software-rendering, PTY and runtime contracts exist. Their presence in the terminal registry is not an installed-app claim.
+1. Add scheduler-owned resumable process/thread contexts and safe context-switch integration; replace the synchronous single-process target handoff with a scheduled PID 1.
+2. Add native spawn/exec, wait/reap, address-space lifecycle, per-process descriptor inheritance, pipes and signal delivery.
+3. Add scheduler wait queues and wakeups; convert PTY reads to blocking/pollable operations and complete session/process-group/foreground-job control.
+4. Add the full POSIX TTY ABI, controlling-terminal ownership, terminal signal delivery and a devpts namespace.
+5. Port and test a POSIX shell baseline against the native process, filesystem, syscall and PTY contracts. Replace any hosted `popen()` path with native execution.
+6. Port and build Alacritty/Rio only after native graphics, input, font, GPU/software-rendering, PTY and runtime contracts exist.
 7. Implement and verify x86-64 CISC first, then add a separate RV64GC/RISC-V64 boot target with its own entry, interrupt/trap, page-table, timer, SMP, syscall, ELF ABI and QEMU acceptance.
 8. Add sourced, license-reviewed ISA tables and instruction semantics per architecture and extension; build assembler/disassembler/encoder/decoder artifacts per target; run differential conformance against trusted reference implementations.
+9. Expand the command provider set only when each command has an executable artifact, target ABI declaration, provider provenance and native/compatibility acceptance test.
 
-## Validation
+## Validation and evidence rules
 
-`tests/kernel/run-pty-tests.sh` is run by the Koronos build script. `tools/audit_native_command_isa.py` reports canonical counts and source-backed command claims. Neither tool upgrades runtime certification or the production release manifest.
+`tests/kernel/run-pty-tests.sh` covers host PTY transport, line discipline, process descriptors and syscall-number translation. `tools/audit_native_command_isa.py` reports canonical counts and source-backed command claims. Kernel/ISO CI must separately prove compilation and ring-3 execution.
+
+A successful kernel build, host test, ISO composition or boot smoke test does not establish production userspace acceptance. The Live/Installer/Recovery target manifests remain probe-only until the actual filesystem, process, service, desktop and install/recovery postconditions are demonstrated. Production release certification stays fail-closed.
