@@ -31,6 +31,16 @@ def main() -> int:
     print(f"Unique command names in cross-platform coverage: {coverage['counts']['unique_commands']}")
     print(f"Native source command handlers declared: {len(native)}")
     print("Native command source list: " + ", ".join(sorted(native)))
+    mismatches = [
+        (row[0], row[7], forms[row[0]])
+        for row in arch_rows
+        if next((a["verified_instruction_form_count"] for a in coverage["architectures"] if a["id"] == row[0]), None) != forms[row[0]]
+    ]
+    if mismatches:
+        for arch, manifest_count, db_count in mismatches:
+            print(f"ERROR: {arch} manifest declares {manifest_count} forms but DB has {db_count}")
+        return 1
+    print("ISA coverage form counts match the canonical database")
     declared = coverage["counts"]
     if declared.get("isa_architectures") != len(arch_rows):
         print("WARNING: command/ISA coverage architecture count differs from canonical DB")
