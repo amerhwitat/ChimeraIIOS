@@ -1,18 +1,122 @@
 {
-  "schema_version": 1,
-  "architecture_policy": ["linux-amd64","linux-arm64","linux-armhf","linux-riscv64"],
+  "schema_version": 2,
+  "architecture_policy": [
+    "linux-amd64",
+    "linux-arm64",
+    "linux-armhf",
+    "linux-riscv64"
+  ],
   "acquisition": "source-first; verified upstream release/package fallback",
   "terminals": {
-    "alacritty":{"repo":"https://github.com/alacritty/alacritty","build":"cargo","license":"Apache-2.0/MIT"},
-    "kitty":{"repo":"https://github.com/kovidgoyal/kitty","build":"source/package","license":"GPL-3.0"},
-    "wezterm":{"repo":"https://github.com/wezterm/wezterm","build":"cargo","license":"MIT"},
-    "ghostty":{"repo":"https://github.com/ghostty-org/ghostty","build":"zig","license":"MIT"},
-    "foot":{"repo":"https://codeberg.org/dnkl/foot","build":"meson","license":"MIT"},
-    "contour":{"repo":"https://github.com/contour-terminal/contour","build":"cmake","license":"Apache-2.0"},
-    "xterm":{"source":"https://invisible-island.net/xterm/","build":"autotools-or-package"},
-    "gnome-terminal":{"source":"https://gitlab.gnome.org/GNOME/gnome-terminal","build":"meson-or-package"},
-    "konsole":{"source":"https://invent.kde.org/utilities/konsole","build":"cmake-or-package"},
-    "xfce4-terminal":{"source":"https://gitlab.xfce.org/apps/xfce4-terminal","build":"meson-or-package"}
+    "alacritty": {
+      "repo": "https://github.com/alacritty/alacritty",
+      "build": "cargo",
+      "license": "Apache-2.0/MIT"
+    },
+    "kitty": {
+      "repo": "https://github.com/kovidgoyal/kitty",
+      "build": "source/package",
+      "license": "GPL-3.0"
+    },
+    "wezterm": {
+      "repo": "https://github.com/wezterm/wezterm",
+      "build": "cargo",
+      "license": "MIT"
+    },
+    "ghostty": {
+      "repo": "https://github.com/ghostty-org/ghostty",
+      "build": "zig",
+      "license": "MIT"
+    },
+    "foot": {
+      "repo": "https://codeberg.org/dnkl/foot",
+      "build": "meson",
+      "license": "MIT"
+    },
+    "contour": {
+      "repo": "https://github.com/contour-terminal/contour",
+      "build": "cmake",
+      "license": "Apache-2.0"
+    },
+    "xterm": {
+      "source": "https://invisible-island.net/xterm/",
+      "build": "autotools-or-package"
+    },
+    "gnome-terminal": {
+      "source": "https://gitlab.gnome.org/GNOME/gnome-terminal",
+      "build": "meson-or-package"
+    },
+    "konsole": {
+      "source": "https://invent.kde.org/utilities/konsole",
+      "build": "cmake-or-package"
+    },
+    "xfce4-terminal": {
+      "source": "https://gitlab.xfce.org/apps/xfce4-terminal",
+      "build": "meson-or-package"
+    },
+    "windows-terminal": {
+      "repo": "https://github.com/microsoft/terminal",
+      "build": "winui-conpty-port-required",
+      "license": "MIT",
+      "support_state": "windows-ui-and-conpty-port-required",
+      "verified_artifact": false
+    },
+    "iterm2": {
+      "repo": "https://github.com/gnachman/iTerm2",
+      "build": "cocoa-source-port-required",
+      "license": "GPL-2.0",
+      "support_state": "cocoa-and-macos-api-port-required",
+      "verified_artifact": false
+    },
+    "apple-terminal": {
+      "repo": "https://support.apple.com/guide/terminal/welcome/mac",
+      "build": "not-redistributable",
+      "license": "Proprietary",
+      "support_state": "catalog-only-do-not-redistribute",
+      "verified_artifact": false
+    },
+    "tabby": {
+      "repo": "https://github.com/Eugeny/tabby",
+      "build": "electron-source-port",
+      "license": "MIT",
+      "support_state": "electron-runtime-required",
+      "verified_artifact": false
+    },
+    "hyper": {
+      "repo": "https://github.com/vercel/hyper",
+      "build": "electron-source-port",
+      "license": "MIT",
+      "support_state": "electron-runtime-required",
+      "verified_artifact": false
+    },
+    "rio": {
+      "repo": "https://github.com/raphamorim/rio",
+      "build": "cargo",
+      "license": "MIT",
+      "support_state": "cross-platform-source-candidate",
+      "verified_artifact": false
+    },
+    "tmux": {
+      "repo": "https://github.com/tmux/tmux",
+      "build": "autotools",
+      "license": "ISC",
+      "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    },
+    "screen": {
+      "repo": "https://git.savannah.gnu.org/git/screen.git",
+      "build": "autotools",
+      "license": "GPL-3.0-or-later",
+      "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    },
+    "zellij": {
+      "repo": "https://github.com/zellij-org/zellij",
+      "build": "cargo",
+      "license": "MIT",
+      "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    }
   },
-  "note":"Exact release asset URLs and SHA-256 values are resolved at build time from upstream release metadata; the build must refuse a downloaded artifact when checksum verification is unavailable."
+  "note": "This is a candidate/build manifest, not an installed payload manifest. Every verified_artifact remains false until a target-native build, PTY integration, input/output, resize, Unicode and lifecycle tests pass. Never redistribute proprietary Apple Terminal."
 }
