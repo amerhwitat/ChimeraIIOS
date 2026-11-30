@@ -99,6 +99,18 @@ if [[ -s "$ROOT/desktop/aurora/assets/Init.mp4" ]]; then
   cp -f "$ROOT/desktop/aurora/assets/Init.mp4" "$STAGE/boot/grub/Init.mp4"
 fi
 
+# Jasper's GRUB entries load the shared knowledge database as a Multiboot2
+# module. Stage it at the exact path referenced by every boot target and keep
+# a checksum beside it so the ISO payload can be independently audited.
+if [[ -s "$ROOT/config/ai/knowledge-db.json" ]]; then
+  mkdir -p "$STAGE/boot/ai"
+  cp -f "$ROOT/config/ai/knowledge-db.json" "$STAGE/boot/ai/knowledge-db.json"
+  sha256sum "$STAGE/boot/ai/knowledge-db.json" > "$STAGE/boot/ai/knowledge-db.json.sha256"
+else
+  echo "ERROR: required boot knowledge database is missing: $ROOT/config/ai/knowledge-db.json" >&2
+  exit 2
+fi
+
 install_iso_dependencies() {
   local missing=()
   command -v grub-mkrescue >/dev/null 2>&1 || missing+=(grub-mkrescue)
