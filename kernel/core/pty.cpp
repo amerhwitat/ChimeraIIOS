@@ -174,7 +174,7 @@ extern "C" int64_t koronos_pty_write(uint32_t handle,uint32_t caller,const void 
             const uint8_t ch=src[accepted];
             const bool do_echo=(p->termios_flags&KORONOS_TTY_ECHO)!=0;
             uint32_t echo_need=0;
-            if (ch==p->erase_char && p->edit_length) echo_need=do_echo?3u:0u;
+            if (ch==p->erase_char) echo_need=(do_echo && p->edit_length)?3u:0u;
             else if (ch==p->kill_char) echo_need=do_echo?1u:0u;
             else if (ch==p->intr_char && (p->termios_flags&KORONOS_TTY_ISIG)) echo_need=do_echo?3u:0u;
             else if (ch==p->eof_char) echo_need=0u;
