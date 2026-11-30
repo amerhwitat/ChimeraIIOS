@@ -59,6 +59,28 @@ def read_until(channel: socket.socket, transcript: bytearray, marker: bytes,
         transcript.extend(chunk)
 
 
+def read_until_any(channel: socket.socket, transcript: bytearray, markers: tuple[bytes, ...],
+                   timeout: float) -> bytes:
+    deadline = time.monotonic() + timeout
+    while True:
+        for marker in markers:
+            if marker in transcript:
+                return marker
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            fail(f"Timed out waiting for any of {markers!r}", transcript)
+        ready, _, _ = select.select([channel], [], [], min(remaining, 1.0))
+        if not ready:
+            continue
+        try:
+            chunk = channel.recv(4096)
+        except BlockingIOError:
+            continue
+        if not chunk:
+            fail("QEMU closed the COM1 socket", transcript)
+        transcript.extend(chunk)
+
+
 def monitor_command(path: str, process: subprocess.Popen, command: bytes) -> None:
     monitor = connect_unix(path, process, 15)
     try:
@@ -117,7 +139,13 @@ def main() -> int:
             # menu entry through QEMU's keyboard-event monitor command.
             time.sleep(8)
             monitor_command(monitor_path, process, b"sendkey ret")
-            read_until(serial, transcript, b"[PTY] PTY_FD_SELFTEST PASS", 120)
+            pty_result = read_until_any(
+                serial, transcript,
+                (b"[PTY] PTY_FD_SELFTEST PASS", b"[PTY] PTY_FD_SELFTEST FAIL"),
+                120,
+            )
+            if pty_result.endswith(b"FAIL"):
+                fail("Live PID 1 reported a PTY syscall self-test failure", transcript)
             read_until(serial, transcript, b"koronos:/# ", 30)
 
             serial.sendall(b"help\r")
