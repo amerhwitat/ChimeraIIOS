@@ -13,6 +13,7 @@ struct PtyPair {
     uint8_t master_open;
     uint8_t slave_open;
     uint8_t locked;
+    uint8_t slave_claimed;
 };
 ProcessFds processes[MAX_PROCESSES];
 PtyPair pairs[CHIMERA_PROCESS_PTY_MAX];
@@ -99,7 +100,7 @@ extern "C" int chimera_process_pty_open_master(uint32_t pid,uint32_t *fd,uint32_
         unlock();
         return rc;
     }
-    pairs[index]={pid,master,slave,1u,1u,1u,1u};
+    pairs[index]={pid,master,slave,1u,1u,1u,1u,0u};
     process->fds[descriptor]={master,1u,static_cast<uint8_t>(index),0u};
     *fd=descriptor;
     *number=index;
@@ -113,14 +114,14 @@ extern "C" int chimera_process_pty_open_slave(uint32_t pid,uint32_t number,uint3
     ProcessFds *process=find_process(pid,true);
     if (!process) { unlock(); return -24; }
     PtyPair &pair=pairs[number];
-    if (!pair.used || pair.owner_pid!=pid || !pair.master_open || !pair.slave_open || !pair.locked) {
+    if (!pair.used || pair.owner_pid!=pid || !pair.master_open || !pair.slave_open || pair.locked || pair.slave_claimed) {
         unlock();
         return -2;
     }
     uint32_t descriptor=0;
     const int rc=allocate_fd(*process,&descriptor);
     if (rc!=0) { unlock(); return rc; }
-    pair.locked=0;
+    pair.slave_claimed=1;
     process->fds[descriptor]={pair.slave_handle,1u,static_cast<uint8_t>(number),1u};
     *fd=descriptor;
     unlock();
