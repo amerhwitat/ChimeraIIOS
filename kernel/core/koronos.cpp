@@ -680,19 +680,27 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     int native_rc = -1;
     if (preempt_rc == 0 && smp_rc == 0) {
         native_rc = koronos_native_stack_selftest();
-        console_write(native_rc == 0
-            ? "[NST ] Native block/VFS/PID1 gate passed"
-            : "[NST ] Native block/VFS/PID1 gate FAILED");
+        if (native_rc == 0) {
+            console_write("[NST ] virtio-blk sector persistence + synchronous supervisor model passed");
+        } else if (native_rc == 1) {
+            console_write("[NST ] sector/supervisor-model test skipped for target-mode boot");
+        } else {
+            console_write("[NST ] virtio-blk sector persistence + supervisor-model test FAILED");
+        }
     } else {
-        console_write("[NST ] gate not started: CPU gates did not pass");
+        console_write("[NST ] test not started: CPU self-tests did not pass");
     }
-    if (preempt_rc == 0 && smp_rc == 0 && native_rc == 0) {
+    if (preempt_rc == 0 && smp_rc == 0 && native_rc >= 0) {
         const int install_rc = koronos_install_recovery_selftest();
-        console_write(install_rc == 0
-            ? "[INS ] Native installer/installed-root/recovery gate passed"
-            : "[INS ] Native installer/installed-root/recovery gate FAILED");
+        if (install_rc == 0) {
+            console_write("[INS ] raw-sector install/recovery transaction-model self-test passed");
+        } else if (install_rc == 1) {
+            console_write("[INS ] raw-sector install/recovery transaction-model test skipped (no phase module)");
+        } else {
+            console_write("[INS ] raw-sector install/recovery transaction-model self-test FAILED");
+        }
     } else {
-        console_write("[INS ] gate not started: earlier native gates did not pass");
+        console_write("[INS ] test not started: earlier self-tests did not pass");
     }
     console_write("[RUN ] Starting cooperative scheduler runtime...");
     console_write("[RUN ] Scheduler now has runnable bootstrap tasks");
