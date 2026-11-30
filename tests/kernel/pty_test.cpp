@@ -7,7 +7,8 @@ int main() {
     assert(koronos_pty_init()==0);
     uint32_t master=0,slave=0;
     assert(koronos_pty_create(10,&master,&slave)==0);
-    assert(koronos_pty_read(master,10,nullptr,0)==-11);
+    assert(koronos_pty_read(master,10,nullptr,0)==0);
+    assert(koronos_pty_write(master,10,nullptr,0)==0);
     const char input[]="hello\n";
     assert(koronos_pty_write(master,10,input,sizeof(input)-1)==static_cast<int64_t>(sizeof(input)-1));
     assert(koronos_pty_readable(slave,10)==sizeof(input)-1);
