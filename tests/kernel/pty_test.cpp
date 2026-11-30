@@ -74,7 +74,7 @@ int main() {
     std::memset(buffer,0,sizeof(buffer));
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==3);
     assert(std::memcmp(buffer,"xyz",3)==0);
-    assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==0);
+    assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==-11);
     const char empty_eof='\x04';
     assert(koronos_pty_write(master,30,&empty_eof,1)==1);
     assert(koronos_pty_read(slave,30,buffer,sizeof(buffer))==0);
