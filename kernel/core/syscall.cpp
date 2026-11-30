@@ -376,13 +376,16 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
                 koronos_pty_winsize size{};
                 const int rc=chimera_process_fd_get_winsize(pid,static_cast<uint32_t>(fd),&size);
                 if (rc!=0) return static_cast<uint64_t>(static_cast<int64_t>(rc));
-                *reinterpret_cast<volatile koronos_pty_winsize*>(arg)=size;
+                volatile koronos_pty_winsize *out=reinterpret_cast<volatile koronos_pty_winsize*>(arg);
+                out->rows=size.rows; out->columns=size.columns;
+                out->xpixel=size.xpixel; out->ypixel=size.ypixel;
                 return 0;
             }
             if (request==TIOCSWINSZ) {
                 if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(koronos_pty_winsize),0u)!=0)
                     return static_cast<uint64_t>(-14ll);
-                const koronos_pty_winsize size=*reinterpret_cast<const volatile koronos_pty_winsize*>(arg);
+                const volatile koronos_pty_winsize *in=reinterpret_cast<const volatile koronos_pty_winsize*>(arg);
+                const koronos_pty_winsize size{in->rows,in->columns,in->xpixel,in->ypixel};
                 const int rc=chimera_process_fd_set_winsize(pid,static_cast<uint32_t>(fd),&size);
                 return static_cast<uint64_t>(static_cast<int64_t>(rc));
             }
