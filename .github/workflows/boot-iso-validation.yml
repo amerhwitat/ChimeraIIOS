@@ -55,13 +55,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y nasm gcc g++ binutils grub-pc-bin grub-common xorriso librsvg2-bin python3-pytest
-      - name: Require 120-second explicit-selection timeout for GRUB menus and five-minute Gates idle return
+      - name: Require 120-second interactive boot menus and five-minute Gates idle return
         shell: bash
         run: |
           set -euo pipefail
           for file in boot/iso/grub.cfg boot/loader-menu.cfg boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg; do
             [[ -f "$file" ]] || continue
-            grep -Eq '^set timeout=120 "$file" || { echo "::error::$file must wait 120 seconds before selecting the default"; exit 1; }
+            grep -Fxq 'set timeout=120' "$file" || { echo "::error::$file must wait 120 seconds before selecting the default"; exit 1; }
+            grep -Fxq 'set timeout_style=menu' "$file" || { echo "::error::$file must keep the interactive menu visible"; exit 1; }
           done
           python3 - <<'PY'
           import json
@@ -69,15 +70,14 @@ jobs:
           gates = json.loads(Path("desktop/aurora/gates_menu.json").read_text())
           contract = json.loads(Path("boot/boot-menu-contract.json").read_text())
           assert gates["boot_contract"]["input_grace_seconds"] == 300
-assert gates["boot_contract"]["auto_boot_default_after_seconds"] == 0
-assert gates["boot_contract"]["require_explicit_selection"] is True
-assert gates["boot_contract"]["idle_timeout_seconds"] == 300
-assert gates["boot_contract"]["idle_timeout_action"] == "return_to_open_menu"
-assert gates["boot_contract"]["reset_idle_timeout_on_input"] is True
-          assert gates["boot_contract"]["auto_boot_default_after_seconds"] == 300
+          assert gates["boot_contract"]["auto_boot_default_after_seconds"] == 0
+          assert gates["boot_contract"]["require_explicit_selection"] is True
+          assert gates["boot_contract"]["idle_timeout_seconds"] == 300
+          assert gates["boot_contract"]["idle_timeout_action"] == "return_to_open_menu"
+          assert gates["boot_contract"]["reset_idle_timeout_on_input"] is True
           assert contract["menu_input_grace_seconds"] == 120
           assert contract["auto_select_default_after_seconds"] == 120
-          print("GRUB 120-second menu timeout and Gates explicit-selection/idle-return contract: PASS")
+          print("GRUB/Jasper/Spit Fire 120-second interactive menus and Gates explicit-selection contract: PASS")
           PY
       - name: Shell syntax and regression tests
         run: |
