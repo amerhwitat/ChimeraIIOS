@@ -145,8 +145,9 @@ static int open_pty_device(const char *path,uint64_t flags,uint32_t pid) {
     uint32_t number=0,digits=0;
     for (;path[i];++i) {
         if (path[i]<'0' || path[i]>'9') return -30;
-        number=number*10u+static_cast<uint32_t>(path[i]-'0');
-        if (number>=CHIMERA_PROCESS_PTY_MAX) return -2;
+        const uint32_t digit=static_cast<uint32_t>(path[i]-'0');
+        if (number>(CHIMERA_PROCESS_PTY_MAX-1u-digit)/10u) return -2;
+        number=number*10u+digit;
         ++digits;
     }
     if (!digits) return -30;
@@ -385,6 +386,7 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
         case CHM_SYS_EXIT:
         case CHM_SYS_EXIT_GROUP:
             (void)chimera_process_fd_close_all(koronos_target_active_pid());
+            reset_initramfs_fds(0u);
             koronos_user_exit_code = frame->rdi & 0xFFu;
             koronos_syscall_trace("[SYSC] userspace exit syscall received");
             return KORONOS_USER_SYSCALL_EXIT_SENTINEL;
