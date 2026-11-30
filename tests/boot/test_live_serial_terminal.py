@@ -25,9 +25,9 @@ def fail(message: str, transcript: bytearray) -> None:
     raise SystemExit(f"{message}\n--- serial transcript ---\n{decoded[-12000:]}")
 
 
-def read_until(fd: int, transcript: bytearray, marker: bytes, timeout: float) -> None:
+def read_until(fd: int, transcript: bytearray, marker: bytes, timeout: float, start_at: int = 0) -> None:
     deadline = time.monotonic() + timeout
-    while marker not in transcript:
+    while marker not in transcript[start_at:]:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             fail(f"Timed out waiting for {marker!r}", transcript)
@@ -90,6 +90,7 @@ def main() -> int:
             "-monitor", f"unix:{monitor_path},server,nowait",
             "-no-reboot",
             "-no-shutdown",
+            "-boot", "order=d",
             "-cdrom", str(iso),
             "-debugcon", f"file:{debugcon_path}",
             "-global", "isa-debugcon.iobase=0xe9",
