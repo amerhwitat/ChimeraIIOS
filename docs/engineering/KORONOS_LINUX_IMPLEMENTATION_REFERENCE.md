@@ -151,3 +151,43 @@ The release verifier's booleans and trace strings are assertions, not provenance
 8. Authenticated six-case acceptance and only then production publication.
 
 Each milestone must be a code change with focused regression tests, full hosted CI, and (where hardware behavior is claimed) actual QEMU or physical-machine traces. Documentation, contracts, manifests and catalogue metadata do not close implementation gates.
+
+
+## Windows 2000 assembly notes — clean-room architecture map
+
+Primary user-supplied reference: `W2K-ASM.txt - Notepad.pdf` (Windows 2000 x86 kernel assembly excerpts). Use it to understand invariants and sequencing; do not copy proprietary implementation code. It is 32-bit x86 material, so every register, selector, stack-frame and entry convention must be independently redesigned for the x86-64 Koronos ABI.
+
+### Relevant Windows NT mechanisms found in the notes
+
+- **System-service entry and dispatch:** `KiFastCallEntry` / `KiSystemService` establish a kernel stack and trap frame, decode a service number/table, bounds-check it, copy arguments from user memory, and restore through a controlled exit path. The notes explicitly check IRQL and APC-state invariants. Koronos must add equivalent range validation, process-owned syscall context, per-thread kernel stacks, syscall table bounds, user pointer copy/probe semantics, and one audited return-to-user path. The existing `chimera_syscall_dispatch()` is a compatibility dispatcher with a limited subset; do not confuse it with a complete process-bound syscall ABI.
+- **Thread dispatcher/context switch:** the notes describe the dispatcher database, current/next thread publication, readying the outgoing thread, `KiSwapThread` and `SwapContext`. The invariant is that scheduler state, wait IRQL, stack/context ownership and current-thread identity move together. Koronos' current callback scheduler does not implement this; its timer-preemption self-test is a separate experiment and must not be described as the production process scheduler.
+- **Interrupt/APC return:** interrupt dispatch raises/lowers IRQL, serializes ISR execution and runs exit processing; syscall/exception return checks and delivers pending APCs before returning to user mode. Koronos needs explicit interrupt nesting, per-CPU state, deferred work and safe reschedule boundaries rather than switching arbitrary C callbacks.
+- **Trap-frame integrity:** the notes' base-trap-frame repair logic demonstrates that partial or mismatched frames cannot safely be used as a user return context. Koronos must define one versioned x86-64 frame layout and test all entry/exit paths against it.
+- **Extended processor state:** the notes save/restore NPX state and track ownership. Koronos must include x87/SSE/AVX policy and lazy/eager state ownership in context-switch design before running general user processes.
+
+### Linux v7.2.2 source paths to study
+
+Pinned user-requested source baseline: [Linux v7.2.2 in Bootlin Elixir](https://elixir.bootlin.com/linux/v7.2.2/source). Relevant source directories include:
+
+- `kernel/sched/` and `kernel/sched/core.c`: task state, run queues, wakeups, blocking, preemption and context-switch coordination.
+- `arch/x86/entry/`, `arch/x86/kernel/process_64.c`, `arch/x86/kernel/irq.c`: x86-64 entry frames, return-to-user work, architecture context and interrupts.
+- `drivers/tty/`, `drivers/tty/pty.c`, `drivers/tty/n_tty.c`, `include/linux/tty.h`: PTY allocation, TTY objects, line discipline, canonical/raw modes, echo and job-control interactions.
+- `kernel/exit.c`, `kernel/fork.c`, `kernel/signal.c`, `fs/exec.c`: process lifecycle, wait/reap, signals and exec.
+- `block/`, `drivers/block/virtio_blk.c`, `drivers/virtio/`: request queues, virtio-blk, completion and error paths.
+- `fs/`, `fs/namei.c`, `include/linux/fs.h`: VFS path lookup, dentry/inode/file/superblock and mount semantics.
+- `init/main.c`, `init/do_mounts.c`: boot-to-init and root filesystem handoff.
+- Desktop/userspace references should be kept distinct from kernel code: Wayland protocol and Weston compositor, Mesa, X.Org, systemd/logind, util-linux, coreutils, bash/dash, and Alacritty/Rio upstream source trees each have their own licensing and build/runtime requirements.
+
+The Linux 7.2 kernel documentation provides a useful TTY decomposition: a driver/port and TTY object, operations, and a line discipline; the default N_TTY discipline supplies canonical input, echo, signal and job-control behavior. The PTY master/slave pair is a bidirectional transport with TTY semantics, not merely two byte rings. See [Linux 7.2 TTY internals](https://docs.kernel.org/7.2/driver-api/tty/tty_internals.html), [TTY overview](https://docs.kernel.org/7.2/driver-api/tty/index.html), [syscall/interrupt entry](https://docs.kernel.org/7.2/core-api/entry.html), and [VFS overview](https://docs.kernel.org/7.2/filesystems/index.html).
+
+### Corrected evidence classification at PR #347
+
+The prior native-stack test names overstated what they proved. Source inspection and downloaded QEMU traces establish:
+
+- `kernel/core/native_stack.cpp` performs real legacy virtio-blk sector reads/writes and verifies a tiny test superblock/marker across reset. Its `supervisor_selftest_()` directly invokes `child_work_()` synchronously on an in-kernel struct array. It does not call `chimera_thread_create`, enter a user process, schedule a child, or exercise `waitpid`.
+- `kernel/core/install_recovery.cpp` writes control/journal/superblock-like records to fixed raw sectors and injects a test corruption sequence. It does not implement GPT partitioning, filesystem formatting, VFS mounting, copying a root filesystem, bootloader installation, or recovery of a real filesystem.
+- The installed/recovery phase names are test phases selected by Multiboot2 modules, not installed-system boots. The old `ROOT MOUNTED=1` log was incorrect and is replaced with an explicit `ROOT_VFS_MOUNTED=0`.
+- The CPU-gates QEMU traces show AP startup and overlap in the dedicated test, but the normal kernel initialization path still reports `Online scheduler CPUs: 1 (AP startup not implemented)`. Therefore the AP test is not evidence of integrated SMP scheduling.
+- The regular boot path still says `scheduler loop entered (not desktop readiness)`, and logs no live/installer/recovery initramfs when those modules are absent.
+
+The next production work is therefore still: connect a real per-CPU scheduler and thread context to process lifecycle; connect PTY endpoints to process-owned FDs and blocking wait queues; implement canonical/raw TTY and sessions; implement a real VFS/filesystem mount; and build/install/boot an actual root tree. The test scripts and log messages now explicitly label the current sector and supervisor-model checks as such.
