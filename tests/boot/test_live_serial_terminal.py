@@ -118,7 +118,7 @@ def main() -> int:
             "-global", "isa-debugcon.iobase=0xe9",
         ]
         process = subprocess.Popen(
-            command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
         transcript = bytearray()
