@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "panel": "Aurora Terminals",
   "entries": [
     {
@@ -9,7 +9,14 @@
       "source": "https://invisible-island.net/xterm/",
       "build": "system-package-or-source",
       "binary": "xterm",
-      "display": "x11"
+      "display": "x11",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "gnome-terminal",
@@ -18,7 +25,12 @@
       "source": "https://gitlab.gnome.org/GNOME/gnome-terminal",
       "build": "system-package-or-source",
       "binary": "gnome-terminal",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "konsole",
@@ -27,7 +39,12 @@
       "source": "https://invent.kde.org/utilities/konsole",
       "build": "system-package-or-source",
       "binary": "konsole",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "xfce4-terminal",
@@ -36,7 +53,12 @@
       "source": "https://gitlab.xfce.org/apps/xfce4-terminal",
       "build": "system-package-or-source",
       "binary": "xfce4-terminal",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "foot",
@@ -45,7 +67,12 @@
       "source": "https://codeberg.org/dnkl/foot",
       "build": "meson-source",
       "binary": "foot",
-      "display": "wayland"
+      "display": "wayland",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "kitty",
@@ -54,7 +81,13 @@
       "source": "https://github.com/kovidgoyal/kitty",
       "build": "source-or-upstream-binary",
       "binary": "kitty",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "alacritty",
@@ -63,7 +96,14 @@
       "source": "https://github.com/alacritty/alacritty",
       "build": "cargo-source",
       "binary": "alacritty",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "support_state": "cross-platform-source-candidate",
+      "native_backend_required": true
     },
     {
       "id": "wezterm",
@@ -72,7 +112,14 @@
       "source": "https://github.com/wezterm/wezterm",
       "build": "cargo-source",
       "binary": "wezterm",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "support_state": "cross-platform-source-candidate",
+      "native_backend_required": true
     },
     {
       "id": "ghostty",
@@ -81,7 +128,13 @@
       "source": "https://github.com/ghostty-org/ghostty",
       "build": "zig-source-or-package",
       "binary": "ghostty",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "contour",
@@ -90,7 +143,14 @@
       "source": "https://github.com/contour-terminal/contour",
       "build": "cmake-source",
       "binary": "contour",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "ptyxis",
@@ -99,7 +159,12 @@
       "source": "https://gitlab.gnome.org/chergert/ptyxis",
       "build": "system-package-or-source",
       "binary": "ptyxis",
-      "display": "wayland"
+      "display": "wayland",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "terminator",
@@ -108,7 +173,12 @@
       "source": "https://github.com/gnome-terminator/terminator",
       "build": "system-package-or-source",
       "binary": "terminator",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "gnome-console",
@@ -117,7 +187,12 @@
       "source": "https://gitlab.gnome.org/GNOME/gnome-console",
       "build": "system-package-or-source",
       "binary": "kgx",
-      "display": "wayland"
+      "display": "wayland",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "tilix",
@@ -126,7 +201,12 @@
       "source": "https://github.com/gnunn1/tilix",
       "build": "system-package-or-source",
       "binary": "tilix",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "mate-terminal",
@@ -135,7 +215,12 @@
       "source": "https://github.com/mate-desktop/mate-terminal",
       "build": "system-package-or-source",
       "binary": "mate-terminal",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "qterminal",
@@ -144,7 +229,12 @@
       "source": "https://github.com/lxqt/qterminal",
       "build": "system-package-or-source",
       "binary": "qterminal",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "sakura",
@@ -153,7 +243,12 @@
       "source": "https://github.com/doncram/sakura",
       "build": "system-package-or-source",
       "binary": "sakura",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "terminology",
@@ -162,7 +257,12 @@
       "source": "https://git.enlightenment.org/enlightenment/terminology",
       "build": "system-package-or-source",
       "binary": "terminology",
-      "display": "wayland-x11"
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "lxterminal",
@@ -171,7 +271,12 @@
       "source": "https://github.com/lxde/lxterminal",
       "build": "system-package-or-source",
       "binary": "lxterminal",
-      "display": "x11"
+      "display": "x11",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
     },
     {
       "id": "blackbox-terminal",
@@ -180,8 +285,159 @@
       "source": "https://gitlab.gnome.org/haecker-felix/blackbox",
       "build": "system-package-or-source",
       "binary": "blackbox",
-      "display": "wayland"
+      "display": "wayland",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-port-or-desktop-stack-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "windows-terminal",
+      "name": "Windows Terminal",
+      "kind": "terminal",
+      "source": "https://github.com/microsoft/terminal",
+      "build": "winui-conpty-port-required",
+      "binary": "chimera-terminal-windows",
+      "display": "native-gui",
+      "platforms": [
+        "windows"
+      ],
+      "license": "MIT",
+      "support_state": "windows-ui-and-conpty-port-required",
+      "native_backend_required": true,
+      "notes": "Do not reuse the Windows ConPTY backend; bind the frontend to Chimera PTY/session APIs."
+    },
+    {
+      "id": "iterm2",
+      "name": "iTerm2",
+      "kind": "terminal",
+      "source": "https://github.com/gnachman/iTerm2",
+      "build": "cocoa-source-port-required",
+      "binary": "chimera-iterm2-port",
+      "display": "native-gui",
+      "platforms": [
+        "macos"
+      ],
+      "license": "GPL-2.0",
+      "support_state": "cocoa-and-macos-api-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "apple-terminal",
+      "name": "Apple Terminal",
+      "kind": "terminal",
+      "source": "https://support.apple.com/guide/terminal/welcome/mac",
+      "build": "not-redistributable",
+      "binary": null,
+      "display": "native-gui",
+      "platforms": [
+        "macos"
+      ],
+      "license": "Proprietary",
+      "support_state": "catalog-only-do-not-redistribute",
+      "native_backend_required": true
+    },
+    {
+      "id": "tabby",
+      "name": "Tabby",
+      "kind": "terminal",
+      "source": "https://github.com/Eugeny/tabby",
+      "build": "electron-source-port",
+      "binary": "tabby",
+      "display": "web-electron",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "MIT",
+      "support_state": "electron-runtime-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "hyper",
+      "name": "Hyper",
+      "kind": "terminal",
+      "source": "https://github.com/vercel/hyper",
+      "build": "electron-source-port",
+      "binary": "hyper",
+      "display": "web-electron",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "MIT",
+      "support_state": "electron-runtime-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "rio",
+      "name": "Rio Terminal",
+      "kind": "terminal",
+      "source": "https://github.com/raphamorim/rio",
+      "build": "cargo-source",
+      "binary": "rio",
+      "display": "native-gui",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "MIT",
+      "support_state": "cross-platform-source-candidate",
+      "native_backend_required": true
+    },
+    {
+      "id": "tmux",
+      "name": "tmux",
+      "kind": "multiplexer",
+      "source": "https://github.com/tmux/tmux",
+      "build": "autotools-source",
+      "binary": "tmux",
+      "display": "terminal-tui",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "license": "ISC",
+      "support_state": "pty-and-process-groups-required",
+      "native_backend_required": false
+    },
+    {
+      "id": "screen",
+      "name": "GNU Screen",
+      "kind": "multiplexer",
+      "source": "https://git.savannah.gnu.org/git/screen.git",
+      "build": "autotools-source",
+      "binary": "screen",
+      "display": "terminal-tui",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "license": "GPL-3.0-or-later",
+      "support_state": "pty-and-process-groups-required",
+      "native_backend_required": false
+    },
+    {
+      "id": "zellij",
+      "name": "Zellij",
+      "kind": "multiplexer",
+      "source": "https://github.com/zellij-org/zellij",
+      "build": "cargo-source",
+      "binary": "zellij",
+      "display": "terminal-tui",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "MIT",
+      "support_state": "pty-and-process-groups-required",
+      "native_backend_required": false
     }
   ],
-  "policy": "Source-first when a supported build recipe exists; otherwise use a verified distribution binary/package. Never execute an unverified download."
+  "policy": "Registries describe upstream candidates, not shipped binaries. A terminal frontend is usable only after a Chimera-native PTY/session backend, input event path, display integration and target-native build are verified. Apple Terminal and Windows cmd.exe are not redistributed."
 }
