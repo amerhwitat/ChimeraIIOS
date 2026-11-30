@@ -85,7 +85,7 @@ def monitor_command(process: subprocess.Popen, command: bytes) -> None:
     if process.stdin is None:
         raise RuntimeError("QEMU monitor stdin is unavailable")
     for _ in range(3):
-        process.stdin.write(command + b"\\n")
+        process.stdin.write(command + b"\n")
         process.stdin.flush()
         time.sleep(0.2)
 
