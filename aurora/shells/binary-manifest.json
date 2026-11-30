@@ -135,6 +135,14 @@
       "support_state": "native-implementation-required",
       "artifact_policy": "target-native-ELF-or-script-only",
       "verified_artifact": false
+    },
+    "sh": {
+      "source": "",
+      "build": "target-rootfs-or-native-minimal-implementation",
+      "license": "BSD-3-Clause-or-platform-provider",
+      "support_state": "native-baseline-candidate",
+      "artifact_policy": "target-native-ELF-or-script-only",
+      "verified_artifact": false
     }
   },
   "note": "This manifest is a build plan, not a payload manifest. verified_artifact remains false until the importer stages and tests a target-native executable. Windows cmd.exe and Windows PowerShell 5.1 are proprietary and are not redistributed."
