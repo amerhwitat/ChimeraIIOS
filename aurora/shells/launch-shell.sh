@@ -30,15 +30,15 @@ bin=""
 args=()
 case "$shell" in
   sh) bin="/bin/sh" ;;
-  bash) bin="/bin/bash"; args=(--noprofile --norc) ;;
-  dash) bin="/bin/dash" ;;
+  bash) bin="/usr/bin/bash"; args=(--noprofile --norc) ;;
+  dash) bin="/usr/bin/dash" ;;
   ash) bin="/bin/busybox"; args=(ash) ;;
-  zsh) bin="/bin/zsh"; args=(-f) ;;
-  ksh) bin="/bin/ksh" ;;
-  mksh) bin="/bin/mksh" ;;
-  oksh) bin="/bin/oksh" ;;
-  csh) bin="/bin/csh" ;;
-  tcsh) bin="/bin/tcsh" ;;
+  zsh) bin="/usr/bin/zsh"; args=(-f) ;;
+  ksh) bin="/usr/bin/ksh" ;;
+  mksh) bin="/usr/bin/mksh" ;;
+  oksh) bin="/usr/bin/oksh" ;;
+  csh) bin="/usr/bin/csh" ;;
+  tcsh) bin="/usr/bin/tcsh" ;;
   fish) bin="/usr/bin/fish"; args=(--no-config) ;;
   yash) bin="/usr/bin/yash" ;;
   elvish) bin="/usr/bin/elvish" ;;
