@@ -50,7 +50,7 @@ int lookup_fd(uint32_t pid,uint32_t fd,ProcessFds **process,FdEntry **entry) {
     if (entry) *entry=&p->fds[fd];
     return 0;
 }
-int close_locked(uint32_t pid,uint32_t fd,uint32_t *handle,uint32_t *pair_index,uint32_t *side) {
+int close_locked(uint32_t pid,uint32_t fd,uint32_t *handle,uint32_t *pair_index,uint32_t *side,uint32_t *extra_handle) {
     FdEntry *entry=nullptr;
     const int rc=lookup_fd(pid,fd,nullptr,&entry);
     if (rc!=0) return rc;
@@ -60,8 +60,13 @@ int close_locked(uint32_t pid,uint32_t fd,uint32_t *handle,uint32_t *pair_index,
     entry->used=0;
     entry->handle=0;
     PtyPair &pair=pairs[*pair_index];
-    if (*side==0u) pair.master_open=0;
-    else pair.slave_open=0;
+    if (*side==0u) {
+        pair.master_open=0;
+        if (!pair.slave_claimed && pair.slave_open) {
+            if (extra_handle) *extra_handle=pair.slave_handle;
+            pair.slave_open=0;
+        }
+    } else pair.slave_open=0;
     if (!pair.master_open && !pair.slave_open) pair={};
     return 0;
 }
@@ -151,10 +156,11 @@ extern "C" int64_t chimera_process_fd_write(uint32_t pid,uint32_t fd,const void 
 
 extern "C" int chimera_process_fd_close(uint32_t pid,uint32_t fd) {
     lock();
-    uint32_t handle=0,pair_index=0,side=0;
-    const int rc=close_locked(pid,fd,&handle,&pair_index,&side);
+    uint32_t handle=0,pair_index=0,side=0,extra_handle=0;
+    const int rc=close_locked(pid,fd,&handle,&pair_index,&side,&extra_handle);
     unlock();
     if (rc!=0) return rc;
+    if (extra_handle) (void)koronos_pty_close(extra_handle,pid);
     return koronos_pty_close(handle,pid);
 }
 
