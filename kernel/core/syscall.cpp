@@ -285,6 +285,8 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
         case CHM_SYS_CLOSE: {
             const uint32_t pid=koronos_target_active_pid();
             const uint64_t fd=frame->rdi;
+            if (fd>=CHIMERA_PROCESS_FD_MAX && fd>=CHIMERA_PROCESS_FD_FIRST_PTY)
+                return static_cast<uint64_t>(-9ll);
             const int rc=fd>=CHIMERA_PROCESS_FD_FIRST_PTY
                 ? chimera_process_fd_close(pid,static_cast<uint32_t>(fd))
                 : close_initramfs_file(fd,pid);
@@ -297,6 +299,7 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
                 return static_cast<uint64_t>(
                     koronos_console_read_user(frame->rsi, frame->rdx));
             if (frame->rdi>=CHIMERA_PROCESS_FD_FIRST_PTY) {
+                if (frame->rdi>=CHIMERA_PROCESS_FD_MAX) return static_cast<uint64_t>(-9ll);
                 const uint64_t root=active_cr3_root();
                 if (frame->rdx>4096u) return static_cast<uint64_t>(-22ll);
                 if (!frame->rdx) return 0;
@@ -320,6 +323,7 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             if (length>4096u) return static_cast<uint64_t>(-22ll);
             if (!length) return 0;
             if (fd>=CHIMERA_PROCESS_FD_FIRST_PTY) {
+                if (fd>=CHIMERA_PROCESS_FD_MAX) return static_cast<uint64_t>(-9ll);
                 const uint64_t root=active_cr3_root();
                 if (!root || koronos_address_space_validate_user_range(root,address,length,0u)!=0)
                     return static_cast<uint64_t>(-14ll);
@@ -348,7 +352,8 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             const uint32_t pid=koronos_target_active_pid();
             const uint64_t fd=frame->rdi,request=frame->rsi,arg=frame->rdx;
             const uint64_t root=active_cr3_root();
-            if (fd<CHIMERA_PROCESS_FD_FIRST_PTY) return static_cast<uint64_t>(-25ll);
+            if (fd<CHIMERA_PROCESS_FD_FIRST_PTY || fd>=CHIMERA_PROCESS_FD_MAX)
+                return static_cast<uint64_t>(-25ll);
             if (request==TIOCGPTN) {
                 if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(uint32_t),1u)!=0)
                     return static_cast<uint64_t>(-14ll);
