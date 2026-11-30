@@ -59,10 +59,10 @@ def classify(path):
                 if pe_offset > 1024 * 1024 or pe_offset + 4 > path.stat().st_size:
                     return "dos-mz"
                 f.seek(pe_offset)
-                if f.read(4) == b"PE\\0\\0":
+                if f.read(4) == b"PE\0\0":
                     return "pe-coff"
                 return "dos-mz"
-            if head[:4] == b"\\x7fELF":
+            if head[:4] == b"\x7fELF":
                 if len(head) < 20 or head[4] not in (1, 2) or head[5] not in (1, 2):
                     return "elf-invalid"
                 endian = "<" if head[5] == 1 else ">"
@@ -76,16 +76,16 @@ def classify(path):
                 }.get(platform.machine().lower(), set())
                 return "elf-native" if (head[4], machine) in native else "elf-other-architecture"
             if head[:4] in (
-                b"\\xfe\\xed\\xfa\\xce", b"\\xce\\xfa\\xed\\xfe",
-                b"\\xfe\\xed\\xfa\\xcf", b"\\xcf\\xfa\\xed\\xfe",
+                b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe",
+                b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe",
             ):
                 return "macho"
             if head[:4] in (
-                b"\\xca\\xfe\\xba\\xbe", b"\\xbe\\xba\\xfe\\xca",
-                b"\\xca\\xfe\\xba\\xbf", b"\\xbf\\xba\\xfe\\xca",
+                b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
+                b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca",
             ):
                 return "macho"
-            if head.startswith(b"\\0asm"):
+            if head.startswith(b"\0asm"):
                 return "webassembly"
             return "unknown"
     except OSError:
