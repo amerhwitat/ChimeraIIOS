@@ -259,12 +259,17 @@ extern "C" int koronos_smp_selftest(void) {
         debug_write("[SMP ] APIC mode=xAPIC-MMIO");
     }
 
-    if (!send_all_except_self(0x000C4500u)) {
+    // Linux x86 APIC definitions: INIT is a level-triggered IPI. Keep
+    // LEVELTRIG (0x8000) set for both assert and deassert; ASSERT (0x4000)
+    // is present only on the assert message. DEST_ALLBUT is 0xC0000.
+    constexpr uint32_t INIT_ASSERT_ALL_EXCEPT_SELF = 0x000CC500u;
+    constexpr uint32_t INIT_DEASSERT_ALL_EXCEPT_SELF = 0x000C8500u;
+    if (!send_all_except_self(INIT_ASSERT_ALL_EXCEPT_SELF)) {
         debug_write("[SMP ] FAIL: INIT assert IPI was not delivered");
         return selftest_result;
     }
     spin_delay(BOOT_DELAY);
-    if (!send_all_except_self(0x000C0500u)) {
+    if (!send_all_except_self(INIT_DEASSERT_ALL_EXCEPT_SELF)) {
         debug_write("[SMP ] FAIL: INIT deassert IPI was not delivered");
         return selftest_result;
     }
