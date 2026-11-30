@@ -26,7 +26,7 @@ def main() -> int:
     for name in ("CISC", "RISC", "custom", "EPIC", "GPU", "VLIW", "VM", "DSP"):
         print(f"{name} instruction forms: {class_forms[name]}")
     print(f"Generated encoding templates: {len(enc['encoding_templates'])}")
-    print(f"Generated worked samples: {len(enc['samples'])}")
+    print(f"Generated worked samples: {len(enc['worked_samples'])}")
     print(f"Command names in Linux command groups (deduplicated): {len(grouped_commands)}")
     print(f"Unique command names in cross-platform coverage: {coverage['counts']['unique_commands']}")
     print(f"Native source command handlers declared: {len(native)}")
