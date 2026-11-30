@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-# Native x86_64 Koronos installer / installed-root / recovery gate.
+# x86_64 raw-sector install/recovery transaction-model self-test.
 #
-# Boots the real kernel four times against one persistent virtio-blk disk. Each
-# boot carries a Multiboot2 module cmdline selecting installer, installed-root,
-# recovery, or verify. The gate requires a committed installer journal, a real
-# installed-root handoff, an interrupted transaction rollback, actual filesystem
-# superblock repair, and a final verify boot.
+# Boots the real kernel four times against one persistent virtio-blk disk. It
+# writes test journal/control/superblock-like records, injects corruption, and
+# verifies rollback after reboot. It does NOT partition, format, mount a real
+# filesystem, install a root tree, or certify a production installer/recovery.
 #
 # Usage: tools/runtime/check-koronos-install-recovery.sh [--help]
 
 CHIMERA_HELP="Usage: $(basename "$0") [--help]
 
 Builds and boots the native Koronos kernel four times against one persistent
-virtio-blk disk image and verifies installer writes, journal commit, installed
-root handoff, rollback of a pending transaction, filesystem repair, and final
-verification.
+virtio-blk disk image and verifies raw-sector journal/control/marker records,
+transaction rollback, and post-reboot checks. This is not an OS installation,
+filesystem mount, or production recovery test.
 
 Options:
   --help    Show this help and exit.
@@ -125,71 +124,71 @@ assert_token() {
   grep -aFq "$token" "$file" || fail "missing debugcon token in $file: $token"
 }
 
-echo "== Boot 1: installer writes committed journal and installed root =="
+echo "== Boot 1: write raw-sector test journal and root marker =="
 boot_phase installer
 IL="$OUT/debugcon-installer.log"
 assert_token "$IL" "[PMT ] SELFTEST PASS"
 assert_token "$IL" "[SMP ] SELFTEST PASS"
 assert_token "$IL" "[NST ] SKIPPED: install target selected"
 assert_token "$IL" "[INS ] mode_selected=1"
-assert_token "$IL" "[INS ] JOURNAL WRITE PASS"
-assert_token "$IL" "[INS ] JOURNAL COMMIT PASS"
-assert_token "$IL" "[INS ] INSTALLED ROOT WRITTEN"
-assert_token "$IL" "[INS ] HANDOFF next=installed"
-assert_token "$IL" "[INS ] SELFTEST PASS"
+assert_token "$IL" "[INS ] JOURNAL SECTOR WRITE PASS"
+assert_token "$IL" "[INS ] JOURNAL SECTOR COMMIT PASS"
+assert_token "$IL" "[INS ] ROOT MARKER SECTOR WRITTEN"
+assert_token "$IL" "[INS ] TEST PHASE next=installed"
+assert_token "$IL" "[INS ] RAW-SECTOR MODEL SELFTEST PASS"
 assert_token "$IL" "[INS ] REBOOTING FOR NEXT PHASE"
 
-echo "== Boot 2: installed-root handoff, then interrupted transaction =="
+echo "== Boot 2: verify test sectors, then inject interrupted transaction =="
 boot_phase installed
 ID="$OUT/debugcon-installed.log"
 assert_token "$ID" "[PMT ] SELFTEST PASS"
 assert_token "$ID" "[SMP ] SELFTEST PASS"
 assert_token "$ID" "[INS ] mode_selected=2"
-assert_token "$ID" "[INS ] INSTALLED ROOT HANDOFF PASS"
-assert_token "$ID" "[INS ] ROOT MOUNTED=1"
-assert_token "$ID" "[INS ] ROOT MARKER PASS"
-assert_token "$ID" "[INS ] CRASH SIMULATION PASS"
-assert_token "$ID" "[INS ] HANDOFF next=recovery"
+assert_token "$ID" "[INS ] ROOT SUPERBLOCK SECTOR VALIDATED"
+assert_token "$ID" "[INS ] ROOT_VFS_MOUNTED=0"
+assert_token "$ID" "[INS ] ROOT DATA SECTOR MARKER PASS"
+assert_token "$ID" "[INS ] INTERRUPTED TRANSACTION INJECTION PASS"
+assert_token "$ID" "[INS ] TEST PHASE next=recovery"
 assert_token "$ID" "[INS ] SELFTEST PASS"
 assert_token "$ID" "[INS ] REBOOTING FOR NEXT PHASE"
 
-echo "== Boot 3: recovery rolls back journal and repairs superblock =="
+echo "== Boot 3: roll back test journal and repair test superblock sector =="
 boot_phase recovery
 RC="$OUT/debugcon-recovery.log"
 assert_token "$RC" "[PMT ] SELFTEST PASS"
 assert_token "$RC" "[SMP ] SELFTEST PASS"
 assert_token "$RC" "[INS ] mode_selected=3"
-assert_token "$RC" "[REC ] JOURNAL ROLLBACK PASS"
-assert_token "$RC" "[REC ] SUPERBLOCK REPAIR PASS"
-assert_token "$RC" "[REC ] FILESYSTEM REPAIR PASS"
-assert_token "$RC" "[REC ] HANDOFF next=verify"
+assert_token "$RC" "[REC ] JOURNAL SECTOR ROLLBACK PASS"
+assert_token "$RC" "[REC ] ROOT SUPERBLOCK SECTOR REPAIR PASS"
+assert_token "$RC" "[REC ] ROOT SECTOR REPAIR VERIFIED (NOT FILESYSTEM REPAIR)"
+assert_token "$RC" "[REC ] TEST PHASE next=verify"
 assert_token "$RC" "[INS ] SELFTEST PASS"
 assert_token "$RC" "[INS ] REBOOTING FOR NEXT PHASE"
 
-echo "== Boot 4: verify restored root, rollback and repair =="
+echo "== Boot 4: verify restored test-sector state =="
 boot_phase verify
 VF="$OUT/debugcon-verify.log"
 assert_token "$VF" "[PMT ] SELFTEST PASS"
 assert_token "$VF" "[SMP ] SELFTEST PASS"
 assert_token "$VF" "[INS ] mode_selected=4"
-assert_token "$VF" "[INS ] ROOT VERIFY PASS"
+assert_token "$VF" "[INS ] ROOT SECTOR VERIFY PASS"
 assert_token "$VF" "[INS ] ROLLBACK VERIFY PASS"
 assert_token "$VF" "[INS ] REPAIR VERIFY PASS"
 assert_token "$VF" "[INS ] SELFTEST PASS"
-assert_token "$VF" "[INS ] Native installer/installed-root/recovery gate passed"
+assert_token "$VF" "[INS ] raw-sector install/recovery transaction-model self-test passed"
 
 {
-  echo "PASS: Koronos x86_64 native installer/installed-root/recovery gate"
+  echo "PASS: Koronos x86_64 raw-sector install/recovery transaction-model self-test"
   echo "INSTALLER_QEMU_EXIT=$(cat "$OUT/qemu-installer.rc")"
   echo "INSTALLED_QEMU_EXIT=$(cat "$OUT/qemu-installed.rc")"
   echo "RECOVERY_QEMU_EXIT=$(cat "$OUT/qemu-recovery.rc")"
   echo "VERIFY_QEMU_EXIT=$(cat "$OUT/qemu-verify.rc")"
   echo "JOURNAL_WRITE=1"
   echo "JOURNAL_COMMIT=1"
-  echo "INSTALLED_HANDOFF=1"
+  echo "TEST_PHASE_TRANSITIONS=1"
   echo "ROLLBACK=1"
-  echo "FILESYSTEM_REPAIR=1"
+  echo "ROOT_SUPERBLOCK_SECTOR_REPAIR=1"
   echo "FINAL_VERIFY=1"
 } | tee "$RESULT"
 
-echo "PASS: native installer/recovery evidence written to $RESULT"
+echo "PASS: raw-sector transaction-model evidence written to $RESULT"
