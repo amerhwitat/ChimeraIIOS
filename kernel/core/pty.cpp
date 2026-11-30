@@ -63,7 +63,7 @@ void reset_line_state(Pair &p) {
     p.kill_char=0x15u;
     p.eof_char=0x04u;
     p.intr_char=0x03u;
-    p.eol_char='\\n';
+    p.eol_char='\n';
     p.eof_pending=0;
     p.pending_signal=0;
 }
@@ -184,21 +184,21 @@ extern "C" int64_t koronos_pty_write(uint32_t handle,uint32_t caller,const void 
             if (ch==p->erase_char) {
                 if (p->edit_length) {
                     --p->edit_length;
-                    if (do_echo) { ring_push(echo,'\\b'); ring_push(echo,' '); ring_push(echo,'\\b'); }
+                    if (do_echo) { ring_push(echo,'\b'); ring_push(echo,' '); ring_push(echo,'\b'); }
                 }
                 ++accepted;
                 continue;
             }
             if (ch==p->kill_char) {
                 p->edit_length=0;
-                if (do_echo) ring_push(echo,'\\n');
+                if (do_echo) ring_push(echo,'\n');
                 ++accepted;
                 continue;
             }
             if (ch==p->intr_char && (p->termios_flags&KORONOS_TTY_ISIG)) {
                 p->edit_length=0;
                 p->pending_signal=KORONOS_TTY_SIGINT;
-                if (do_echo) { ring_push(echo,'^'); ring_push(echo,'C'); ring_push(echo,'\\n'); }
+                if (do_echo) { ring_push(echo,'^'); ring_push(echo,'C'); ring_push(echo,'\n'); }
                 ++accepted;
                 continue;
             }
@@ -213,7 +213,7 @@ extern "C" int64_t koronos_pty_write(uint32_t handle,uint32_t caller,const void 
                 continue;
             }
             if (p->edit_length>=CAP) break;
-            const bool end_line=(ch==p->eol_char || ch=='\\n');
+            const bool end_line=(ch==p->eol_char || ch=='\n');
             if (end_line && ring_free(p->master_to_slave)<p->edit_length+1u) break;
             p->edit_buffer[p->edit_length++]=ch;
             if (do_echo) ring_push(echo,ch);
