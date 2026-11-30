@@ -11,48 +11,58 @@
     "alacritty": {
       "repo": "https://github.com/alacritty/alacritty",
       "build": "cargo",
-      "license": "Apache-2.0/MIT"
+      "license": "Apache-2.0/MIT",
+      "verified_artifact": false
     },
     "kitty": {
       "repo": "https://github.com/kovidgoyal/kitty",
       "build": "source/package",
-      "license": "GPL-3.0"
+      "license": "GPL-3.0",
+      "verified_artifact": false
     },
     "wezterm": {
       "repo": "https://github.com/wezterm/wezterm",
       "build": "cargo",
-      "license": "MIT"
+      "license": "MIT",
+      "verified_artifact": false
     },
     "ghostty": {
       "repo": "https://github.com/ghostty-org/ghostty",
       "build": "zig",
-      "license": "MIT"
+      "license": "MIT",
+      "verified_artifact": false
     },
     "foot": {
       "repo": "https://codeberg.org/dnkl/foot",
       "build": "meson",
-      "license": "MIT"
+      "license": "MIT",
+      "verified_artifact": false
     },
     "contour": {
       "repo": "https://github.com/contour-terminal/contour",
       "build": "cmake",
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "verified_artifact": false
     },
     "xterm": {
       "source": "https://invisible-island.net/xterm/",
-      "build": "autotools-or-package"
+      "build": "autotools-or-package",
+      "verified_artifact": false
     },
     "gnome-terminal": {
       "source": "https://gitlab.gnome.org/GNOME/gnome-terminal",
-      "build": "meson-or-package"
+      "build": "meson-or-package",
+      "verified_artifact": false
     },
     "konsole": {
       "source": "https://invent.kde.org/utilities/konsole",
-      "build": "cmake-or-package"
+      "build": "cmake-or-package",
+      "verified_artifact": false
     },
     "xfce4-terminal": {
       "source": "https://gitlab.xfce.org/apps/xfce4-terminal",
-      "build": "meson-or-package"
+      "build": "meson-or-package",
+      "verified_artifact": false
     },
     "windows-terminal": {
       "repo": "https://github.com/microsoft/terminal",
@@ -115,6 +125,106 @@
       "build": "cargo",
       "license": "MIT",
       "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    },
+    "ptyxis": {
+      "repo": "https://gitlab.gnome.org/chergert/ptyxis",
+      "build": "meson",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "terminator": {
+      "repo": "https://github.com/gnome-terminator/terminator",
+      "build": "python-package",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "gnome-console": {
+      "repo": "https://gitlab.gnome.org/GNOME/gnome-console",
+      "build": "meson",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "tilix": {
+      "repo": "https://github.com/gnunn1/tilix",
+      "build": "meson",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "mate-terminal": {
+      "repo": "https://github.com/mate-desktop/mate-terminal",
+      "build": "meson",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "qterminal": {
+      "repo": "https://github.com/lxqt/qterminal",
+      "build": "cmake",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "sakura": {
+      "repo": "https://github.com/doncram/sakura",
+      "build": "meson",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "terminology": {
+      "repo": "https://git.enlightenment.org/enlightenment/terminology",
+      "build": "meson",
+      "license": "BSD-2-Clause",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "lxterminal": {
+      "repo": "https://github.com/lxde/lxterminal",
+      "build": "autotools",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "blackbox-terminal": {
+      "repo": "https://gitlab.gnome.org/haecker-felix/blackbox",
+      "build": "meson",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
       "verified_artifact": false
     }
   },
