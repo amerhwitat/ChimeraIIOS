@@ -130,6 +130,7 @@ jobs:
               print(f"{target}: ISO target ELF hash and probe-only manifest verified")
           PY
           extract /boot/grub/grub.cfg "$tmp/grub.cfg"
+          extract /boot/ai/knowledge-db.json "$tmp/knowledge-db.json"
           extract /boot/grub/aurora-wayland-glass.jpg "$tmp/aurora-wayland-glass.jpg"
           extract /boot/grub/Init.mp4 "$tmp/Init.mp4"
           # Inspect the initramfs actually embedded in the ISO. This is a
@@ -148,7 +149,7 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           for name in ("live-manifest.json", "recovery-manifest.json",
                        "installation-manifest.json", "installer-contract.json",
-                       "chimera-artwork-manifest.json"):
+                       "knowledge-db.json", "chimera-artwork-manifest.json"):
               json.loads((root / name).read_text())
           if "<svg" not in (root / "chimera-wallpaper.svg").read_text():
               raise SystemExit("embedded Chimera wallpaper is not SVG source")
