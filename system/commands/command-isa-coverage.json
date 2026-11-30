@@ -58,7 +58,7 @@
       "family": "x86",
       "word_bits": 64,
       "catalog_status": "standard",
-      "verified_instruction_form_count": 12,
+      "verified_instruction_form_count": 13,
       "binary_status": "not-verified"
     },
     {
@@ -103,7 +103,7 @@
       "family": "RISC-V",
       "word_bits": 64,
       "catalog_status": "standard",
-      "verified_instruction_form_count": 21,
+      "verified_instruction_form_count": 30,
       "binary_status": "not-verified"
     },
     {
