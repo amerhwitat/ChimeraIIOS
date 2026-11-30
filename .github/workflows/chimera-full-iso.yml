@@ -70,7 +70,7 @@ jobs:
           done
           test -n "$OVMF_PATH"
           echo "OVMF_PATH=$OVMF_PATH" >> "$GITHUB_ENV"
-          dpkg-query -W -f='${Version}\\n' ovmf
+          dpkg-query -W -f='${Version}' ovmf
 
       - name: Validate boot target routing and embedded artwork contract
         run: python3 tests/boot/test_iso_target_routing_artwork.py
