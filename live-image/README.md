@@ -50,3 +50,16 @@ not in the boot path.
 | `OUT_DIR` | ISO output directory (default `$BUILD_ROOT/out`) |
 | `JOBS` | squashfs/xz parallelism |
 | `REBUILD_BASE=1` | recreate the base rootfs from scratch |
+
+
+## Kernel and release provenance (2026-12-01)
+
+This Linux live image is a separate deliverable from the native Koronos ISO:
+
+- The build bootstraps a Debian Trixie amd64 root filesystem with `debootstrap`.
+- It installs Debian's `linux-image-amd64`, `initramfs-tools`, `live-boot`, systemd, Xorg, Openbox, WebKit2GTK and the Aurora kiosk desktop from the configured Debian repositories.
+- The live-image CI validates the fullscreen desktop at 1280x720 and 1920x1080, builds a hybrid BIOS/UEFI ISO, checks the embedded source/catalog bundle, and uploads the image as a CI artifact.
+- The pinned upstream Linux v7.2.2 reference snapshot is commit `52c36105f76e96b638152a42e735f2e7767ed946`. It is maintained as a reproducible kernel/userspace architecture reference in the source-acquisition manifest; this builder does **not** currently compile that pinned source into the live image. The shipped Linux kernel is the Debian `linux-image-amd64` package.
+- This Linux live image is not the native Koronos kernel. Do not use its successful boot or desktop tests as evidence of Koronos production acceptance.
+
+To produce a Linux image whose kernel is itself built from the pinned v7.2.2 source, a separate reproducible kernel build/configuration and modules-install integration is still required; do not silently replace the Debian kernel package or claim the source pin was compiled.
