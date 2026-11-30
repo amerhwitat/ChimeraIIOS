@@ -437,6 +437,209 @@
       "license": "MIT",
       "support_state": "pty-and-process-groups-required",
       "native_backend_required": false
+    },
+    {
+      "id": "warp",
+      "name": "Warp Terminal",
+      "source": "https://github.com/warpdotdev/Warp",
+      "build": "rust-source-port",
+      "binary": "warp",
+      "display": "native-gui",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "AGPL-3.0",
+      "support_state": "native-ui-runtime-and-service-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "extraterm",
+      "name": "Extraterm",
+      "source": "https://github.com/sedwards2009/extraterm",
+      "build": "qt-node-source-port",
+      "binary": "extraterm",
+      "display": "qt-node",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "MIT",
+      "support_state": "qt-node-runtime-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "wave",
+      "name": "Wave Terminal",
+      "source": "https://github.com/wavetermdev/waveterm",
+      "build": "go-webview-source-port",
+      "binary": "waveterm",
+      "display": "webview",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "license": "Apache-2.0",
+      "support_state": "webview-runtime-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "cool-retro-term",
+      "name": "Cool Retro Term",
+      "source": "https://github.com/Swordfish90/cool-retro-term",
+      "build": "qt-source-port",
+      "binary": "cool-retro-term",
+      "display": "qt-opengl",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "license": "GPL-3.0",
+      "support_state": "qt-opengl-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "cmux",
+      "name": "cmux",
+      "source": "https://github.com/manaflow-ai/cmux",
+      "build": "swift-appkit-source-port",
+      "binary": "cmux",
+      "display": "native-gui",
+      "platforms": [
+        "macos"
+      ],
+      "license": "MIT",
+      "support_state": "swift-appkit-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "guake",
+      "name": "Guake",
+      "source": "https://github.com/Guake/guake",
+      "build": "python-gtk-source-port",
+      "binary": "guake",
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "license": "GPL-3.0",
+      "support_state": "python-gtk-desktop-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "yakuake",
+      "name": "Yakuake",
+      "source": "https://invent.kde.org/utilities/yakuake",
+      "build": "qt-kde-source-port",
+      "binary": "yakuake",
+      "display": "wayland-x11",
+      "platforms": [
+        "linux"
+      ],
+      "license": "GPL-2.0-or-later",
+      "support_state": "qt-kde-desktop-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "tilda",
+      "name": "Tilda",
+      "source": "https://github.com/lanoxx/tilda",
+      "build": "gtk-source-port",
+      "binary": "tilda",
+      "display": "x11-wayland",
+      "platforms": [
+        "linux"
+      ],
+      "license": "GPL-2.0-or-later",
+      "support_state": "gtk-desktop-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "urxvt",
+      "name": "rxvt-unicode",
+      "source": "https://github.com/exg/rxvt-unicode",
+      "build": "autotools-source-port",
+      "binary": "urxvt",
+      "display": "x11",
+      "platforms": [
+        "linux"
+      ],
+      "license": "GPL-3.0-or-later",
+      "support_state": "x11-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "zutty",
+      "name": "Zutty",
+      "source": "https://github.com/tomscii/zutty",
+      "build": "cmake-source-port",
+      "binary": "zutty",
+      "display": "x11-opengl",
+      "platforms": [
+        "linux"
+      ],
+      "license": "GPL-3.0",
+      "support_state": "x11-opengl-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "st",
+      "name": "st (suckless terminal)",
+      "source": "https://git.suckless.org/st",
+      "build": "patch-configure-source-port",
+      "binary": "st",
+      "display": "x11",
+      "platforms": [
+        "linux"
+      ],
+      "license": "MIT",
+      "support_state": "x11-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "conemu",
+      "name": "ConEmu",
+      "source": "https://github.com/Maximus5/ConEmu",
+      "build": "win32-console-ui-port",
+      "binary": "chimera-conemu-port",
+      "display": "native-gui",
+      "platforms": [
+        "windows"
+      ],
+      "license": "BSD-3-Clause",
+      "support_state": "win32-ui-and-native-pty-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "cmder",
+      "name": "Cmder",
+      "source": "https://github.com/cmderdev/cmder",
+      "build": "windows-bundle-not-native-port",
+      "binary": "chimera-cmder-profile",
+      "display": "windows-console-bundle",
+      "platforms": [
+        "windows"
+      ],
+      "license": "MIT",
+      "support_state": "windows-bundle-dependency-port-required",
+      "native_backend_required": true
+    },
+    {
+      "id": "mintty",
+      "name": "mintty",
+      "source": "https://github.com/mintty/mintty",
+      "build": "win32-gtk-source-port",
+      "binary": "mintty",
+      "display": "win32-gdi",
+      "platforms": [
+        "windows"
+      ],
+      "license": "GPL-3.0-or-later",
+      "support_state": "win32-backend-and-native-pty-port-required",
+      "native_backend_required": true
     }
   ],
   "policy": "Registries describe upstream candidates, not shipped binaries. A terminal frontend is usable only after a Chimera-native PTY/session backend, input event path, display integration and target-native build are verified. Apple Terminal and Windows cmd.exe are not redistributed."
