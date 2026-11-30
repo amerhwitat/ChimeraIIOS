@@ -215,8 +215,11 @@ __attribute__((noreturn, used)) void _start(void) {
 
     init_emit_readiness(pid);
 
-    if (pty_fd_selftest()!=0) {
-        print("[PTY] PTY_FD_SELFTEST FAIL\n");
+    const int pty_result=pty_fd_selftest();
+    if (pty_result!=0) {
+        print("[PTY] PTY_FD_SELFTEST FAIL code=");
+        print_uint(pty_result);
+        print("\n");
         init_exit(2);
     }
     print("[PTY] PTY_FD_SELFTEST PASS\n");
