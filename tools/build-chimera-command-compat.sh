@@ -182,6 +182,13 @@ backup_once() {
 
 chmod 0755 "$BIN/chimera-cmd"
 
+# Build the executable-format inspector/compatibility launcher as a real
+# target userspace binary. The Python dispatcher remains a host-side test
+# reference; the installed rootfs does not depend on Python being present.
+"$CHIMERA_CC" -std=c11 -O2 -Wall -Wextra -Werror \
+    "$SRC/chimera-run.c" -o "$BIN/chimera-run"
+chmod 0755 "$BIN/chimera-run"
+
 ###############################################################################
 # 3. Install native command names
 ###############################################################################
@@ -367,98 +374,10 @@ MODES
 ###############################################################################
 
 cat > "$BIN/chimera-exec" <<'EXEC'
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+# One native binary-format detector for shell and multicall entry points.
+exec /usr/bin/chimera-run "$@"
 
-file="${1:-}"
-
-if [[ -z "$file" ]]; then
-    echo "usage: chimera-exec PROGRAM [ARGS...]" >&2
-    exit 2
-fi
-
-if [[ ! -e "$file" ]]; then
-    command -v "$file" >/dev/null 2>&1 || {
-        echo "chimera-exec: command not found: $file" >&2
-        exit 127
-    }
-
-    file="$(command -v "$file")"
-fi
-
-detect_format() {
-    local f="$1"
-    local magic
-
-    magic="$(dd if="$f" bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')"
-
-    case "$magic" in
-        7f454c46)
-            echo ELF
-            ;;
-        4d5a*)
-            echo PE
-            ;;
-        cffaedfe|cffaedfe)
-            echo MACHO64
-            ;;
-        feedface|feedfacf|cefaedfe|cffaedfe)
-            echo MACHO
-            ;;
-        2321*)
-            echo SCRIPT
-            ;;
-        *)
-            if head -c 2 "$f" 2>/dev/null | grep -q '^#!'; then
-                echo SCRIPT
-            else
-                echo UNKNOWN
-            fi
-            ;;
-    esac
-}
-
-format="$(detect_format "$file")"
-
-case "$format" in
-
-    ELF)
-        exec "$file" "${@:2}"
-        ;;
-
-    SCRIPT)
-        exec "$file" "${@:2}"
-        ;;
-
-    PE)
-        if [[ -n "${CHIMERA_WINDOWS_RUNTIME:-}" ]] &&
-           command -v "${CHIMERA_WINDOWS_RUNTIME}" >/dev/null 2>&1; then
-            exec "${CHIMERA_WINDOWS_RUNTIME}" "$file" "${@:2}"
-        fi
-
-        echo "Chimera II: PE/Windows executable detected." >&2
-        echo "No Windows compatibility runtime is configured." >&2
-        echo "Set CHIMERA_WINDOWS_RUNTIME to a supported runtime." >&2
-        exit 126
-        ;;
-
-    MACHO|MACHO64)
-        if [[ -n "${CHIMERA_MACOS_RUNTIME:-}" ]] &&
-           command -v "${CHIMERA_MACOS_RUNTIME}" >/dev/null 2>&1; then
-            exec "${CHIMERA_MACOS_RUNTIME}" "$file" "${@:2}"
-        fi
-
-        echo "Chimera II: Mach-O/macOS executable detected." >&2
-        echo "No macOS compatibility runtime is configured." >&2
-        exit 126
-        ;;
-
-    *)
-        echo "Chimera II: unsupported executable format: $file" >&2
-        exit 126
-        ;;
-
-esac
 EXEC
 
 chmod 0755 "$BIN/chimera-exec"
@@ -899,6 +818,35 @@ bash -n "$OUT/etc/profile.d/chimera-command-compat.sh"
 log "Testing native command binary..."
 
 "$BIN/chimera-cmd"
+
+log "Testing installed native executable-format dispatcher..."
+FORMAT_TEST_DIR="$(mktemp -d)"
+trap 'rm -rf "$FORMAT_TEST_DIR"' EXIT
+python3 - "$FORMAT_TEST_DIR" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+pe = bytearray(0x2000 + 24)
+pe[:2] = b"MZ"
+pe[0x3C:0x40] = (0x2000).to_bytes(4, "little")
+pe[0x2000:0x2004] = b"PE\0\0"
+(root / "late-header.exe").write_bytes(pe)
+(root / "universal.macho").write_bytes(b"\xca\xfe\xba\xbe" + b"\0" * 32)
+(root / "module.wasm").write_bytes(b"\0asm" + b"\x01\0\0\0")
+(root / "legacy.com").write_bytes(b"MZ" + b"\0" * 62)
+PY
+"$BIN/chimera-run" --inspect /bin/sh | grep -q 'format=ELF'
+"$BIN/chimera-run" --inspect "$FORMAT_TEST_DIR/late-header.exe" | grep -q 'format=PE/COFF'
+"$BIN/chimera-run" --inspect "$FORMAT_TEST_DIR/universal.macho" | grep -q 'format=Mach-O'
+"$BIN/chimera-run" --inspect "$FORMAT_TEST_DIR/module.wasm" | grep -q 'format=WebAssembly'
+"$BIN/chimera-run" --inspect "$FORMAT_TEST_DIR/legacy.com" | grep -q 'format=DOS MZ'
+if "$BIN/chimera-run" --mode native "$FORMAT_TEST_DIR/late-header.exe"; then
+    die "native mode must reject a foreign PE executable"
+else
+    rc=$?
+    [[ "$rc" -eq 126 ]] || die "foreign PE native-mode rejection returned $rc, expected 126"
+fi
+rm -rf "$FORMAT_TEST_DIR"
+trap - EXIT
 
 for command in "${NATIVE_COMMANDS[@]}"; do
     [[ -x "$BIN/$command" ]] || die \
