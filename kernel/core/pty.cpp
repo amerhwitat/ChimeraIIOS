@@ -104,6 +104,7 @@ extern "C" int64_t koronos_pty_read(uint32_t handle,uint32_t caller,void *buffer
     uint32_t side=0;
     Pair *p=lookup(handle,caller,&side);
     if (!p) { unlock(); return -9; }
+    if (!length) { unlock(); return 0; }
     Ring &r=(side==0)?p->slave_to_master:p->master_to_slave;
     uint32_t available=used(r);
     if (!available) {
@@ -127,6 +128,7 @@ extern "C" int64_t koronos_pty_write(uint32_t handle,uint32_t caller,const void 
     Pair *p=lookup(handle,caller,&side);
     if (!p) { unlock(); return -9; }
     if (!p->open[side^1u]) { unlock(); return -32; }
+    if (!length) { unlock(); return 0; }
     Ring &r=(side==0)?p->master_to_slave:p->slave_to_master;
     uint32_t free_space=CAP-used(r);
     if (!free_space) { unlock(); return -11; }
