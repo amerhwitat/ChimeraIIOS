@@ -50,7 +50,10 @@ for name, url in SOURCES:
     git_dir = os.path.join(dst, ".git")
 
     if not os.path.isdir(git_dir):
-        clone = ["git", "clone", "--depth=1", "--filter=blob:none", "--no-checkout", url, dst]
+        clone = ["git", "clone", "--depth=1", "--filter=blob:none"]
+        if name in ("linux", "windows-driver-samples"):
+            clone.append("--no-checkout")
+        clone.extend([url, dst])
         subprocess.run(clone, check=True)
         git_dir = os.path.join(dst, ".git")
 
