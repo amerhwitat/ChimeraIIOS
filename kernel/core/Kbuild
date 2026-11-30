@@ -33,6 +33,7 @@ obj-y += compat.o
 obj-y += interrupt.o
 obj-y += console_input.o
 obj-y += pty.o
+obj-y += process_fd.o
 obj-y += syscall.o
 obj-y += isa_registry.o
 obj-y += ai_model.o
