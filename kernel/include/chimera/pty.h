@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-#define KORONOS_PTY_ABI 1u
+#define KORONOS_PTY_ABI 2u
 #define KORONOS_PTY_MAX_PAIRS 16u
 #define KORONOS_PTY_BUFFER_CAPACITY 4096u
 
@@ -29,9 +29,10 @@ typedef struct koronos_pty_winsize {
     uint16_t pixel_height;
 } koronos_pty_winsize;
 
-/* A PTY pair is a byte-stream transport, not yet a complete POSIX TTY.
- * All operations are nonblocking. Empty reads return -EAGAIN; a scheduler-
- * integrated blocking read/poll path is deliberately a later layer. */
+/* PTY operations are nonblocking. Raw byte-stream mode is the default.
+ * ICANON buffers master input until EOL; ECHO sends local echo to the master.
+ * ISIG exposes SIGINT through koronos_pty_take_signal(), but no process signal
+ * is delivered yet. Scheduler-integrated blocking reads/poll remain future work. */
 int koronos_pty_init(void);
 int koronos_pty_create(uint32_t owner_pid, uint32_t *master_handle,
                        uint32_t *slave_handle);
