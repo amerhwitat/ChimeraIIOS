@@ -41,6 +41,10 @@ class ChimeraIsoReleaseGateTests(unittest.TestCase):
         self.assertIn('--ovmf "$OVMF_PATH"', self.text)
         self.assertIn("chimera-full-iso-six-case-firmware-matrix", self.text)
         self.assertIn('data.get("production_ready") is True', self.text)
+        runner = (ROOT / "tools/runtime/check-release-firmware-matrix.py").read_text(encoding="utf-8")
+        self.assertIn('"machine", "pc,accel=tcg"', runner)
+        self.assertIn('"smp", "2"', runner)
+        self.assertIn("time.sleep(12)", runner)
 
     def test_minimal_kernel_matrix_is_not_labelled_as_full_iso_acceptance(self):
         probe = (ROOT / ".github/workflows/koronos-release-firmware-matrix.yml").read_text(encoding="utf-8")
