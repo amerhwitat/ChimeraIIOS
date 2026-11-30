@@ -70,3 +70,28 @@ The 104-row ISA database is an inventory. It is not a universal native implement
 `tests/kernel/run-pty-tests.sh` covers host PTY transport, line discipline, process descriptors and syscall-number translation. `tools/audit_native_command_isa.py` reports canonical counts and source-backed command claims. Kernel/ISO CI must separately prove compilation and ring-3 execution.
 
 A successful kernel build, host test, ISO composition or boot smoke test does not establish production userspace acceptance. The Live/Installer/Recovery target manifests remain probe-only until the actual filesystem, process, service, desktop and install/recovery postconditions are demonstrated. Production release certification stays fail-closed.
+
+
+## 2026-12-01 — latest build and runtime evidence
+
+The following results are tied to immutable commit heads and must not be conflated:
+
+- Full ISO run `46539928159` on `8452aef7ec93f8534a0d3559775a19673b7bdbd0` completed ISO composition, ISO structural/payload validation, headless QEMU kernel boot, Live COM1 terminal exercise, and all three target ring-3 PID-1 probes. The Live terminal trace emitted `[PTY] PTY_FD_SELFTEST PASS`. The ISO was compressed and uploaded as a CI artifact. This run is a development candidate build, not production certification.
+- Immutable boot/handoff matrix `46539928179` passed all six Live/Installer/Recovery × BIOS/UEFI cases against one ISO SHA-256: `7e0c57e169ccb00bd864bda0a1c0e295ce8b9a83d594a9b4931145a503692cca`. Its scope is resident PID-1 handoff, not filesystem, install persistence, recovery repair, installed-root boot, or desktop acceptance.
+- Native preemption gate passed in run `46539928450`: 440 timer preemptions, 443 context switches, 15 interleavings, and zero stack-guard failures. Its subsequent SMP job was cancelled when the branch advanced; its diagnostic trace reported x2APIC unavailable. This is not an SMP pass.
+
+### Packaging defects found by trace inspection
+
+Installer GRUB output exposed missing `/boot/ai/knowledge-db.json` and `/boot/visual/aurora-installer.png` module references. The Live ISO staging path had not copied the knowledge database, and the referenced installer PNG did not exist in the source artwork directory. The repair now:
+- stages `config/ai/knowledge-db.json` at `/boot/ai/knowledge-db.json` and writes a SHA-256 sidecar;
+- points the installer background module at the already-staged `/boot/grub/aurora-wayland-glass.jpg`;
+- adds regression checks for those module paths and requires the full ISO workflow to extract/parse the embedded knowledge database;
+- makes the immutable boot matrix fail on GRUB missing-file errors and labels its result as boot/PID-1 handoff only.
+
+### SMP APIC compatibility repair
+
+Commit `addeebabef8cea52e79214a2ae1e8f77d05fefb7` adds a legacy xAPIC MMIO fallback when CPUID does not advertise x2APIC. It programs the local APIC through the architected APIC-base MSR and MMIO ICR registers, checks IPI delivery status, and retains x2APIC MSR dispatch when supported. The new kernel build and two-CPU overlap gate are pending; do not count this code change as proof of AP startup.
+
+### Production disposition remains unchanged
+
+The target init manifests still declare `payload_kind=ring3-readiness-probe` and `production_ready=false`. No complete native installer transaction, persistent installed-root reboot, recovery repair/rollback postcondition, full filesystem semantics, process lifecycle, or native Aurora desktop boot has been demonstrated. Do not publish or label the ISO production-ready until those tests and manifests change with corresponding immutable runtime evidence.
