@@ -84,8 +84,10 @@ def read_until_any(channel: socket.socket, transcript: bytearray, markers: tuple
 def monitor_command(process: subprocess.Popen, command: bytes) -> None:
     if process.stdin is None:
         raise RuntimeError("QEMU monitor stdin is unavailable")
-    process.stdin.write(command + b"\\n")
-    process.stdin.flush()
+    for _ in range(3):
+        process.stdin.write(command + b"\\n")
+        process.stdin.flush()
+        time.sleep(0.2)
 
 
 def main() -> int:
@@ -130,7 +132,7 @@ def main() -> int:
             pty_result = read_until_any(
                 serial, transcript,
                 (b"[PTY] PTY_FD_SELFTEST PASS", b"[PTY] PTY_FD_SELFTEST FAIL"),
-                120,
+                60,
             )
             if pty_result.endswith(b"FAIL"):
                 fail("Live PID 1 reported a PTY syscall self-test failure", transcript)
