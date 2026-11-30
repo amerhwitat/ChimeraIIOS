@@ -85,9 +85,12 @@ class BinaryFormatDispatchTests(unittest.TestCase):
     @staticmethod
     def load_runner():
         import importlib.util
-        spec = importlib.util.spec_from_file_location("chimera_run_test_module", RUNNER)
+        from importlib.machinery import SourceFileLoader
+        loader = SourceFileLoader("chimera_run_test_module", str(RUNNER))
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("unable to load chimera-run source for format tests")
         module = importlib.util.module_from_spec(spec)
-        assert spec.loader is not None
         spec.loader.exec_module(module)
         return module
 
