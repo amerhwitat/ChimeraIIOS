@@ -59,6 +59,12 @@ The 104-row ISA database is an inventory. It is not a universal native implement
 8. Add sourced, license-reviewed ISA tables and instruction semantics per architecture and extension; build assembler/disassembler/encoder/decoder artifacts per target; run differential conformance against trusted reference implementations.
 9. Expand the command provider set only when each command has an executable artifact, target ABI declaration, provider provenance and native/compatibility acceptance test.
 
+## Reference material and clean-room use
+
+- `W2K-ASM.txt - Notepad.pdf` is used as a historical x86 kernel-architecture reference for trap-frame layout, system-service entry/dispatch, `KiSwapThread`/`SwapContext`, interrupt dispatch, DPC/APC sequencing and per-processor context ownership. These are design concepts to re-implement, not Windows source to copy.
+- Linux v7.2.2 is pinned as a reproducible GPL-2.0-only reference snapshot at commit `52c36105f76e96b638152a42e735f2e7767ed946`. Relevant architectural areas include `drivers/tty/pty.c`, `drivers/tty/tty_io.c`, `drivers/tty/n_tty.c`, `kernel/sched/core.c`, `kernel/fork.c` and `fs/exec.c`. The Koronos implementation is clean-room and retains separate provenance/licensing; no GPL Linux implementation code is copied into the native Koronos kernel.
+- The requested v7.2.2 pin is intentionally historical and reproducible, not the newest upstream stable release. Refreshing to a newer kernel requires a deliberate pin and compatibility review rather than silently floating the source reference.
+
 ## Validation and evidence rules
 
 `tests/kernel/run-pty-tests.sh` covers host PTY transport, line discipline, process descriptors and syscall-number translation. `tools/audit_native_command_isa.py` reports canonical counts and source-backed command claims. Kernel/ISO CI must separately prove compilation and ring-3 execution.
