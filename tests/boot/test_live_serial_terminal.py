@@ -117,7 +117,8 @@ def main() -> int:
             # menu entry through QEMU's keyboard-event monitor command.
             time.sleep(8)
             monitor_command(monitor_path, process, b"sendkey ret")
-            read_until(serial, transcript, b"koronos:/# ", 120)
+            read_until(serial, transcript, b"[PTY] PTY_FD_SELFTEST PASS", 120)
+            read_until(serial, transcript, b"koronos:/# ", 30)
 
             serial.sendall(b"help\r")
             read_until(serial, transcript, b"  exit          terminate PID 1", 30)
@@ -127,6 +128,8 @@ def main() -> int:
             read_until(serial, transcript, b"pid 1", 30)
             read_until(serial, transcript, b"koronos:/# ", 15)
 
+            print("PASS: ring-3 PID 1 opened /dev/ptmx and /dev/pts/N through Linux syscalls.")
+            print("PASS: PTY ioctl unlock/number/window-size, canonical input, echo, output and close passed.")
             print("PASS: full ISO Live boot reached native PID 1 over COM1.")
             print("PASS: help returned its command list and the prompt remained active.")
             print("PASS: a second command (pid) returned PID 1 and the prompt remained active.")
