@@ -92,6 +92,13 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("not supported by this x86-64 ISO build", entry)
         self.assertNotIn("multiboot2", entry)
 
+    def test_firmware_matrix_rejects_missing_grub_modules_and_states_scope(self):
+        matrix = (ROOT / "tools/runtime/check-release-firmware-matrix.py").read_text()
+        self.assertIn("not production installer, recovery, filesystem, or desktop acceptance", matrix)
+        self.assertIn("missing_module = re.search", matrix)
+        self.assertIn("GRUB referenced a missing ISO payload", matrix)
+        self.assertIn('"boot-and-resident-pid1-handoff-only; not production userspace', matrix)
+
     def test_live_iso_stages_every_multiboot_payload_referenced_by_grub(self):
         # GRUB references these as Multiboot2 modules. Missing files do not
         # prevent kernel startup, but silently drop boot-time context/assets.
