@@ -46,9 +46,11 @@ def test_terminal_registry_marks_native_port_and_nonredistributable_apps():
                      "iterm2", "apple-terminal", "tabby", "hyper",
                      "tmux", "screen", "zellij"):
         assert required in entries
+    assert set(entries) <= set(manifest["terminals"])
     for item in entries.values():
         assert item["support_state"]
         assert item["platforms"]
+        assert manifest["terminals"][item["id"]]["verified_artifact"] is False
     assert entries["apple-terminal"]["support_state"] == "catalog-only-do-not-redistribute"
     assert manifest["terminals"]["apple-terminal"]["verified_artifact"] is False
     assert manifest["terminals"]["windows-terminal"]["verified_artifact"] is False
