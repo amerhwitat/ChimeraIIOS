@@ -40,13 +40,16 @@ jobs:
           shell = Path("desktop/aurora-shell/assets/shell.js").read_text(encoding="utf-8")
           css = Path("desktop/aurora-shell/assets/shell.css").read_text(encoding="utf-8")
           ids = {item["id"] for item in manifest["apps"]}
-          required = {"aurora-files", "chromium", "terminal", "settings", "network", "voiceconnect", "system-monitor", "aurora-media-player", "store", "about", "docs"}
+          required = {"aurora-files", "chromium", "terminal", "settings", "network", "voiceconnect", "system-monitor", "aurora-media-player", "store", "about", "docs", "cpu4096"}
           assert required <= ids, f"missing manifest IDs: {sorted(required - ids)}"
           for icon_id in required:
               assert f'id="app-{icon_id}"' in sprite, f"missing SVG symbol app-{icon_id}"
           assert theme["desktops"]["aurora"]["finder"] == "aurora-files"
           assert theme["desktops"]["marine"]["file_explorer"] == "aurora-files"
           assert "appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id])" in shell
+          assert 'isa: "cpu4096"' in shell
+          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"'):
+              assert shortcut in shell, f"missing Aurora shortcut: {shortcut}"
           assert "../aurora/icons/catalog.svg#app-" in shell
           assert ".app-symbol" in css
           x11 = json.loads(Path("desktop/x11/xorg-provider.json").read_text(encoding="utf-8"))
