@@ -2,6 +2,7 @@
 """Static regressions for the x86-64 ISO menu routing and offline artwork contract."""
 from pathlib import Path
 import unittest
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 GRUB = (ROOT / "boot/iso/grub.cfg").read_text()
@@ -10,6 +11,8 @@ RECOVERY = (ROOT / "boot/jasper/recovery.cfg").read_text()
 FULL_BUILDER = (ROOT / "tools/build-full-iso.sh").read_text()
 LIVE_BUILDER = (ROOT / "iso/chimera-live-iso.sh").read_text()
 MAIN_BUILDER = (ROOT / "build-chimera-iso.sh").read_text()
+PREPARE_LAYOUT = (ROOT / "boot/iso/prepare-layout.sh").read_text()
+RECOVERY_CONSOLE = ROOT / "tools/boot/chimera-recovery-console.sh"
 
 
 class IsoTargetRoutingTests(unittest.TestCase):
@@ -89,6 +92,17 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("configfile /boot/jasper/recovery.cfg", entry)
         self.assertIn("/boot/recovery/chimera-recovery-initramfs.cpio", RECOVERY)
 
+
+    def test_iso_layout_preserves_interactive_recovery_menu_and_posix_console(self):
+        self.assertIn(
+            'cp "$ROOT/boot/jasper/recovery.cfg" "$DIST/boot/jasper/recovery.cfg"',
+            PREPARE_LAYOUT,
+        )
+        self.assertNotIn('cat > "$DIST/boot/jasper/recovery.cfg"', PREPARE_LAYOUT)
+        console = RECOVERY_CONSOLE.read_text()
+        self.assertEqual(console.splitlines()[0], "#!/bin/sh")
+        self.assertNotIn("[[", console)
+        subprocess.run(["sh", "-n", str(RECOVERY_CONSOLE)], check=True)
 
     def test_ring3_init_elf_is_dispatched_by_matching_target_service(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
