@@ -44,7 +44,7 @@ def main() -> int:
         raise SystemExit(f"usage: {sys.argv[0]} ISO recovery|installer")
     iso=Path(sys.argv[1]).resolve();target=sys.argv[2]
     if not iso.is_file(): raise SystemExit(f"ISO not found: {iso}")
-    cfg=f"/boot/jasper/{target}.cfg"
+    cfg="/boot/jasper/install.cfg" if target=="installer" else "/boot/jasper/recovery.cfg"
     with tempfile.TemporaryDirectory(prefix=f"chimera-{target}-kbd-") as td:
         serial_path=str(Path(td)/"serial.sock");debug_path=str(Path(td)/"debug.log")
         cmd=["qemu-system-x86_64","-machine","pc","-m","1024","-smp","1","-accel","tcg",
@@ -59,9 +59,9 @@ def main() -> int:
             time.sleep(8)
             # Enter GRUB command line, load the dedicated target menu, then
             # choose its first entry. This avoids brittle absolute menu indexes.
-            key(proc,"c");time.sleep(.3)
+            key(proc,"c");time.sleep(.5)
             type_text(proc,f"configfile {cfg}")
-            time.sleep(1.0);key(proc,"ret")
+            time.sleep(2.0);key(proc,"ret")
             prompt=(target+":/# ").encode()
             read_until(ser,transcript,prompt,150)
             if b"USERSPACE READY: target="+target.encode() not in transcript:
