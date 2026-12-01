@@ -195,7 +195,7 @@ def main() -> int:
             failure = ""
             try:
                 qmp = QMP(qmp_sock)
-                wait_for(serial_trace, ["Live Aurora / Koronos"], 90)
+                wait_for(serial_trace, ["GRUB / Aurora boot menu"], 90)
                 for _ in range(TARGETS[target]):
                     qmp.press("down")
                 qmp.press("ret")
