@@ -12,20 +12,20 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 ROOT=Path(__file__).resolve().parents[2]
-DEFAULT_STATE=ROOT/"data/network/node_fabric_state.json"
-DEFAULT_MODEL_DB=ROOT/"data/neural/federated_knowledge.json"
+DEFAULT_STATE=Path("/var/lib/chimera/network/node_fabric_state.json")
+DEFAULT_MODEL_DB=Path("/var/lib/chimera/neural/federated_knowledge.json")
 ALLOWED_KINDS={"research_record","model_metadata","embedding_metadata","telemetry_summary","evaluation_summary"}
 MAX_RECORD_BYTES=256*1024
 ENV_KEYS={"LANG","LC_ALL","TZ","EDITOR","VISUAL","PAGER","CHIMERA_DESKTOP_PROFILE","CHIMERA_TERMINAL","CHIMERA_SHELL"}
-ENV_PROFILE=Path("/var/lib/chimera/environment-profile.json")
+ENV_PROFILE=Path("/etc/chimera/environment-profile.json")
 HEX64=re.compile(r"^[0-9a-f]{64}$")
 
-def atomic_json(path:Path, data:dict)->None:
+def atomic_json(path:Path, data:dict, mode:int=0o600)->None:
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(path.suffix+".tmp")
     with tmp.open("w",encoding="utf-8") as f:
         json.dump(data,f,indent=2,sort_keys=True); f.write("\n"); f.flush(); os.fsync(f.fileno())
-    os.chmod(tmp,0o600)
+    os.chmod(tmp,mode)
     os.replace(tmp,path)
 
 def read_json(path:Path, default:dict)->dict:
@@ -171,7 +171,7 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
                 if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\r\n\0"):
                     raise ValueError("environment variable is not allowed or value is invalid")
                 profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
-                profile["variables"][key]=value; atomic_json(ENV_PROFILE,profile)
+                profile["variables"][key]=value; atomic_json(ENV_PROFILE,profile,0o644)
                 self._send(200,{"key":key,"value":value,"applies_to":"new_user_sessions"}); return
             if path=="/api/system/registry":
                 key=body.get("key"); value=body.get("value")
