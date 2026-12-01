@@ -86,6 +86,14 @@ jobs:
           python3 -m unittest discover -s tests/boot -p "test_chimera_iso_release_gate.py" -v
           python3 -m unittest discover -s tests/boot -p "test_verify_production_release.py" -v
 
+      - name: Restore workspace build ownership after privileged live-image build
+        run: |
+          set -euo pipefail
+          if [[ -d "$GITHUB_WORKSPACE/build" ]]; then
+            sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/build"
+          fi
+          mkdir -p build/full build/iso
+
       - name: Build ASM/C/C++ and compose ISO
         env:
           CHIMERA_AURORA_BACKGROUND: ""
