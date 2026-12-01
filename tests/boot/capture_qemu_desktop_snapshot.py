@@ -119,7 +119,7 @@ def main() -> int:
             # serial channel until the default Aurora GUI entry is selected.
             time.sleep(5)
             for _ in range(3):
-                serial_client.sendall(b"\\r")
+                serial_client.sendall(b"\r")
                 time.sleep(1)
                 drain_serial(serial_client, serial_chunks)
             # Allow Linux live-boot, autologin, Xorg/Openbox and the kiosk shell
