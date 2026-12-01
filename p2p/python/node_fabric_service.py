@@ -6,7 +6,7 @@ HTTPS certificate pinning and mutual TLS. Only bounded JSON knowledge records
 are exchanged; executable code and raw model weights are never accepted.
 """
 from __future__ import annotations
-import argparse, hashlib, http.client, json, os, re, ssl, time, uuid
+import argparse, hashlib, http.client, json, os, re, ssl, time, uuid\nfrom http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -35,7 +35,7 @@ class NodeFabric:
         self.state_path=Path(state_path); self.model_db_path=Path(model_db)
         self.cert=cert; self.key=key
         self.state=read_json(self.state_path,{"schema":"CHIMERA-NODE-FABRIC-2","local_node_id":local_node_id or "node-"+uuid.uuid4().hex,"sequence":0,"nodes":[],"events":[]})
-        if local_node_id: self.state["local_node_id"]=local_node_id
+        if local_node_id: self.state["local_node_id"]=local_node_id\n        elif self.state.get("local_node_id") in (None,"","uninitialized"): self.state["local_node_id"]="node-"+uuid.uuid4().hex
         self.model_db=read_json(self.model_db_path,{"schema":"CHIMERA-FEDERATED-KNOWLEDGE-1","records":[],"last_sequence_by_origin":{}})
     def save(self):
         atomic_json(self.state_path,self.state)
@@ -121,6 +121,72 @@ class NodeFabric:
     def map(self):
         return {"schema":"CHIMERA-NODE-MAP-1","local_node_id":self.state["local_node_id"],"nodes":[{"node_id":n["node_id"],"name":n["name"],"scope":n["scope"],"trust_state":n["trust_state"],"connection_state":n["connection_state"],"model_exchange_consent":n["model_exchange_consent"],"capabilities":n.get("peer_capabilities",n.get("capabilities",[]))} for n in self.state["nodes"]]}
 
+
+class NodeFabricHandler(BaseHTTPRequestHandler):
+    fabric: NodeFabric | None = None
+    def _send(self,status,data):
+        raw=json.dumps(data,sort_keys=True).encode()
+        self.send_response(status); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
+    def _body(self):
+        length=int(self.headers.get("Content-Length","0"))
+        if length<1 or length>MAX_RECORD_BYTES: raise ValueError("invalid request body size")
+        value=json.loads(self.rfile.read(length))
+        if not isinstance(value,dict): raise ValueError("request body must be an object")
+        return value
+    def do_GET(self):
+        if self.path!="/api/node-fabric/v1/nodes": self._send(404,{"error":"not found"}); return
+        self._send(200,self.fabric.map())
+    def do_POST(self):
+        try:
+            body=self._body(); path=self.path.rstrip("/")
+            if path=="/api/node-fabric/v1/nodes":
+                result=self.fabric.add(body["node_id"],body.get("name",body["node_id"]),body["endpoint"],body["certificate_sha256"],body.get("scope","internet"),body.get("capabilities"))
+                self._send(201,{"node":result}); return
+            prefix="/api/node-fabric/v1/nodes/"
+            if path.startswith(prefix):
+                parts=path[len(prefix):].split("/")
+                if len(parts)!=2: self._send(404,{"error":"not found"}); return
+                node_id,action=parts
+                if action=="approve":
+                    result=self.fabric.approve(node_id,False); self._send(200,{"node_id":node_id,"trust_state":result["trust_state"]}); return
+                if action=="consent":
+                    node=self.fabric._node(node_id)
+                    if node["trust_state"]!="approved": raise PermissionError("approve node before setting exchange consent")
+                    node["model_exchange_consent"]=bool(body.get("allow_model_exchange",False)); self.fabric.save()
+                    self._send(200,{"node_id":node_id,"model_exchange_consent":node["model_exchange_consent"]}); return
+                if action=="connect":
+                    result=self.fabric.connect(node_id); self._send(200,{"node_id":node_id,"connection_state":result["connection_state"]}); return
+                if action=="disconnect":
+                    result=self.fabric.disconnect(node_id); self._send(200,{"node_id":node_id,"connection_state":result["connection_state"]}); return
+            if path=="/api/node/v1/hello":
+                peer_id=body.get("node_id"); peer=self.fabric._node(peer_id)
+                cert=self.connection.getpeercert(binary_form=True)
+                if not cert or hashlib.sha256(cert).hexdigest()!=peer["certificate_sha256"] or peer["trust_state"]!="approved":
+                    raise PermissionError("mutual TLS identity is not an approved peer")
+                nonce=body.get("nonce")
+                if body.get("protocol")!="chimera-node/1" or not isinstance(nonce,str) or not 16<=len(nonce)<=128:
+                    raise ValueError("invalid node hello")
+                peer["connection_state"]="connected"; peer["last_seen"]=time.time(); self.fabric.save()
+                self._send(200,{"protocol":"chimera-node/1","node_id":self.fabric.state["local_node_id"],"nonce":nonce,"accepted":True,"capabilities":["knowledge-json-v1"]}); return
+            if path=="/api/model/v1/records":
+                record=body; self.fabric.accept(record); self._send(200,{"accepted":True,"record_id":record.get("record_id")}); return
+            self._send(404,{"error":"not found"})
+        except KeyError as exc: self._send(400,{"error":"missing or unknown field: "+str(exc)})
+        except PermissionError as exc: self._send(403,{"error":str(exc)})
+        except (ValueError,json.JSONDecodeError) as exc: self._send(400,{"error":str(exc)})
+        except (ConnectionError,RuntimeError,ssl.SSLError) as exc: self._send(502,{"error":str(exc)})
+    def log_message(self,fmt,*args): pass
+
+def serve(fabric,listen,port,server_cert,server_key,client_ca):
+    context=ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+    context.load_cert_chain(server_cert,server_key)
+    context.load_verify_locations(cafile=client_ca)
+    context.verify_mode=ssl.CERT_REQUIRED
+    server=HTTPServer((listen,port),type("BoundNodeFabricHandler",(NodeFabricHandler,),{"fabric":fabric}))
+    server.socket=context.wrap_socket(server.socket,server_side=True)
+    print(f"Chimera node fabric listening on https://{listen}:{port} (mutual TLS required)")
+    server.serve_forever()
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("--state",default=str(DEFAULT_STATE)); p.add_argument("--model-db",default=str(DEFAULT_MODEL_DB)); p.add_argument("--local-node-id"); p.add_argument("--client-cert",default=os.getenv("CHIMERA_NODE_CERT")); p.add_argument("--client-key",default=os.getenv("CHIMERA_NODE_KEY"))
     sub=p.add_subparsers(dest="cmd",required=True)
@@ -129,9 +195,9 @@ def main():
     for cmd in ("connect","disconnect"): a=sub.add_parser(cmd); a.add_argument("node_id")
     a=sub.add_parser("share"); a.add_argument("node_id"); a.add_argument("kind",choices=sorted(ALLOWED_KINDS)); a.add_argument("json_file")
     a=sub.add_parser("accept"); a.add_argument("json_file")
-    sub.add_parser("map"); sub.add_parser("list")
+    sub.add_parser("map"); sub.add_parser("list"); s=sub.add_parser("serve"); s.add_argument("--listen",default="0.0.0.0"); s.add_argument("--port",type=int,default=9443); s.add_argument("--server-cert",required=True); s.add_argument("--server-key",required=True); s.add_argument("--client-ca",required=True)
     args=p.parse_args(); f=NodeFabric(args.state,args.model_db,args.local_node_id,args.client_cert,args.client_key)
-    if args.cmd=="add": result=f.add(args.node_id,args.name,args.endpoint,args.fingerprint,args.scope)
+    if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca); return 0\n    if args.cmd=="add": result=f.add(args.node_id,args.name,args.endpoint,args.fingerprint,args.scope)
     elif args.cmd=="approve": result=f.approve(args.node_id,args.allow_model_exchange)
     elif args.cmd=="connect": result=f.connect(args.node_id)
     elif args.cmd=="disconnect": result=f.disconnect(args.node_id)
