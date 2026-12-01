@@ -358,6 +358,90 @@
     renderIcons();
   }
 
+  function moveDesktopIcon(sourceId, targetId) {
+    if (!sourceId || sourceId === targetId) return;
+    const list = desktopIcons().slice();
+    const from = list.findIndex((item) => item.id === sourceId);
+    if (from < 0) return;
+    const [item] = list.splice(from, 1);
+    const to = targetId ? list.findIndex((entry) => entry.id === targetId) : -1;
+    list.splice(to < 0 ? list.length : to, 0, item);
+    setDesktopIcons(list);
+    select(sourceId);
+  }
+
+  function addDesktopShortcut(appId, titleText) {
+    if (!appId) return;
+    const list = desktopIcons().slice();
+    if (list.some((item) => item.app === appId)) {
+      toast("Shortcut already exists on the desktop");
+      return;
+    }
+    const app = state.apps.find((item) => item.id === appId);
+    const id = "shortcut-" + appId.replace(/[^a-z0-9_-]/gi, "-") + "-" + Date.now();
+    const shortcut = {
+      id,
+      name: titleText || (app && (app.name || app.title)) || appId,
+      glyph: (app && app.glyph) || "◈",
+      app: appId,
+      tile: ["#4388e8", "#183d78"]
+    };
+    setDesktopIcons(list.concat([shortcut]));
+    select(id);
+    toast("Desktop shortcut created");
+  }
+
+  function applyVisualPreferences() {
+    const winOpacity = Math.max(35, Math.min(100, Number(load("windowOpacity", 96)) || 96));
+    const menuOpacity = Math.max(35, Math.min(100, Number(load("menuOpacity", 96)) || 96));
+    document.documentElement.style.setProperty("--window-opacity", String(winOpacity / 100));
+    document.documentElement.style.setProperty("--menu-opacity", String(menuOpacity / 100));
+    document.documentElement.dataset.windowsHidden = load("windowsHidden", false) ? "true" : "false";
+    document.documentElement.dataset.menusHidden = load("menusHidden", false) ? "true" : "false";
+  }
+
+  function setVisualOpacity(kind, value) {
+    const bounded = Math.max(35, Math.min(100, Number(value) || 100));
+    const key = kind === "window" ? "windowOpacity" : "menuOpacity";
+    document.documentElement.style.setProperty(kind === "window" ? "--window-opacity" : "--menu-opacity", String(bounded / 100));
+    save(key, bounded);
+  }
+
+  function toggleVisualVisibility(kind) {
+    const key = kind === "window" ? "windowsHidden" : "menusHidden";
+    const attribute = kind === "window" ? "data-windows-hidden" : "data-menus-hidden";
+    const next = document.documentElement.getAttribute(attribute) !== "true";
+    document.documentElement.setAttribute(attribute, next ? "true" : "false");
+    save(key, next);
+    toast((kind === "window" ? "Windows " : "Desktop menus ") + (next ? "hidden" : "visible"));
+  }
+
+  function transparencyDialog() {
+    const winLabel = el("label", "setting-row");
+    const winText = el("span", "", "Window opacity");
+    const winRange = el("input");
+    winRange.type = "range"; winRange.min = "35"; winRange.max = "100"; winRange.step = "1";
+    winRange.value = String(load("windowOpacity", 96));
+    const winValue = el("strong", "", winRange.value + "%");
+    winRange.addEventListener("input", () => { winValue.textContent = winRange.value + "%"; setVisualOpacity("window", winRange.value); });
+    winLabel.append(winText, winRange, winValue);
+
+    const menuLabel = el("label", "setting-row");
+    const menuText = el("span", "", "Menus, taskbars and launchers opacity");
+    const menuRange = el("input");
+    menuRange.type = "range"; menuRange.min = "35"; menuRange.max = "100"; menuRange.step = "1";
+    menuRange.value = String(load("menuOpacity", 96));
+    const menuValue = el("strong", "", menuRange.value + "%");
+    menuRange.addEventListener("input", () => { menuValue.textContent = menuRange.value + "%"; setVisualOpacity("menu", menuRange.value); });
+    menuLabel.append(menuText, menuRange, menuValue);
+
+    const close = el("button", "btn primary", "Close");
+    const box = dialog("Transparency and visibility", [winLabel, menuLabel,
+      row("Hide/show windows", "Ctrl+Alt+W"),
+      row("Hide/show menus", "Ctrl+Alt+M")], [close]);
+    close.addEventListener("click", () => box.remove());
+  }
+
   function renderIcons() {
     const host = $("#desktopIcons");
     if (!host) return;
@@ -371,6 +455,22 @@
     const node = el("div", "icon");
     node.dataset.iconId = icon.id;
     node.tabIndex = 0;
+    node.draggable = true;
+    node.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("application/x-chimera-icon", icon.id);
+      event.dataTransfer.effectAllowed = "move";
+      node.classList.add("dragging");
+    });
+    node.addEventListener("dragend", () => node.classList.remove("dragging"));
+    node.addEventListener("dragover", (event) => {
+      if (event.dataTransfer.types.includes("application/x-chimera-icon")) event.preventDefault();
+    });
+    node.addEventListener("drop", (event) => {
+      const sourceId = event.dataTransfer.getData("application/x-chimera-icon");
+      if (!sourceId) return;
+      event.preventDefault(); event.stopPropagation();
+      moveDesktopIcon(sourceId, icon.id);
+    });
     const glyph = appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id]);
     glyph.style.setProperty("--tile-a", (icon.tile && icon.tile[0]) || "#2f7cf6");
     glyph.style.setProperty("--tile-b", (icon.tile && icon.tile[1]) || "#134a9e");
@@ -473,6 +573,9 @@
       { label: "Open Terminal", icon: "⌨", hint: "Ctrl+Alt+T", run: () => openApp("terminal") },
       "-",
       { label: "Change Background…", icon: "🖼", run: () => openApp("settings", { section: "appearance" }) },
+      { label: "Transparency and Visibility…", icon: "◐", run: () => transparencyDialog() },
+      { label: "Hide/Show All Windows", icon: "▣", hint: "Ctrl+Alt+W", run: () => toggleVisualVisibility("window") },
+      { label: "Hide/Show Menus", icon: "☰", hint: "Ctrl+Alt+M", run: () => toggleVisualVisibility("menu") },
       { label: "Display Settings…", icon: "🖥", run: () => openApp("settings", { section: "display" }) },
       { label: "Screen Resolution…", icon: "▣", run: () => openApp("settings", { section: "display" }) },
       { label: "Taskbar Position", icon: "▥", run: () => toggleTaskbarPosition() },
@@ -624,6 +727,13 @@
     const maxBtn = el("button", "max", ""); maxBtn.title = "Maximise";
     lights.append(closeBtn, minBtn, maxBtn);
     const title = el("div", "title", opts.title || opts.app);
+    title.draggable = true;
+    title.title = "Drag this title to the desktop to create an application shortcut";
+    title.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("application/x-chimera-shortcut", opts.app);
+      event.dataTransfer.setData("text/plain", opts.title || opts.app);
+      event.dataTransfer.effectAllowed = "copy";
+    });
     const ctl = el("div", "winctl");
     const cMin = el("button", "", "—"); cMin.title = "Minimise";
     const cMax = el("button", "", "□"); cMax.title = "Maximise";
@@ -922,6 +1032,12 @@
     if (event.ctrlKey && event.altKey && (key === "t" || key === "T")) {
       event.preventDefault(); openApp("terminal"); return;
     }
+    if (event.ctrlKey && event.altKey && (key === "m" || key === "M")) {
+      event.preventDefault(); toggleVisualVisibility("menu"); return;
+    }
+    if (event.ctrlKey && event.altKey && (key === "w" || key === "W")) {
+      event.preventDefault(); toggleVisualVisibility("window"); return;
+    }
     if (event.metaKey && family === "mac" && key === " ") {
       event.preventDefault(); toggleStart(true); return;
     }
@@ -1017,6 +1133,23 @@
       if (event.target.closest("#desktop")) select(null);
     });
     document.addEventListener("keydown", shortcutHandler);
+    const desktopIconHost = $("#desktopIcons");
+    if (desktopIconHost) {
+      desktopIconHost.addEventListener("dragover", (event) => {
+        if (event.dataTransfer.types.includes("application/x-chimera-shortcut") ||
+            event.dataTransfer.types.includes("application/x-chimera-icon")) event.preventDefault();
+      });
+      desktopIconHost.addEventListener("drop", (event) => {
+        const appId = event.dataTransfer.getData("application/x-chimera-shortcut");
+        if (appId) {
+          event.preventDefault();
+          addDesktopShortcut(appId, event.dataTransfer.getData("text/plain"));
+          return;
+        }
+        const iconId = event.dataTransfer.getData("application/x-chimera-icon");
+        if (iconId) { event.preventDefault(); moveDesktopIcon(iconId, null); }
+      });
+    }
     document.addEventListener("wheel", (event) => {
       if (!event.ctrlKey || !event.target.closest("#desktop")) return;
       event.preventDefault();
@@ -1126,6 +1259,7 @@
     const params = new URLSearchParams(location.search);
     const requested = params.get("profile") || load("profile", "aurora");
     applyProfile(requested, false);
+    applyVisualPreferences();
     applyIconSize(load("iconSize", 56), false);
     const savedWallpapers = load("wallpaperByProfile", {});
     applyWallpaper(savedWallpapers[requested] || (requested === load("profile", "aurora") ? load("wallpaper", "") : ""), false);
