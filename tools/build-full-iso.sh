@@ -110,7 +110,7 @@ STAGE="$BUILD/inject"
 if [[ -x "$DISK_MANAGER" ]]; then CHIMERA_ROOT="$ROOT" CHIMERA_EXPECTED_BUILD_GB="${CHIMERA_EXPECTED_BUILD_GB:-20}" "$DISK_MANAGER"; fi
 cleanup_finished
 rm -rf "$STAGE"
-mkdir -p "$STAGE/boot" "$STAGE/install" "$STAGE/system" "$STAGE/sdk" "$STAGE/desktop"
+mkdir -p "$STAGE/boot" "$STAGE/install" "$STAGE/system" "$STAGE/sdk" "$STAGE/desktop" "$STAGE/live"
 [[ -n "$KERNEL" && -f "$KERNEL" ]] && cp "$KERNEL" "$STAGE/boot/koronos.elf"
 if [[ -d "$ROOT/build/live-boot/boot" ]]; then cp -a "$ROOT/build/live-boot/boot/." "$STAGE/boot/"; fi
 # GRUB loads /boot/koronos/koronos.elf. The live-boot tree is assembled before
@@ -224,6 +224,22 @@ for f in runtime-profiles.json manifest.json SDK_BUILD_MANIFEST.json; do
 done
 [[ -f "$ROOT/sdk/manuals/TOOLCHAIN_SETUP.md" ]] && cp "$ROOT/sdk/manuals/TOOLCHAIN_SETUP.md" "$STAGE/install/sdk/manuals/"
 if [[ -f "$ROOT/sdk/java/chimera-sdk.jar" ]]; then cp "$ROOT/sdk/java/chimera-sdk.jar" "$STAGE/install/sdk/"; fi
+# Keep the hosted Linux desktop bootable when a base-ISO injection path is used.
+# The fallback ISO builder performs the same extraction in iso/chimera-live-iso.sh.
+LINUX_LIVE_ISO="${CHIMERA_LINUX_LIVE_ISO:-}"
+if [[ -n "$LINUX_LIVE_ISO" ]]; then
+  [[ -s "$LINUX_LIVE_ISO" ]] || { echo "ERROR: CHIMERA_LINUX_LIVE_ISO is missing: $LINUX_LIVE_ISO" >&2; exit 2; }
+  command -v xorriso >/dev/null 2>&1 || { echo "ERROR: xorriso is required for Linux desktop embedding" >&2; exit 2; }
+  mkdir -p "$STAGE/boot/linux" "$STAGE/live"
+  for spec in "/live/vmlinuz:$STAGE/boot/linux/vmlinuz" "/live/initrd.img:$STAGE/boot/linux/initrd.img" "/live/filesystem.squashfs:$STAGE/live/filesystem.squashfs"; do
+    source_path="${spec%%:*}"
+    output_path="${spec#*:}"
+    xorriso -osirrox on -indev "$LINUX_LIVE_ISO" -extract "$source_path" "$output_path" >/dev/null
+    [[ -s "$output_path" ]] || { echo "ERROR: Linux desktop payload missing: $source_path" >&2; exit 2; }
+  done
+  (cd "$STAGE" && sha256sum boot/linux/vmlinuz boot/linux/initrd.img live/filesystem.squashfs) > "$STAGE/boot/linux/payload.sha256"
+fi
+
 if [[ -n "${CHIMERA_AURORA_BACKGROUND:-}" && -f "$CHIMERA_AURORA_BACKGROUND" ]]; then
   mkdir -p "$STAGE/install/assets/aurora"
   cp "$CHIMERA_AURORA_BACKGROUND" "$STAGE/install/assets/aurora/Aurora-Wayland-Glass-Desktop.png"
@@ -245,6 +261,7 @@ if [[ -n "$BASE" && -f "$BASE" ]] && command -v xorriso >/dev/null 2>&1; then
     -map "$STAGE/install" /install \
     -map "$STAGE/system" /system \
     -map "$STAGE/desktop" /desktop \
+    -map "$STAGE/live" /live \
     -map "$STAGE/mobile" /mobile \
     -map "$STAGE/drivers" /drivers \
     -map "$STAGE/toolchains" /toolchains \
