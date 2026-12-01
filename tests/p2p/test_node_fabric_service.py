@@ -11,7 +11,7 @@ def add_approved(f, exchange=True):
     return f._node("peer-1")
 
 def test_nodes_require_approval_before_connection(tmp_path):
-    f=make(tmp_path); add_approved(f)
+    f=make(tmp_path); f.add("peer-1","Peer One","https://node.example:9443","a"*64,"local")
     with pytest.raises(PermissionError): f.connect("peer-1")
     assert f._node("peer-1")["connection_state"]=="disconnected"
 
