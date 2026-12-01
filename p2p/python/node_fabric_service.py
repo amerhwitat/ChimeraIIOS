@@ -8,7 +8,7 @@ are exchanged; executable code and raw model weights are never accepted.
 from __future__ import annotations
 import argparse, hashlib, http.client, json, os, re, ssl, subprocess, time, uuid\nfrom http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 
 ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_STATE=ROOT/"data/network/node_fabric_state.json"
@@ -22,7 +22,7 @@ def atomic_json(path:Path, data:dict)->None:
     tmp=path.with_suffix(path.suffix+".tmp")
     with tmp.open("w",encoding="utf-8") as f:
         json.dump(data,f,indent=2,sort_keys=True); f.write("\n"); f.flush(); os.fsync(f.fileno())
-    os.replace(tmp,path)
+    os.chmod(tmp,0o600)\n    os.replace(tmp,path)
 
 def read_json(path:Path, default:dict)->dict:
     if not path.exists(): return json.loads(json.dumps(default))
@@ -51,7 +51,7 @@ class NodeFabric:
         fp=fingerprint.lower().replace(":","")
         if not HEX64.fullmatch(fp): raise ValueError("certificate fingerprint must be a SHA-256 hex digest")
         if scope not in {"local","internet"}: raise ValueError("scope must be local or internet")
-        if node_id==self.state["local_node_id"]: raise ValueError("cannot add this node as its own peer")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",node_id): raise ValueError("node ID must contain only letters, digits, dot, underscore or hyphen")\n        if node_id==self.state["local_node_id"]: raise ValueError("cannot add this node as its own peer")
         if any(n["node_id"]==node_id for n in self.state["nodes"]): raise ValueError("node already exists")
         item={"node_id":node_id,"name":name,"endpoint":endpoint.rstrip("/"),"scope":scope,"certificate_sha256":fp,"trust_state":"discovered","connection_state":"disconnected","capabilities":capabilities or ["knowledge-json-v1"],"model_exchange_consent":False,"last_sequence":0,"last_seen":None}
         self.state["nodes"].append(item); self.state["events"].append({"event":"node-discovered","node_id":node_id,"at":time.time()}); self.save()
@@ -181,7 +181,7 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
             if path.startswith(prefix):
                 parts=path[len(prefix):].split("/")
                 if len(parts)!=2: self._send(404,{"error":"not found"}); return
-                node_id,action=parts
+                node_id,action=unquote(parts[0]),parts[1]
                 if action=="approve":
                     result=self.fabric.approve(node_id,False); self._send(200,{"node_id":node_id,"trust_state":result["trust_state"]}); return
                 if action=="consent":
