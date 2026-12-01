@@ -557,3 +557,18 @@ html[data-profile="jasper"] .dialog .content .row .k { color: #5a718d; }
 .glyph .app-symbol,.sm-app .app-symbol{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 .glyph:has(.app-symbol){display:grid;place-items:center;padding:7px}
 .sm-app .glyph:has(.app-symbol){display:grid;place-items:center}
+
+
+/* Existing Init.mp4 transition layer and desktop profile switcher. */
+.init-sequence{position:fixed;inset:0;z-index:30000;overflow:hidden;background:#06111f;display:grid;place-items:end start;opacity:1;transition:opacity .35s ease}
+.init-sequence.finished{opacity:0;pointer-events:none}
+.init-sequence-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#06111f}
+.init-sequence-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,10,22,.78),rgba(3,10,22,.14) 75%),linear-gradient(0deg,rgba(3,10,22,.55),transparent 60%)}
+.init-sequence-progress{position:relative;display:flex;flex-direction:column;gap:7px;width:min(560px,calc(100vw - 36px));margin:0 0 34px 34px;padding:18px 20px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(5,18,34,.72);backdrop-filter:blur(18px);color:#f4f8ff;box-shadow:0 16px 54px #0008}
+.init-sequence-progress strong{font-size:11px;letter-spacing:.14em;color:#8de4ff}
+.init-sequence-stage{font-size:19px;font-weight:650}
+.init-sequence-detail{font-size:12px;color:#c4d7eb}
+.init-sequence-track{display:block;height:4px;border-radius:99px;background:#ffffff24;overflow:hidden;margin-top:6px}
+.init-sequence-track i{display:block;width:8%;height:100%;background:linear-gradient(90deg,#49b8ff,#9be8ff);transition:width .6s ease}
+.desktop-switch-btn{min-width:90px;font-size:11px}
+@media(max-width:800px){.init-sequence-progress{margin:0 18px 20px;padding:14px}.init-sequence-stage{font-size:16px}}
