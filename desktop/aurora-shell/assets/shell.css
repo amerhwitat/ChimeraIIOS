@@ -647,3 +647,30 @@ html[data-menus-hidden="true"] #ctxMenu {
 }
 .setting-row input[type="range"] { width: 100%; accent-color: var(--accent-2); }
 .setting-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+
+
+/* Shared tactile desktop controls: layered glass, restrained perspective and a pressed state. */
+button,.dock a,.icon,.shortcut,.app-launcher,.tb-btn,[role="button"]{
+  transform-style:preserve-3d;
+  transition:transform .16s cubic-bezier(.2,.75,.25,1),box-shadow .16s ease,border-color .16s ease,filter .16s ease;
+}
+button:not(:disabled),.dock a,.icon,.shortcut,.app-launcher,.tb-btn,[role="button"]{
+  box-shadow:0 2px 0 rgba(0,0,0,.24),0 5px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.24);
+}
+button:not(:disabled):hover,.dock a:hover,.icon:hover,.shortcut:hover,.app-launcher:hover,.tb-btn:hover,[role="button"]:hover{
+  transform:perspective(900px) translateY(-2px) translateZ(5px) rotateX(2deg);
+  filter:brightness(1.06);
+  box-shadow:0 4px 0 rgba(0,0,0,.2),0 11px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.34);
+}
+button:not(:disabled):active,.dock a:active,.icon:active,.shortcut:active,.app-launcher:active,.tb-btn:active,[role="button"]:active{
+  transform:perspective(900px) translateY(1px) translateZ(-1px) rotateX(-1deg);
+  filter:brightness(.98);
+  box-shadow:0 1px 0 rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.14),inset 0 2px 5px rgba(0,0,0,.16);
+}
+button:focus-visible,.dock a:focus-visible,.icon:focus-visible,.shortcut:focus-visible,.app-launcher:focus-visible,.tb-btn:focus-visible,[role="button"]:focus-visible{
+  outline:2px solid var(--accent-2);outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  button,.dock a,.icon,.shortcut,.app-launcher,.tb-btn,[role="button"]{transition:none}
+  button:not(:disabled):hover,.dock a:hover,.icon:hover,.shortcut:hover,.app-launcher:hover,.tb-btn:hover,[role="button"]:hover{transform:none}
+}
