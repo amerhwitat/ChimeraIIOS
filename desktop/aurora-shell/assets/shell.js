@@ -277,7 +277,16 @@
 
   // ------------------------------------------------------------------ icons
   function desktopIcons() {
-    return load("icons", DEFAULT_DESKTOP);
+    const stored = load("icons", DEFAULT_DESKTOP);
+    if (!load("desktopCatalog2026", false)) {
+      const known = new Set(stored.map((item) => item.id));
+      const additions = DEFAULT_DESKTOP.filter((item) => !known.has(item.id));
+      const merged = stored.concat(additions);
+      save("icons", merged);
+      save("desktopCatalog2026", true);
+      return merged;
+    }
+    return stored;
   }
   function setDesktopIcons(list) {
     save("icons", list);
