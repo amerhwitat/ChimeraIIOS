@@ -6,7 +6,8 @@ HTTPS certificate pinning and mutual TLS. Only bounded JSON knowledge records
 are exchanged; executable code and raw model weights are never accepted.
 """
 from __future__ import annotations
-import argparse, hashlib, http.client, json, os, re, ssl, subprocess, time, uuid\nfrom http.server import BaseHTTPRequestHandler, HTTPServer
+import argparse, hashlib, http.client, json, os, re, ssl, subprocess, time, uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
@@ -14,15 +15,19 @@ ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_STATE=ROOT/"data/network/node_fabric_state.json"
 DEFAULT_MODEL_DB=ROOT/"data/neural/federated_knowledge.json"
 ALLOWED_KINDS={"research_record","model_metadata","embedding_metadata","telemetry_summary","evaluation_summary"}
-MAX_RECORD_BYTES=256*1024\nENV_KEYS={"LANG","LC_ALL","TZ","EDITOR","VISUAL","PAGER","CHIMERA_DESKTOP_PROFILE","CHIMERA_TERMINAL","CHIMERA_SHELL"}\nENV_PROFILE=Path("/var/lib/chimera/environment-profile.json")
+MAX_RECORD_BYTES=256*1024
+ENV_KEYS={"LANG","LC_ALL","TZ","EDITOR","VISUAL","PAGER","CHIMERA_DESKTOP_PROFILE","CHIMERA_TERMINAL","CHIMERA_SHELL"}
+ENV_PROFILE=Path("/var/lib/chimera/environment-profile.json")
 HEX64=re.compile(r"^[0-9a-f]{64}$")
 
 def atomic_json(path:Path, data:dict)->None:
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(path.suffix+".tmp")
     with tmp.open("w",encoding="utf-8") as f:
-        json.dump(data,f,indent=2,sort_keys=True); f.write("\n"); f.flush(); os.fsync(f.fileno())
-    os.chmod(tmp,0o600)\n    os.replace(tmp,path)
+        json.dump(data,f,indent=2,sort_keys=True); f.write("
+"); f.flush(); os.fsync(f.fileno())
+    os.chmod(tmp,0o600)
+    os.replace(tmp,path)
 
 def read_json(path:Path, default:dict)->dict:
     if not path.exists(): return json.loads(json.dumps(default))
@@ -35,7 +40,8 @@ class NodeFabric:
         self.state_path=Path(state_path); self.model_db_path=Path(model_db)
         self.cert=cert; self.key=key
         self.state=read_json(self.state_path,{"schema":"CHIMERA-NODE-FABRIC-2","local_node_id":local_node_id or "node-"+uuid.uuid4().hex,"sequence":0,"nodes":[],"events":[]})
-        if local_node_id: self.state["local_node_id"]=local_node_id\n        elif self.state.get("local_node_id") in (None,"","uninitialized"): self.state["local_node_id"]="node-"+uuid.uuid4().hex
+        if local_node_id: self.state["local_node_id"]=local_node_id
+        elif self.state.get("local_node_id") in (None,"","uninitialized"): self.state["local_node_id"]="node-"+uuid.uuid4().hex
         self.model_db=read_json(self.model_db_path,{"schema":"CHIMERA-FEDERATED-KNOWLEDGE-1","records":[],"last_sequence_by_origin":{}})
     def save(self):
         atomic_json(self.state_path,self.state)
@@ -51,7 +57,8 @@ class NodeFabric:
         fp=fingerprint.lower().replace(":","")
         if not HEX64.fullmatch(fp): raise ValueError("certificate fingerprint must be a SHA-256 hex digest")
         if scope not in {"local","internet"}: raise ValueError("scope must be local or internet")
-        if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",node_id): raise ValueError("node ID must contain only letters, digits, dot, underscore or hyphen")\n        if node_id==self.state["local_node_id"]: raise ValueError("cannot add this node as its own peer")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}",node_id): raise ValueError("node ID must contain only letters, digits, dot, underscore or hyphen")
+        if node_id==self.state["local_node_id"]: raise ValueError("cannot add this node as its own peer")
         if any(n["node_id"]==node_id for n in self.state["nodes"]): raise ValueError("node already exists")
         item={"node_id":node_id,"name":name,"endpoint":endpoint.rstrip("/"),"scope":scope,"certificate_sha256":fp,"trust_state":"discovered","connection_state":"disconnected","capabilities":capabilities or ["knowledge-json-v1"],"model_exchange_consent":False,"last_sequence":0,"last_seen":None}
         self.state["nodes"].append(item); self.state["events"].append({"event":"node-discovered","node_id":node_id,"at":time.time()}); self.save()
@@ -162,7 +169,8 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
             body=self._body(); path=self.path.rstrip("/")
             if path=="/api/system/environment":
                 key=body.get("key"); value=body.get("value")
-                if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\\r\\n\\0"):
+                if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\\r\
+\\0"):
                     raise ValueError("environment variable is not allowed or value is invalid")
                 profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
                 profile["variables"][key]=value; atomic_json(ENV_PROFILE,profile)
@@ -239,7 +247,8 @@ def main():
     a=sub.add_parser("accept"); a.add_argument("json_file")
     sub.add_parser("map"); sub.add_parser("list"); s=sub.add_parser("serve"); s.add_argument("--listen",default="0.0.0.0"); s.add_argument("--port",type=int,default=9443); s.add_argument("--server-cert",required=True); s.add_argument("--server-key",required=True); s.add_argument("--client-ca",required=True)
     args=p.parse_args(); f=NodeFabric(args.state,args.model_db,args.local_node_id,args.client_cert,args.client_key)
-    if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca); return 0\n    if args.cmd=="add": result=f.add(args.node_id,args.name,args.endpoint,args.fingerprint,args.scope)
+    if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca); return 0
+    if args.cmd=="add": result=f.add(args.node_id,args.name,args.endpoint,args.fingerprint,args.scope)
     elif args.cmd=="approve": result=f.approve(args.node_id,args.allow_model_exchange)
     elif args.cmd=="connect": result=f.connect(args.node_id)
     elif args.cmd=="disconnect": result=f.disconnect(args.node_id)
