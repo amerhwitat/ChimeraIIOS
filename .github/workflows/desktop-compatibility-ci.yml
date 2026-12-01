@@ -52,8 +52,15 @@ jobs:
           assert theme["desktops"]["marine"]["file_explorer"] == "aurora-files"
           assert "appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id])" in shell
           assert 'isa: "cpu4096"' in shell
-          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"'):
+          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"', 'id: "gadgets"', 'id: "processes"', 'id: "cpuprofiles"', 'id: "wallpapers"', 'id: "systemmetrics"', 'id: "shellprefs"'):
               assert shortcut in shell, f"missing Aurora shortcut: {shortcut}"
+          for symbol in ('gadgets: "system-monitor"', 'processes: "system-monitor"', 'cpuprofiles: "cpu4096"', 'wallpapers: "photos"', 'systemmetrics: "system-monitor"', 'shellprefs: "terminal"'):
+              assert symbol in shell, f"missing semantic icon binding: {symbol}"
+          wallpaper_index = json.loads(Path("wallpapers/index.json").read_text(encoding="utf-8"))
+          assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
+          gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
+          for feature in ("listProcesses", "signalProcessTree", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
+              assert feature in gadget_app, f"missing native system UI contract: {feature}"
           assert "../aurora/icons/catalog.svg#app-" in shell
           assert ".app-symbol" in css
           x11 = json.loads(Path("desktop/x11/xorg-provider.json").read_text(encoding="utf-8"))
