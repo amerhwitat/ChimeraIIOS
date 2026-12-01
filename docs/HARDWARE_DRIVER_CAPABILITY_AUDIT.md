@@ -35,7 +35,7 @@ Until those fields exist, report detected, driver candidate, bound, or tested se
 
 ## Existing policy issues to resolve
 
-- The repository policy requires HTTPS and SHA-256 verification, but the acquisition shell script historically accepted an omitted checksum. The acquisition path must be hardened so missing/invalid hashes are rejected.
+- The acquisition shell path now rejects missing/malformed SHA-256 values, enforces a 2 GiB download limit, verifies staged files again before staging, and quarantines raw/foreign artifacts. Signature and kernel-ABI verification remain required in the native installer before activation.
 - Foreign kernel modules and Windows/macOS driver formats remain compatibility-only and quarantined; they are not native Koronos drivers.
 - Proprietary vendor installers must not be run as part of a driver download workflow.
 - Hosted CI cannot inventory the user's physical computer. QEMU tests cover virtual devices only.
