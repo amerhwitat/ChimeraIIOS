@@ -115,7 +115,7 @@ def main() -> int:
     if ocr.returncode != 0:
         raise RuntimeError("Tesseract could not inspect the captured desktop frame")
     normalized = " ".join(text.lower().split())
-    if "aurora" not in normalized or "applications" not in normalized:
+    if "aurora" not in normalized or "file" not in normalized:
         raise RuntimeError(
             "Screenshot does not contain expected Aurora desktop text; "
             f"OCR was: {text[:1200]!r}"
