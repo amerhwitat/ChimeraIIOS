@@ -20,6 +20,7 @@
     marine: { name: "Marine", skin: "Windows 10-inspired", glyph: "≋", family: "windows" },
     win95: { name: "Windows 95 Classic", skin: "Windows 95", glyph: "⊞", family: "windows" },
     win98: { name: "Windows 98 Classic", skin: "Windows 98", glyph: "⊞", family: "windows" },
+    win2000: { name: "Windows 2000 Classic", skin: "Windows 2000", glyph: "⊞", family: "windows" },
     vista: { name: "Windows Vista", skin: "Aero-inspired", glyph: "⊞", family: "windows" },
     win7: { name: "Windows 7", skin: "Aero-inspired", glyph: "⊞", family: "windows" },
     win8: { name: "Windows 8", skin: "Tile-inspired", glyph: "⊞", family: "windows" },
