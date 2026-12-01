@@ -39,3 +39,8 @@ The command-language setting can select Arabic or English while retaining Englis
 ## Implementation boundary
 
 This is a compatibility namespace, not a claim that all Linux, Windows, macOS, or Unix software has been copied into Chimera. Proprietary platform binaries and licensed source are not imported merely because their command names are listed. Open-source implementations can be integrated package-by-package with their licenses and build metadata preserved.
+
+
+## Shell and terminal application compatibility
+
+The command-name compatibility namespace is separate from shell-language and terminal-frontend compatibility. See [Cross-platform shells and terminals](CROSS_PLATFORM_SHELLS_AND_TERMINALS.md) for the shell interpreters, terminal emulators, Windows/macOS port requirements, clean-room CMD policy, and evidence required before marking a provider supported.

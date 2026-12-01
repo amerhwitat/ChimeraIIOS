@@ -40,3 +40,8 @@ CHIMERA_ROOTFS_DIR=/path/to/iso/rootfs \\
 - Fish provides a source tree and documents its mixed GPL/LGPL/MIT/PSF licensing.
 
 Sources used for the registry/build design are the upstream project repositories and documentation linked in `aurora/terminals/registry.json`, `aurora/shells/registry.json`, and the build manifests.
+
+
+## Cross-platform catalog and native-port status
+
+See [Cross-platform shells and terminals](CROSS_PLATFORM_SHELLS_AND_TERMINALS.md) for the expanded Linux/Windows/macOS inventory, target-native shell adapters, compatibility states, and acceptance matrix. The registry is a candidate catalogue: a listed Windows/macOS application is not automatically runnable on Koronos. Windows Terminal, iTerm2, Electron frontends, PowerShell/.NET, and multiplexers require the separate native providers and APIs documented there. The shell importer still builds its existing eight source candidates; additional registry entries remain optional/port-required until target binaries and runtime tests exist.

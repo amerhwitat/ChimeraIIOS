@@ -1,18 +1,379 @@
 {
-  "schema_version": 1,
-  "architecture_policy": ["linux-amd64","linux-arm64","linux-armhf","linux-riscv64"],
+  "schema_version": 2,
+  "architecture_policy": [
+    "linux-amd64",
+    "linux-arm64",
+    "linux-armhf",
+    "linux-riscv64"
+  ],
   "acquisition": "source-first; verified upstream release/package fallback",
   "terminals": {
-    "alacritty":{"repo":"https://github.com/alacritty/alacritty","build":"cargo","license":"Apache-2.0/MIT"},
-    "kitty":{"repo":"https://github.com/kovidgoyal/kitty","build":"source/package","license":"GPL-3.0"},
-    "wezterm":{"repo":"https://github.com/wezterm/wezterm","build":"cargo","license":"MIT"},
-    "ghostty":{"repo":"https://github.com/ghostty-org/ghostty","build":"zig","license":"MIT"},
-    "foot":{"repo":"https://codeberg.org/dnkl/foot","build":"meson","license":"MIT"},
-    "contour":{"repo":"https://github.com/contour-terminal/contour","build":"cmake","license":"Apache-2.0"},
-    "xterm":{"source":"https://invisible-island.net/xterm/","build":"autotools-or-package"},
-    "gnome-terminal":{"source":"https://gitlab.gnome.org/GNOME/gnome-terminal","build":"meson-or-package"},
-    "konsole":{"source":"https://invent.kde.org/utilities/konsole","build":"cmake-or-package"},
-    "xfce4-terminal":{"source":"https://gitlab.xfce.org/apps/xfce4-terminal","build":"meson-or-package"}
+    "alacritty": {
+      "repo": "https://github.com/alacritty/alacritty",
+      "build": "cargo",
+      "license": "Apache-2.0/MIT",
+      "verified_artifact": false
+    },
+    "kitty": {
+      "repo": "https://github.com/kovidgoyal/kitty",
+      "build": "source/package",
+      "license": "GPL-3.0",
+      "verified_artifact": false
+    },
+    "wezterm": {
+      "repo": "https://github.com/wezterm/wezterm",
+      "build": "cargo",
+      "license": "MIT",
+      "verified_artifact": false
+    },
+    "ghostty": {
+      "repo": "https://github.com/ghostty-org/ghostty",
+      "build": "zig",
+      "license": "MIT",
+      "verified_artifact": false
+    },
+    "foot": {
+      "repo": "https://codeberg.org/dnkl/foot",
+      "build": "meson",
+      "license": "MIT",
+      "verified_artifact": false
+    },
+    "contour": {
+      "repo": "https://github.com/contour-terminal/contour",
+      "build": "cmake",
+      "license": "Apache-2.0",
+      "verified_artifact": false
+    },
+    "xterm": {
+      "source": "https://invisible-island.net/xterm/",
+      "build": "autotools-or-package",
+      "verified_artifact": false
+    },
+    "gnome-terminal": {
+      "source": "https://gitlab.gnome.org/GNOME/gnome-terminal",
+      "build": "meson-or-package",
+      "verified_artifact": false
+    },
+    "konsole": {
+      "source": "https://invent.kde.org/utilities/konsole",
+      "build": "cmake-or-package",
+      "verified_artifact": false
+    },
+    "xfce4-terminal": {
+      "source": "https://gitlab.xfce.org/apps/xfce4-terminal",
+      "build": "meson-or-package",
+      "verified_artifact": false
+    },
+    "windows-terminal": {
+      "repo": "https://github.com/microsoft/terminal",
+      "build": "winui-conpty-port-required",
+      "license": "MIT",
+      "support_state": "windows-ui-and-conpty-port-required",
+      "verified_artifact": false
+    },
+    "iterm2": {
+      "repo": "https://github.com/gnachman/iTerm2",
+      "build": "cocoa-source-port-required",
+      "license": "GPL-2.0",
+      "support_state": "cocoa-and-macos-api-port-required",
+      "verified_artifact": false
+    },
+    "apple-terminal": {
+      "repo": "https://support.apple.com/guide/terminal/welcome/mac",
+      "build": "not-redistributable",
+      "license": "Proprietary",
+      "support_state": "catalog-only-do-not-redistribute",
+      "verified_artifact": false
+    },
+    "tabby": {
+      "repo": "https://github.com/Eugeny/tabby",
+      "build": "electron-source-port",
+      "license": "MIT",
+      "support_state": "electron-runtime-required",
+      "verified_artifact": false
+    },
+    "hyper": {
+      "repo": "https://github.com/vercel/hyper",
+      "build": "electron-source-port",
+      "license": "MIT",
+      "support_state": "electron-runtime-required",
+      "verified_artifact": false
+    },
+    "rio": {
+      "repo": "https://github.com/raphamorim/rio",
+      "build": "cargo",
+      "license": "MIT",
+      "support_state": "cross-platform-source-candidate",
+      "verified_artifact": false
+    },
+    "tmux": {
+      "repo": "https://github.com/tmux/tmux",
+      "build": "autotools",
+      "license": "ISC",
+      "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    },
+    "screen": {
+      "repo": "https://git.savannah.gnu.org/git/screen.git",
+      "build": "autotools",
+      "license": "GPL-3.0-or-later",
+      "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    },
+    "zellij": {
+      "repo": "https://github.com/zellij-org/zellij",
+      "build": "cargo",
+      "license": "MIT",
+      "support_state": "pty-and-process-groups-required",
+      "verified_artifact": false
+    },
+    "ptyxis": {
+      "repo": "https://gitlab.gnome.org/chergert/ptyxis",
+      "build": "meson",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "terminator": {
+      "repo": "https://github.com/gnome-terminator/terminator",
+      "build": "python-package",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "gnome-console": {
+      "repo": "https://gitlab.gnome.org/GNOME/gnome-console",
+      "build": "meson",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "tilix": {
+      "repo": "https://github.com/gnunn1/tilix",
+      "build": "meson",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "mate-terminal": {
+      "repo": "https://github.com/mate-desktop/mate-terminal",
+      "build": "meson",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "qterminal": {
+      "repo": "https://github.com/lxqt/qterminal",
+      "build": "cmake",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "sakura": {
+      "repo": "https://github.com/doncram/sakura",
+      "build": "meson",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "terminology": {
+      "repo": "https://git.enlightenment.org/enlightenment/terminology",
+      "build": "meson",
+      "license": "BSD-2-Clause",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "lxterminal": {
+      "repo": "https://github.com/lxde/lxterminal",
+      "build": "autotools",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "blackbox-terminal": {
+      "repo": "https://gitlab.gnome.org/haecker-felix/blackbox",
+      "build": "meson",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "support_state": "linux-desktop-stack-and-native-pty-port-required",
+      "verified_artifact": false
+    },
+    "warp": {
+      "repo": "https://github.com/warpdotdev/Warp",
+      "build": "rust-source-port",
+      "license": "AGPL-3.0",
+      "support_state": "native-ui-runtime-and-service-port-required",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "extraterm": {
+      "repo": "https://github.com/sedwards2009/extraterm",
+      "build": "qt-node-source-port",
+      "license": "MIT",
+      "support_state": "qt-node-runtime-and-native-pty-port-required",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "wave": {
+      "repo": "https://github.com/wavetermdev/waveterm",
+      "build": "go-webview-source-port",
+      "license": "Apache-2.0",
+      "support_state": "webview-runtime-and-native-pty-port-required",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "cool-retro-term": {
+      "repo": "https://github.com/Swordfish90/cool-retro-term",
+      "build": "qt-source-port",
+      "license": "GPL-3.0",
+      "support_state": "qt-opengl-and-native-pty-port-required",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "cmux": {
+      "repo": "https://github.com/manaflow-ai/cmux",
+      "build": "swift-appkit-source-port",
+      "license": "MIT",
+      "support_state": "swift-appkit-and-native-pty-port-required",
+      "platforms": [
+        "macos"
+      ],
+      "verified_artifact": false
+    },
+    "guake": {
+      "repo": "https://github.com/Guake/guake",
+      "build": "python-gtk-source-port",
+      "license": "GPL-3.0",
+      "support_state": "python-gtk-desktop-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "yakuake": {
+      "repo": "https://invent.kde.org/utilities/yakuake",
+      "build": "qt-kde-source-port",
+      "license": "GPL-2.0-or-later",
+      "support_state": "qt-kde-desktop-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "tilda": {
+      "repo": "https://github.com/lanoxx/tilda",
+      "build": "gtk-source-port",
+      "license": "GPL-2.0-or-later",
+      "support_state": "gtk-desktop-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "urxvt": {
+      "repo": "https://github.com/exg/rxvt-unicode",
+      "build": "autotools-source-port",
+      "license": "GPL-3.0-or-later",
+      "support_state": "x11-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "zutty": {
+      "repo": "https://github.com/tomscii/zutty",
+      "build": "cmake-source-port",
+      "license": "GPL-3.0",
+      "support_state": "x11-opengl-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "st": {
+      "repo": "https://git.suckless.org/st",
+      "build": "patch-configure-source-port",
+      "license": "MIT",
+      "support_state": "x11-and-native-pty-port-required",
+      "platforms": [
+        "linux"
+      ],
+      "verified_artifact": false
+    },
+    "conemu": {
+      "repo": "https://github.com/Maximus5/ConEmu",
+      "build": "win32-console-ui-port",
+      "license": "BSD-3-Clause",
+      "support_state": "win32-ui-and-native-pty-port-required",
+      "platforms": [
+        "windows"
+      ],
+      "verified_artifact": false
+    },
+    "cmder": {
+      "repo": "https://github.com/cmderdev/cmder",
+      "build": "windows-bundle-not-native-port",
+      "license": "MIT",
+      "support_state": "windows-bundle-dependency-port-required",
+      "platforms": [
+        "windows"
+      ],
+      "verified_artifact": false
+    },
+    "mintty": {
+      "repo": "https://github.com/mintty/mintty",
+      "build": "win32-gtk-source-port",
+      "license": "GPL-3.0-or-later",
+      "support_state": "win32-backend-and-native-pty-port-required",
+      "platforms": [
+        "windows"
+      ],
+      "verified_artifact": false
+    }
   },
-  "note":"Exact release asset URLs and SHA-256 values are resolved at build time from upstream release metadata; the build must refuse a downloaded artifact when checksum verification is unavailable."
+  "note": "This is a candidate/build manifest, not an installed payload manifest. Every verified_artifact remains false until a target-native build, PTY integration, input/output, resize, Unicode and lifecycle tests pass. Never redistribute proprietary Apple Terminal."
 }

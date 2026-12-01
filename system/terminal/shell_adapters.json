@@ -1,1 +1,207 @@
-{"version":1,"default":"bash","adapters":{"bash":{"family":"posix","argv":["/bin/bash","--noprofile","--norc"]},"zsh":{"family":"posix","argv":["/bin/zsh","-f"]},"sh":{"family":"posix","argv":["/bin/sh"]},"fish":{"family":"posix","argv":["/usr/bin/fish","--no-config"]},"pwsh":{"family":"powershell","argv":["pwsh","-NoLogo","-NoProfile"]},"powershell":{"family":"powershell","argv":["powershell","-NoLogo","-NoProfile"]},"cmd":{"family":"windows","argv":["cmd.exe","/Q"]},"command":{"family":"windows","argv":["cmd.exe","/Q"]},"nu":{"family":"posix","argv":["nu","--no-config-file"]}}}
+{
+  "version": 2,
+  "default": "bash",
+  "default_policy": "Choose bash when installed; otherwise use /bin/sh. Never launch a host-OS shell or claim a missing compatibility provider exists.",
+  "adapters": {
+    "sh": {
+      "family": "posix",
+      "argv": [
+        "/bin/sh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "native-baseline"
+    },
+    "bash": {
+      "family": "posix",
+      "argv": [
+        "/usr/bin/bash",
+        "--noprofile",
+        "--norc"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "existing-provider"
+    },
+    "dash": {
+      "family": "posix",
+      "argv": [
+        "/usr/bin/dash"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "ash": {
+      "family": "posix",
+      "argv": [
+        "/bin/busybox",
+        "ash"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "zsh": {
+      "family": "posix-extension",
+      "argv": [
+        "/usr/bin/zsh",
+        "-f"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "ksh": {
+      "family": "kornshell",
+      "argv": [
+        "/bin/ksh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "port-required"
+    },
+    "mksh": {
+      "family": "kornshell",
+      "argv": [
+        "/usr/bin/mksh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "oksh": {
+      "family": "kornshell",
+      "argv": [
+        "/usr/bin/oksh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "port-required"
+    },
+    "csh": {
+      "family": "csh",
+      "argv": [
+        "/usr/bin/csh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "port-required"
+    },
+    "tcsh": {
+      "family": "csh",
+      "argv": [
+        "/usr/bin/tcsh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "port-required"
+    },
+    "fish": {
+      "family": "fish",
+      "argv": [
+        "/usr/bin/fish",
+        "--no-config"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "yash": {
+      "family": "posix-extension",
+      "argv": [
+        "/usr/bin/yash"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "elvish": {
+      "family": "elvish",
+      "argv": [
+        "/usr/bin/elvish"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "nu": {
+      "family": "structured",
+      "argv": [
+        "/usr/bin/nu",
+        "--no-config-file"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "optional-provider"
+    },
+    "xonsh": {
+      "family": "python-shell",
+      "argv": [
+        "/usr/bin/xonsh"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "python-runtime-required"
+    },
+    "pwsh": {
+      "family": "powershell",
+      "argv": [
+        "/usr/bin/pwsh",
+        "-NoLogo",
+        "-NoProfile"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "dotnet-runtime-required"
+    },
+    "powershell": {
+      "family": "powershell",
+      "argv": [
+        "/usr/bin/pwsh",
+        "-NoLogo",
+        "-NoProfile"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "dotnet-runtime-required"
+    },
+    "cmd": {
+      "family": "cmd-batch",
+      "argv": [
+        "/usr/bin/chimera-cmd"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "native-interpreter-required"
+    },
+    "command": {
+      "family": "cmd-batch",
+      "argv": [
+        "/usr/bin/chimera-cmd"
+      ],
+      "platforms": [
+        "chimera-native"
+      ],
+      "status": "native-interpreter-required"
+    }
+  }
+}

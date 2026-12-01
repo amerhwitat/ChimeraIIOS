@@ -1,16 +1,278 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "panel": "Aurora Shells",
+  "default": "bash",
+  "policy": "Catalog entries are not installation or runtime claims. A shell is launchable only when its native Chimera executable/provider and required runtime are installed and verified. Never redistribute proprietary cmd.exe or Windows PowerShell 5.1.",
   "entries": [
-    {"id":"bash","name":"GNU Bash","kind":"shell","source":"https://git.savannah.gnu.org/cgit/bash.git/","build":"autotools-source","binary":"bash","license":"GPL-3.0-or-later"},
-    {"id":"zsh","name":"Z Shell","kind":"shell","source":"https://github.com/zsh-users/zsh","build":"autotools-source","binary":"zsh","license":"Zsh-license"},
-    {"id":"fish","name":"fish","kind":"shell","source":"https://github.com/fish-shell/fish-shell","build":"cmake-or-cargo-source","binary":"fish","license":"GPL-2.0-only/LGPL-2.0-or-later/MIT/PSF-2.0"},
-    {"id":"dash","name":"Debian Almquist Shell","kind":"shell","source":"https://git.kernel.org/pub/scm/utils/dash/dash.git/","build":"autotools-source","binary":"dash","license":"BSD-3-Clause"},
-    {"id":"mksh","name":"MirBSD Korn Shell","kind":"shell","source":"https://github.com/MirBSD/mksh","build":"make-source","binary":"mksh","license":"MirOS"},
-    {"id":"yash","name":"Yet Another Shell","kind":"shell","source":"https://magicant.github.io/yash/","build":"configure-make-source","binary":"yash","license":"GPL-2.0-or-later"},
-    {"id":"elvish","name":"Elvish","kind":"shell","source":"https://github.com/elves/elvish","build":"go-source-or-binary","binary":"elvish","license":"BSD-2-Clause-with-component-exceptions"},
-    {"id":"nushell","name":"Nushell","kind":"shell","source":"https://github.com/nushell/nushell","build":"cargo-source-or-release-binary","binary":"nu","license":"MIT"}
-  ],
-  "default":"bash",
-  "policy":"Keep POSIX/Bourne compatibility available through Bash/Dash; expose alternative shells without replacing the system shell."
+    {
+      "id": "sh",
+      "name": "POSIX sh",
+      "kind": "shell",
+      "binary": "/bin/sh",
+      "syntax": "POSIX",
+      "description": "portable POSIX interpreter; keep as script baseline",
+      "license": "BSD-3-Clause-or-platform-provider",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": null,
+      "support_state": "native-candidate"
+    },
+    {
+      "id": "bash",
+      "name": "GNU Bash",
+      "kind": "shell",
+      "binary": "bash",
+      "syntax": "Bash",
+      "description": "GNU interactive and scripting shell",
+      "license": "GPL-3.0-or-later",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://git.savannah.gnu.org/git/bash.git/",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "dash",
+      "name": "Debian Almquist Shell",
+      "kind": "shell",
+      "binary": "dash",
+      "syntax": "POSIX",
+      "description": "small POSIX /bin/sh implementation",
+      "license": "BSD-3-Clause",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://git.kernel.org/pub/scm/utils/dash/dash.git/",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "ash",
+      "name": "BusyBox ash",
+      "kind": "shell",
+      "binary": "busybox",
+      "syntax": "POSIX/ash",
+      "description": "BusyBox ash applet; launch as busybox ash",
+      "license": "GPL-2.0-only",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": null,
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "zsh",
+      "name": "Z Shell",
+      "kind": "shell",
+      "binary": "zsh",
+      "syntax": "Zsh",
+      "description": "common macOS login shell and interactive Unix shell",
+      "license": "MIT-like-with-GPL-components",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/zsh-users/zsh",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "ksh",
+      "name": "KornShell 93",
+      "kind": "shell",
+      "binary": "ksh",
+      "syntax": "KornShell",
+      "description": "KornShell 93 scripting and interactive shell",
+      "license": "EPL-1.0",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/ksh93/ksh",
+      "support_state": "port-build-required"
+    },
+    {
+      "id": "mksh",
+      "name": "MirBSD Korn Shell",
+      "kind": "shell",
+      "binary": "mksh",
+      "syntax": "KornShell",
+      "description": "portable KornShell implementation",
+      "license": "MirOS",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/MirBSD/mksh",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "oksh",
+      "name": "OpenBSD Korn Shell",
+      "kind": "shell",
+      "binary": "oksh",
+      "syntax": "KornShell",
+      "description": "portable OpenBSD ksh implementation",
+      "license": "ISC",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/ibara/oksh",
+      "support_state": "port-build-required"
+    },
+    {
+      "id": "csh",
+      "name": "C shell",
+      "kind": "shell",
+      "binary": "csh",
+      "syntax": "C shell",
+      "description": "BSD C shell compatibility",
+      "license": "BSD-3-Clause",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": null,
+      "support_state": "port-build-required"
+    },
+    {
+      "id": "tcsh",
+      "name": "TENEX C Shell",
+      "kind": "shell",
+      "binary": "tcsh",
+      "syntax": "C shell",
+      "description": "C shell with command-line editing",
+      "license": "BSD-3-Clause",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/tcsh-org/tcsh",
+      "support_state": "port-build-required"
+    },
+    {
+      "id": "fish",
+      "name": "fish",
+      "kind": "shell",
+      "binary": "fish",
+      "syntax": "fish",
+      "description": "friendly interactive shell; not POSIX syntax",
+      "license": "GPL-2.0/LGPL-2.0/MIT/PSF-2.0",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/fish-shell/fish-shell",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "yash",
+      "name": "Yet Another Shell",
+      "kind": "shell",
+      "binary": "yash",
+      "syntax": "POSIX",
+      "description": "POSIX shell with extensions",
+      "license": "GPL-2.0-or-later",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/magicant/yash",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "elvish",
+      "name": "Elvish",
+      "kind": "shell",
+      "binary": "elvish",
+      "syntax": "Elvish",
+      "description": "structured interactive shell",
+      "license": "BSD-2-Clause-with-component-exceptions",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/elves/elvish",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "nu",
+      "name": "Nushell",
+      "kind": "shell",
+      "binary": "nu",
+      "syntax": "Nu",
+      "description": "cross-platform structured-data shell",
+      "license": "MIT",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/nushell/nushell",
+      "support_state": "source-build-supported"
+    },
+    {
+      "id": "xonsh",
+      "name": "xonsh",
+      "kind": "shell",
+      "binary": "xonsh",
+      "syntax": "Python+shell",
+      "description": "Python-powered shell; requires Python runtime",
+      "license": "BSD-3-Clause",
+      "platforms": [
+        "linux",
+        "windows-provider",
+        "macos"
+      ],
+      "source": "https://github.com/xonsh/xonsh",
+      "support_state": "runtime-required"
+    },
+    {
+      "id": "pwsh",
+      "name": "PowerShell 7+",
+      "kind": "shell",
+      "binary": "pwsh",
+      "syntax": "PowerShell",
+      "description": "cross-platform PowerShell built on .NET; requires .NET runtime",
+      "license": "MIT",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "source": "https://github.com/PowerShell/PowerShell",
+      "support_state": "dotnet-runtime-required"
+    },
+    {
+      "id": "cmd",
+      "name": "Chimera CMD compatibility shell",
+      "kind": "shell",
+      "binary": "chimera-cmd",
+      "syntax": "CMD/batch subset",
+      "description": "clean-room CMD-compatible interpreter; never redistribute Windows cmd.exe",
+      "license": "Chimera-native",
+      "platforms": [
+        "chimera-native"
+      ],
+      "source": null,
+      "support_state": "native-implementation-required"
+    }
+  ]
 }
