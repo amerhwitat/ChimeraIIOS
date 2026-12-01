@@ -313,7 +313,7 @@
     id:"environment",name:"Environment Variables",glyph:"⌘",
     render(body){
       const wrap=el("div","content");wrap.appendChild(el("h3","","User environment profile"));
-      wrap.appendChild(el("p","","Only allowlisted, user-scoped variables are editable. Changes are persisted for new sessions; they do not rewrite the current process environment."));
+      wrap.appendChild(el("p","","Only allowlisted login-session variables are editable. Changes are persisted for future login sessions; they do not rewrite the current process environment."));
       const status=el("div","status","Connecting to native System Manager…");wrap.appendChild(status);
       const form=el("form","toolbar"),key=document.createElement("select"),value=document.createElement("input");
       key.setAttribute("aria-label","Environment variable");value.placeholder="Value";value.maxLength=512;
