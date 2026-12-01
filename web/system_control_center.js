@@ -23,7 +23,7 @@ function renderHistory(){
  const host=$('#historyCharts');if(!host)return;const wanted=['cpu.utilization','memory.utilization','network.rx_rate','network.tx_rate'];
  const series=wanted.map(metric=>state.history.find(x=>x.metric===metric||x.id===metric)).filter(Boolean);
  host.innerHTML=series.map(item=>{
-  const pts=(item.points||item.samples||[]).map(p=>({t:Number(p.timestamp),v:Number(p.value)})).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.v));if(pts.length<2)return '';
+  const pts=(item.points||item.samples||[]).map(p=>{const n=Number(p.timestamp);return {t:Number.isFinite(n)?n:Date.parse(p.timestamp),v:Number(p.value)}}).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.v));if(pts.length<2)return '';
   const min=Math.min(...pts.map(p=>p.v)),max=Math.max(...pts.map(p=>p.v)),span=max-min||1;
   const coords=pts.map((p,i)=>[12+i*(276/(pts.length-1)),78-((p.v-min)/span)*62]);
   const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
