@@ -358,7 +358,7 @@
     const wrap=el("div","content"); wrap.append(el("h3","","Universal ISA Catalog"));
     const status=el("div","status","Loading ISA catalog…"); const list=el("div","grid");
     wrap.append(status,list,el("p","status","Catalog presence does not imply encoder, decoder, simulator, compiler or native CPU execution support.")); body.appendChild(wrap);
-    fetch("../../repo/isa/isa_database.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const rows=Array.isArray(data.architectures)?data.architectures:[];const forms=rows.reduce((n,row)=>n+(Number(row[7])||0),0);status.textContent=rows.length+" architecture rows · "+forms+" listed forms · "+(data.version||"unknown");rows.slice(0,80).forEach(row=>{const card=el("div","card");card.append(el("strong","name",String(row[0])),el("div","meta",String(row[2]||row[1])+" · "+String(row[4])+" · "+(Number(row[7])||0)+" forms"));list.appendChild(card);});}).catch(e=>{status.textContent="ISA catalog unavailable: "+e.message;});
+    fetch("../../repo/isa/isa_database.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const rows=Array.isArray(data.architectures)?data.architectures:[];const forms=rows.reduce((n,row)=>n+(Number(row[7])||0),0);status.textContent=rows.length+" architecture rows · "+forms+" listed forms · "+(data.version||"unknown");rows.forEach(row=>{const card=el("div","card");card.append(el("strong","name",String(row[0])),el("div","meta",String(row[2]||row[1])+" · "+String(row[4])+" · "+(Number(row[7])||0)+" forms"));list.appendChild(card);});}).catch(e=>{status.textContent="ISA catalog unavailable: "+e.message;});
   }});
   A.registerPanel({id:"packages",name:"Package Manager Center",glyph:"📦",app:"packages",category:"system"});
   A.registerPanel({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",app:"drivers",category:"system"});
@@ -391,7 +391,8 @@
     }).catch(error=>{summary.textContent="Command catalog unavailable: "+error.message;});
   }});
   A.registerPanel({id:"commands",name:"Command & ISA Catalog",glyph:"⌘",app:"commands",category:"developer"});
-\n  A.registerApp({id:"nic",name:"Network & NIC",glyph:"🌐",render(body){
+
+  A.registerApp({id:"nic",name:"Network & NIC",glyph:"🌐",render(body){
     const wrap=el("div","content"); wrap.append(el("h3","","Common Network Interface"));
     const status=el("div","status","Loading network bootstrap contract…"); const list=el("div","grid"); wrap.append(status,list); body.appendChild(wrap);
     fetch("../../repo/config/network/common-nic.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{
@@ -406,4 +407,5 @@
     }).catch(e=>{status.textContent="Network contract unavailable: "+e.message;});
   }});
   A.registerPanel({id:"nic",name:"Network & NIC",glyph:"🌐",app:"nic",category:"network"});
-\n})();
+
+})();
