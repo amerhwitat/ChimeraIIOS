@@ -177,11 +177,29 @@
           });
           panel.appendChild(seg);
           const info = el("div");
-          [["Resolution", window.screen.width + " × " + window.screen.height],
+          [["Current browser viewport", window.innerWidth + " × " + window.innerHeight],
+            ["Screen", window.screen.width + " × " + window.screen.height],
             ["Device pixel ratio", window.devicePixelRatio || 1],
             ["Renderer", "WebKit2GTK (software rendering)"]].forEach(([k, v]) => info.appendChild(row(k, v)));
-          panel.appendChild(el("h3", "", "Display"));
+          panel.appendChild(el("h3", "", "Display & resolution"));
           panel.appendChild(info);
+          const modeStatus=el("div","status","Native display modes unavailable in browser preview");
+          const modeList=el("div","grid");panel.append(modeStatus,modeList);
+          const native=window.ChimeraNative&&window.ChimeraNative.system;
+          if(native&&typeof native.listDisplayModes==="function"){
+            native.listDisplayModes().then(result=>{
+              modeList.replaceChildren();
+              (result.modes||[]).forEach(mode=>{
+                const button=el("button","btn small",mode.width+" × "+mode.height+(mode.refresh_hz?" @ "+mode.refresh_hz+" Hz":""));
+                button.addEventListener("click",async()=>{
+                  if(!confirm("Switch display to "+mode.width+" × "+mode.height+"? A timed rollback will be armed."))return;
+                  try{const changed=await native.setDisplayMode({modeId:mode.id,rollbackSeconds:15});modeStatus.textContent=changed.message||"Mode changed; confirm on-screen to keep it.";}
+                  catch(error){modeStatus.textContent="Mode change failed: "+error.message;}
+                });modeList.append(button);
+              });
+              modeStatus.textContent=(result.modes||[]).length+" compositor/DRM modes discovered";
+            }).catch(error=>modeStatus.textContent="Display mode query failed: "+error.message);
+          }
         } else if (section === "system") {
           panel.appendChild(el("h3", "", "System"));
           Object.entries(SYSTEM_INFO).forEach(([k, v]) => panel.appendChild(row(k, v)));
