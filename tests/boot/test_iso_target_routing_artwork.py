@@ -98,6 +98,18 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('Recovery handoff withheld: no native recovery init ELF/runtime', source)
         self.assertIn('Installer handoff withheld: production payload has no supported native init ELF/runtime', source)
 
+    def test_embedded_linux_desktop_is_a_conditional_graphical_default(self):
+        self.assertIn("CHIMERA_LINUX_LIVE_ISO", LIVE_BUILDER)
+        self.assertIn("/live/filesystem.squashfs", LIVE_BUILDER)
+        self.assertIn("/boot/linux/vmlinuz", LIVE_BUILDER)
+        self.assertIn("/boot/linux/initrd.img", LIVE_BUILDER)
+        self.assertIn("--id linux-aurora", GRUB)
+        self.assertIn("--id linux-jasper", GRUB)
+        self.assertIn("--id linux-gates", GRUB)
+        self.assertIn("--id linux-classic", GRUB)
+        self.assertIn("set timeout=15", GRUB)
+        self.assertIn("insmod linux", GRUB)
+
     def test_mobile_target_fails_closed_on_x86_64_iso(self):
         start = GRUB.index('--id mobile {')
         end = GRUB.index('\n}', start)
