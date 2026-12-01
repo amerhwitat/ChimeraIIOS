@@ -4,6 +4,7 @@ on:
     branches: ["**"]
     paths:
       - "p2p/python/**"
+      - "p2p/schema/**"
       - "tests/p2p/**"
       - "desktop/aurora-shell/assets/apps-network.js"
       - "desktop/aurora-shell/assets/apps.js"
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - "p2p/python/**"
+      - "p2p/schema/**"
       - "tests/p2p/**"
       - "desktop/aurora-shell/assets/apps-network.js"
       - "desktop/aurora-shell/assets/apps.js"
@@ -33,8 +35,9 @@ jobs:
         run: python -m pip install pytest
       - name: Run node fabric tests
         run: python -m pytest -q tests/p2p/test_node_fabric_service.py
-      - name: Validate JSON stores and schema
+      - name: Validate JSON stores and schemas
         run: |
           python -m json.tool data/network/node_fabric_state.json >/dev/null
           python -m json.tool data/neural/federated_knowledge.json >/dev/null
           python -m json.tool p2p/schema/chimera-node-fabric-state.schema.json >/dev/null
+          python -m json.tool p2p/schema/chimera-knowledge-record.schema.json >/dev/null
