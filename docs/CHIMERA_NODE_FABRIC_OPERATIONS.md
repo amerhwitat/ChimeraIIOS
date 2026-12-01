@@ -18,11 +18,21 @@ python3 p2p/python/node_fabric_service.py \
   serve --listen 0.0.0.0 --port 9443 \
   --server-cert /etc/chimera/pki/node-a-server.crt \
   --server-key /etc/chimera/pki/node-a-server.key \
-  --client-ca /etc/chimera/pki/node-ca.crt \\
+  --client-ca /etc/chimera/pki/node-ca.crt \
   --admin-cert-sha256 ADMIN_CLIENT_CERT_SHA256
 ```
 
-Firewall TCP 9443 only for the intended local/VPN peers. For Internet use, publish a stable DNS name and require a valid CA-issued certificate. Do not expose the service without mutual TLS.\n\nThe optional systemd unit is `chimera-node-fabric.service`. Copy `rootfs/etc/chimera/node-fabric.env.example` to `/etc/chimera/node-fabric.env`, replace all certificate paths and fingerprints, install the unit, then enable it. The unit is not enabled by default:\n\n```bash\nsudo install -m 0600 rootfs/etc/chimera/node-fabric.env.example /etc/chimera/node-fabric.env\nsudo systemctl daemon-reload\nsudo systemctl enable --now chimera-node-fabric.service\n```\n\nDo not start the unit with placeholder values. Keep the private keys root-readable by the `chimera` service group only.
+Firewall TCP 9443 only for the intended local/VPN peers. For Internet use, publish a stable DNS name and require a valid CA-issued certificate. Do not expose the service without mutual TLS.
+
+The optional systemd unit is `chimera-node-fabric.service`. Copy `rootfs/etc/chimera/node-fabric.env.example` to `/etc/chimera/node-fabric.env`, replace all certificate paths and fingerprints, install the unit, then enable it. The unit is not enabled by default:
+
+```bash
+sudo install -m 0600 rootfs/etc/chimera/node-fabric.env.example /etc/chimera/node-fabric.env
+sudo systemctl daemon-reload
+sudo systemctl enable --now chimera-node-fabric.service
+```
+
+Do not start the unit with placeholder values. Keep the private keys root-readable by the `chimera` service group only.
 
 ## Add and connect a peer
 
