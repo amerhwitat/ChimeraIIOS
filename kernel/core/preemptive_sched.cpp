@@ -14,9 +14,9 @@ namespace {
 constexpr uint32_t MAX_TASKS = 4u;
 constexpr uint32_t TASK_STACK_BYTES = 16u * 1024u;
 constexpr uint32_t TIMER_QUANTUM_TICKS = 1u;
-constexpr uint32_t WATCHDOG_SWITCHES = 1024u;
+constexpr uint32_t WATCHDOG_SWITCHES = 2048u;
 constexpr uint32_t TASK_ITERATIONS = 8u;
-constexpr uint32_t TASK_SPIN = 2000000u;
+constexpr uint32_t TASK_SPIN = 500000u;
 constexpr uint64_t VECTOR_PIT = 32u;
 constexpr uint64_t VECTOR_YIELD = 33u;
 constexpr uint32_t TASK_READY = 0u;
@@ -337,7 +337,7 @@ extern "C" int koronos_preemptive_selftest(void) {
     for (uint32_t i = 0; i < 2u; ++i) guards = guards && guards_ok(tasks[i], i + 1u);
     const bool pass = saw_a && saw_b && interleavings >= 6u &&
                       task_a_runs == TASK_ITERATIONS && task_b_runs == TASK_ITERATIONS &&
-                      timer_preempt_count >= 4u && switch_count >= 6u &&
+                      timer_preempt_count >= 16u && switch_count >= 24u &&
                       tasks[0].state == TASK_EXITED && tasks[1].state == TASK_EXITED &&
                       switch_count < WATCHDOG_SWITCHES &&
                       guard_failures == 0u && guards;

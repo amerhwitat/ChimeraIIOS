@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Fail-closed acceptance check for a persistent target-specific Koronos PID 1.
+"""Fail-closed evidence check for a resident ring-3 target-init probe.
 
 The entry acknowledgement must be emitted by the syscall/exception entry path
 after it has established that the originating context was executing at CPL 3.
-A readiness line alone is not proof of persistence; require a kernel-verified ACTIVE marker.
+The ACTIVE marker proves the probe has not exited by trace end; it does not prove
+scheduler ownership, a complete process lifecycle, or production userspace.
 """
 from pathlib import Path
 import re
@@ -55,7 +56,7 @@ def main() -> int:
         return 1
     active = list(ACTIVE_RE.finditer(trace))
     if not active:
-        print("FAIL: missing kernel-verified persistent PID1 ACTIVE marker")
+        print("FAIL: missing kernel-verified resident PID1 probe marker")
         return 1
     for entry in entries:
         if entry.group(1) != target or kernel_at >= entry.start():
@@ -68,11 +69,11 @@ def main() -> int:
                 if (live_pid.group(1) == target and live_pid.group(2) == entry.group(2)
                         and marker.start() < live_pid.start()):
                     if TERMINAL_RE.search(trace, live_pid.end()):
-                        print("FAIL: PID 1 terminated or was aborted after readiness")
+                        print("FAIL: resident PID 1 probe terminated or was aborted after readiness")
                         return 1
-                    print(f"PASS: target={target} has a kernel-verified resident PID 1 with matching nonzero PID")
+                    print(f"PASS: target={target} resident ring-3 PID1 probe has matching nonzero PID (not scheduler or production certification)")
                     return 0
-    print("FAIL: expected ordered kernel-ready -> CPL3 syscall -> userspace-ready -> kernel PID1 ACTIVE markers for target=" + target + " with the same nonzero PID")
+    print("FAIL: expected ordered kernel-ready -> CPL3 syscall -> userspace-ready -> kernel PID1 resident-probe markers for target=" + target + " with the same nonzero PID")
     return 1
 
 

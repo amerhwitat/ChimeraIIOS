@@ -86,7 +86,10 @@
     "diagnostics_entry": "/boot/jasper/diagnostics.cfg",
     "vmlinuz": false,
     "input_grace_seconds": 300,
-    "auto_boot_default_after_seconds": 300
+    "require_explicit_selection": true,
+    "auto_activate_selection": false,
+    "timeout_seconds": 300,
+    "timeout_action": "return_to_open_menu"
   },
   "actions": {
     "live": {

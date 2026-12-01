@@ -39,7 +39,7 @@ class UserspaceHandoffVerifierTests(unittest.TestCase):
         trace = ACTIVE.format(target="live", pid=1) + READY.format(target="live", pid=1) + ENTRY.format(target="live", pid=1) + KERNEL
         self.assertEqual(run("live", trace).returncode, 1)
 
-    def test_accepts_persistent_live_pid1(self):
+    def test_accepts_resident_live_pid1_probe(self):
         trace = KERNEL + ENTRY.format(target="live", pid=1) + READY.format(target="live", pid=1) + ACTIVE.format(target="live", pid=1)
         result = run("live", trace)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -48,7 +48,7 @@ class UserspaceHandoffVerifierTests(unittest.TestCase):
         trace = KERNEL + ENTRY.format(target="live", pid=1) + READY.format(target="live", pid=1)
         self.assertEqual(run("live", trace).returncode, 1)
 
-    def test_accepts_persistent_recovery_pid1(self):
+    def test_accepts_resident_recovery_pid1_probe(self):
         trace = KERNEL + ENTRY.format(target="recovery", pid=2) + READY.format(target="recovery", pid=2) + ACTIVE.format(target="recovery", pid=2)
         self.assertEqual(run("recovery", trace).returncode, 0)
 

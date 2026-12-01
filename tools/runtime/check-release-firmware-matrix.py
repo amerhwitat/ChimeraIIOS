@@ -22,6 +22,7 @@ from pathlib import Path
 
 TARGETS = {"live": 0, "installer": 2, "recovery": 5}
 FIRMWARES = ("bios", "uefi")
+SMP_VCPUS = 2
 
 
 def sha256(path: Path) -> str:
@@ -143,6 +144,9 @@ def main() -> int:
     qemu_version = subprocess.check_output(
         ["qemu-system-x86_64", "--version"], text=True
     ).splitlines()[0]
+    source_commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
 
     cases = [(target, firmware) for firmware in FIRMWARES for target in TARGETS]
     if args.only:
@@ -169,7 +173,10 @@ def main() -> int:
         qemu_args = [
             "qemu-system-x86_64",
             "-m", "512",
-            "-smp", "1",
+            # Match the proven AP gate's CPU feature set; QEMU's default
+            # qemu64 model lacks x2APIC and would invalidate SMP evidence.
+            "-cpu", "max",
+            "-smp", str(SMP_VCPUS),
             "-cdrom", str(iso),
             "-hda", str(disk),
             "-serial", f"file:{serial_trace}",
@@ -204,6 +211,12 @@ def main() -> int:
                     kernel_trace,
                     [
                         "[KRN ] KORONOS READY",
+                        "[SMP ] ap_online=1",
+                        "[SMP ] overlap_samples=256",
+                        "[SMP ] ap_rounds=256",
+                        "[SMP ] ap_saw_bsp_rounds=256",
+                        "[SMP ] tsc_overlap=1",
+                        "[SMP ] SELFTEST PASS",
                         f"USER INIT SYSCALL: target={target}",
                         f"USERSPACE READY: target={target}",
                     ],
@@ -242,8 +255,10 @@ def main() -> int:
 
         result = {
             "case": case_name,
+            "source_commit": source_commit,
             "target": target,
             "firmware": firmware,
+            "smp_vcpus": SMP_VCPUS,
             "grub_index": TARGETS[target],
             "status": status,
             "failure": failure,
@@ -258,6 +273,14 @@ def main() -> int:
             "qemu_command": command_line,
             "qemu_exit_code": exit_code,
             "handoff": handoff,
+            "smp": {
+                "ap_online": "[SMP ] ap_online=1" in trace_text,
+                "overlap_samples": 256 if "[SMP ] overlap_samples=256" in trace_text else 0,
+                "ap_rounds": 256 if "[SMP ] ap_rounds=256" in trace_text else 0,
+                "ap_saw_bsp_rounds": 256 if "[SMP ] ap_saw_bsp_rounds=256" in trace_text else 0,
+                "tsc_overlap": "[SMP ] tsc_overlap=1" in trace_text,
+                "selftest_pass": "[SMP ] SELFTEST PASS" in trace_text,
+            },
             "handoff_verifier": {
                 "returncode": verify.returncode,
                 "stdout": verify.stdout.strip(),
@@ -273,9 +296,19 @@ def main() -> int:
         all_pass = all_pass and status == "PASS"
         print(f"[{case_name}] {status} exit={exit_code} handoff={handoff}", flush=True)
 
+    final_iso_hash = sha256(iso)
+    iso_immutable = final_iso_hash == iso_hash
+    if not iso_immutable:
+        all_pass = False
+        print("FAIL: ISO bytes changed during six-case firmware acceptance", file=sys.stderr)
+
     summary = {
         "iso": str(iso),
         "iso_sha256": iso_hash,
+        "source_commit": source_commit,
+        "iso_sha256_after": final_iso_hash,
+        "iso_immutable": iso_immutable,
+        "smp_vcpus": SMP_VCPUS,
         "qemu_version": qemu_version,
         "ovmf": str(ovmf),
         "ovmf_sha256": ovmf_hash,
