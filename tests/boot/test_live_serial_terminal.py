@@ -90,6 +90,19 @@ def monitor_command(process: subprocess.Popen, command: bytes) -> None:
         time.sleep(0.2)
 
 
+def monitor_select_live_terminal(process: subprocess.Popen) -> None:
+    if process.stdin is None:
+        raise RuntimeError("QEMU monitor stdin is unavailable")
+    # Four Linux desktop entries precede the native Koronos Live Terminal.
+    for _ in range(4):
+        process.stdin.write(b"sendkey down\\n")
+        process.stdin.flush()
+        time.sleep(0.15)
+    process.stdin.write(b"sendkey ret\\n")
+    process.stdin.flush()
+    time.sleep(0.2)
+
+
 def monitor_send_text(process: subprocess.Popen, value: str) -> None:
     """Inject real emulated PS/2 key events through QEMU's monitor."""
     if process.stdin is None:
@@ -143,7 +156,7 @@ def main() -> int:
             # Allow firmware and GRUB to initialize, then select the default
             # menu entry through QEMU's keyboard-event monitor command.
             time.sleep(8)
-            monitor_command(process, b"sendkey ret")
+            monitor_select_live_terminal(process)
             pty_result = read_until_any(
                 serial, transcript,
                 (b"[PTY] PTY_FD_SELFTEST PASS", b"[PTY] PTY_FD_SELFTEST FAIL"),
