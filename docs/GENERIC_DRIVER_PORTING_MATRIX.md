@@ -74,3 +74,23 @@ Windows 11 inbox driver documentation lists Intel Ethernet E1i68x64/E2f68 and Re
 For macOS, Apple publishes DriverKit, PCIDriverKit and NetworkingDriverKit APIs rather than a universal third-party NIC driver matrix. A recent community inventory of macOS 27 reports built-in families including AppleEthernetE1000 (selected Intel 1G/2.5G), AppleEthernetIXGBE (Intel 82599/X520/X540/X550), AppleEthernetIXL (selected X710/XL710), AppleBCM5701Ethernet (selected Broadcom BCM57xx), AppleEthernetAquantiaAqtion (selected Aquantia), AppleEthernetRL (selected Realtek RTL8125CP), and USB CDC ECM/NCM adapters. Treat that list as observational, OS-build-specific evidence, not an Apple compatibility guarantee: https://github.com/tailscale/tailscale/issues/21602.
 
 Apple's supported extension interfaces: https://developer.apple.com/documentation/NetworkingDriverKit and https://developer.apple.com/documentation/PCIDriverKit. Koronos should reproduce public hardware protocol behaviour behind its own HAL, not load Apple DriverKit or Windows NDIS binaries.
+
+
+## Koronos native binding audit (2026-12-01)
+
+The driver registry now fails closed: a descriptor without a hardware probe callback is inventory metadata and cannot bind a device. The matcher requires the PCI transport and exact vendor/device identity (plus optional class/subclass/prog-if constraints). Probe failure does not count as a binding, and start no longer invokes probe a second time with a null device pointer. The generic PCI wildcard descriptors and virtio descriptors currently have no NIC probe callback, so they are deliberately not reported as active drivers.
+
+| Family | Reference driver | Native Koronos implementation status |
+|---|---|---|
+| Realtek RTL8111/8168 | r8169 | Not implemented / not bound |
+| Realtek RTL8125 | r8169 | Not implemented / not bound |
+| Intel I217/I219 | e1000e | Not implemented / not bound |
+| Intel I210/I211/I350 | igb | Not implemented / not bound |
+| Intel I225/I226 | igc | Not implemented / not bound |
+| Intel 10GbE | ixgbe | Not implemented / not bound |
+| Broadcom BCM57xx | tg3 | Not implemented / not bound |
+| Qualcomm/Atheros | alx | Not implemented / not bound |
+| Virtio-net transitional/modern | virtio_net | Inventory IDs only; no network data path |
+| USB CDC-ECM/NCM | cdc_ether/cdc_ncm | Not implemented / not bound |
+
+The next native milestone is a real PCI transport abstraction, DMA-safe virtqueue implementation, network-device API, RX/TX queues, interrupts/polling, MAC/link negotiation, and packet delivery into an IPv4/IPv6 stack. The existing native virtio-blk acceptance code is not evidence of virtio-net support.
