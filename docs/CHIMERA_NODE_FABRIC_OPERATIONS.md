@@ -1,0 +1,60 @@
+# Chimera trusted node fabric and model-information exchange
+
+## Security and consent
+
+The node fabric is opt-in and local-first. Discovery is by manually supplied/bootstrap endpoint or an explicitly published directory; it never scans arbitrary address ranges. Nodes begin in `discovered` / `disconnected`. A user must approve a node before connecting. Model-information exchange is a second, independent consent setting and defaults to disabled.
+
+Each node is pinned by the SHA-256 fingerprint of its TLS leaf certificate. The service requires mutual TLS with a client certificate trusted by the configured CA. The hello handshake checks the expected node ID, protocol, echoed nonce, approval state and certificate pin. Connection state changes to connected only after that handshake succeeds. Disconnect attempts to notify the remote peer and always clears the local connected state.
+
+## Start the service
+
+Provision one TLS server certificate/key per node and a CA bundle that validates peer client certificates. Keep the private key readable only by the service account. Configure `CHIMERA_NODE_CERT` and `CHIMERA_NODE_KEY` for outbound mutual-TLS client connections.
+
+```bash
+python3 p2p/python/node_fabric_service.py \
+  --local-node-id node-a \
+  --client-cert /etc/chimera/pki/node-a-client.crt \
+  --client-key /etc/chimera/pki/node-a-client.key \
+  serve --listen 0.0.0.0 --port 9443 \
+  --server-cert /etc/chimera/pki/node-a-server.crt \
+  --server-key /etc/chimera/pki/node-a-server.key \
+  --client-ca /etc/chimera/pki/node-ca.crt
+```
+
+Firewall TCP 9443 only for the intended local/VPN peers. For Internet use, publish a stable DNS name and require a valid CA-issued certificate. Do not expose the service without mutual TLS.
+
+## Add and connect a peer
+
+```bash
+python3 p2p/python/node_fabric_service.py add node-b "Lab node B" \
+  https://node-b.example:9443 SHA256_CERT_FINGERPRINT --scope internet
+python3 p2p/python/node_fabric_service.py approve node-b
+python3 p2p/python/node_fabric_service.py connect node-b
+python3 p2p/python/node_fabric_service.py map
+python3 p2p/python/node_fabric_service.py disconnect node-b
+```
+
+The Aurora Trusted Node Fabric panel uses the same-origin `/api/node-fabric/v1` API. If the native API is absent, it labels its stored node map as browser preview and never claims a peer is connected. The map is a topology diagram, not a location map.
+
+## Model JSON database
+
+Accepted record kinds are limited to:
+
+- `research_record`
+- `model_metadata`
+- `embedding_metadata`
+- `telemetry_summary`
+- `evaluation_summary`
+
+Records are bounded to 256 KiB, content-hashed, origin-attributed and monotonic-sequence checked. Each peer must have model exchange explicitly enabled locally; the sender also checks its own peer consent. The persistent database is `data/neural/federated_knowledge.json` (or the configured `--model-db` path).
+
+Raw model weights, executable files, plugins, driver binaries, scripts, credentials and arbitrary files are not accepted. Remote records are data suggestions only; they cannot replace a model or alter system policy automatically. Model activation requires separate local validation and approval.
+
+## System Manager controls
+
+The native API provides:
+
+- `GET/POST /api/system/environment`: allowlisted user-session variables only. Saved values apply to new user sessions, not already-running processes.
+- `GET/POST /api/system/registry`: Hive list and bounded writes under `settings/` or `user/`; no arbitrary key paths or shell execution.
+
+The Aurora System Panel exposes Trusted Node Fabric, Environment Variables and Registry Settings. All controls report backend unavailability instead of pretending browser-only changes are system changes.
