@@ -111,6 +111,7 @@
           case "drivers": A.openApp("drivers"); break;
           case "isa": A.openApp("isa"); break;
           case "commands": A.openApp("commands"); break;
+          case "network": A.openApp("nic"); break;
           case "terminals": A.openApp("terminals"); break;
           case "clear": history.replaceChildren(); break;
           default: print(name + ": command not found — try 'help'");
@@ -390,4 +391,19 @@
     }).catch(error=>{summary.textContent="Command catalog unavailable: "+error.message;});
   }});
   A.registerPanel({id:"commands",name:"Command & ISA Catalog",glyph:"⌘",app:"commands",category:"developer"});
+\n  A.registerApp({id:"nic",name:"Network & NIC",glyph:"🌐",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Common Network Interface"));
+    const status=el("div","status","Loading network bootstrap contract…"); const list=el("div","grid"); wrap.append(status,list); body.appendChild(wrap);
+    fetch("../../repo/config/network/common-nic.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{
+      status.textContent="Architecture: "+data.status+" · service: "+data.service+" · common interface: "+data.kernel_interface;
+      const cards=[
+        ["Ethernet", (data.ethernet.device_classes||[]).join(", "), "Requires a matching bound device driver and DHCP/DNS functional test."],
+        ["Wi-Fi", (data.wifi.kernel_apis||[]).join(", "), "Requires device-specific driver/firmware and a Wi-Fi supplicant."],
+        ["IP and DHCP", data.common_ip.manager, (data.common_ip.services||[]).join(", ")],
+        ["Driver bootstrap", "HTTPS + SHA-256 + signature/ABI gate", "Downloads are staged; raw/foreign drivers are quarantined."]
+      ];
+      cards.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item[0]),el("div","meta",item[1]),el("p","sub",item[2]));list.appendChild(card);});
+    }).catch(e=>{status.textContent="Network contract unavailable: "+e.message;});
+  }});
+  A.registerPanel({id:"nic",name:"Network & NIC",glyph:"🌐",app:"nic",category:"network"});
 \n})();
