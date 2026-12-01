@@ -114,3 +114,45 @@ This document is a catalogue and architecture contract, not evidence that every 
 - Arch pacman command comparison: https://wiki.archlinux.org/title/Pacman/Rosetta
 - NixOS channels and flake branches: https://wiki.nixos.org/wiki/Channel_branches
 - Package manager inventory: https://wiki.debian.org/PackageManagers
+
+
+## 8. Additional distribution coverage and special operating models
+
+The following projects broaden family coverage. These names are discovery hints, not proof that a particular release is maintained or that its repositories are enabled. Always trust the target's `os-release`, installed manager, configured sources and signature policy.
+
+| Distribution / project examples | Likely provider / package model | Discovery and routing notes |
+|---|---|---|
+| Debian derivatives: antiX, Astra Linux, BunsenLabs, Devuan, Kali, Knoppix, MX Linux, Parrot, PureOS, Q4OS, SparkyLinux, Tails, Trisquel, Ubuntu flavours/derivatives (Kubuntu, Xubuntu, Lubuntu, Ubuntu MATE, Ubuntu Studio, Ubuntu Budgie, Ubuntu Cinnamon), elementary OS, KDE neon, Linux Mint, Pop!_OS, Zorin | APT + dpkg / .deb | Detect actual suite/codename and origin; Ubuntu PPAs are not automatically safe on Debian or another Ubuntu base. Tails and appliance-like images have special persistence/immutability rules. |
+| Red Hat family and rebuilds: Amazon Linux, AlmaLinux, CentOS Stream, EuroLinux, Fedora, Oracle Linux, Rocky Linux, RHEL | DNF/YUM + RPM | Repository IDs, module streams, vendor subscriptions and release-version compatibility matter; do not mix RHEL clones or Fedora repos by package-name similarity. |
+| Immutable Fedora derivatives: Bazzite, Bluefin, Fedora Silverblue/Kinoite, Universal Blue images | rpm-ostree / bootc / OSTree deployment; RPM layering varies | Prefer image/deployment updates and supported layering; do not treat the host as an ordinary mutable DNF machine. Toolbox/Distrobox managers belong to containers, not the host. |
+| SUSE family: openSUSE Leap, Slowroll, Tumbleweed, SLES, MicroOS, Aeon, Kalpa | Zypper/libzypp + RPM; transactional systems may use transactional-update | Record product/release, repository priority, vendor and snapshot/transaction model. |
+| Additional RPM ecosystems: ALT Linux, Mageia, OpenMandriva, PCLinuxOS, ROSA | RPM with urpmi, apt-rpm, DNF or distribution-specific frontends | RPM payload format does not imply interchangeable repository metadata, dependency policy or binary compatibility. |
+| Arch derivatives: Arch, Artix, CachyOS, EndeavourOS, Garuda, Manjaro | pacman/libalpm; AUR helpers are third-party build frontends | Detect the actual sync databases and signing policy. AUR recipes are untrusted build scripts, not signed binary repositories. Manjaro repositories are not interchangeable with Arch stable. |
+| Alpine derivatives and embedded systems: Alpine, postmarketOS, Wolfi, Chimera Linux, OpenWrt (newer releases) | apk-tools / .apk | Distinguish musl from glibc and distro release repositories. Chimera Linux is a separate Linux distribution, not this ChimeraIIOS project. OpenWrt has target/subtarget/ABI-specific feeds. |
+| Gentoo family: Gentoo, Calculate Linux; related source/binary ecosystems include Funtoo (historical) | Portage/emerge, with optional binary packages | Profiles, USE flags, overlays and compiler flags affect ABI. Treat overlays as separate trust domains. |
+| Source/build-oriented systems: CRUX, GoboLinux, Lunar Linux, Source Mage, Tiny Core Linux | pkgutils/ports, Compile, Lunar, Sorcery, or Tiny Core extensions | These are not interchangeable package databases; source recipes/extensions need dedicated adapters and provenance. |
+| Binary package alternatives: MocaccinoOS, Sabayon (historical) | Luet or Entropy/equo/sisyphus depending on project/release | Verify current project status and actual installed tools before enabling an adapter. |
+| Independent systems: AOSC OS, KISS Linux, Solus, Void Linux | oma/apt-like tooling, kiss, eopkg, XBPS respectively | Keep each repository format and dependency solver isolated; confirm current CLI/API from the installed release. |
+| Appliance/container/cluster operating systems: Flatcar Container Linux, Fedora CoreOS, Talos Linux, Bottlerocket, RancherOS (historical), ChromeOS | Image/bundle/update-engine or vendor-managed model; may expose no general host package manager | Do not force a conventional package install. Use the OS image, extension, container or vendor update channel. ChromeOS's Gentoo-derived build internals do not make host ChromeOS an ordinary Portage target. |
+| Multi-environment systems: Bedrock Linux, Qubes OS, Distrobox/toolbox hosts | One or more managers in strata, templates or containers | Report namespace/container/stratum and host separately. Never install a guest package into the host or infer a single global repo. |
+
+### Provider capability levels
+
+ChimeraIIOS must report a capability level per adapter rather than a binary “supported” flag:
+
+- **L0 — identified:** executable and distribution identity found.
+- **L1 — configured:** repository configuration parsed safely, with enabled/disabled state and origin.
+- **L2 — queried:** native metadata/search is available in a read-only operation and repository signatures are validated.
+- **L3 — resolved:** native dependency solver produced a plan for the exact target release, architecture and ABI.
+- **L4 — installable:** transaction is explicitly approved, staged, verified and rollback strategy is defined.
+- **L5 — driver-qualified:** hardware modalias, kernel ABI, module signing, firmware and boot/recovery impact have all passed a dedicated driver gate.
+
+The current probe is L0 only. A path being inventoried is not L1; a package manager being installed is not evidence that its repositories are reachable. Driver support is never inferred from L0–L4 application support.
+
+### Repository source and metadata adapters
+
+Each adapter must preserve native metadata semantics. Examples include APT signed InRelease/Release plus Packages indexes; RPM-MD repomd.xml and referenced metadata; pacman signed sync databases; APKINDEX; XBPS repository indexes; Portage repository trees and Manifest; OSTree commits/refs; Nix/Guix channels and substitutes; Flatpak OSTree remotes; and Snap Store assertions/channels. Do not normalize away signature scope, freshness, architecture, repository priority, vendor, snapshot or rollback semantics.
+
+### Linux source tree reference policy
+
+Linux source is an architectural and compatibility reference, not a package repository for arbitrary ChimeraIIOS binaries. The currently pinned v7.2.2 reference commit is `52c36105f76e96b638152a42e735f2e7767ed946`; record the exact commit and license for every acquired source tree. Use upstream subsystem documentation and source paths to design clean-room drivers and interfaces. Do not copy Linux GPL implementation into separately licensed Koronos components without an explicit licensing decision. Acquiring the source tree does not mean it was built, booted or integrated into Koronos.
