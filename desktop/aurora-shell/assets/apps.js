@@ -239,6 +239,11 @@
       panel.appendChild(row("Bundled apps", A.state.apps.length));
       panel.appendChild(row("Network panels", A.state.panels.length));
       nav.appendChild(el("div", "entry active", "Overview"));
+      const actions=el("div","toolbar");
+      [["Trusted Node Fabric","nodes"],["Environment Variables","environment"],["Registry Settings","registry"]].forEach(([label,id])=>{
+        const button=el("button","btn",label);button.type="button";button.addEventListener("click",()=>A.openApp(id));actions.appendChild(button);
+      });
+      panel.appendChild(actions);
       wrap.append(nav, panel);
       body.appendChild(wrap);
     }
@@ -299,6 +304,42 @@
       });
       grid.append(toolbar, area, el("div", "status", "Everything listed is bundled with the image; no store downloads are required."));
       body.appendChild(grid);
+    }
+  });
+
+
+  // ------------------------------------------------------------------ Environment profile editor
+  A.registerApp({
+    id:"environment",name:"Environment Variables",glyph:"⌘",
+    render(body){
+      const wrap=el("div","content");wrap.appendChild(el("h3","","User environment profile"));
+      wrap.appendChild(el("p","","Only allowlisted, user-scoped variables are editable. Changes are persisted for new sessions; they do not rewrite the current process environment."));
+      const status=el("div","status","Connecting to native System Manager…");wrap.appendChild(status);
+      const form=el("form","toolbar"),key=document.createElement("select"),value=document.createElement("input");
+      key.setAttribute("aria-label","Environment variable");value.placeholder="Value";value.maxLength=512;
+      const save=el("button","btn primary","Save variable");save.type="submit";form.append(key,value,save);
+      const rows=el("div","grid");wrap.append(form,rows);body.replaceChildren(wrap);
+      let allowed=[];
+      const load=async()=>{try{const r=await fetch("/api/system/environment",{credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();allowed=d.allowed_keys||[];key.replaceChildren();allowed.forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;key.append(o);});rows.replaceChildren();Object.entries((d.profile||{}).variables||{}).forEach(([k,v])=>rows.appendChild(row(k,v)));status.textContent="Native environment profile · applies to new user sessions";}catch(e){status.textContent="Native System Manager unavailable: "+e.message;}};
+      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch("/api/system/environment",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});if(!r.ok)throw new Error("HTTP "+r.status);status.textContent="Saved for new sessions";await load();}catch(err){status.textContent="Not saved: "+err.message;}});
+      load();
+    }
+  });
+
+  // ------------------------------------------------------------------ Hive registry editor
+  A.registerApp({
+    id:"registry",name:"Registry Settings",glyph:"▤",
+    render(body){
+      const wrap=el("div","content");wrap.appendChild(el("h3","","Hive Registry"));
+      wrap.appendChild(el("p","","This is Chimera's native Hive key/value database, not a binary Windows regf hive editor. Only settings/ and user/ namespaces can be modified here."));
+      const status=el("div","status","Connecting to Hive…");wrap.appendChild(status);
+      const form=el("form","toolbar"),key=document.createElement("input"),value=document.createElement("input");
+      key.placeholder="settings/system.theme";value.placeholder="Value";key.required=true;value.required=true;
+      const save=el("button","btn primary","Save key");save.type="submit";form.append(key,value,save);
+      const rows=el("div","grid");wrap.append(form,rows);body.replaceChildren(wrap);
+      const load=async()=>{try{const r=await fetch("/api/system/registry",{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));rows.replaceChildren();(d.entries||[]).forEach(x=>rows.appendChild(row(x.key,x.value)));status.textContent="Hive registry connected · "+(d.entries||[]).length+" entries";}catch(e){status.textContent="Hive backend unavailable or read-only: "+e.message;}};
+      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch("/api/system/registry",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));status.textContent="Registry key saved";await load();}catch(err){status.textContent="Registry update failed: "+err.message;}});
+      load();
     }
   });
 
