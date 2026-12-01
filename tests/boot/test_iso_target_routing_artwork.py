@@ -65,6 +65,19 @@ class IsoTargetRoutingTests(unittest.TestCase):
             self.assertIn(f"target={target}", config)
         self.assertIn('cp -f "$target_elf" "$STAGE/boot/targets/"', LIVE_BUILDER)
 
+    def test_console_supports_ps2_keyboard_and_recovery_has_interactive_shell(self):
+        console = (ROOT / "kernel/core/console_input.cpp").read_text()
+        recovery_init = (ROOT / "kernel/targets/recovery_init.c").read_text()
+        installer_init = (ROOT / "kernel/targets/installer_init.c").read_text()
+        self.assertIn("keyboard_poll", console)
+        self.assertIn("in8(0x64u)", console)
+        self.assertIn("sti; pause; cli", console)
+        self.assertIn('recovery:/# ', recovery_init)
+        self.assertIn('eq(line,end,"help")', recovery_init)
+        self.assertIn('installer:/# ', installer_init)
+        self.assertIn("no disk is modified", recovery_init)
+        self.assertIn("no storage will be modified", installer_init)
+
     def test_recovery_menu_routes_to_recovery_config(self):
         start = GRUB.index('--id recovery {')
         end = GRUB.index('\n}', start)
