@@ -93,7 +93,7 @@ static void make_pty_path(char *path,unsigned long number) {
  * syscalls. This verifies the PTY master/slave device path and TTY line
  * discipline, but it does not spawn a child process or prove scheduler waits. */
 static int pty_fd_selftest(void) {
-    print("[PTY] stage=ptmx-open\\n");
+    print("[PTY] stage=ptmx-open\n");
     const long O_RDWR=2;
     const long O_NOCTTY=0x100;
     const long TIOCGPTN=0x80045430;
@@ -102,7 +102,7 @@ static int pty_fd_selftest(void) {
     const long TIOCSWINSZ=0x5414;
     long master=init_syscall3(2,(long)"/dev/ptmx",O_RDWR|O_NOCTTY,0);
     if (master<16) return -1;
-    print("[PTY] stage=master-open\\n");
+    print("[PTY] stage=master-open\n");
 
     unsigned int number=0;
     unsigned int unlocked=0;
@@ -111,7 +111,7 @@ static int pty_fd_selftest(void) {
         (void)init_syscall3(3,master,0,0);
         return -2;
     }
-    print("[PTY] stage=slave-unlocked\\n");
+    print("[PTY] stage=slave-unlocked\n");
 
     char path[20];
     make_pty_path(path,number);
@@ -120,7 +120,7 @@ static int pty_fd_selftest(void) {
         (void)init_syscall3(3,master,0,0);
         return -3;
     }
-    print("[PTY] stage=slave-open\\n");
+    print("[PTY] stage=slave-open\n");
 
     static const char input[]="koronos-pty\n";
     char input_buffer[32]={0};
@@ -134,7 +134,7 @@ static int pty_fd_selftest(void) {
         (void)init_syscall3(3,master,0,0);
         return -4;
     }
-    print("[PTY] stage=canonical-input-echo\\n");
+    print("[PTY] stage=canonical-input-echo\n");
 
     static const char output[]="pty-output";
     char output_buffer[32]={0};
@@ -145,7 +145,7 @@ static int pty_fd_selftest(void) {
         (void)init_syscall3(3,master,0,0);
         return -5;
     }
-    print("[PTY] stage=slave-output\\n");
+    print("[PTY] stage=slave-output\n");
 
     struct winsize { unsigned short rows,columns,xpixel,ypixel; };
     struct winsize size={40,120,0,0},actual={0,0,0,0};
@@ -156,10 +156,10 @@ static int pty_fd_selftest(void) {
         (void)init_syscall3(3,master,0,0);
         return -6;
     }
-    print("[PTY] stage=window-size\\n");
+    print("[PTY] stage=window-size\n");
     if (init_syscall3(3,slave,0,0)!=0 || init_syscall3(3,master,0,0)!=0)
         return -7;
-    print("[PTY] stage=close\\n");
+    print("[PTY] stage=close\n");
     return 0;
 }
 
