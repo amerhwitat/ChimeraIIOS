@@ -79,7 +79,9 @@ def api_json(url: str, timeout: int = 25) -> object:
 def collect() -> dict:
     records = []
     for repository, spec in sorted(ALLOWLIST.items()):
-        commit = api_json(f"{API}/repos/{repository}/commits/master")
+        repo_meta = api_json(f"{API}/repos/{repository}")
+        default_branch = repo_meta["default_branch"]
+        commit = api_json(f"{API}/repos/{repository}/commits/{quote(default_branch, safe=\"\")}")
         commit_sha = commit["sha"]
         for path in spec["paths"]:
             url = f"{API}/repos/{repository}/contents/{quote(path, safe='/')}?ref={commit_sha}"
