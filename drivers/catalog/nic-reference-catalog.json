@@ -201,5 +201,92 @@
     "https://developer.apple.com/documentation/NetworkingDriverKit",
     "https://developer.apple.com/documentation/PCIDriverKit",
     "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet"
-  ]
+  ],
+  "windows_driver_families": [
+    {
+      "vendor": "Intel",
+      "package_names": [
+        "E1i68x64",
+        "E2f68"
+      ],
+      "reference": "Microsoft inbox Ethernet driver catalog; exact INF hardware ID required"
+    },
+    {
+      "vendor": "Realtek",
+      "package_names": [
+        "RTCX21x64"
+      ],
+      "reference": "Microsoft inbox Ethernet driver catalog; exact INF hardware ID required"
+    },
+    {
+      "vendor": "Intel",
+      "package_families": [
+        "Netwtw*"
+      ],
+      "reference": "Microsoft inbox Wi-Fi packages; exact hardware/OS match required"
+    },
+    {
+      "vendor": "Realtek",
+      "package_families": [
+        "Rtwlane*"
+      ],
+      "reference": "Microsoft inbox Wi-Fi packages; exact hardware/OS match required"
+    },
+    {
+      "vendor": "Broadcom",
+      "package_families": [
+        "Bcmpciedhd63",
+        "Bcmwl63a"
+      ],
+      "reference": "Microsoft inbox Wi-Fi packages; exact hardware/OS match required"
+    },
+    {
+      "vendor": "Qualcomm",
+      "package_families": [
+        "Athw8x",
+        "Athwnx",
+        "Qcamain10x64"
+      ],
+      "reference": "Microsoft inbox Wi-Fi packages; exact hardware/OS match required"
+    }
+  ],
+  "macos_driver_families": [
+    {
+      "name": "AppleEthernetE1000",
+      "hardware": "selected Intel 1G/2.5G families including I210/I219/I225/I226/I350",
+      "evidence": "community-observed macOS 27 inventory; verify exact build"
+    },
+    {
+      "name": "AppleEthernetIXGBE",
+      "hardware": "selected Intel 82599/X520/X540/X550",
+      "evidence": "community-observed macOS 27 inventory; verify exact build"
+    },
+    {
+      "name": "AppleEthernetIXL",
+      "hardware": "selected Intel X710/XL710/XXV710",
+      "evidence": "community-observed macOS 27 inventory; verify exact build"
+    },
+    {
+      "name": "AppleBCM5701Ethernet",
+      "hardware": "selected Broadcom BCM57xx",
+      "evidence": "community-observed macOS 27 inventory; verify exact build"
+    },
+    {
+      "name": "AppleEthernetAquantiaAqtion",
+      "hardware": "selected Aquantia AQC107/AQC113",
+      "evidence": "community-observed macOS 27 inventory; verify exact build"
+    },
+    {
+      "name": "AppleEthernetRL",
+      "hardware": "selected Realtek RTL8125CP",
+      "evidence": "community-observed macOS 27 inventory; verify exact build"
+    },
+    {
+      "name": "USB CDC ECM/NCM",
+      "hardware": "class-compliant USB Ethernet",
+      "evidence": "Apple NetworkingDriverKit API and community observations; verify exact build"
+    }
+  ],
+  "macos_observation_source": "https://github.com/tailscale/tailscale/issues/21602",
+  "notes": "Windows package lists are hardware-ID and OS-build specific. macOS family list is community-observed, not an Apple compatibility guarantee. Apple DriverKit documentation is authoritative for public extension APIs. Linux drivers are source references only."
 }
