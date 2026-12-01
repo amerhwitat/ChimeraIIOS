@@ -15,7 +15,7 @@
   "automatic_repair": "signed-packages-and-in-tree-modules",
   "firmware": "fwupd",
   "binary_policy": "kernel modules and firmware are supplied by Ubuntu/Linux packages; proprietary vendor binaries are not redistributed in the Chimera source tree",
-  "network_bootstrap_config": "/usr/share/chimera/network/common-nic.json",
+  "network_bootstrap_config": "/opt/aurora/repo/config/network/common-nic.json",
   "driver_acceptance_policy": "detected-is-not-supported; require-bound-driver-firmware-and-functional-probe",
   "hardware_scan_command": "/usr/bin/chimera-driver-manager inventory"
 }
