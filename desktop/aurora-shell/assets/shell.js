@@ -14,10 +14,25 @@
   };
 
   const PROFILES = {
-    jasper: { name: "Jasper", skin: "Windows 12", glyph: "⊞", family: "windows" },
-    gates: { name: "Gates", skin: "macOS", glyph: "", family: "mac" },
-    aurora: { name: "Aurora", skin: "Linux 7.x", glyph: "◉", family: "linux" },
-    marine: { name: "Marine", skin: "Windows 10", glyph: "≋", family: "windows" }
+    jasper: { name: "Jasper", skin: "Windows 12-inspired", glyph: "⊞", family: "windows" },
+    gates: { name: "Gates", skin: "macOS-inspired", glyph: "", family: "mac" },
+    aurora: { name: "Aurora", skin: "Linux-inspired", glyph: "◉", family: "linux" },
+    marine: { name: "Marine", skin: "Windows 10-inspired", glyph: "≋", family: "windows" },
+    win95: { name: "Windows 95 Classic", skin: "Windows 95", glyph: "⊞", family: "windows" },
+    win98: { name: "Windows 98 Classic", skin: "Windows 98", glyph: "⊞", family: "windows" },
+    vista: { name: "Windows Vista", skin: "Aero-inspired", glyph: "⊞", family: "windows" },
+    win7: { name: "Windows 7", skin: "Aero-inspired", glyph: "⊞", family: "windows" },
+    win8: { name: "Windows 8", skin: "Tile-inspired", glyph: "⊞", family: "windows" },
+    win10: { name: "Windows 10", skin: "Fluent-inspired", glyph: "⊞", family: "windows" },
+    win11: { name: "Windows 11", skin: "Fluent-inspired", glyph: "⊞", family: "windows" },
+    win12: { name: "Windows 12 concept", skin: "Concept preview", glyph: "⊞", family: "windows" },
+    macos: { name: "macOS", skin: "Desktop-inspired", glyph: "●", family: "mac" },
+    gnome: { name: "GNOME", skin: "Activities overview-inspired", glyph: "◉", family: "linux" },
+    kde: { name: "KDE Plasma", skin: "Plasma panel-inspired", glyph: "◈", family: "linux" },
+    xfce: { name: "Xfce", skin: "Classic lightweight panel", glyph: "◧", family: "linux" },
+    cinnamon: { name: "Cinnamon", skin: "Traditional desktop panel", glyph: "◉", family: "linux" },
+    mate: { name: "MATE", skin: "Traditional desktop panel", glyph: "◩", family: "linux" },
+    lxqt: { name: "LXQt", skin: "Lightweight Qt desktop", glyph: "◫", family: "linux" }
   };
 
   const SHORTCUTS = {
