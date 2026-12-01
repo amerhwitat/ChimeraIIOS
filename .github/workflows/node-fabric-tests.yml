@@ -26,6 +26,14 @@ on:
       - "desktop/aurora-shell/assets/apps-network.js"
       - "desktop/aurora-shell/assets/apps.js"
       - "rootfs/etc/profile.d/chimera-environment-profile.sh"
+      - "rootfs/etc/profile.d/chimera-utf8-profile.sh"
+      - "rootfs/etc/profile.d/chimera-arabic-commands.sh"
+      - "config/i18n/**"
+      - "config/fonts/**"
+      - "tools/i18n/**"
+      - "tests/i18n/**"
+      - "desktop/aurora-shell/index.html"
+      - "desktop/aurora-shell/assets/shell.css"
       - ".github/workflows/node-fabric-tests.yml"
 permissions:
   contents: read
