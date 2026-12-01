@@ -73,6 +73,8 @@ extern "C" int64_t koronos_console_read_user(uint64_t a,uint64_t n){
  while(used<n){int v=koronos_console_input_get();if(v<0)break;uint8_t b=(uint8_t)v;
   if(b=='\r'||b=='\n'){echo_byte('\r');echo_byte('\n');break;}
   if(b==0x7Fu||b==0x08u){if(used){--used;echo_byte('\b');echo_byte(' ');echo_byte('\b');}continue;}
-  if(b<0x20u&&b!='\t')continue;dst[used++]=b;echo_byte(b);
+  if(b<0x20u&&b!='\t')continue;
+  dst[used++]=b;
+  echo_byte(b);
  }return (int64_t)used;
 }
