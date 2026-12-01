@@ -1612,10 +1612,22 @@ print(f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} compatibil
 PYCOMMANDS
 }
 build_command_runtime(){
-  log_info "Compiling and staging native command multicall binary and compatibility registry"
+  log_info "Compiling and staging native command multicall binary, compatibility registry, and Arabic UTF-8 launchers"
   CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" bash "$SCRIPT_DIR/tools/build-chimera-command-compat.sh"
   [[ -x "$ROOTFS_DIR/usr/bin/chimera-cmd" ]] || { log_error "Native command binary was not generated"; return 1; }
   log_info "Native command binary staged at $ROOTFS_DIR/usr/bin/chimera-cmd"
+
+  install -D -m 0644 "$SCRIPT_DIR/rootfs/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh"
+  install -D -m 0644 "$SCRIPT_DIR/rootfs/etc/profile.d/chimera-arabic-commands.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh"
+  install -D -m 0644 "$SCRIPT_DIR/config/fonts/free-fonts.json" "$ROOTFS_DIR/usr/share/chimera/fonts/free-fonts.json"
+  install -D -m 0644 "$SCRIPT_DIR/config/i18n/arabic-command-aliases.json" "$ROOTFS_DIR/usr/share/chimera/i18n/arabic-command-aliases.json"
+  python3 "$SCRIPT_DIR/tools/i18n/build_arabic_commands.py" --destdir "$ROOTFS_DIR" || { log_error "Arabic command launcher generation failed"; return 1; }
+  [[ -x "$ROOTFS_DIR/usr/bin/عرض" && -x "$ROOTFS_DIR/usr/bin/حذف" ]] || { log_error "Arabic command launchers were not staged"; return 1; }
+  bash -n "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh" || { log_error "UTF-8/Arabic shell profiles failed bash syntax validation"; return 1; }
+  dash -n "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh" || { log_error "UTF-8/Arabic shell profiles failed POSIX shell syntax validation"; return 1; }
+  python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/fonts/free-fonts.json" >/dev/null
+  python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/i18n/arabic-command-aliases.json" >/dev/null
+  log_info "UTF-8 profiles, free-font catalog, Arabic command launchers and registries staged"
 }
 
 stage_terminal_shell_suite(){
