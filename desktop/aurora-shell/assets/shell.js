@@ -815,7 +815,8 @@
     const dock = $("#dock");
     if (!dock) return;
     dock.replaceChildren();
-    const pinned = desktopIcons().slice(0, 8);
+    const allIcons = desktopIcons();
+    const pinned = allIcons.slice(0, 7).concat(allIcons.filter((icon) => icon.app === "browsers").slice(0, 1));
     for (const icon of pinned) {
       const button = el("button", "dock-btn" + (state.windows.some((win) => win.app === icon.app) ? " running" : ""), icon.glyph);
       button.type = "button";
