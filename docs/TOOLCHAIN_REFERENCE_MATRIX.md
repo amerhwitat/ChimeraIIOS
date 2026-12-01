@@ -29,3 +29,18 @@ Host compilation or execution is not native Koronos support. Report each runtime
 - CPython: https://www.python.org/
 - .NET: https://dotnet.microsoft.com/
 - Mono: https://www.mono-project.com/
+
+
+## Assembly, disassembly, debugging and IDE profiles
+
+| Area | Linux reference tools | Koronos target |
+|---|---|---|
+| x86/x86-64 assembler | GNU as (binutils), NASM, YASM, FASM, LLVM MC | ELF/COFF object emitters, relocation support, DWARF and target ABI validation |
+| Disassembler | objdump, llvm-objdump, GDB/LLDB, Capstone | Decode against the selected ISA profile; annotate ELF symbols/relocations and flag unsupported opcodes |
+| Reverse engineering | Ghidra, radare2/rizin, Cutter | Sandboxed analysis of user-authorized binaries; never auto-execute samples |
+| C/C++ IDE | VS Code/VSCodium, Qt Creator, Code::Blocks, Eclipse CDT, CLion | LSP, debugger, build-system and target-sysroot integration |
+| Java IDE | Eclipse, IntelliJ IDEA Community, Apache NetBeans | OpenJDK toolchain, Maven/Gradle and debugger integration |
+| Python/Perl IDE | VS Code/VSCodium, PyCharm Community, Spyder, Geany, Vim/Neovim, Emacs | Interpreter selection, virtual environments, package isolation and debugger support |
+| .NET IDE | Visual Studio Code, MonoDevelop (where maintained), Rider | SDK/runtime selection, MSBuild, NuGet and debugger integration |
+
+IDE packaging is separate from compiler availability. Do not claim an IDE is functional until its UI, language server, debugger and target toolchain have been tested. Proprietary tools (for example Visual Studio, MASM or commercial IDE editions) are optional external integrations, not redistributed components.
