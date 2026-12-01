@@ -19,9 +19,7 @@ int keyboard_poll(){
   if(released)continue;
   if(key==0x3Au){caps=!caps;continue;}
   const bool upper=shift^caps; char ch=0;
-  // Translate the make-code after handling modifier release state.
-  c=key;
-  switch(c){
+  switch(key){
    case 0x01:ch=27;break; case 0x02:ch=shift?'!':'1';break;case 0x03:ch=shift?'@':'2';break;
    case 0x04:ch=shift?'#':'3';break;case 0x05:ch=shift?'$':'4';break;case 0x06:ch=shift?'%':'5';break;
    case 0x07:ch=shift?'^':'6';break;case 0x08:ch=shift?'&':'7';break;case 0x09:ch=shift?'*':'8';break;
@@ -67,7 +65,10 @@ extern "C" void koronos_console_start(void){
 }
 extern "C" void koronos_console_stop(void){out8(0x3F9u,0);out8(0x21u,0xFFu);out8(0xA1u,0xFFu);}
 extern "C" int64_t koronos_console_read_user(uint64_t a,uint64_t n){
- if(!n)return 0;if(n>4096u)return -22;uint64_t root=0;__asm__ volatile("mov %%cr3,%0":"=r"(root));
+ if(!n)return 0;
+ if(n>4096u)return -22;
+ uint64_t root=0;
+ __asm__ volatile("mov %%cr3,%0":"=r"(root));
  if(koronos_address_space_validate_user_range(root,a,n,1u)!=0)return -14;
  uint8_t *dst=(uint8_t*)(uintptr_t)a;uint64_t used=0;
  while(used<n){int v=koronos_console_input_get();if(v<0)break;uint8_t b=(uint8_t)v;
