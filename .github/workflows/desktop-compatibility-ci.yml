@@ -27,6 +27,10 @@ jobs:
           node --check desktop/aurora-shell/assets/shell.js
           node --check desktop/aurora-shell/assets/apps.js
           node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          node --check desktop/aurora-shell/assets/apps-gadgets-system.js
+          python3 -m json.tool desktop/system-management/cpu-execution-profiles.json >/dev/null
+          python3 -m json.tool desktop/system-management/gadgets.json >/dev/null
+          python3 -m json.tool desktop/drivers/linux-driver-reference.json >/dev/null
           bash -n tools/chimera-driver-manager.sh
           bash -n tools/boot/chimera-boot-visual.sh
           python3 -m json.tool config/network/common-nic.json >/dev/null
