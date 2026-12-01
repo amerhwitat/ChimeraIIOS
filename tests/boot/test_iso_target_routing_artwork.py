@@ -109,6 +109,10 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("--id linux-classic", GRUB)
         self.assertIn("set timeout=15", GRUB)
         self.assertIn("insmod linux", GRUB)
+        self.assertIn("CHIMERA_LINUX_LIVE_ISO", FULL_BUILDER)
+        self.assertIn('-map "$STAGE/live" /live', FULL_BUILDER)
+        self.assertIn("test_native_target_keyboard.py", (ROOT / ".github/workflows/chimera-full-iso.yml").read_text())
+        self.assertLess(GRUB.index("--id linux-aurora"), GRUB.index("--id aurora-live"))
 
     def test_mobile_target_fails_closed_on_x86_64_iso(self):
         start = GRUB.index('--id mobile {')
