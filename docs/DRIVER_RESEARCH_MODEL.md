@@ -43,3 +43,10 @@ driver-catalog/*.json; hardware-profiles/*.json; research/evidence/*.json; drive
 
 ## Non-goals
 No self-training on arbitrary downloaded code, no copying Linux/Windows/macOS kernel binaries, no silent driver installation, and no claims that emulated CPU widths or hosted runtimes are native capabilities.
+
+
+## Current repository implementation
+
+The allowlisted recursive metadata indexer is implemented at `tools/driver_research/update_catalog.py`. The hardware recommender at `tools/cognition/chimera_hardware_recommender.py` now consumes its commit-pinned source metadata and adds matching source records to per-family recommendations. Run the indexer explicitly with `--refresh-sources` on the recommender to refresh online metadata. The default recommender can use a previously generated local index without network access.
+
+The recurrent scoring function is a deterministic, untrained evidence scorer. It is not a trained RNN and an LLM inference provider is not configured. It can prioritize and explain source evidence, but it cannot author, compile, or install a driver. Current source records are E1 metadata evidence only. Native device support still requires an independently implemented Koronos HAL driver and E3/E4/E5 test evidence.
