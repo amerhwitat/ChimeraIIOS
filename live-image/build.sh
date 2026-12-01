@@ -303,9 +303,17 @@ echo "$SHORT" > "$WORK/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 %s\n::1 localhost ip6-localhost ip6-loopback\n' "$SHORT" > "$WORK/etc/hosts"
 
 ln -sfn /lib/systemd/system/multi-user.target "$WORK/etc/systemd/system/default.target"
-mkdir -p "$WORK/etc/systemd/network" \
+mkdir -p "$WORK/etc/network" \
+         "$WORK/etc/systemd/network" \
          "$WORK/etc/systemd/system/multi-user.target.wants" \
          "$WORK/etc/systemd/system/sockets.target.wants"
+# live-boot's initramfs network hook writes /root/etc/network/interfaces.
+# Keep the path present even though the running desktop uses systemd-networkd.
+cat > "$WORK/etc/network/interfaces" <<'EOF'
+# Compatibility configuration for initramfs live-boot.
+auto lo
+iface lo inet loopback
+EOF
 printf '[Match]\nName=e*\n[Network]\nDHCP=yes\n' > "$WORK/etc/systemd/network/20-wired.network"
 ln -sfn /lib/systemd/system/systemd-networkd.service \
   "$WORK/etc/systemd/system/multi-user.target.wants/systemd-networkd.service"
@@ -342,6 +350,94 @@ mkdir -p "$ISODIR/live" "$OUT"
 rm -f "$ISODIR/live/filesystem.squashfs"
 mksquashfs "$WORK" "$ISODIR/live/filesystem.squashfs" \
   -comp xz -Xbcj x86 -b 1M -noappend -processors "$JOBS"
+unsquashfs -cat "$ISODIR/live/filesystem.squashfs" etc/network/interfaces \
+  | grep -q '^iface lo inet loopbackcp "$WORK"/boot/vmlinuz-* "$ISODIR/live/vmlinuz"
+cp "$WORK"/boot/initrd.img-* "$ISODIR/live/initrd.img"
+mkdir -p "$ISODIR/boot/grub"
+convert "$ART/wp03.jpg" -resize 1920x1080^ -gravity center -extent 1920x1080 \
+  -strip -quality 90 "$ISODIR/boot/grub/background.jpg"
+
+cat > "$ISODIR/boot/grub/grub.cfg" <<EOF
+set default=0
+# Wait for an explicit choice: a 5-minute countdown in full menu style, so the
+# Jasper/Gates/profile entries are never skipped by an impatient default.
+set timeout=300
+set timeout_style=menu
+insmod all_video
+insmod gfxterm
+insmod png
+insmod jpeg
+insmod font
+set gfxmode=1920x1080,1280x1024,1024x768,auto
+set gfxpayload=keep
+terminal_output gfxterm
+if [ -f /boot/grub/background.jpg ]; then background_image /boot/grub/background.jpg; fi
+
+menuentry "$TITLE $VERSION — Live desktop" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live console=tty0 console=ttyS0,115200n8 quiet loglevel=3
+  initrd /live/initrd.img
+}
+menuentry "$TITLE $VERSION — Jasper desktop (Windows 12 style)" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live aurora.profile=jasper console=tty0 console=ttyS0,115200n8 quiet loglevel=3
+  initrd /live/initrd.img
+}
+menuentry "$TITLE $VERSION — Gates desktop (macOS style)" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live aurora.profile=gates console=tty0 console=ttyS0,115200n8 quiet loglevel=3
+  initrd /live/initrd.img
+}
+menuentry "$TITLE $VERSION — Aurora desktop (Linux 7.x style)" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live aurora.profile=aurora console=tty0 console=ttyS0,115200n8 quiet loglevel=3
+  initrd /live/initrd.img
+}
+menuentry "$TITLE $VERSION — Classic X session (openbox)" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live session=classic console=tty0 console=ttyS0,115200n8 quiet loglevel=3
+  initrd /live/initrd.img
+}
+menuentry "$TITLE $VERSION — Safe graphics (nomodeset)" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live nomodeset console=tty0 console=ttyS0,115200n8 quiet loglevel=3
+  initrd /live/initrd.img
+}
+menuentry "$TITLE $VERSION — Verbose boot" {
+  linux /live/vmlinuz boot=live components hostname=$SHORT username=live console=tty0 console=ttyS0,115200n8
+  initrd /live/initrd.img
+}
+menuentry "Reboot" { reboot }
+menuentry "Power off" { halt }
+EOF
+
+# Native Koronos kernel: built with the Linux-style kbuild workflow and staged as a
+# multiboot2 payload. It is a diagnostic target: the microkernel does not reach a
+# verified userspace handoff, so the Linux live entries remain the default.
+log "koronos kernel"
+if [ -f "$REPO_DIR/kernel/Makefile" ] && command -v nasm >/dev/null 2>&1; then
+  ( cd "$REPO_DIR" && make -C kernel defconfig all >/tmp/koronos-build.log 2>&1 ) || \
+    echo "  [warn] Koronos build failed, see /tmp/koronos-build.log"
+  koronos_elf="$REPO_DIR/build/koronos/x86_64/koronos.elf"
+  if [ -s "$koronos_elf" ]; then
+    install -Dm644 "$koronos_elf" "$ISODIR/boot/koronos/koronos.elf"
+    install -Dm644 "$REPO_DIR/build/koronos/x86_64/System.map" "$ISODIR/boot/koronos/System.map" 2>/dev/null || true
+    echo "  staged $(du -h "$koronos_elf" | cut -f1) koronos.elf"
+  fi
+fi
+
+log "iso"
+rm -f "$OUT/$ISO_NAME"
+if [ -f "$ISODIR/boot/koronos/koronos.elf" ]; then
+  cat >> "$ISODIR/boot/grub/grub.cfg" <<'KORONOS'
+
+menuentry "Koronos native microkernel (diagnostic console — no graphical userspace)" {
+  echo "Loading Koronos microkernel (multiboot2)…"
+  multiboot2 /boot/koronos/koronos.elf
+  boot
+}
+KORONOS
+fi
+
+grub-mkrescue --compress=xz -o "$OUT/$ISO_NAME" "$ISODIR" -- -volid "$VOLID"
+( cd "$OUT" && sha256sum "$ISO_NAME" > "$ISO_NAME.sha256" )
+ls -lh "$OUT/$ISO_NAME"
+cat "$OUT/$ISO_NAME.sha256"
+
 
 log "boot files"
 cp "$WORK"/boot/vmlinuz-* "$ISODIR/live/vmlinuz"
