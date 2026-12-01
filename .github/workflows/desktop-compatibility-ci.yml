@@ -29,10 +29,12 @@ jobs:
           node --check desktop/aurora-shell/assets/apps-voiceconnect.js
           node --check desktop/aurora-shell/assets/apps-gadgets-system.js
           node --check desktop/aurora-shell/assets/apps-browsers.js
+          node --check desktop/aurora-shell/assets/apps-feature-center.js
           python3 -m json.tool desktop/system-management/cpu-execution-profiles.json >/dev/null
           python3 -m json.tool desktop/system-management/gadgets.json >/dev/null
           python3 -m json.tool desktop/drivers/linux-driver-reference.json >/dev/null
           python3 -m json.tool desktop/browsers/registry.json >/dev/null
+          python3 -m json.tool desktop/compatibility/feature-parity-catalog.json >/dev/null
           bash -n tools/chimera-driver-manager.sh
           bash -n tools/boot/chimera-boot-visual.sh
           python3 -m json.tool config/network/common-nic.json >/dev/null
@@ -54,14 +56,14 @@ jobs:
           assert theme["desktops"]["marine"]["file_explorer"] == "aurora-files"
           assert "appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id])" in shell
           assert 'isa: "cpu4096"' in shell
-          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"', 'id: "gadgets"', 'id: "processes"', 'id: "cpuprofiles"', 'id: "wallpapers"', 'id: "systemmetrics"', 'id: "shellprefs"', 'id: "browsers"'):
+          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"', 'id: "gadgets"', 'id: "processes"', 'id: "cpuprofiles"', 'id: "wallpapers"', 'id: "systemmetrics"', 'id: "shellprefs"', 'id: "browsers"', 'id: "featurecenter"'):
               assert shortcut in shell, f"missing Aurora shortcut: {shortcut}"
           for symbol in ('gadgets: "system-monitor"', 'processes: "system-monitor"', 'cpuprofiles: "cpu4096"', 'wallpapers: "photos"', 'systemmetrics: "system-monitor"', 'shellprefs: "terminal"'):
               assert symbol in shell, f"missing semantic icon binding: {symbol}"
           wallpaper_index = json.loads(Path("wallpapers/index.json").read_text(encoding="utf-8"))
           assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
           gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
-          for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell", "launchBrowser"):
+          for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell", "launchBrowser", "featurecenter"):
               assert feature in gadget_app, f"missing native system UI contract: {feature}"
           assert "../aurora/icons/catalog.svg#app-" in shell
           assert ".app-symbol" in css
