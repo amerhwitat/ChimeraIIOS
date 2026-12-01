@@ -169,7 +169,6 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
             if path=="/api/system/environment":
                 key=body.get("key"); value=body.get("value")
                 if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\r\n\0"):
-\\0"):
                     raise ValueError("environment variable is not allowed or value is invalid")
                 profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
                 profile["variables"][key]=value; atomic_json(ENV_PROFILE,profile)
