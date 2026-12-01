@@ -46,12 +46,37 @@
       "name": "Microsoft driver downloads",
       "url": "https://download.microsoft.com/",
       "kind": "vendor-download-root"
+    },
+    {
+      "name": "Microsoft inbox network driver catalog",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/inbox-network-drivers",
+      "kind": "documentation"
+    },
+    {
+      "name": "Microsoft NDIS network driver design guide",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/using-the-network-driver-design-guide",
+      "kind": "documentation"
     }
   ],
   "other_unix": [
-    {"name":"FreeBSD source","url":"https://www.freebsd.org/","kind":"source","license":"BSD-2-Clause-and-mixed"},
-    {"name":"OpenBSD source","url":"https://www.openbsd.org/","kind":"source","license":"BSD-licensed-and-mixed"},
-    {"name":"NetBSD source","url":"https://www.netbsd.org/","kind":"source","license":"BSD-licensed-and-mixed"}
+    {
+      "name": "FreeBSD source",
+      "url": "https://www.freebsd.org/",
+      "kind": "source",
+      "license": "BSD-2-Clause-and-mixed"
+    },
+    {
+      "name": "OpenBSD source",
+      "url": "https://www.openbsd.org/",
+      "kind": "source",
+      "license": "BSD-licensed-and-mixed"
+    },
+    {
+      "name": "NetBSD source",
+      "url": "https://www.netbsd.org/",
+      "kind": "source",
+      "license": "BSD-licensed-and-mixed"
+    }
   ],
   "hardware_ids": [
     {
@@ -59,6 +84,80 @@
       "url": "https://github.com/vcrhonek/hwdata",
       "kind": "ids",
       "license": "GPL-2.0-or-later"
+    }
+  ],
+  "apple": [
+    {
+      "name": "Apple NetworkingDriverKit",
+      "url": "https://developer.apple.com/documentation/NetworkingDriverKit",
+      "kind": "documentation"
+    },
+    {
+      "name": "Apple PCIDriverKit",
+      "url": "https://developer.apple.com/documentation/PCIDriverKit",
+      "kind": "documentation"
+    }
+  ],
+  "network_driver_references": [
+    {
+      "name": "Linux Realtek r8169",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Intel e1000e",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000e",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Intel igb",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/igb",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Intel igc",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/igc",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Intel ixgbe",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/ixgbe",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Intel i40e",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/i40e",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Broadcom tg3",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/broadcom",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux Qualcomm Atheros alx",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/atheros/alx",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux virtio-net",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/virtio_net.c",
+      "kind": "source",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "name": "Linux USB CDC Ethernet",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/usb",
+      "kind": "source",
+      "license": "GPL-2.0-only"
     }
   ]
 }
