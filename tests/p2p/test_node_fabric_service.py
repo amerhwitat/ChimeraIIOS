@@ -39,3 +39,11 @@ def test_reject_non_https_or_bad_certificate_pin(tmp_path):
     f=make(tmp_path)
     with pytest.raises(ValueError): f.add("peer","Peer","http://node.example","c"*64)
     with pytest.raises(ValueError): f.add("peer","Peer","https://node.example","not-a-pin")
+
+def test_acknowledged_model_record_is_persisted_in_outbox(tmp_path):
+    f=make(tmp_path); n=add_approved(f,exchange=True); n["connection_state"]="connected"
+    f._post=lambda node,path,payload: {"accepted":True,"record_id":payload["record_id"]}
+    record=f.share("peer-1","model_metadata",{"model":"temporal-memory-v1"})
+    assert f.model_db["outbox"][0]["record"]["record_id"]==record["record_id"]
+    assert f.model_db["outbox"][0]["status"]=="acknowledged"
+    assert f.state["sequence"]==1
