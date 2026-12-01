@@ -8,7 +8,7 @@
     const note=el("p","sub","Only installed and verified browser binaries can be launched. Browser preview opens project websites instead of claiming to launch native applications.");
     wrap.append(status,note,list);body.append(wrap);
     try{
-      const response=await fetch("../../desktop/browsers/registry.json");
+      const response=await fetch("../../repo/desktop/browsers/registry.json");
       if(!response.ok)throw new Error("HTTP "+response.status);
       const data=await response.json();list.replaceChildren();
       data.browsers.forEach(browser=>{
