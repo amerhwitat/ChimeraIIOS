@@ -49,3 +49,20 @@ A driver becomes **native-supported** only after:
 6. No unresolved memory-safety or privilege-boundary findings.
 
 A driver becomes **host-backed** in LinuxKoronos only after host discovery and integration tests demonstrate the Linux host actually provides the device. Host-backed support must remain explicitly distinct from native Koronos support.
+
+## Linux upstream source pointers
+
+These are reference implementations and documentation, not drop-in Koronos drivers. Inspect the selected revision's SPDX headers and dependencies before porting:
+
+- Linux VirtIO GPU Kconfig and DRM driver: https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/virtio
+- Linux e1000e NIC driver: https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000e
+- Linux Realtek r8169 NIC driver: https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek
+- Linux AHCI/SATA driver: https://github.com/torvalds/linux/tree/master/drivers/ata
+- Linux NVMe host driver: https://github.com/torvalds/linux/tree/master/drivers/nvme/host
+- Linux xHCI host-controller driver: https://github.com/torvalds/linux/tree/master/drivers/usb/host
+- Linux HDA audio driver: https://github.com/torvalds/linux/tree/master/sound/pci/hda
+- DRM/KMS lifecycle and modesetting contract: https://docs.kernel.org/gpu/drm-kms.html
+- USB host-controller API and DMA requirements: https://docs.kernel.org/driver-api/usb/usb.html
+- QEMU VirtIO GPU device contract and acceleration modes: https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html
+
+For a Linux-hosted build, use the host distribution's supported kernel and firmware packages. For freestanding Koronos, port the required protocol and hardware behavior to the Koronos HAL; do not copy Linux kernel modules or claim binary compatibility.
