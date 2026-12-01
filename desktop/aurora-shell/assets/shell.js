@@ -200,8 +200,8 @@
     system: "system-monitor",
     media: "aurora-media-player",
     store: "store",
-    packages: "package-manager",
-    drivers: "driver-manager",
+    packages: "store",
+    drivers: "settings",
     isa: "cpu",
     about: "about",
     docs: "docs"
