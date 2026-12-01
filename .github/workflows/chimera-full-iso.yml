@@ -63,7 +63,7 @@ jobs:
       - name: Install ISO and cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd debootstrap squashfs-tools imagemagick
+          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd debootstrap squashfs-tools imagemagick xvfb tesseract-ocr
 
       - name: Test clean-room PS/2 mouse packet parser
         run: |
@@ -250,6 +250,27 @@ jobs:
         run: |
           python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso recovery
           python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso installer
+
+      - name: Capture hosted Aurora desktop snapshot in QEMU (not native compositor acceptance)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          mkdir -p build/evidence
+          xvfb-run -a python3 tests/boot/capture_qemu_desktop_snapshot.py \
+            build/iso/chimera-ii-os.iso build/evidence
+
+      - name: Upload graphical Aurora desktop snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-aurora-desktop-snapshot
+          path: |
+            build/evidence/chimera-aurora-desktop.png
+            build/evidence/chimera-aurora-desktop-ocr.txt
+            build/evidence/chimera-aurora-desktop-serial.log
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Verify Live, Installer, and Recovery ring-3 probes (not production userspace)
         id: userspace_gate
