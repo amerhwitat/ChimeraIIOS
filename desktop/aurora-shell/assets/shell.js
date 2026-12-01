@@ -205,6 +205,7 @@
     { id: "drivers", name: "Drivers & Hardware", glyph: "🧩", tile: ["#4f9fff", "#214c94"], app: "drivers" },
     { id: "isa", name: "ISA Explorer", glyph: "⚙", tile: ["#b49aff", "#5737a4"], app: "isa" },
     { id: "terminals", name: "Aurora Terminals", glyph: "⌨", tile: ["#697b96", "#27364e"], app: "terminals" },
+    { id: "commands", name: "Command & ISA Catalog", glyph: "⌘", tile: ["#547cbb", "#283f70"], app: "commands" },
     { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about" },
     { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs" }
   ];
@@ -222,6 +223,7 @@
     drivers: "settings",
     isa: "cpu",
     terminals: "terminal",
+    commands: "terminal",
     about: "about",
     docs: "docs"
   });
