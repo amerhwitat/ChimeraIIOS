@@ -88,6 +88,10 @@ python3 -m compileall -q "$ROOT/sdk/python/chimera_sdk"
 if [[ -x "$DISK_MANAGER" ]]; then CHIMERA_ROOT="$ROOT" "$DISK_MANAGER"; fi
 
 KERNEL="$(find "$BUILD/cmake" "$ROOT/build" "$ROOT/kernel" -type f \( -name "koronos*.elf" -o -name "kernel.bin" -o -name "koronos.elf" \) 2>/dev/null | head -n1 || true)"
+# The freshly built kernel is authoritative: the generic find above can pick a
+# stale ELF or an N-bit variant from an earlier tree.
+FRESH_KERNEL="$ROOT/build/koronos/x86_64/koronos.elf"
+if [[ -f "$FRESH_KERNEL" ]]; then KERNEL="$FRESH_KERNEL"; fi
 SPIT_IMG="${CHIMERA_SPITFIRE_IMG:-}"
 if [[ -z "$SPIT_IMG" ]]; then SPIT_IMG="$(find "$ROOT" -type f \( -iname "*spit*fire*.img" -o -iname "spitfire*.img" \) 2>/dev/null | head -n1 || true)"; fi
 
@@ -106,6 +110,24 @@ if [[ -z "$BASE" && -n "${CHIMERA_BASE_ISO_URL:-}" ]]; then
   BASE="$BUILD/base.iso"
 fi
 
+# A base ISO without an El Torito catalog cannot boot, and injecting into one
+# silently produces another non-bootable image. Reject such a base and fall
+# through to the full grub-mkrescue builder instead of propagating the defect.
+# Capture the report instead of piping into grep -q: under `set -o pipefail`,
+# grep -q exits as soon as it matches, xorriso dies of SIGPIPE, and the pipeline
+# reports failure even though the catalog exists.
+iso_has_el_torito() {
+  local image="$1" report
+  report="$(xorriso -indev "$image" -report_el_torito plain 2>&1 || true)"
+  grep -q 'El Torito catalog' <<<"$report"
+}
+if [[ -n "$BASE" && -f "$BASE" ]] && command -v xorriso >/dev/null 2>&1; then
+  if ! iso_has_el_torito "$BASE"; then
+    echo "[WARN] base image has no El Torito boot record; using full ISO builder: $BASE" >&2
+    BASE=""
+  fi
+fi
+
 STAGE="$BUILD/inject"
 if [[ -x "$DISK_MANAGER" ]]; then CHIMERA_ROOT="$ROOT" CHIMERA_EXPECTED_BUILD_GB="${CHIMERA_EXPECTED_BUILD_GB:-20}" "$DISK_MANAGER"; fi
 cleanup_finished
@@ -116,7 +138,6 @@ if [[ -d "$ROOT/build/live-boot/boot" ]]; then cp -a "$ROOT/build/live-boot/boot
 # GRUB loads /boot/koronos/koronos.elf. The live-boot tree is assembled before
 # the kernel rebuild in some flows, so pin the just-built kernel last to keep
 # the runtime code (console input, syscalls) in lockstep with the source tree.
-FRESH_KERNEL="$ROOT/build/koronos/x86_64/koronos.elf"
 if [[ -f "$FRESH_KERNEL" ]]; then
   mkdir -p "$STAGE/boot/koronos"
   cp -f "$FRESH_KERNEL" "$STAGE/boot/koronos/koronos.elf"
@@ -241,6 +262,7 @@ if [[ -n "$BASE" && -f "$BASE" ]] && command -v xorriso >/dev/null 2>&1; then
   fi
   rm -f "$FINAL"
   xorriso -indev "$BASE" -outdev "$FINAL" \
+    -boot_image any keep \
     -map "$STAGE/boot" /boot \
     -map "$STAGE/install" /install \
     -map "$STAGE/system" /system \
@@ -257,6 +279,14 @@ else
 fi
 
 [[ -s "$FINAL" ]] || { echo "ERROR: ISO was not produced: $FINAL" >&2; exit 1; }
+# A non-bootable image must never be published as a release candidate. This
+# gate is what the earlier xorriso injection path silently violated.
+if command -v xorriso >/dev/null 2>&1; then
+  if ! iso_has_el_torito "$FINAL"; then
+    echo "ERROR: produced ISO has no El Torito boot catalog: $FINAL" >&2
+    exit 1
+  fi
+fi
 rm -rf "$STAGE" "$BUILD/inject" "$BUILD/base-for-inject.iso" "$BUILD/base.iso" 2>/dev/null || true
 # Preserve build/full/cmake for incremental/manual CMake builds.
 if [[ -d "$BUILD/cmake" ]]; then
