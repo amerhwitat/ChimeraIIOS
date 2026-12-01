@@ -251,6 +251,10 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
 def serve(fabric,listen,port,server_cert,server_key,client_ca,admin_fingerprint):
     admin_fingerprint=admin_fingerprint.lower().replace(":","")
     if not HEX64.fullmatch(admin_fingerprint): raise ValueError("admin client certificate pin must be a SHA-256 hex digest")
+    if CORS_ORIGIN:
+        origin=urlsplit(CORS_ORIGIN)
+        if origin.scheme not in {"http","https"} or not origin.netloc or origin.path not in {"","/"} or origin.query or origin.fragment or origin.username or origin.password:
+            raise ValueError("CORS origin must be one exact HTTP(S) origin; wildcards and opaque origins are forbidden")
     context=ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
     context.load_cert_chain(server_cert,server_key)
     context.load_verify_locations(cafile=client_ca)
