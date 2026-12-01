@@ -11,6 +11,7 @@ Expose a capability-checked object as `window.ChimeraNative.system` only inside 
 - `signalProcessTree({pid,signal:"TERM"|"KILL",requirePrivilege:true})` → enumerate descendants from a stable process snapshot, revalidate PID/start-time identity before signalling, send TERM first, wait bounded grace, then require a second explicit confirmation for KILL.
 - `systemMetrics()` → CPU topology/usage, memory/swap, load, storage, network, temperatures, uptime, service health and boot mode, each with source and timestamp.
 - `selectExecutionProfile({profile,requireRebootIfKernelChange:true})` → report actual CPU/kernel/runtime capability. Never change live physical CPU word size.
+- `selectVectorProfile({profile,verifyCpuFeatures:true})` → validate SSE/AVX/AVX-512 or scalable SVE/RVV support, OSXSAVE/XCR0/context-save requirements and kernel state management; vector width is not CPU word size.
 - `listDisplayModes()` and `setDisplayMode({modeId})` → use compositor/DRM/KMS validation, retain known-good mode and rollback on failed modeset.
 - `listWallpapers()`, `importWallpaper({name,mimeType,size,file})`, `setWallpaper({id,output,workspace,fit})` → validate/decode in sandbox, preserve original, record license/source metadata.
 - `listInstalledTerminals()`, `listInstalledShells()`, `setDefaultTerminal({id})`, `setDefaultShell({id})` → detect installed binaries and validate launch environment before switching.
