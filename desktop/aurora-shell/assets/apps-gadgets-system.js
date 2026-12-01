@@ -60,8 +60,9 @@
     const wrap=el("div","content");wrap.append(el("h3","","System Monitor · Processes"));
     const status=el("div","status","Native process provider not connected");const table=el("div","grid");
     const controls=el("div","row");
-    const refresh=el("button","btn","Refresh");const tree=el("button","btn danger","End process tree");
-    controls.append(refresh,tree);wrap.append(status,controls,table);body.append(wrap);
+    const refresh=el("button","btn","Refresh");const tree=el("button","btn danger","End process tree (TERM)");
+    const forceTree=el("button","btn danger","Force kill process tree (KILL)");forceTree.disabled=true;
+    controls.append(refresh,tree,forceTree);wrap.append(status,controls,table);body.append(wrap);
     let selected=null;
     const render=async()=>{
       try{
@@ -80,8 +81,18 @@
     tree.addEventListener("click",async()=>{
       if(!selected)return A.toast("Select a process first");
       if(!confirm("End PID "+selected.pid+" and its child process tree? Unsaved work may be lost."))return;
-      try{await nativeCall("signalProcessTree",{pid:selected.pid,signal:"TERM",requirePrivilege:true});A.toast("Termination request sent");await render();}
-      catch(e){A.toast("Process tree action unavailable: "+e.message);}
+      try{
+        await nativeCall("signalProcessTree",{pid:selected.pid,signal:"TERM",requirePrivilege:true});
+        A.toast("TERM sent; refresh and inspect remaining descendants");
+        forceTree.disabled=false;
+        await render();
+      }catch(e){A.toast("Process tree action unavailable: "+e.message);}
+    });
+    forceTree.addEventListener("click",async()=>{
+      if(!selected)return A.toast("Select a process first");
+      if(!confirm("Force-kill PID "+selected.pid+" and its remaining descendants with SIGKILL? This cannot be undone."))return;
+      try{await nativeCall("signalProcessTree",{pid:selected.pid,signal:"KILL",requirePrivilege:true,secondConfirmation:true});forceTree.disabled=true;A.toast("KILL request sent");await render();}
+      catch(e){A.toast("Force-kill unavailable: "+e.message);}
     });
     const actions=["status","stop","restart","kill"];
     actions.forEach(action=>{const b=el("button","btn",action);b.addEventListener("click",async()=>{
