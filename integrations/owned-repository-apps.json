@@ -310,6 +310,83 @@
         "remove telemetry and unsafe logging",
         "sandbox and audit before packaging"
       ]
+    },
+    {
+      "id": "bizxtreme-unified-game",
+      "name": "BizXtreme UnifiedGame and NetworkUnified extensions",
+      "source": "https://github.com/amerhwitat/BizXtreme",
+      "category": "games-and-networking",
+      "candidate_runtime": [
+        "web",
+        "native",
+        "python",
+        "node",
+        "jvm"
+      ],
+      "capabilities": [
+        "game-runtime",
+        "asset-browser",
+        "network-api",
+        "opt-in-p2p"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "security_review_required": true,
+      "next_steps": [
+        "review game, wallet and networking modules independently",
+        "exclude wallet/key material from default builds",
+        "audit P2P authorization and network permissions",
+        "package only the separately reviewed application components"
+      ]
+    },
+    {
+      "id": "portfolio-conformance-harness",
+      "name": "Chimera II Python Research and Conformance Harness",
+      "source": "https://github.com/amerhwitat/test",
+      "category": "developer-tools",
+      "candidate_runtime": [
+        "python",
+        "web"
+      ],
+      "capabilities": [
+        "conformance",
+        "integration-tests",
+        "desktop-lifecycle-orchestration"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "use as external test harness rather than production userland",
+        "pin source commit and dependencies",
+        "ensure tests cannot mutate host disks or privileged devices"
+      ]
+    },
+    {
+      "id": "vang-private-project",
+      "name": "VanG private project",
+      "source": "https://github.com/amerhwitat/VanG",
+      "category": "private-project",
+      "candidate_runtime": [
+        "unknown"
+      ],
+      "capabilities": [
+        "not-inventoried"
+      ],
+      "targets": [],
+      "status": "blocked",
+      "disabled_by_default": true,
+      "next_steps": [
+        "do not copy private source into public OS repositories",
+        "require an explicit reviewed export and license/provenance record before integration"
+      ]
     }
   ]
 }
