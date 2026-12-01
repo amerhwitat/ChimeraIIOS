@@ -10,9 +10,11 @@ import shutil
 from pathlib import Path
 
 MANAGERS = {
-    "apt": ["apt", "apt-get", "apt-cache", "dpkg"],
-    "dnf": ["dnf", "dnf5", "yum", "rpm"],
-    "zypper": ["zypper", "rpm"],
+    "apt": ["apt", "apt-get", "apt-cache"],
+    "dpkg-database": ["dpkg"],
+    "rpm-database": ["rpm"],
+    "dnf": ["dnf", "dnf5", "yum"],
+    "zypper": ["zypper"],
     "pacman": ["pacman"],
     "apk": ["apk"],
     "portage": ["emerge", "emaint", "equery"],
