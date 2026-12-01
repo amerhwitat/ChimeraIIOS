@@ -117,7 +117,8 @@ class NodeFabric:
         record["sha256"]=hashlib.sha256(canonical).hexdigest()
         reply=self._post(n,"/api/model/v1/records",record)
         if reply.get("accepted") is not True or reply.get("record_id")!=record["record_id"]: raise ValueError("peer did not acknowledge the exact record")
-        self.model_db["outbox"].append({"record":record,"peer_node_id":node_id,"status":"acknowledged","sent_at":time.time()})\n        self.state["events"].append({"event":"knowledge-shared","node_id":node_id,"record_id":record["record_id"],"at":time.time()}); self.save(); return record
+        self.model_db["outbox"].append({"record":record,"peer_node_id":node_id,"status":"acknowledged","sent_at":time.time()})
+        self.state["events"].append({"event":"knowledge-shared","node_id":node_id,"record_id":record["record_id"],"at":time.time()}); self.save(); return record
     def accept(self,record):
         if not isinstance(record,dict): raise ValueError("record must be an object")
         digest=record.get("sha256"); body={k:v for k,v in record.items() if k!="sha256"}
@@ -233,7 +234,8 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         except KeyError as exc: self._send(400,{"error":"missing or unknown field: "+str(exc)})
         except PermissionError as exc: self._send(403,{"error":str(exc)})
         except (ValueError,json.JSONDecodeError) as exc: self._send(400,{"error":str(exc)})
-        except (ConnectionError,RuntimeError,ssl.SSLError) as exc: self._send(502,{"error":str(exc)})\n        except OSError as exc: self._send(503,{"error":"system storage unavailable: "+str(exc)})
+        except (ConnectionError,RuntimeError,ssl.SSLError) as exc: self._send(502,{"error":str(exc)})
+        except OSError as exc: self._send(503,{"error":"system storage unavailable: "+str(exc)})
     def log_message(self,fmt,*args): pass
 
 def serve(fabric,listen,port,server_cert,server_key,client_ca,admin_fingerprint):
