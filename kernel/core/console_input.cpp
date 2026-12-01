@@ -12,7 +12,6 @@ int keyboard_poll(){
   if((in8(0x64u)&1u)==0u)return -1;
   const uint8_t c=in8(0x60u);
   if(c==0xE0u){extended=true;continue;} if(extended){extended=false;continue;}
-  if(c==0x2Au||c==0x36u){shift=(c&0x80u)==0u;continue;}
   const bool released=(c&0x80u)!=0u;
   const uint8_t key=(uint8_t)(c&0x7Fu);
   if(key==0x2Au||key==0x36u){shift=!released;continue;}
