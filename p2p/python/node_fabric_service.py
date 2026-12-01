@@ -152,23 +152,26 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         if not cert or not expected or hashlib.sha256(cert).hexdigest()!=expected:
             raise PermissionError("local System Manager client certificate is not authorized")
     def do_GET(self):
-        if self.path.startswith("/api/node-fabric/") or self.path.startswith("/api/system/"): self._require_admin()
-        if self.path=="/api/node-fabric/v1/nodes": self._send(200,self.fabric.map()); return
-        if self.path=="/api/system/environment":
-            profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
-            self._send(200,{"profile":profile,"allowed_keys":sorted(ENV_KEYS),"applies_to":"new_user_sessions"}); return
-        if self.path=="/api/system/registry":
-            try:
-                result=subprocess.run(["chm-registry","list"],capture_output=True,text=True,timeout=5,check=False)
-                if result.returncode: raise RuntimeError(result.stderr.strip() or "registry command failed")
-                rows=[]
-                for line in result.stdout.splitlines():
-                    parts=line.split("\t",2)
-                    if len(parts)>=2: rows.append({"key":parts[0],"value":parts[1]})
-                self._send(200,{"backend":"Hive","read_only":False,"entries":rows}); return
-            except (FileNotFoundError,subprocess.TimeoutExpired,RuntimeError) as exc:
-                self._send(503,{"backend":"Hive","read_only":True,"error":str(exc)}); return
-        self._send(404,{"error":"not found"})
+        try:
+            if self.path.startswith("/api/node-fabric/") or self.path.startswith("/api/system/"): self._require_admin()
+            if self.path=="/api/node-fabric/v1/nodes": self._send(200,self.fabric.map()); return
+            if self.path=="/api/system/environment":
+                profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
+                self._send(200,{"profile":profile,"allowed_keys":sorted(ENV_KEYS),"applies_to":"new_user_sessions"}); return
+            if self.path=="/api/system/registry":
+                try:
+                    result=subprocess.run(["chm-registry","list"],capture_output=True,text=True,timeout=5,check=False)
+                    if result.returncode: raise RuntimeError(result.stderr.strip() or "registry command failed")
+                    rows=[]
+                    for line in result.stdout.splitlines():
+                        parts=line.split("\t",2)
+                        if len(parts)>=2: rows.append({"key":parts[0],"value":parts[1]})
+                    self._send(200,{"backend":"Hive","read_only":False,"entries":rows}); return
+                except (FileNotFoundError,subprocess.TimeoutExpired,RuntimeError) as exc:
+                    self._send(503,{"backend":"Hive","read_only":True,"error":str(exc)}); return
+            self._send(404,{"error":"not found"})
+        except PermissionError as exc:
+            self._send(403,{"error":str(exc)})
     def do_POST(self):
         try:
             path=self.path.rstrip("/")
