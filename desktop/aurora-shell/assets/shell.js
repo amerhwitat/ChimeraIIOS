@@ -125,17 +125,25 @@
         fill.style.width = Math.round(((index + 1) / stages.length) * 100) + "%";
       }, 900);
       const finish = () => { clearInterval(timer); complete(); };
+      const attemptPlay = (onFailure) => {
+        try {
+          const result = video.play();
+          if (result && typeof result.catch === "function") result.catch(onFailure);
+        } catch (error) {
+          onFailure(error);
+        }
+      };
       video.addEventListener("ended", finish, { once: true });
       video.addEventListener("error", () => {
         sourceIndex += 1;
         if (sourceIndex < INIT_SEQUENCE_URLS.length) {
           video.src = INIT_SEQUENCE_URLS[sourceIndex];
-          video.play().catch(finish);
+          attemptPlay(finish);
         } else {
           finish();
         }
       });
-      video.play().catch(finish);
+      attemptPlay(() => { video.dispatchEvent(new Event("error")); });
       // Never leave the desktop blocked if the media decoder stalls.
       setTimeout(() => { if (initOverlay === overlay) finish(); }, 30000);
     } else {
