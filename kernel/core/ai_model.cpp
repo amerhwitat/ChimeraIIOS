@@ -2,7 +2,8 @@
 #include "chimera/multiboot_modules.h"
 #include "chimera/koronos_abi.h"
 static volatile uint64_t g_ai_events=0;
-static const char* g_provider="browser-rnn/authorized-backend";
+/* Kernel stub only records events and scans staged knowledge. Internet retrieval and RNN/LLM inference belong in a sandboxed userspace service; no model runtime is configured here. */
+static const char* g_provider="kernel-event-counter/userspace-research-model-not-configured";
 extern "C" void chimera_ai_model_init(void){g_ai_events=0;}
 extern "C" uint64_t chimera_ai_event_count(void){return g_ai_events;}
 extern "C" int chimera_ai_record_event(const char*,const char*,const char*){++g_ai_events;return 0;}
