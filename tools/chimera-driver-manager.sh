@@ -83,6 +83,15 @@ inventory(){
   if [ -d /sys/class/power_supply ]; then
     for d in /sys/class/power_supply/*; do [ -e "$d" ] && printf 'power %s type=%s status=%s\n' "$(basename "$d")" "$(cat "$d/type" 2>/dev/null || echo unknown)" "$(cat "$d/status" 2>/dev/null || echo unknown)" >> "$DB/state/hardware.inventory"; done
   fi
+  if [ -d /sys/class/input ]; then
+    for d in /sys/class/input/event*; do [ -e "$d" ] && printf 'input %s name=%s\n' "$(basename "$d")" "$(cat "$d/device/name" 2>/dev/null || echo unknown)" >> "$DB/state/hardware.inventory"; done
+  fi
+  if [ -d /sys/class/bluetooth ]; then
+    for d in /sys/class/bluetooth/hci*; do [ -e "$d" ] && printf 'bluetooth %s address=%s\n' "$(basename "$d")" "$(cat "$d/address" 2>/dev/null || echo unknown)" >> "$DB/state/hardware.inventory"; done
+  fi
+  if [ -d /sys/class/thermal ]; then
+    for d in /sys/class/thermal/thermal_zone*; do [ -e "$d" ] && printf 'thermal %s type=%s temp=%s\n' "$(basename "$d")" "$(cat "$d/type" 2>/dev/null || echo unknown)" "$(cat "$d/temp" 2>/dev/null || echo unknown)" >> "$DB/state/hardware.inventory"; done
+  fi
   while IFS= read -r line; do log "$line"; done < "$DB/state/hardware.inventory"
 }
 search(){
