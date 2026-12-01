@@ -61,7 +61,16 @@ jobs:
       - name: Install ISO and cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd
+          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd debootstrap squashfs-tools imagemagick
+
+      - name: Build hosted Linux/Aurora GUI desktop payload for the full ISO
+        run: |
+          set -euo pipefail
+          chmod +x live-image/build.sh
+          sudo env BUILD_ROOT="$RUNNER_TEMP/chimera-linux-live-build" \
+            OUT_DIR="$RUNNER_TEMP/chimera-linux-live-out" JOBS=2 \
+            ./live-image/build.sh chimera
+          test -s "$RUNNER_TEMP/chimera-linux-live-out/chimera-ii-os-live-amd64.iso"
 
       - name: Validate boot target routing and embedded artwork contract
         run: python3 tests/boot/test_iso_target_routing_artwork.py
@@ -78,6 +87,7 @@ jobs:
       - name: Build ASM/C/C++ and compose ISO
         env:
           CHIMERA_AURORA_BACKGROUND: ""
+          CHIMERA_LINUX_LIVE_ISO: ${{ runner.temp }}/chimera-linux-live-out/chimera-ii-os-live-amd64.iso
         run: |
           chmod +x iso/chimera-live-iso.sh tools/build-full-iso.sh
           ./tools/build-full-iso.sh
@@ -101,6 +111,9 @@ jobs:
             test -s "$output" || { echo "::error::ISO payload missing or empty: $source"; exit 1; }
           }
           extract /boot/koronos/koronos.elf "$tmp/koronos.elf"
+          extract /boot/linux/vmlinuz "$tmp/linux-vmlinuz"
+          extract /boot/linux/initrd.img "$tmp/linux-initrd.img"
+          extract /live/filesystem.squashfs "$tmp/linux-filesystem.squashfs"
           extract /boot/live/chimera-live-initramfs.cpio "$tmp/live-initramfs.cpio"
           extract /boot/live/chimera-live-initramfs.img "$tmp/live-initramfs.img"
           extract /boot/live/live-manifest.json "$tmp/live-manifest.json"
@@ -157,10 +170,10 @@ jobs:
           if not any(item.get("path") == "desktop/aurora/assets/chimera-infinite-research-horizon.svg" for item in artwork.get("artworks", [])):
               raise SystemExit("artwork manifest does not declare the embedded Chimera wallpaper")
           grub = (root / "grub.cfg").read_text()
-          for target in ("aurora-live", "install", "recovery"):
+          for target in ("linux-aurora", "aurora-live", "install", "recovery"):
               if f"--id {target}" not in grub:
                   raise SystemExit(f"GRUB config missing required target: {target}")
-          print("ISO payload check passed: Koronos, Live, Recovery, Installer and offline Aurora artwork are embedded.")
+          print("ISO payload check passed: Linux/Aurora GUI desktop, Koronos, Live, Recovery, Installer and offline artwork are embedded.")
           PY
 
       - name: QEMU headless Koronos boot smoke test
