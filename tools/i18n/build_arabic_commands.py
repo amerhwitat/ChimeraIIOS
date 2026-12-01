@@ -20,7 +20,7 @@ def main() -> int:
     for item in data["aliases"]:
         name = item.get("name", "")
         command = item.get("command", "")
-        if not name or not all("\\u0600" <= ch <= "\\u06ff" or ch == "_" for ch in name):
+        if not name or not all(1536 <= ord(ch) <= 1791 or ch == "_" for ch in name):
             raise SystemExit(f"invalid Arabic command name: {name!r}")
         argv = shlex.split(command)
         if not argv or argv[0] not in ALLOWED:
