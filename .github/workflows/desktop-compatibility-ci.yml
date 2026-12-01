@@ -59,7 +59,7 @@ jobs:
           wallpaper_index = json.loads(Path("wallpapers/index.json").read_text(encoding="utf-8"))
           assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
           gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
-          for feature in ("listProcesses", "signalProcessTree", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
+          for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
               assert feature in gadget_app, f"missing native system UI contract: {feature}"
           assert "../aurora/icons/catalog.svg#app-" in shell
           assert ".app-symbol" in css
