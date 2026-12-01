@@ -320,8 +320,9 @@
       const save=el("button","btn primary","Save variable");save.type="submit";form.append(key,value,save);
       const rows=el("div","grid");wrap.append(form,rows);body.replaceChildren(wrap);
       let allowed=[];
-      const load=async()=>{try{const r=await fetch("/api/system/environment",{credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();allowed=d.allowed_keys||[];key.replaceChildren();allowed.forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;key.append(o);});rows.replaceChildren();Object.entries((d.profile||{}).variables||{}).forEach(([k,v])=>rows.appendChild(row(k,v)));status.textContent="Native environment profile · applies to new user sessions";}catch(e){status.textContent="Native System Manager unavailable: "+e.message;}};
-      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch("/api/system/environment",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});if(!r.ok)throw new Error("HTTP "+r.status);status.textContent="Saved for new sessions";await load();}catch(err){status.textContent="Not saved: "+err.message;}});
+      const apiBase=window.CHIMERA_SYSTEM_MANAGER_API||"/api/system";
+      const load=async()=>{try{const r=await fetch(apiBase+"/environment",{credentials:"include"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();allowed=d.allowed_keys||[];key.replaceChildren();allowed.forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;key.append(o);});rows.replaceChildren();Object.entries((d.profile||{}).variables||{}).forEach(([k,v])=>rows.appendChild(row(k,v)));status.textContent="Native environment profile · applies to new user sessions";}catch(e){status.textContent="Native System Manager unavailable: "+e.message;}};
+      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch(apiBase+"/environment",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});if(!r.ok)throw new Error("HTTP "+r.status);status.textContent="Saved for new sessions";await load();}catch(err){status.textContent="Not saved: "+err.message;}});
       load();
     }
   });
@@ -337,8 +338,9 @@
       key.placeholder="settings/system.theme";value.placeholder="Value";key.required=true;value.required=true;
       const save=el("button","btn primary","Save key");save.type="submit";form.append(key,value,save);
       const rows=el("div","grid");wrap.append(form,rows);body.replaceChildren(wrap);
-      const load=async()=>{try{const r=await fetch("/api/system/registry",{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));rows.replaceChildren();(d.entries||[]).forEach(x=>rows.appendChild(row(x.key,x.value)));status.textContent="Hive registry connected · "+(d.entries||[]).length+" entries";}catch(e){status.textContent="Hive backend unavailable or read-only: "+e.message;}};
-      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch("/api/system/registry",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));status.textContent="Registry key saved";await load();}catch(err){status.textContent="Registry update failed: "+err.message;}});
+      const apiBase=window.CHIMERA_SYSTEM_MANAGER_API||"/api/system";
+      const load=async()=>{try{const r=await fetch(apiBase+"/registry",{credentials:"include"});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));rows.replaceChildren();(d.entries||[]).forEach(x=>rows.appendChild(row(x.key,x.value)));status.textContent="Hive registry connected · "+(d.entries||[]).length+" entries";}catch(e){status.textContent="Hive backend unavailable or read-only: "+e.message;}};
+      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch(apiBase+"/registry",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));status.textContent="Registry key saved";await load();}catch(err){status.textContent="Registry update failed: "+err.message;}});
       load();
     }
   });
