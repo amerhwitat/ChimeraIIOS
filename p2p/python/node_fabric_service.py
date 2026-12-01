@@ -18,6 +18,7 @@ ALLOWED_KINDS={"research_record","model_metadata","embedding_metadata","telemetr
 MAX_RECORD_BYTES=256*1024
 ENV_KEYS={"LANG","LC_ALL","TZ","EDITOR","VISUAL","PAGER","CHIMERA_DESKTOP_PROFILE","CHIMERA_TERMINAL","CHIMERA_SHELL"}
 ENV_PROFILE=Path("/var/lib/chimera/environment-profile.json")
+CORS_ORIGIN=os.getenv("CHIMERA_NODE_FABRIC_ORIGIN","")
 HEX64=re.compile(r"^[0-9a-f]{64}$")
 
 def atomic_json(path:Path, data:dict, mode:int=0o600)->None:
@@ -140,7 +141,11 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
     fabric: NodeFabric | None = None
     def _send(self,status,data):
         raw=json.dumps(data,sort_keys=True).encode()
-        self.send_response(status); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(raw)
+        self.send_response(status); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store")
+        origin=self.headers.get("Origin","")
+        if CORS_ORIGIN and origin==CORS_ORIGIN:
+            self.send_header("Access-Control-Allow-Origin",CORS_ORIGIN); self.send_header("Access-Control-Allow-Credentials","true"); self.send_header("Vary","Origin")
+        self.end_headers(); self.wfile.write(raw)
     def _body(self):
         length=int(self.headers.get("Content-Length","0"))
         if length<1 or length>MAX_RECORD_BYTES: raise ValueError("invalid request body size")
@@ -152,6 +157,11 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         expected=getattr(self,"admin_fingerprint",None)
         if not cert or not expected or hashlib.sha256(cert).hexdigest()!=expected:
             raise PermissionError("local System Manager client certificate is not authorized")
+    def do_OPTIONS(self):
+        origin=self.headers.get("Origin","")
+        if not CORS_ORIGIN or origin!=CORS_ORIGIN:
+            self._send(403,{"error":"origin is not allowed"}); return
+        self.send_response(204); self.send_header("Access-Control-Allow-Origin",CORS_ORIGIN); self.send_header("Access-Control-Allow-Credentials","true"); self.send_header("Access-Control-Allow-Methods","GET, POST, OPTIONS"); self.send_header("Access-Control-Allow-Headers","Content-Type"); self.send_header("Access-Control-Max-Age","300"); self.send_header("Vary","Origin"); self.end_headers()
     def do_GET(self):
         try:
             if self.path.startswith("/api/node-fabric/") or self.path.startswith("/api/system/"): self._require_admin()
