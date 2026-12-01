@@ -222,7 +222,7 @@
     store: "store",
     packages: "store",
     drivers: "settings",
-    isa: "cpu",
+    isa: "cpu4096",
     terminals: "terminal",
     commands: "terminal",
     nic: "network",
