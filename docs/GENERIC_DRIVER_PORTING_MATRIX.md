@@ -66,3 +66,11 @@ These are reference implementations and documentation, not drop-in Koronos drive
 - QEMU VirtIO GPU device contract and acceleration modes: https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html
 
 For a Linux-hosted build, use the host distribution's supported kernel and firmware packages. For freestanding Koronos, port the required protocol and hardware behavior to the Koronos HAL; do not copy Linux kernel modules or claim binary compatibility.
+
+## Cross-platform NIC family notes
+
+Windows 11 inbox driver documentation lists Intel Ethernet E1i68x64/E2f68 and Realtek RTCX21 packages, plus Wi-Fi packages for Intel, Realtek, Broadcom, Qualcomm and Marvell. These package names are not universal device mappings: match the INF hardware IDs, OS version, architecture and signature before considering a package.
+
+For macOS, Apple publishes DriverKit, PCIDriverKit and NetworkingDriverKit APIs rather than a universal third-party NIC driver matrix. A recent community inventory of macOS 27 reports built-in families including AppleEthernetE1000 (selected Intel 1G/2.5G), AppleEthernetIXGBE (Intel 82599/X520/X540/X550), AppleEthernetIXL (selected X710/XL710), AppleBCM5701Ethernet (selected Broadcom BCM57xx), AppleEthernetAquantiaAqtion (selected Aquantia), AppleEthernetRL (selected Realtek RTL8125CP), and USB CDC ECM/NCM adapters. Treat that list as observational, OS-build-specific evidence, not an Apple compatibility guarantee: https://github.com/tailscale/tailscale/issues/21602.
+
+Apple's supported extension interfaces: https://developer.apple.com/documentation/NetworkingDriverKit and https://developer.apple.com/documentation/PCIDriverKit. Koronos should reproduce public hardware protocol behaviour behind its own HAL, not load Apple DriverKit or Windows NDIS binaries.
