@@ -13,8 +13,14 @@ int keyboard_poll(){
   const uint8_t c=in8(0x60u);
   if(c==0xE0u){extended=true;continue;} if(extended){extended=false;continue;}
   if(c==0x2Au||c==0x36u){shift=(c&0x80u)==0u;continue;}
-  if(c&0x80u)continue; if(c==0x3Au){caps=!caps;continue;}
+  const bool released=(c&0x80u)!=0u;
+  const uint8_t key=(uint8_t)(c&0x7Fu);
+  if(key==0x2Au||key==0x36u){shift=!released;continue;}
+  if(released)continue;
+  if(key==0x3Au){caps=!caps;continue;}
   const bool upper=shift^caps; char ch=0;
+  // Translate the make-code after handling modifier release state.
+  c=key;
   switch(c){
    case 0x01:ch=27;break; case 0x02:ch=shift?'!':'1';break;case 0x03:ch=shift?'@':'2';break;
    case 0x04:ch=shift?'#':'3';break;case 0x05:ch=shift?'$':'4';break;case 0x06:ch=shift?'%':'5';break;
