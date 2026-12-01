@@ -183,7 +183,8 @@
       const loadLocal = () => { try { const v=JSON.parse(localStorage.getItem(localKey)||"[]"); return Array.isArray(v)?v:[]; } catch (_) { return []; } };
       const saveLocal = () => { try { localStorage.setItem(localKey,JSON.stringify(nodes)); } catch (_) {} };
       const api = async (path, method, payload) => {
-        const response = await fetch("/api/node-fabric/v1"+path,{method,headers:{"Content-Type":"application/json"},body:payload?JSON.stringify(payload):undefined,credentials:"same-origin"});
+        const base = window.CHIMERA_NODE_FABRIC_API || "/api/node-fabric/v1";
+        const response = await fetch(base+path,{method,headers:{"Content-Type":"application/json"},body:payload?JSON.stringify(payload):undefined,credentials:"include"});
         if(!response.ok) throw new Error("native node service HTTP "+response.status);
         return response.status===204?{}:response.json();
       };
