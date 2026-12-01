@@ -62,7 +62,12 @@
     const controls=el("div","row");
     const refresh=el("button","btn","Refresh");const tree=el("button","btn danger","End process tree (TERM)");
     const forceTree=el("button","btn danger","Force kill process tree (KILL)");forceTree.disabled=true;
-    controls.append(refresh,tree,forceTree);wrap.append(status,controls,table);body.append(wrap);
+    controls.append(refresh,tree,forceTree);
+    ["top","htop"].forEach(command=>{const b=el("button","btn","Open "+command);b.addEventListener("click",async()=>{
+      try{const r=await nativeCall("launchTerminalCommand",{command,requireInstalled:true});A.toast(r.message||command+" launched");}
+      catch(e){A.toast(command+" unavailable: "+e.message);}
+    });controls.append(b);});
+    wrap.append(status,controls,table);body.append(wrap);
     let selected=null;
     const render=async()=>{
       try{
