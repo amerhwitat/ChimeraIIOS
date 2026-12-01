@@ -214,7 +214,8 @@
     { id: "cpuprofiles", name: "Processor Profiles", glyph: "🧠", tile: ["#8b80df", "#40327e"], app: "cpuprofiles" },
     { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" },
     { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics" },
-    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs" }
+    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs" },
+    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers" }
   ];
 
   const ICON_SYMBOLS = Object.freeze({
@@ -238,6 +239,7 @@
     wallpapers: "photos",
     systemmetrics: "system-monitor",
     shellprefs: "terminal",
+    browsers: "browser",
     about: "about",
     docs: "docs"
   });
@@ -445,11 +447,20 @@
       { label: "Change Background…", icon: "🖼", run: () => openApp("settings", { section: "appearance" }) },
       { label: "Display Settings…", icon: "🖥", run: () => openApp("settings", { section: "display" }) },
       { label: "Screen Resolution…", icon: "▣", run: () => openApp("settings", { section: "display" }) },
+      { label: "Taskbar Position", icon: "▥", run: () => toggleTaskbarPosition() },
       { label: "Sort Icons", icon: "⇅", run: () => { setDesktopIcons(desktopIcons().slice().sort((a, b) => a.name.localeCompare(b.name))); toast("Icons sorted"); } },
       "-",
       { label: "Show Shortcuts", icon: "⌘", run: () => shortcutsDialog() },
       { label: "Desktop Properties", icon: "⚙", hint: "Alt+Enter", run: () => desktopProperties() }
     ];
+  }
+
+  function toggleTaskbarPosition(position) {
+    const current = document.documentElement.dataset.taskbar || load("taskbarPosition", "bottom");
+    const next = position || (current === "left" ? "right" : current === "right" ? "bottom" : "left");
+    document.documentElement.dataset.taskbar = next;
+    save("taskbarPosition", next);
+    toast("Taskbar moved to " + next);
   }
 
   function iconMenu(icon) {
@@ -1057,6 +1068,7 @@
     applyProfile: applyProfile,
     applyWallpaper: applyWallpaper,
     applyIconSize: applyIconSize,
+    toggleTaskbarPosition: toggleTaskbarPosition,
     desktopIcons: desktopIcons,
     setDesktopIcons: setDesktopIcons,
     renderIcons: renderIcons,
@@ -1087,6 +1099,7 @@
     applyProfile(requested, false);
     applyIconSize(load("iconSize", 56), false);
     applyWallpaper(load("wallpaper", ""), false);
+    toggleTaskbarPosition(load("taskbarPosition", "bottom"));
     wire();
     createSpiralPointer();
     startClock();
