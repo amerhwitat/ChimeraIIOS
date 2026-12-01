@@ -75,7 +75,7 @@ static void echo_args(const char *line, int used, int cmd_len) {
     print("\n");
 }
 
-static void repl(long pid) {
+__attribute__((noreturn)) static void repl(long pid) {
     char line[LIVE_LINE_MAX];
     for (;;) {
         prompt();
@@ -139,5 +139,4 @@ __attribute__((noreturn, used)) void _start(void) {
     print("LIVE: ring-3 text console active (no graphical session)\n");
 
     repl(pid);
-    init_exit(0);
 }
