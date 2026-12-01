@@ -10,7 +10,7 @@ The PTY work is now layered across the stacked changes:
 4. **Syscall integration:** Linux x86-64 `open`, `read`, `write`, `close` and `ioctl` paths for `/dev/ptmx` and `/dev/pts/N`; supported ioctls are `TIOCGPTN`, `TIOCSPTLCK`, `TIOCGWINSZ` and `TIOCSWINSZ`. Linux syscall-number translation tests cover x86-64 and i386 ioctl mappings.
 5. **Ring-3 integration probe:** Live PID 1 opens a PTY master, queries/unlocks it, opens the slave, exercises canonical input/echo and slave output, changes window size, and closes both descriptors through the actual syscall ABI.
 
-The host suite covers transport, line discipline, process ownership/isolation, descriptor cleanup and syscall translation. The kernel build compiles the process-FD and syscall integration code. A full ISO COM1 test requires the explicit `[PTY] PTY_FD_SELFTEST PASS` marker before issuing Live shell commands.
+The host suite covers transport, line discipline, process ownership/isolation, descriptor cleanup and syscall translation. The kernel build compiles the process-FD and syscall integration code. The full-ISO serial transcript must show `[PTY] PTY_FD_SELFTEST PASS`; current interactive commands are injected through QEMU's PS/2 keyboard path, not COM1 receive.
 
 ## Explicit PTY/process limitations
 
@@ -76,9 +76,10 @@ A successful kernel build, host test, ISO composition or boot smoke test does no
 
 The following results are tied to immutable commit heads and must not be conflated:
 
-- Full ISO run `46539928159` on `8452aef7ec93f8534a0d3559775a19673b7bdbd0` completed ISO composition, ISO structural/payload validation, headless QEMU kernel boot, Live COM1 terminal exercise, and all three target ring-3 PID-1 probes. The Live terminal trace emitted `[PTY] PTY_FD_SELFTEST PASS`. The ISO was compressed and uploaded as a CI artifact. This run is a development candidate build, not production certification.
-- Immutable boot/handoff matrix `46539928179` passed all six Live/Installer/Recovery × BIOS/UEFI cases against one ISO SHA-256: `7e0c57e169ccb00bd864bda0a1c0e295ce8b9a83d594a9b4931145a503692cca`. Its scope is resident PID-1 handoff, not filesystem, install persistence, recovery repair, installed-root boot, or desktop acceptance.
-- Native preemption gate passed in run `46539928450`: 440 timer preemptions, 443 context switches, 15 interleavings, and zero stack-guard failures. Its subsequent SMP job was cancelled when the branch advanced; its diagnostic trace reported x2APIC unavailable. This is not an SMP pass.
+- Full ISO run `46605547090` on head `54d87176fd5cb576c3391d5942ae411fce43bff3` composed the ISO, validated target payloads/artwork and passed the initial headless QEMU boot smoke. It reached ring-3 Live PID 1 and emitted `[PTY] PTY_FD_SELFTEST PASS`, then timed out waiting for the Live `help` response after the harness sent input over COM1. Recovery/Installer PS/2 steps were skipped. The uploaded artifact was only 276 bytes of metadata/checksum data, not a usable ISO.
+- The harness now injects Live commands through QEMU's PS/2 keyboard while retaining COM1 as the output transcript. Latest full ISO run `46608503148` on head `435eba71d8e2f11d1038d0b793de67d2472b4c8e` is pending; no new full-ISO Live/Recovery/Installer keyboard pass is claimed.
+- Immutable boot/handoff matrix `46605547287` passed its six Live/Installer/Recovery × BIOS/UEFI PID-1 handoff probes on the preceding head. Its workflow is explicitly not production certification; it does not prove filesystem, install persistence, recovery repair, installed-root boot, or desktop acceptance.
+- Separate native CPU-gate jobs on the preceding head reported preemption, AP/SMP and native-stack test passes. These targeted tests do not establish the complete production scheduler or six-case release acceptance.
 
 ### Packaging defects found by trace inspection
 
@@ -99,9 +100,9 @@ The target init manifests still declare `payload_kind=ring3-readiness-probe` and
 
 ## Interactive console keyboard and target selection — 2026-12-01
 
-The native console now accepts both COM1 UART input (IRQ4 ring) and PS/2 set-1 keyboard input. The 8042 output buffer is polled by the ring-3 read(0) consumer; IRQ1 is deliberately not unmasked because there is no dedicated keyboard interrupt handler yet. Shift/Caps, printable US keys, Enter, Backspace and Tab are translated. This removes the previous VGA-prompt-with-no-keyboard-input failure on standard QEMU/PC PS/2 devices. QEMU full-ISO Live tests now send commands through both COM1 and monitor-injected PS/2 events.
+The native console's PS/2 set-1 path is polled by the ring-3 read(0) consumer; IRQ1 remains masked because there is no dedicated keyboard interrupt handler. Shift/Caps, printable US keys, Enter, Backspace and Tab are translated. The source also wires COM1 receive IRQ4 into the console ring, but the latest full-ISO test did not obtain a command response from COM1 input. COM1 receive is therefore not end-to-end accepted. The corrected QEMU harness sends Live commands through monitor-injected PS/2 events and uses COM1 for the serial transcript.
 
-Recovery PID 1 now runs an interactive diagnostic prompt, and Installer PID 1 runs an interactive planning prompt. Repair, rollback and disk-install commands explicitly refuse work until real filesystem/block backends and persistence postconditions exist; these terminals do not imply production recovery or installation.
+Recovery PID 1 runs a ring-3 interactive diagnostic prompt, and Installer PID 1 runs a ring-3 interactive planning prompt. Their PS/2 help/status round trips are included in the full-ISO workflow but were skipped in run `46605547090`; the latest run `46608503148` is pending. Repair, rollback and disk-install commands explicitly refuse work until real filesystem/block backends and persistence postconditions exist; these prompts do not imply production recovery or installation.
 
 The full ISO workflow now builds the separate Debian Trixie/Aurora Linux live image and embeds its kernel, initrd and SquashFS payload. GRUB offers the hosted Aurora/Jasper/Gates/Classic GUI targets when all three files are present, with the GUI as the default. Native Koronos Live Terminal, Installer and Recovery remain selectable. The hosted desktop is **not** a native Koronos compositor/session, and the shipped Linux kernel is still Debian's package kernel, not the pinned Linux v7.2.2 source build.
 
@@ -118,6 +119,6 @@ The pinned Linux v7.2.2 review supplies complementary TTY behavior references:
 - `drivers/tty/tty_io.c`: TTY open/read/write/ioctl dispatch.
 - `include/linux/tty.h`: TTY object/operation and wait-state ownership.
 
-Koronos currently implements a deliberately smaller console contract: COM1 IRQ4 byte input, polled 8042 PS/2 set-1 keyboard input, basic US key translation and a line-oriented ring-3 read(0). It does not yet provide a Linux-equivalent TTY line discipline, IRQ1 handler, wait queues, poll/select, full termios ABI, process groups, foreground job control, or signal delivery. The Linux references define the missing behavioral checklist; they are not represented as already ported.
+Koronos currently implements a deliberately smaller console contract: a source-wired COM1 IRQ4 receive path (not yet end-to-end accepted), polled 8042 PS/2 set-1 keyboard input, basic US key translation and a line-oriented ring-3 read(0). It does not yet provide a Linux-equivalent TTY line discipline, IRQ1 handler, wait queues, poll/select, full termios ABI, process groups, foreground job control, or signal delivery. The Linux references define the missing behavioral checklist; they are not represented as already ported.
 
 The source pin remains Linux v7.2.2 commit `52c36105f76e96b638152a42e735f2e7767ed946`. The hosted GUI ISO currently uses Debian's packaged kernel; a reproducible build/install/boot of this pinned kernel remains a separate integration task.
