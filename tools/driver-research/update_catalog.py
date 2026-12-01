@@ -81,7 +81,7 @@ def collect() -> dict:
     for repository, spec in sorted(ALLOWLIST.items()):
         repo_meta = api_json(f"{API}/repos/{repository}")
         default_branch = repo_meta["default_branch"]
-        commit = api_json(f"{API}/repos/{repository}/commits/{quote(default_branch, safe=\"\")}")
+        commit = api_json(f"{API}/repos/{repository}/commits/{default_branch}")
         commit_sha = commit["sha"]
         for path in spec["paths"]:
             url = f"{API}/repos/{repository}/contents/{quote(path, safe='/')}?ref={commit_sha}"
