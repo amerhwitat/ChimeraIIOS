@@ -115,6 +115,38 @@
     wrap.append(status,select,detail,apply);body.append(wrap);
   }});addPanel("cpuprofiles","Processor Profiles","🧠","system");
 
+  A.registerApp({id:"systemmetrics",name:"System KPIs",glyph:"📊",render(body){
+    const wrap=el("div","content");wrap.append(el("h3","","System KPI Dashboard"));
+    const status=el("div","status","Waiting for native metrics provider");const grid=el("div","grid");
+    const refresh=el("button","btn","Refresh KPIs");wrap.append(status,refresh,grid);body.append(wrap);
+    const render=async()=>{try{
+      const data=await nativeCall("systemMetrics",{include:["cpu","memory","swap","storage","network","temperature","uptime","services","boot"]});
+      grid.replaceChildren();
+      [["CPU",data.cpu],["Memory",data.memory],["Swap",data.swap],["Storage",data.storage],["Network",data.network],["Thermal",data.temperatures],["Uptime",data.uptime],["Services",data.services],["Boot",data.boot]].forEach(([k,v])=>{if(v!==undefined)grid.append(card(k,typeof v==="string"?v:JSON.stringify(v)));});
+      status.textContent="Live native metrics · "+(data.timestamp||"timestamp unavailable")+" · "+(data.provider||"provider");
+    }catch(e){status.textContent=e.message+"; browser preview does not expose real host KPIs.";}};
+    refresh.addEventListener("click",render);render();
+  }});addPanel("systemmetrics","System KPIs","📊","system");
+
+  A.registerApp({id:"shellprefs",name:"Terminal & Shell Preferences",glyph:"⌨",render(body){
+    const wrap=el("div","content");wrap.append(el("h3","","Choose your terminal and shell"));
+    const status=el("div","status","Loading registries…");const terminal=document.createElement("select"),shell=document.createElement("select");
+    terminal.className=shell.className="input";const apply=el("button","btn primary","Set defaults");
+    wrap.append(status,el("label","","Terminal application"),terminal,el("label","","Command shell"),shell,apply);body.append(wrap);
+    Promise.all([
+      fetch("../../repo/aurora/terminals/registry.json").then(r=>{if(!r.ok)throw new Error("terminal registry HTTP "+r.status);return r.json();}),
+      fetch("../../repo/aurora/shells/registry.json").then(r=>{if(!r.ok)throw new Error("shell registry HTTP "+r.status);return r.json();})
+    ]).then(([t,s])=>{
+      (t.entries||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name+" ("+x.display+")";terminal.append(o);});
+      (s.entries||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name+" · "+x.license;shell.append(o);});
+      status.textContent=(t.entries||[]).length+" terminal definitions · "+(s.entries||[]).length+" shell definitions. Installed availability must be detected natively.";
+    }).catch(e=>{status.textContent="Registry error: "+e.message;});
+    apply.addEventListener("click",async()=>{
+      try{const result=await nativeCall("setTerminalAndShell",{terminal:terminal.value,shell:shell.value,validateInstalled:true});status.textContent=result.message||"Defaults changed";}
+      catch(e){status.textContent=e.message+"; no default changed in browser preview.";}
+    });
+  }});addPanel("shellprefs","Terminal & Shell Preferences","⌨","system");
+
   A.registerApp({id:"wallpapers",name:"Wallpaper Library",glyph:"🖼",render(body){
     const wrap=el("div","content");wrap.append(el("h3","","Wallpaper Library"));
     const status=el("div","status","Loading bundled wallpapers…");const grid=el("div","grid");
