@@ -33,3 +33,11 @@ def test_desktop_supports_icon_reordering_and_window_shortcut_drop():
     assert 'moveDesktopIcon(sourceId, icon.id)' in source
     assert 'addDesktopShortcut(appId' in source
     assert 'title.draggable = true' in source
+
+
+def test_shared_desktop_controls_have_accessible_tactile_depth():
+    css = STYLE.read_text(encoding="utf-8")
+    assert "perspective(900px)" in css
+    assert "translateZ(5px)" in css
+    assert "button:focus-visible" in css
+    assert "prefers-reduced-motion:reduce" in css
