@@ -1,7 +1,7 @@
 # Source the validated Chimera user-session environment profile.
 # Values are JSON-decoded and shell-quoted by Python; only the explicit allowlist
 # is exported. This does not modify systemd services or already-running processes.
-_chimera_env_profile=/etc/chimera/environment-profile.json
+_chimera_env_profile=/var/lib/chimera/environment-profile.json
 if [ -r "$_chimera_env_profile" ] && command -v python3 >/dev/null 2>&1; then
   eval "$(python3 - "$_chimera_env_profile" <<'PY'
 import json, shlex, sys
