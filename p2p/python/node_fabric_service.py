@@ -17,7 +17,7 @@ DEFAULT_MODEL_DB=Path("/var/lib/chimera/neural/federated_knowledge.json")
 ALLOWED_KINDS={"research_record","model_metadata","embedding_metadata","telemetry_summary","evaluation_summary"}
 MAX_RECORD_BYTES=256*1024
 ENV_KEYS={"LANG","LC_ALL","TZ","EDITOR","VISUAL","PAGER","CHIMERA_DESKTOP_PROFILE","CHIMERA_TERMINAL","CHIMERA_SHELL"}
-ENV_PROFILE=Path("/etc/chimera/environment-profile.json")
+ENV_PROFILE=Path("/var/lib/chimera/environment-profile.json")
 HEX64=re.compile(r"^[0-9a-f]{64}$")
 
 def atomic_json(path:Path, data:dict, mode:int=0o600)->None:
@@ -237,6 +237,8 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
     def log_message(self,fmt,*args): pass
 
 def serve(fabric,listen,port,server_cert,server_key,client_ca,admin_fingerprint):
+    admin_fingerprint=admin_fingerprint.lower().replace(":","")
+    if not HEX64.fullmatch(admin_fingerprint): raise ValueError("admin client certificate pin must be a SHA-256 hex digest")
     context=ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
     context.load_cert_chain(server_cert,server_key)
     context.load_verify_locations(cafile=client_ca)
