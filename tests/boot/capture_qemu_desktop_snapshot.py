@@ -115,16 +115,15 @@ def main() -> int:
         try:
             monitor = monitor_connect(monitor_path, proc)
             serial_client = serial_connect(serial_path, proc)
-            # GRUB's terminal_input uses COM1. Send carriage returns over that
-            # serial channel until the default Aurora GUI entry is selected.
+            # GRUB accepts both serial and the VGA console. The serial socket
+            # is retained for boot diagnostics; select the highlighted GUI
+            # entry through the QEMU monitor's emulated PS/2 keyboard.
             time.sleep(5)
-            for _ in range(3):
-                serial_client.sendall(b"\r")
-                time.sleep(1)
-                drain_serial(serial_client, serial_chunks)
+            command(monitor, "sendkey ret")
             # Allow Linux live-boot, autologin, Xorg/Openbox and the kiosk shell
-            # to start before capturing the visible display.
-            time.sleep(105)
+            # to start before capturing. A GRUB timeout countdown is not proof
+            # that the key was delivered, so the OCR gate below is mandatory.
+            time.sleep(150)
             drain_serial(serial_client, serial_chunks)
             command(monitor, f"screendump {ppm}")
             deadline = time.monotonic() + 10
