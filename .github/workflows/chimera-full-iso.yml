@@ -11,6 +11,7 @@ on:
       - "scripts/**"
       - "tools/terminals/**"
       - "iso/**"
+      - "live-image/**"
       - "tools/build-live-boot-binaries.sh"
       - "tools/build-full-iso.sh"
       - "tools/build-full-iso.*"
@@ -114,6 +115,7 @@ jobs:
           extract /boot/linux/vmlinuz "$tmp/linux-vmlinuz"
           extract /boot/linux/initrd.img "$tmp/linux-initrd.img"
           extract /live/filesystem.squashfs "$tmp/linux-filesystem.squashfs"
+          extract /boot/linux/payload.sha256 "$tmp/linux-payload.sha256"
           extract /boot/live/chimera-live-initramfs.cpio "$tmp/live-initramfs.cpio"
           extract /boot/live/chimera-live-initramfs.img "$tmp/live-initramfs.img"
           extract /boot/live/live-manifest.json "$tmp/live-manifest.json"
@@ -173,6 +175,20 @@ jobs:
           for target in ("linux-aurora", "aurora-live", "install", "recovery"):
               if f"--id {target}" not in grub:
                   raise SystemExit(f"GRUB config missing required target: {target}")
+          import hashlib
+          sidecar = (root / "linux-payload.sha256").read_text().splitlines()
+          expected = {
+              "boot/linux/vmlinuz": root / "linux-vmlinuz",
+              "boot/linux/initrd.img": root / "linux-initrd.img",
+              "live/filesystem.squashfs": root / "linux-filesystem.squashfs",
+          }
+          for line in sidecar:
+              digest, name = line.split(None, 1)
+              name = name.strip()
+              if name not in expected or hashlib.sha256(expected[name].read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f"embedded Linux desktop checksum mismatch: {name}")
+          if len(sidecar) != 3:
+              raise SystemExit("Linux desktop checksum manifest is incomplete")
           print("ISO payload check passed: Linux/Aurora GUI desktop, Koronos, Live, Recovery, Installer and offline artwork are embedded.")
           PY
 
