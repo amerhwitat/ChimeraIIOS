@@ -65,6 +65,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd debootstrap squashfs-tools imagemagick
 
+      - name: Test clean-room PS/2 mouse packet parser
+        run: |
+          set -euo pipefail
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+            -Ikernel/include tests/kernel/ps2_mouse_test.cpp \
+            kernel/core/ps2_mouse.cpp -o /tmp/koronos-ps2-mouse-test
+          /tmp/koronos-ps2-mouse-test
+
       - name: Build hosted Linux/Aurora GUI desktop payload for the full ISO
         run: |
           set -euo pipefail
