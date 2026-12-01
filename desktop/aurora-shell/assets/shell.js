@@ -208,7 +208,11 @@
     { id: "commands", name: "Command & ISA Catalog", glyph: "⌘", tile: ["#547cbb", "#283f70"], app: "commands" },
     { id: "nic", name: "Network & NIC", glyph: "🌐", tile: ["#38a7c9", "#17536e"], app: "nic" },
     { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about" },
-    { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs" }
+    { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs" },
+    { id: "gadgets", name: "Desktop Gadgets", glyph: "🌤", tile: ["#45b7aa", "#145c5b"], app: "gadgets" },
+    { id: "processes", name: "Process Manager", glyph: "📈", tile: ["#e69a45", "#874400"], app: "processes" },
+    { id: "cpuprofiles", name: "Processor Profiles", glyph: "🧠", tile: ["#8b80df", "#40327e"], app: "cpuprofiles" },
+    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" }
   ];
 
   const ICON_SYMBOLS = Object.freeze({
@@ -432,6 +436,7 @@
       "-",
       { label: "Change Background…", icon: "🖼", run: () => openApp("settings", { section: "appearance" }) },
       { label: "Display Settings…", icon: "🖥", run: () => openApp("settings", { section: "display" }) },
+      { label: "Screen Resolution…", icon: "▣", run: () => openApp("settings", { section: "display" }) },
       { label: "Sort Icons", icon: "⇅", run: () => { setDesktopIcons(desktopIcons().slice().sort((a, b) => a.name.localeCompare(b.name))); toast("Icons sorted"); } },
       "-",
       { label: "Show Shortcuts", icon: "⌘", run: () => shortcutsDialog() },
@@ -919,6 +924,13 @@
       toast("Removed from desktop");
       return;
     }
+    if (event.ctrlKey && (key === "+" || key === "=" || key === "-" || key === "0")) {
+      event.preventDefault();
+      const size = key === "0" ? 56 : Math.max(24, Math.min(112, state.iconSize + (key === "-" ? -8 : 8)));
+      applyIconSize(size);
+      toast("Desktop icon size: " + size + " px");
+      return;
+    }
     if (key === "F5") { event.preventDefault(); location.reload(); return; }
     if (key === "Escape") { hideContextMenu(); hideStart(); toggleOverview(false); return; }
     if (key === "F1") { event.preventDefault(); shortcutsDialog(); return; }
@@ -957,6 +969,11 @@
       if (event.target.closest("#desktop")) select(null);
     });
     document.addEventListener("keydown", shortcutHandler);
+    document.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey || !event.target.closest("#desktop")) return;
+      event.preventDefault();
+      applyIconSize(Math.max(24, Math.min(112, state.iconSize + (event.deltaY < 0 ? 4 : -4))));
+    }, { passive: false });
 
     const desktopSwitch = $("#tbDesktopSwitch");
     if (desktopSwitch) desktopSwitch.addEventListener("click", (event) => {
@@ -1043,7 +1060,8 @@
     toggleStart: toggleStart,
     toggleOverview: toggleOverview,
     playInitSequence: playInitSequence,
-    desktopProfileMenu: desktopProfileMenu
+    desktopProfileMenu: desktopProfileMenu,
+    desktopProperties: desktopProperties
   };
 
   function registerApp(app) {
