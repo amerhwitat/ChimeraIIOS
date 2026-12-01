@@ -25,6 +25,9 @@
     b.className = "wallpaper-option";
     b.setAttribute("data-aurora-wp", wp.url);
     b.style.cssText = "display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid #ffffff33;border-radius:12px;background:#ffffff12;color:#fff;padding:8px;margin-top:7px;cursor:pointer;font:inherit;font-size:12px";
+    b.style.backgroundImage = 'linear-gradient(135deg,rgba(8,26,44,.82),rgba(8,26,44,.58)),url("' + wp.url + '")';
+    b.style.backgroundSize = "cover";
+    b.style.backgroundPosition = "center";
     var img = document.createElement("img");
     img.src = wp.url;
     img.alt = wp.name;
@@ -49,6 +52,9 @@
     panel.id = "auroraWallpaperList";
     panel.hidden = true;
     panel.style.cssText = "width:min(380px,calc(100vw - 36px));max-height:70vh;overflow:auto;padding:14px;border:1px solid #ffffff3d;border-radius:18px;background:rgba(8,26,44,.94);backdrop-filter:blur(24px);box-shadow:0 22px 80px #0008;margin-bottom:10px;color:#eaf6ff";
+    panel.style.backgroundImage = 'linear-gradient(135deg,rgba(8,26,44,.90),rgba(8,26,44,.72)),url("' + DEFAULT_WALLPAPER + '")';
+    panel.style.backgroundSize = "cover";
+    panel.style.backgroundPosition = "center";
     var head = document.createElement("div");
     head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px";
     var h = document.createElement("strong");
@@ -69,6 +75,9 @@
     toggle.type = "button";
     toggle.textContent = "\u25c9 Backgrounds";
     toggle.style.cssText = "float:right;border:1px solid #ffffff45;border-radius:11px;background:rgba(10,32,58,.85);color:#eaf6ff;font:inherit;font-size:12px;padding:8px 13px;cursor:pointer;backdrop-filter:blur(18px)";
+    toggle.style.backgroundImage = 'linear-gradient(135deg,rgba(8,26,44,.88),rgba(8,26,44,.62)),url("' + DEFAULT_WALLPAPER + '")';
+    toggle.style.backgroundSize = "cover";
+    toggle.style.backgroundPosition = "center";
     toggle.addEventListener("click", function () { panel.hidden = !panel.hidden; });
 
     wrap.appendChild(panel);
