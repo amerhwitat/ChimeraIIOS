@@ -6,7 +6,7 @@ HTTPS certificate pinning and mutual TLS. Only bounded JSON knowledge records
 are exchanged; executable code and raw model weights are never accepted.
 """
 from __future__ import annotations
-import argparse, hashlib, http.client, json, os, re, ssl, time, uuid\nfrom http.server import BaseHTTPRequestHandler, HTTPServer
+import argparse, hashlib, http.client, json, os, re, ssl, subprocess, time, uuid\nfrom http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_STATE=ROOT/"data/network/node_fabric_state.json"
 DEFAULT_MODEL_DB=ROOT/"data/neural/federated_knowledge.json"
 ALLOWED_KINDS={"research_record","model_metadata","embedding_metadata","telemetry_summary","evaluation_summary"}
-MAX_RECORD_BYTES=256*1024
+MAX_RECORD_BYTES=256*1024\nENV_KEYS={"LANG","LC_ALL","TZ","EDITOR","VISUAL","PAGER","CHIMERA_DESKTOP_PROFILE","CHIMERA_TERMINAL","CHIMERA_SHELL"}\nENV_PROFILE=Path("/var/lib/chimera/environment-profile.json")
 HEX64=re.compile(r"^[0-9a-f]{64}$")
 
 def atomic_json(path:Path, data:dict)->None:
@@ -141,11 +141,39 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         if not isinstance(value,dict): raise ValueError("request body must be an object")
         return value
     def do_GET(self):
-        if self.path!="/api/node-fabric/v1/nodes": self._send(404,{"error":"not found"}); return
-        self._send(200,self.fabric.map())
+        if self.path=="/api/node-fabric/v1/nodes": self._send(200,self.fabric.map()); return
+        if self.path=="/api/system/environment":
+            profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
+            self._send(200,{"profile":profile,"allowed_keys":sorted(ENV_KEYS),"applies_to":"new_user_sessions"}); return
+        if self.path=="/api/system/registry":
+            try:
+                result=subprocess.run(["chm-registry","list"],capture_output=True,text=True,timeout=5,check=False)
+                if result.returncode: raise RuntimeError(result.stderr.strip() or "registry command failed")
+                rows=[]
+                for line in result.stdout.splitlines():
+                    parts=line.split("\\t",2)
+                    if len(parts)>=2: rows.append({"key":parts[0],"value":parts[1]})
+                self._send(200,{"backend":"Hive","read_only":False,"entries":rows}); return
+            except (FileNotFoundError,subprocess.TimeoutExpired,RuntimeError) as exc:
+                self._send(503,{"backend":"Hive","read_only":True,"error":str(exc)}); return
+        self._send(404,{"error":"not found"})
     def do_POST(self):
         try:
             body=self._body(); path=self.path.rstrip("/")
+            if path=="/api/system/environment":
+                key=body.get("key"); value=body.get("value")
+                if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\\r\\n\\0"):
+                    raise ValueError("environment variable is not allowed or value is invalid")
+                profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
+                profile["variables"][key]=value; atomic_json(ENV_PROFILE,profile)
+                self._send(200,{"key":key,"value":value,"applies_to":"new_user_sessions"}); return
+            if path=="/api/system/registry":
+                key=body.get("key"); value=body.get("value")
+                if not isinstance(key,str) or not (key.startswith("settings/") or key.startswith("user/")) or ".." in key.split("/") or not isinstance(value,str) or len(key)>256 or len(value)>4096:
+                    raise ValueError("only bounded settings/ and user/ registry keys may be edited")
+                result=subprocess.run(["chm-registry","set",key,value],capture_output=True,text=True,timeout=5,check=False)
+                if result.returncode: raise RuntimeError(result.stderr.strip() or "Hive registry update failed")
+                self._send(200,{"key":key,"updated":True}); return
             if path=="/api/node-fabric/v1/nodes":
                 result=self.fabric.add(body["node_id"],body.get("name",body["node_id"]),body["endpoint"],body["certificate_sha256"],body.get("scope","internet"),body.get("capabilities"))
                 self._send(201,{"node":result}); return
