@@ -1,22 +1,21 @@
+#!/bin/sh
 
 chimera_copy_if_distinct() {
-    local src="$1"
-    local dst="$2"
+    src="$1"
+    dst="$2"
 
-    mkdir -p "$(dirname "$dst")"
+    mkdir -p "$(dirname "$dst")" || return 1
 
-    local src_real dst_real
-    src_real="$(realpath -m "$src")"
-    dst_real="$(realpath -m "$dst")"
+    src_real="$(realpath -m "$src" 2>/dev/null)" || return 1
+    dst_real="$(realpath -m "$dst" 2>/dev/null)" || return 1
 
-    if [[ "$src_real" == "$dst_real" ]]; then
+    if [ "$src_real" = "$dst_real" ]; then
         echo "[CHIMERA] SKIP self-copy: $src_real"
         return 0
     fi
 
     cp -f -- "$src" "$dst"
 }
-#!/bin/sh
 
 # --- Chimera II OS standard help ---
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
