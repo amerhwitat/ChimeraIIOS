@@ -76,5 +76,49 @@
     "emulation",
     "virtual-machine",
     "research-only"
+  ],
+  "vector_profiles": [
+    {
+      "id": "simd-128",
+      "label": "128-bit SIMD (SSE/SSE2)",
+      "bits": 128,
+      "requires": [
+        "CPU feature bit and OS state support"
+      ]
+    },
+    {
+      "id": "simd-256",
+      "label": "256-bit SIMD (AVX/AVX2)",
+      "bits": 256,
+      "requires": [
+        "AVX/AVX2 CPU feature bits",
+        "OSXSAVE and XCR0 enabled state"
+      ]
+    },
+    {
+      "id": "simd-512",
+      "label": "512-bit SIMD (AVX-512)",
+      "bits": 512,
+      "requires": [
+        "Specific AVX-512 feature subsets",
+        "OSXSAVE and XCR0 enabled state"
+      ]
+    },
+    {
+      "id": "arm-sve",
+      "label": "ARM SVE scalable vectors",
+      "bits": "scalable",
+      "requires": [
+        "ARM SVE CPU feature and kernel context support"
+      ]
+    },
+    {
+      "id": "riscv-v",
+      "label": "RISC-V Vector extension",
+      "bits": "scalable",
+      "requires": [
+        "RISC-V V extension and kernel context support"
+      ]
+    }
   ]
 }
