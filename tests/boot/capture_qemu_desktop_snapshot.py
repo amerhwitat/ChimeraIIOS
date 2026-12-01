@@ -44,6 +44,33 @@ def command(client: socket.socket, value: str) -> None:
         pass
 
 
+def serial_connect(path: str, proc: subprocess.Popen) -> socket.socket:
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"QEMU exited early with code {proc.returncode}")
+        client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            client.connect(path)
+            client.settimeout(0.2)
+            return client
+        except (FileNotFoundError, ConnectionRefusedError):
+            client.close()
+            time.sleep(0.2)
+    raise RuntimeError("QEMU serial socket did not become ready")
+
+
+def drain_serial(client: socket.socket, chunks: list[bytes]) -> None:
+    while True:
+        try:
+            data = client.recv(65536)
+        except (TimeoutError, BlockingIOError):
+            return
+        if not data:
+            return
+        chunks.append(data)
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         raise SystemExit(f"usage: {sys.argv[0]} ISO OUTPUT_DIRECTORY")
@@ -71,24 +98,34 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="chimera-aurora-snapshot-") as td:
         monitor_path = str(Path(td) / "monitor.sock")
+        serial_path = str(Path(td) / "serial.sock")
         args = [
             "qemu-system-x86_64", "-machine", "q35", "-m", "4096", "-smp", "2",
             "-accel", "tcg", "-display", display,
             "-monitor", f"unix:{monitor_path},server,nowait",
-            "-serial", f"file:{serial}", "-no-reboot", "-no-shutdown",
-            "-boot", "order=d", "-cdrom", str(iso),
+            # GRUB's configured terminal_input is serial, so HMP sendkey does
+            # not select a menu entry. Drive the guest's COM1 input directly.
+            "-serial", f"unix:{serial_path},server,nowait",
+            "-no-reboot", "-no-shutdown", "-boot", "order=d", "-cdrom", str(iso),
         ]
         proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         monitor = None
+        serial_client = None
+        serial_chunks: list[bytes] = []
         try:
             monitor = monitor_connect(monitor_path, proc)
-            # GRUB defaults to the hosted Linux/Aurora graphical desktop when
-            # the Linux live payload is present in the ISO.
+            serial_client = serial_connect(serial_path, proc)
+            # GRUB's terminal_input uses COM1. Send carriage returns over that
+            # serial channel until the default Aurora GUI entry is selected.
             time.sleep(5)
-            command(monitor, "sendkey ret")
+            for _ in range(3):
+                serial_client.sendall(b"\\r")
+                time.sleep(1)
+                drain_serial(serial_client, serial_chunks)
             # Allow Linux live-boot, autologin, Xorg/Openbox and the kiosk shell
             # to start before capturing the visible display.
             time.sleep(105)
+            drain_serial(serial_client, serial_chunks)
             command(monitor, f"screendump {ppm}")
             deadline = time.monotonic() + 10
             while not ppm.is_file() and time.monotonic() < deadline:
@@ -96,6 +133,10 @@ def main() -> int:
             if not ppm.is_file() or ppm.stat().st_size < 100_000:
                 raise RuntimeError("QEMU did not produce a usable graphical screen dump")
         finally:
+            if serial_client is not None:
+                drain_serial(serial_client, serial_chunks)
+                serial_client.close()
+            serial.write_bytes(b"".join(serial_chunks))
             if monitor is not None:
                 monitor.close()
             if proc.poll() is None:
@@ -115,13 +156,18 @@ def main() -> int:
     if ocr.returncode != 0:
         raise RuntimeError("Tesseract could not inspect the captured desktop frame")
     normalized = " ".join(text.lower().split())
-    if "aurora" not in normalized or "file" not in normalized:
+    if "gnu grub" in normalized or "boot menu" in normalized:
         raise RuntimeError(
-            "Screenshot does not contain expected Aurora desktop text; "
+            "Captured frame is still the boot menu, not the graphical desktop; "
+            f"OCR was: {text[:1200]!r}"
+        )
+    if "aurora" not in normalized or "applications" not in normalized:
+        raise RuntimeError(
+            "Screenshot lacks both Aurora identity and visible Applications desktop content; "
             f"OCR was: {text[:1200]!r}"
         )
     print(f"PASS: captured hosted Aurora desktop snapshot: {png} ({png.stat().st_size} bytes)")
-    print("PASS: OCR found Aurora desktop chrome and application/terminal labels.")
+    print("PASS: OCR found Aurora identity and the visible Applications desktop shortcut.")
     print("Boundary: hosted Linux/Openbox/WebKit GUI; not native Koronos compositor acceptance.")
     return 0
 
