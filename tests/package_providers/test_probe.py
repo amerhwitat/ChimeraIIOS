@@ -8,6 +8,9 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools/package-providers/probe-linux-package-providers.py"
 
+def source_text():
+    return SCRIPT.read_text(encoding="utf-8")
+
 class ProbeTests(unittest.TestCase):
     def test_probe_emits_schema_and_does_not_require_root(self):
         result = subprocess.run(
@@ -22,6 +25,10 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("package_managers", payload)
         self.assertIn("repository_configuration_files", payload)
         self.assertTrue(payload["limitations"])
+        # Image-based providers must be distinguishable from mutable RPM frontends.
+        self.assertIn("rpm-ostree", source_text())
+        self.assertIn("bootc", source_text())
+        self.assertIn("aosc-oma", source_text())
 
     def test_probe_never_invokes_package_mutations(self):
         source = SCRIPT.read_text(encoding="utf-8")
