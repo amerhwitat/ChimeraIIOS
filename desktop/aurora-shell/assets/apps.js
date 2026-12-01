@@ -85,7 +85,7 @@
         history.appendChild(out);
         term.scrollTop = term.scrollHeight;
       };
-      print("Aurora shell — commands: help, uname, whoami, date, ls, cat PROJECT, profile, wallpaper, clear");
+      print("Aurora visual terminal — preview commands: help, uname, whoami, date, ls, cat PROJECT, profile, wallpaper, packages, drivers, isa, terminals, clear");
       input.addEventListener("keydown", (event) => {
         event.stopPropagation();
         if (event.key !== "Enter") return;
@@ -96,7 +96,7 @@
         switch (name) {
           case "": break;
           case "help":
-            print("help uname whoami date ls cat profile wallpaper clear");
+            print("help uname whoami date ls cat profile wallpaper packages drivers isa terminals clear");
             break;
           case "uname":
             print("Linux aurora 6.12.107-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux (live image)");
@@ -107,6 +107,13 @@
           case "cat": print(args[0] === "PROJECT" ? "See /opt/aurora/PROJECT.md — upstream repo, branch, commit and build date." : "cat: " + (args[0] || "") + ": permission denied (live image)"); break;
           case "profile": print("active desktop profile: " + A.state.profile); break;
           case "wallpaper": print(A.state.wallpaper || "default"); break;
+          case "packages": A.openApp("packages"); break;
+          case "drivers": A.openApp("drivers"); break;
+          case "isa": A.openApp("isa"); break;
+          case "terminals":
+            print("Registry: Alacritty, Kitty, WezTerm, Ghostty, Foot, Contour, XTerm, GNOME Terminal, Konsole, XFCE Terminal, Ptyxis, Terminator, Tilix, MATE Terminal, QTerminal, Sakura, Terminology, LXTerminal.");
+            print("Registry entries are not proof that every terminal binary is installed.");
+            break;
           case "clear": history.replaceChildren(); break;
           default: print(name + ": command not found — try 'help'");
         }
@@ -330,4 +337,32 @@
       body.appendChild(wrap);
     }
   });
+  A.registerApp({id:"packages",name:"Package Manager Center",glyph:"📦",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Package Manager Center"));
+    wrap.append(el("p","","Native package operations use chimera-pkg and the packaged Tk panel. This browser view is catalog-only."));
+    const status=el("div","status","Loading provider catalog…"); const list=el("div","grid");
+    const command="python3 /usr/share/chimera/aurora/package_manager_panel.py";
+    const copy=el("button","btn","Copy native panel command"); copy.addEventListener("click",()=>{if(navigator.clipboard)navigator.clipboard.writeText(command).then(()=>A.toast("Command copied")).catch(()=>A.toast(command));else A.toast(command);});
+    wrap.append(status,copy,list); body.appendChild(wrap);
+    fetch("../../appcenter/catalog/package-managers.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.providers||[]).forEach(p=>{const card=el("div","card");card.append(el("strong","name",p.name),el("div","meta",p.family+" · "+p.availability));list.appendChild(card);});status.textContent=(data.providers||[]).length+" provider definitions · native bridge detects availability";}).catch(e=>{status.textContent="Provider catalog unavailable: "+e.message;});
+  }});
+  A.registerApp({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Hardware & Driver Manager"));
+    wrap.append(el("p","","Hardware support is device- and kernel-specific. A device is supported only after its PCI/USB ID, bound driver, firmware and functional probe are recorded."));
+    const status=el("div","status","Loading driver policy…"); const pages=el("div","grid");
+    const command="sudo /usr/bin/chimera-driver-manager inventory";
+    const copy=el("button","btn","Copy native inventory command"); copy.addEventListener("click",()=>{if(navigator.clipboard)navigator.clipboard.writeText(command).then(()=>A.toast("Command copied")).catch(()=>A.toast(command));else A.toast(command);});
+    wrap.append(status,copy,pages); body.appendChild(wrap);
+    fetch("../aurora/driver_panel.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.pages||[]).forEach(name=>pages.appendChild(el("div","card",name)));status.textContent="Policy loaded · hardware scan has not run in this browser preview";}).catch(e=>{status.textContent="Driver policy unavailable: "+e.message;});
+  }});
+  A.registerApp({id:"isa",name:"ISA Explorer",glyph:"⚙",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Universal ISA Catalog"));
+    const status=el("div","status","Loading ISA catalog…"); const list=el("div","grid");
+    wrap.append(status,list,el("p","status","Catalog presence does not imply encoder, decoder, simulator, compiler or native CPU execution support.")); body.appendChild(wrap);
+    fetch("../../isa/isa_database.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const rows=Array.isArray(data.architectures)?data.architectures:[];const forms=rows.reduce((n,row)=>n+(Number(row[7])||0),0);status.textContent=rows.length+" architecture rows · "+forms+" listed forms · "+(data.version||"unknown");rows.slice(0,80).forEach(row=>{const card=el("div","card");card.append(el("strong","name",String(row[0])),el("div","meta",String(row[2]||row[1])+" · "+String(row[4])+" · "+(Number(row[7])||0)+" forms"));list.appendChild(card);});}).catch(e=>{status.textContent="ISA catalog unavailable: "+e.message;});
+  }});
+  A.registerPanel({id:"packages",name:"Package Manager Center",glyph:"📦",app:"packages",category:"system"});
+  A.registerPanel({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",app:"drivers",category:"system"});
+  A.registerPanel({id:"isa",name:"ISA Explorer",glyph:"⚙",app:"isa",category:"developer"});
+
 })();
