@@ -110,10 +110,7 @@
           case "packages": A.openApp("packages"); break;
           case "drivers": A.openApp("drivers"); break;
           case "isa": A.openApp("isa"); break;
-          case "terminals":
-            print("Registry: Alacritty, Kitty, WezTerm, Ghostty, Foot, Contour, XTerm, GNOME Terminal, Konsole, XFCE Terminal, Ptyxis, Terminator, Tilix, MATE Terminal, QTerminal, Sakura, Terminology, LXTerminal.");
-            print("Registry entries are not proof that every terminal binary is installed.");
-            break;
+          case "terminals": A.openApp("terminals"); break;
           case "clear": history.replaceChildren(); break;
           default: print(name + ": command not found — try 'help'");
         }
@@ -364,5 +361,12 @@
   A.registerPanel({id:"packages",name:"Package Manager Center",glyph:"📦",app:"packages",category:"system"});
   A.registerPanel({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",app:"drivers",category:"system"});
   A.registerPanel({id:"isa",name:"ISA Explorer",glyph:"⚙",app:"isa",category:"developer"});
+
+  A.registerApp({id:"terminals",name:"Aurora Terminals",glyph:"⌨",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Aurora Terminals"));
+    const status=el("div","status","Loading terminal registry…"); const list=el("div","grid"); wrap.append(status,list); body.appendChild(wrap);
+    fetch("../../aurora/terminals/registry.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const entries=data.entries||[];entries.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item.name),el("div","meta",item.display+" · "+item.build));list.appendChild(card);});status.textContent=entries.length+" terminal registry entries · installed binaries must be detected by the native image";}).catch(e=>{status.textContent="Terminal registry unavailable: "+e.message;});
+  }});
+  A.registerPanel({id:"terminals",name:"Aurora Terminals",glyph:"⌨",app:"terminals",category:"developer"});
 
 })();
