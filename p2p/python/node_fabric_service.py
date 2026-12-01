@@ -24,8 +24,7 @@ def atomic_json(path:Path, data:dict)->None:
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(path.suffix+".tmp")
     with tmp.open("w",encoding="utf-8") as f:
-        json.dump(data,f,indent=2,sort_keys=True); f.write("
-"); f.flush(); os.fsync(f.fileno())
+        json.dump(data,f,indent=2,sort_keys=True); f.write("\n"); f.flush(); os.fsync(f.fileno())
     os.chmod(tmp,0o600)
     os.replace(tmp,path)
 
@@ -158,7 +157,7 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
                 if result.returncode: raise RuntimeError(result.stderr.strip() or "registry command failed")
                 rows=[]
                 for line in result.stdout.splitlines():
-                    parts=line.split("\\t",2)
+                    parts=line.split("\t",2)
                     if len(parts)>=2: rows.append({"key":parts[0],"value":parts[1]})
                 self._send(200,{"backend":"Hive","read_only":False,"entries":rows}); return
             except (FileNotFoundError,subprocess.TimeoutExpired,RuntimeError) as exc:
@@ -169,7 +168,7 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
             body=self._body(); path=self.path.rstrip("/")
             if path=="/api/system/environment":
                 key=body.get("key"); value=body.get("value")
-                if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\\r\
+                if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\r\n\0"):
 \\0"):
                     raise ValueError("environment variable is not allowed or value is invalid")
                 profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
