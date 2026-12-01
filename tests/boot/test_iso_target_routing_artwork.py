@@ -79,8 +79,8 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("no storage will be modified", installer_init)
         self.assertIn("terminal_output serial console", RECOVERY)
         self.assertIn("terminal_output serial console", INSTALL)
-        self.assertIn("set timeout=15", RECOVERY)
-        self.assertIn("set timeout=15", INSTALL)
+        self.assertIn("set timeout=300", RECOVERY)
+        self.assertIn("set timeout=300", INSTALL)
 
     def test_recovery_menu_routes_to_recovery_config(self):
         start = GRUB.index('--id recovery {')
@@ -111,7 +111,7 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("--id linux-jasper", GRUB)
         self.assertIn("--id linux-gates", GRUB)
         self.assertIn("--id linux-classic", GRUB)
-        self.assertIn("set timeout=15", GRUB)
+        self.assertIn("set timeout=300", GRUB)
         self.assertIn("insmod linux", GRUB)
         self.assertIn("CHIMERA_LINUX_LIVE_ISO", FULL_BUILDER)
         self.assertIn('-map "$STAGE/live" /live', FULL_BUILDER)
