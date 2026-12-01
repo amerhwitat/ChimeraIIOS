@@ -252,7 +252,7 @@ if [[ -n "$LINUX_LIVE_ISO" ]]; then
     xorriso -osirrox on -indev "$LINUX_LIVE_ISO" -extract "$source_path" "$output_path" >/dev/null
     [[ -s "$output_path" ]] || { echo "ERROR: Linux desktop payload missing: $source_path" >&2; exit 2; }
   done
-  sha256sum "$STAGE/boot/linux/vmlinuz" "$STAGE/boot/linux/initrd.img" "$STAGE/live/filesystem.squashfs" > "$STAGE/boot/linux/payload.sha256"
+  (cd "$STAGE" && sha256sum boot/linux/vmlinuz boot/linux/initrd.img live/filesystem.squashfs) > "$STAGE/boot/linux/payload.sha256"
   echo "[INFO] Embedded Linux/Aurora GUI desktop kernel, initrd and SquashFS."
 fi
 
