@@ -341,7 +341,7 @@
     const command="python3 /usr/share/chimera/aurora/package_manager_panel.py";
     const copy=el("button","btn","Copy native panel command"); copy.addEventListener("click",()=>{if(navigator.clipboard)navigator.clipboard.writeText(command).then(()=>A.toast("Command copied")).catch(()=>A.toast(command));else A.toast(command);});
     wrap.append(status,copy,list); body.appendChild(wrap);
-    fetch("../../appcenter/catalog/package-managers.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.providers||[]).forEach(p=>{const card=el("div","card");card.append(el("strong","name",p.name),el("div","meta",p.family+" · "+p.availability));list.appendChild(card);});status.textContent=(data.providers||[]).length+" provider definitions · native bridge detects availability";}).catch(e=>{status.textContent="Provider catalog unavailable: "+e.message;});
+    fetch("../../repo/appcenter/catalog/package-managers.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.providers||[]).forEach(p=>{const card=el("div","card");card.append(el("strong","name",p.name),el("div","meta",p.family+" · "+p.availability));list.appendChild(card);});status.textContent=(data.providers||[]).length+" provider definitions · native bridge detects availability";}).catch(e=>{status.textContent="Provider catalog unavailable: "+e.message;});
   }});
   A.registerApp({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",render(body){
     const wrap=el("div","content"); wrap.append(el("h3","","Hardware & Driver Manager"));
@@ -350,13 +350,13 @@
     const command="sudo /usr/bin/chimera-driver-manager inventory";
     const copy=el("button","btn","Copy native inventory command"); copy.addEventListener("click",()=>{if(navigator.clipboard)navigator.clipboard.writeText(command).then(()=>A.toast("Command copied")).catch(()=>A.toast(command));else A.toast(command);});
     wrap.append(status,copy,pages); body.appendChild(wrap);
-    fetch("../aurora/driver_panel.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.pages||[]).forEach(name=>pages.appendChild(el("div","card",name)));status.textContent="Policy loaded · hardware scan has not run in this browser preview";}).catch(e=>{status.textContent="Driver policy unavailable: "+e.message;});
+    fetch("../../repo/desktop/aurora/driver_panel.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.pages||[]).forEach(name=>pages.appendChild(el("div","card",name)));status.textContent="Policy loaded · hardware scan has not run in this browser preview";}).catch(e=>{status.textContent="Driver policy unavailable: "+e.message;});
   }});
   A.registerApp({id:"isa",name:"ISA Explorer",glyph:"⚙",render(body){
     const wrap=el("div","content"); wrap.append(el("h3","","Universal ISA Catalog"));
     const status=el("div","status","Loading ISA catalog…"); const list=el("div","grid");
     wrap.append(status,list,el("p","status","Catalog presence does not imply encoder, decoder, simulator, compiler or native CPU execution support.")); body.appendChild(wrap);
-    fetch("../../isa/isa_database.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const rows=Array.isArray(data.architectures)?data.architectures:[];const forms=rows.reduce((n,row)=>n+(Number(row[7])||0),0);status.textContent=rows.length+" architecture rows · "+forms+" listed forms · "+(data.version||"unknown");rows.slice(0,80).forEach(row=>{const card=el("div","card");card.append(el("strong","name",String(row[0])),el("div","meta",String(row[2]||row[1])+" · "+String(row[4])+" · "+(Number(row[7])||0)+" forms"));list.appendChild(card);});}).catch(e=>{status.textContent="ISA catalog unavailable: "+e.message;});
+    fetch("../../repo/isa/isa_database.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const rows=Array.isArray(data.architectures)?data.architectures:[];const forms=rows.reduce((n,row)=>n+(Number(row[7])||0),0);status.textContent=rows.length+" architecture rows · "+forms+" listed forms · "+(data.version||"unknown");rows.slice(0,80).forEach(row=>{const card=el("div","card");card.append(el("strong","name",String(row[0])),el("div","meta",String(row[2]||row[1])+" · "+String(row[4])+" · "+(Number(row[7])||0)+" forms"));list.appendChild(card);});}).catch(e=>{status.textContent="ISA catalog unavailable: "+e.message;});
   }});
   A.registerPanel({id:"packages",name:"Package Manager Center",glyph:"📦",app:"packages",category:"system"});
   A.registerPanel({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",app:"drivers",category:"system"});
@@ -365,7 +365,7 @@
   A.registerApp({id:"terminals",name:"Aurora Terminals",glyph:"⌨",render(body){
     const wrap=el("div","content"); wrap.append(el("h3","","Aurora Terminals"));
     const status=el("div","status","Loading terminal registry…"); const list=el("div","grid"); wrap.append(status,list); body.appendChild(wrap);
-    fetch("../../aurora/terminals/registry.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const entries=data.entries||[];entries.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item.name),el("div","meta",item.display+" · "+item.build));list.appendChild(card);});status.textContent=entries.length+" terminal registry entries · installed binaries must be detected by the native image";}).catch(e=>{status.textContent="Terminal registry unavailable: "+e.message;});
+    fetch("../../repo/aurora/terminals/registry.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const entries=data.entries||[];entries.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item.name),el("div","meta",item.display+" · "+item.build));list.appendChild(card);});status.textContent=entries.length+" terminal registry entries · installed binaries must be detected by the native image";}).catch(e=>{status.textContent="Terminal registry unavailable: "+e.message;});
   }});
   A.registerPanel({id:"terminals",name:"Aurora Terminals",glyph:"⌨",app:"terminals",category:"developer"});
 
