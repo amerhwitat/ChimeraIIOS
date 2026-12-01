@@ -110,6 +110,7 @@
           case "packages": A.openApp("packages"); break;
           case "drivers": A.openApp("drivers"); break;
           case "isa": A.openApp("isa"); break;
+          case "commands": A.openApp("commands"); break;
           case "terminals": A.openApp("terminals"); break;
           case "clear": history.replaceChildren(); break;
           default: print(name + ": command not found — try 'help'");
@@ -369,4 +370,24 @@
   }});
   A.registerPanel({id:"terminals",name:"Aurora Terminals",glyph:"⌨",app:"terminals",category:"developer"});
 
-})();
+  A.registerApp({id:"commands",name:"Command & ISA Catalog",glyph:"⌘",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Command & ISA Catalog"));
+    const summary=el("div","status","Loading command and architecture coverage…");
+    const search=el("input","input"); search.type="search"; search.placeholder="Search Linux, BSD, macOS, Windows, PowerShell and Chimera commands";
+    const list=el("div","grid"); wrap.append(summary,search,list); body.appendChild(wrap);
+    let entries=[];
+    const render=()=>{const q=search.value.trim().toLowerCase();const found=entries.filter(item=>!q||(item.name+" "+item.family).toLowerCase().includes(q));list.replaceChildren();found.slice(0,500).forEach(item=>{const card=el("div","card");card.append(el("strong","name",item.name),el("div","meta",item.family));list.appendChild(card);});summary.textContent=found.length+" matching catalog entries · "+entries.length+" total · display is catalog-only, not execution availability";};
+    search.addEventListener("input",render);
+    Promise.all([
+      fetch("../../repo/system/commands/chimera-command-list.json").then(r=>{if(!r.ok)throw new Error("command catalog HTTP "+r.status);return r.json();}),
+      fetch("../../repo/system/commands/command-isa-coverage.json").then(r=>{if(!r.ok)throw new Error("coverage HTTP "+r.status);return r.json();})
+    ]).then(([catalog,coverage])=>{
+      Object.entries(catalog).forEach(([family,values])=>{if(Array.isArray(values))values.forEach(value=>{if(typeof value==="string")entries.push({name:value,family});else if(value&&typeof value.name==="string")entries.push({name:value.name,family});});});
+      const seen=new Set();entries=entries.filter(item=>{const key=item.family+":"+item.name;if(seen.has(key))return false;seen.add(key);return true;});
+      const counts=coverage.counts||{};
+      summary.textContent=(counts.unique_commands||entries.length)+" unique commands · "+(counts.isa_architectures||0)+" ISA architecture families · "+(counts.native_source_commands||0)+" native-source commands";
+      render();
+    }).catch(error=>{summary.textContent="Command catalog unavailable: "+error.message;});
+  }});
+  A.registerPanel({id:"commands",name:"Command & ISA Catalog",glyph:"⌘",app:"commands",category:"developer"});
+\n})();
