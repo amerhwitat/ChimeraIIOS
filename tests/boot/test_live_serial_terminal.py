@@ -95,10 +95,10 @@ def monitor_select_live_terminal(process: subprocess.Popen) -> None:
         raise RuntimeError("QEMU monitor stdin is unavailable")
     # Four Linux desktop entries precede the native Koronos Live Terminal.
     for _ in range(4):
-        process.stdin.write(b"sendkey down\\n")
+        process.stdin.write(b"sendkey down\n")
         process.stdin.flush()
         time.sleep(0.15)
-    process.stdin.write(b"sendkey ret\\n")
+    process.stdin.write(b"sendkey ret\n")
     process.stdin.flush()
     time.sleep(0.2)
 
