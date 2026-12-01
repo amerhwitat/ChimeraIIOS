@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import socket
@@ -280,7 +281,7 @@ def main() -> int:
         )
         results.append(result)
         all_pass = all_pass and status == "PASS"
-        print(f"[{case_name}] {status} exit={exit_code} handoff={handoff}", flush=True)
+        print(f"[{case_name}] {status} exit={exit_code} handoff={handoff} failure={failure or 'none'}", flush=True)
 
     summary = {
         "scope": "boot-and-resident-pid1-handoff-only; not production userspace or install/recovery acceptance",
