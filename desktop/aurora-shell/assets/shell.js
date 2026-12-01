@@ -184,6 +184,9 @@
     { id: "system", name: "System Panel", glyph: "📊", tile: ["#ff9f43", "#b45c00"], app: "system" },
     { id: "media", name: "Media Deck", glyph: "🎬", tile: ["#ff6b8b", "#8c1030"], app: "media" },
     { id: "store", name: "App Center", glyph: "🛍", tile: ["#a06bff", "#4d1ba3"], app: "store" },
+    { id: "packages", name: "Package Manager", glyph: "📦", tile: ["#61c8a8", "#176b58"], app: "packages" },
+    { id: "drivers", name: "Drivers & Hardware", glyph: "🧩", tile: ["#4f9fff", "#214c94"], app: "drivers" },
+    { id: "isa", name: "ISA Explorer", glyph: "⚙", tile: ["#b49aff", "#5737a4"], app: "isa" },
     { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about" },
     { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs" }
   ];
@@ -197,6 +200,9 @@
     system: "system-monitor",
     media: "aurora-media-player",
     store: "store",
+    packages: "package-manager",
+    drivers: "driver-manager",
+    isa: "cpu",
     about: "about",
     docs: "docs"
   });
@@ -761,7 +767,7 @@
     for (const panel of state.panels) {
       panelsHost.appendChild(launcherButton(panel.glyph || "▤", panel.name, () => {
         hideStart();
-        openApp("network", { title: panel.name, panel: panel.id });
+        openApp(panel.app || "network", { title: panel.name, panel: panel.id });
       }));
     }
   }
