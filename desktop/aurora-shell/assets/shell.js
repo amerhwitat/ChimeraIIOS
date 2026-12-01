@@ -40,7 +40,7 @@
     ]
   };
 
-  const INIT_SEQUENCE_URL = "../aurora/assets/Init.mp4";
+  const INIT_SEQUENCE_URLS = ["file:///usr/share/chimera/aurora/assets/Init.mp4", "../aurora/assets/Init.mp4"];
   let initOverlay = null;
   let initSequenceBusy = false;
   const initSequenceQueue = [];
@@ -90,7 +90,8 @@
       overlay.setAttribute("aria-live", "polite");
       const video = document.createElement("video");
       video.className = "init-sequence-video";
-      video.src = INIT_SEQUENCE_URL;
+      let sourceIndex = 0;
+      video.src = INIT_SEQUENCE_URLS[sourceIndex];
       video.autoplay = true;
       video.muted = true;
       video.playsInline = true;
@@ -125,7 +126,15 @@
       }, 900);
       const finish = () => { clearInterval(timer); complete(); };
       video.addEventListener("ended", finish, { once: true });
-      video.addEventListener("error", finish, { once: true });
+      video.addEventListener("error", () => {
+        sourceIndex += 1;
+        if (sourceIndex < INIT_SEQUENCE_URLS.length) {
+          video.src = INIT_SEQUENCE_URLS[sourceIndex];
+          video.play().catch(finish);
+        } else {
+          finish();
+        }
+      });
       video.play().catch(finish);
       // Never leave the desktop blocked if the media decoder stalls.
       setTimeout(() => { if (initOverlay === overlay) finish(); }, 30000);
