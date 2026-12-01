@@ -265,12 +265,14 @@ jobs:
               continue
             fi
             set +e
-            timeout 12s qemu-system-x86_64 -machine q35 -m 1024 -cdrom "$test_iso" -boot d -display none -serial none -monitor none -no-reboot -no-shutdown -debugcon "file:$trace" -global isa-debugcon.iobase=0xe9 >/dev/null 2>&1
+            timeout 90s qemu-system-x86_64 -machine q35 -m 1024 -cdrom "$test_iso" -boot d -display none -serial none -monitor none -no-reboot -no-shutdown -debugcon "file:$trace" -global isa-debugcon.iobase=0xe9 >/dev/null 2>&1
             qemu_rc=$?
             set -e
-            # The target init must remain alive after readiness. QEMU is
-            # intentionally bounded by timeout; any earlier exit means the
-            # target did not demonstrate a persistent PID 1 runtime.
+            # AP startup and the native boot path run under QEMU TCG and can take
+            # substantially longer than the Live UART test. Give the complete
+            # boot/handoff path 90s; the verifier below checks ordered CPL3,
+            # userspace-ready and kernel ACTIVE markers. QEMU must then still
+            # be alive at the end of this bounded persistence observation.
             if [[ "$qemu_rc" -ne 124 ]]; then
               echo "::warning::$target QEMU ended before the 12s persistence observation window (exit $qemu_rc)"
               accepted=false
