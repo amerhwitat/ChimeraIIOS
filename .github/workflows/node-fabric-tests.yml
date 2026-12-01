@@ -9,6 +9,14 @@ on:
       - "desktop/aurora-shell/assets/apps-network.js"
       - "desktop/aurora-shell/assets/apps.js"
       - "rootfs/etc/profile.d/chimera-environment-profile.sh"
+      - "rootfs/etc/profile.d/chimera-utf8-profile.sh"
+      - "rootfs/etc/profile.d/chimera-arabic-commands.sh"
+      - "config/i18n/**"
+      - "config/fonts/**"
+      - "tools/i18n/**"
+      - "tests/i18n/**"
+      - "desktop/aurora-shell/index.html"
+      - "desktop/aurora-shell/assets/shell.css"
       - ".github/workflows/node-fabric-tests.yml"
   pull_request:
     paths:
@@ -30,14 +38,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python modules
-        run: python -m py_compile p2p/python/node_fabric_service.py
+        run: python -m py_compile p2p/python/node_fabric_service.py tools/i18n/build_arabic_commands.py
       - name: Install test runner
         run: python -m pip install pytest
       - name: Run node fabric tests
-        run: python -m pytest -q tests/p2p/test_node_fabric_service.py
+        run: python -m pytest -q tests/p2p/test_node_fabric_service.py tests/i18n
       - name: Validate JSON stores and schemas
         run: |
           python -m json.tool data/network/node_fabric_state.json >/dev/null
           python -m json.tool data/neural/federated_knowledge.json >/dev/null
           python -m json.tool p2p/schema/chimera-node-fabric-state.schema.json >/dev/null
           python -m json.tool p2p/schema/chimera-knowledge-record.schema.json >/dev/null
+          python -m json.tool config/fonts/free-fonts.json >/dev/null
+          python -m json.tool config/i18n/arabic-command-aliases.json >/dev/null
+          bash -n rootfs/etc/profile.d/chimera-utf8-profile.sh rootfs/etc/profile.d/chimera-arabic-commands.sh
+          dash -n rootfs/etc/profile.d/chimera-utf8-profile.sh rootfs/etc/profile.d/chimera-arabic-commands.sh
