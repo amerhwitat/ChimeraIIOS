@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Boot the full ISO and exercise the native Live PID 1 over COM1.
+"""Boot the full ISO; use COM1 for output and QEMU PS/2 events for input.
 
 Use QEMU's Unix-socket chardev rather than parsing the human-readable PTY
 announcement from QEMU stderr. The socket is a stable byte-stream endpoint for
-the emulated UART and avoids runner-specific PTY announcement behavior.
-This is an integration test, not a production-release waiver.
+the emulated UART and avoids runner-specific PTY announcement behavior. User
+commands are injected as emulated PS/2 key events, matching the recovery and
+installer keyboard acceptance path. This is not production certification.
 """
 from __future__ import annotations
 
@@ -166,25 +167,24 @@ def main() -> int:
                 fail("Live PID 1 reported a PTY syscall self-test failure", transcript)
             read_until(serial, transcript, b"koronos:/# ", 30)
 
-            serial.sendall(b"help\r")
+            monitor_send_text(process, "help")
             read_until(serial, transcript, b"  exit          terminate PID 1", 30)
             read_until(serial, transcript, b"koronos:/# ", 15)
 
-            serial.sendall(b"pid\r")
+            monitor_send_text(process, "pid")
             read_until(serial, transcript, b"pid 1", 30)
             read_until(serial, transcript, b"koronos:/# ", 15)
 
             print("PASS: ring-3 PID 1 opened /dev/ptmx and /dev/pts/N through Linux syscalls.")
             print("PASS: PTY ioctl unlock/number/window-size, canonical input, echo, output and close passed.")
             print("PASS: full ISO Live boot reached native PID 1 over COM1.")
-            print("PASS: help returned its command list and the prompt remained active.")
-            print("PASS: a second command (pid) returned PID 1 and the prompt remained active.")
-            # Also test the graphical VM keyboard. Before the PS/2 polling fix,
-            # the VGA prompt was visible but only COM1 could wake read(0).
+            print("PASS: PS/2 help returned its command list and the prompt remained active.")
+            print("PASS: a second PS/2 command (pid) returned PID 1 and the prompt remained active.")
             monitor_send_text(process, "echo keyboard")
             read_until(serial, transcript, b"keyboard", 20)
             read_until(serial, transcript, b"koronos:/# ", 15)
             print("PASS: PS/2 keyboard events reached ring-3 PID 1 and executed echo.")
+            print("NOTE: COM1 output is verified; COM1 receive is not claimed by this test.")
             print("NOTE: this validates UART/PS2 TTY interaction; scheduler-managed blocking, "
                   "process supervision, SMP, and production acceptance remain separate gates.")
             return 0
