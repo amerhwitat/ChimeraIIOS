@@ -41,7 +41,7 @@ class NodeFabric:
         self.state=read_json(self.state_path,{"schema":"CHIMERA-NODE-FABRIC-2","local_node_id":local_node_id or "node-"+uuid.uuid4().hex,"sequence":0,"nodes":[],"events":[]})
         if local_node_id: self.state["local_node_id"]=local_node_id
         elif self.state.get("local_node_id") in (None,"","uninitialized"): self.state["local_node_id"]="node-"+uuid.uuid4().hex
-        self.model_db=read_json(self.model_db_path,{"schema":"CHIMERA-FEDERATED-KNOWLEDGE-1","records":[],"last_sequence_by_origin":{}})
+        self.model_db=read_json(self.model_db_path,{"schema":"CHIMERA-FEDERATED-KNOWLEDGE-1","records":[],"outbox":[],"last_sequence_by_origin":{}})\n        self.model_db.setdefault("outbox",[])
     def save(self):
         atomic_json(self.state_path,self.state)
         atomic_json(self.model_db_path,self.model_db)
@@ -117,7 +117,7 @@ class NodeFabric:
         record["sha256"]=hashlib.sha256(canonical).hexdigest()
         reply=self._post(n,"/api/model/v1/records",record)
         if reply.get("accepted") is not True or reply.get("record_id")!=record["record_id"]: raise ValueError("peer did not acknowledge the exact record")
-        self.state["events"].append({"event":"knowledge-shared","node_id":node_id,"record_id":record["record_id"],"at":time.time()}); self.save(); return record
+        self.model_db["outbox"].append({"record":record,"peer_node_id":node_id,"status":"acknowledged","sent_at":time.time()})\n        self.state["events"].append({"event":"knowledge-shared","node_id":node_id,"record_id":record["record_id"],"at":time.time()}); self.save(); return record
     def accept(self,record):
         if not isinstance(record,dict): raise ValueError("record must be an object")
         digest=record.get("sha256"); body={k:v for k,v in record.items() if k!="sha256"}
@@ -233,7 +233,7 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         except KeyError as exc: self._send(400,{"error":"missing or unknown field: "+str(exc)})
         except PermissionError as exc: self._send(403,{"error":str(exc)})
         except (ValueError,json.JSONDecodeError) as exc: self._send(400,{"error":str(exc)})
-        except (ConnectionError,RuntimeError,ssl.SSLError) as exc: self._send(502,{"error":str(exc)})
+        except (ConnectionError,RuntimeError,ssl.SSLError) as exc: self._send(502,{"error":str(exc)})\n        except OSError as exc: self._send(503,{"error":"system storage unavailable: "+str(exc)})
     def log_message(self,fmt,*args): pass
 
 def serve(fabric,listen,port,server_cert,server_key,client_ca,admin_fingerprint):
