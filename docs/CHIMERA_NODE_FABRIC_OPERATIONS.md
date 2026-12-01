@@ -2,7 +2,7 @@
 
 ## Security and consent
 
-The node fabric is opt-in and local-first. Discovery is by manually supplied/bootstrap endpoint or an explicitly published directory; it never scans arbitrary address ranges. Nodes begin in `discovered` / `disconnected`. A user must approve a node before connecting. Model-information exchange is a second, independent consent setting and defaults to disabled.
+The node fabric is opt-in and local-first. This implementation registers manually supplied/bootstrap HTTPS endpoints for local-network or Internet peers. DNS-SRV, mDNS/Bonjour and directory discovery are future discovery adapters, not claimed as implemented here. It never scans arbitrary address ranges. Nodes begin in `discovered` / `disconnected`. A user must approve a node before connecting. Model-information exchange is a second, independent consent setting and defaults to disabled.
 
 Each node is pinned by the SHA-256 fingerprint of its TLS leaf certificate. The service requires mutual TLS with a client certificate trusted by the configured CA. The hello handshake checks the expected node ID, protocol, echoed nonce, approval state and certificate pin. Connection state changes to connected only after that handshake succeeds. Disconnect attempts to notify the remote peer and always clears the local connected state.
 
