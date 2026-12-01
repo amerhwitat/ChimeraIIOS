@@ -321,7 +321,7 @@
   }
 
   async function loadWallpapers() {
-    const candidates = ["../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
+    const candidates = ["../../repo/wallpapers/index.json", "../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
     for (const url of candidates) {
       try {
         const response = await fetch(url);
