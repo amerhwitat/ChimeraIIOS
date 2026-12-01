@@ -40,6 +40,11 @@
     ]
   };
 
+  const INIT_SEQUENCE_URL = "../aurora/assets/Init.mp4";
+  let initOverlay = null;
+  let initSequenceBusy = false;
+  let pointerNode = null;
+
   const state = {
     profile: "aurora",
     wallpaper: "",
@@ -52,6 +57,105 @@
     wallpaperList: [],
     windowsSeq: 0
   };
+
+  // ---------------------------------------------------------- boot film / UX
+  function playInitSequence(stage, done) {
+    const complete = () => {
+      if (initOverlay) {
+        const node = initOverlay;
+        initOverlay = null;
+        node.classList.add("finished");
+        setTimeout(() => node.remove(), 360);
+      }
+      initSequenceBusy = false;
+      if (typeof done === "function") done();
+    };
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      complete();
+      return;
+    }
+    if (initSequenceBusy) {
+      if (typeof done === "function") done();
+      return;
+    }
+    initSequenceBusy = true;
+    if (!initOverlay) {
+      const overlay = el("div", "init-sequence");
+      overlay.setAttribute("role", "status");
+      overlay.setAttribute("aria-live", "polite");
+      const video = document.createElement("video");
+      video.className = "init-sequence-video";
+      video.src = INIT_SEQUENCE_URL;
+      video.autoplay = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.setAttribute("aria-hidden", "true");
+      const shade = el("div", "init-sequence-shade");
+      const panel = el("div", "init-sequence-progress");
+      const brand = el("strong", "", "CHIMERA II OS · AURORA");
+      const title = el("span", "init-sequence-stage", "Starting desktop shell");
+      const detail = el("span", "init-sequence-detail", "Preparing visual session");
+      const track = el("span", "init-sequence-track");
+      const fill = el("i");
+      track.appendChild(fill);
+      panel.append(brand, title, detail, track);
+      overlay.append(video, shade, panel);
+      document.body.appendChild(overlay);
+      initOverlay = overlay;
+      const stages = [
+        ["Loading Init.mp4 boot sequence", "Reusing the bundled Aurora initialization film"],
+        ["Restoring desktop profile", "Preparing wallpaper, panels and application launchers"],
+        ["Starting desktop services", "Checking visual shell components and user interface"],
+        ["Finalizing session", "Ready for desktop interaction"]
+      ];
+      let index = 0;
+      title.textContent = stage === "boot" ? "Starting Aurora desktop" : "Preparing menu transition";
+      detail.textContent = stage === "boot" ? "Playing the existing Init.mp4 sequence" : "Playing the existing Init.mp4 sequence";
+      const timer = setInterval(() => {
+        index = Math.min(index + 1, stages.length - 1);
+        title.textContent = stages[index][0];
+        detail.textContent = stages[index][1];
+        fill.style.width = Math.round(((index + 1) / stages.length) * 100) + "%";
+      }, 900);
+      const finish = () => { clearInterval(timer); complete(); };
+      video.addEventListener("ended", finish, { once: true });
+      video.addEventListener("error", finish, { once: true });
+      video.play().catch(finish);
+      // Never leave the desktop blocked if the media decoder stalls.
+      setTimeout(() => { if (initOverlay === overlay) finish(); }, 30000);
+    } else {
+      complete();
+    }
+  }
+
+  function createSpiralPointer() {
+    if (pointerNode || !document.body) return;
+    pointerNode = el("div", "aurora-spiral-pointer");
+    pointerNode.id = "aurora-pointer";
+    pointerNode.setAttribute("aria-hidden", "true");
+    pointerNode.innerHTML = '<span class="spiral-disk"></span>';
+    document.body.appendChild(pointerNode);
+    window.addEventListener("pointermove", (event) => {
+      pointerNode.style.left = event.clientX + "px";
+      pointerNode.style.top = event.clientY + "px";
+    }, { passive: true });
+    window.addEventListener("pointerdown", () => pointerNode.classList.add("pressed"), { passive: true });
+    window.addEventListener("pointerup", () => pointerNode.classList.remove("pressed"), { passive: true });
+    window.addEventListener("blur", () => pointerNode.classList.remove("pressed"));
+  }
+
+  function desktopProfileMenu() {
+    return Object.entries(PROFILES).map(([id, profile]) => ({
+      label: profile.name + " · " + profile.skin,
+      icon: id === state.profile ? "●" : "◯",
+      hint: id === state.profile ? "current preview" : "switch appearance",
+      run: () => {
+        applyProfile(id);
+        toast("Desktop appearance switched to " + profile.name + " (visual profile)");
+      }
+    }));
+  }
 
   // ------------------------------------------------------------------ storage
   function load(key, fallback) {
@@ -263,14 +367,19 @@
       });
       menu.appendChild(button);
     }
-    menu.classList.add("open");
-    const rect = menu.getBoundingClientRect();
-    menu.style.left = Math.min(x, window.innerWidth - rect.width - 8) + "px";
-    menu.style.top = Math.min(y, window.innerHeight - rect.height - 8) + "px";
+    playInitSequence("menu-open", () => {
+      menu.classList.add("open");
+      const rect = menu.getBoundingClientRect();
+      menu.style.left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)) + "px";
+      menu.style.top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)) + "px";
+    });
   }
   function hideContextMenu() {
     const menu = $("#ctxMenu");
-    if (menu) menu.classList.remove("open");
+    if (menu && menu.classList.contains("open")) {
+      menu.classList.remove("open");
+      playInitSequence("menu-close");
+    }
   }
 
   function desktopMenu() {
@@ -665,11 +774,16 @@
     const menu = $("#startMenu");
     if (!menu) return;
     const open = force != null ? force : !menu.classList.contains("open");
-    menu.classList.toggle("open", open);
     if (open) {
       renderLauncher();
-      const search = $("#smSearch");
-      if (search) { search.value = ""; setTimeout(() => search.focus(), 30); }
+      playInitSequence("menu-open", () => {
+        menu.classList.add("open");
+        const search = $("#smSearch");
+        if (search) { search.value = ""; setTimeout(() => search.focus(), 30); }
+      });
+    } else if (menu.classList.contains("open")) {
+      menu.classList.remove("open");
+      playInitSequence("menu-close");
     }
   }
   function hideStart() { toggleStart(false); }
@@ -801,6 +915,12 @@
     });
     document.addEventListener("keydown", shortcutHandler);
 
+    const desktopSwitch = $("#tbDesktopSwitch");
+    if (desktopSwitch) desktopSwitch.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const rect = desktopSwitch.getBoundingClientRect();
+      showContextMenu(rect.left, Math.max(8, rect.top - 8), desktopProfileMenu());
+    });
     const start = $("#tbStart");
     if (start) start.addEventListener("click", (event) => { event.stopPropagation(); toggleStart(); });
     const search = $("#tbSearch");
@@ -878,7 +998,9 @@
     save: save,
     load: load,
     toggleStart: toggleStart,
-    toggleOverview: toggleOverview
+    toggleOverview: toggleOverview,
+    playInitSequence: playInitSequence,
+    desktopProfileMenu: desktopProfileMenu
   };
 
   function registerApp(app) {
@@ -897,6 +1019,7 @@
     applyIconSize(load("iconSize", 56), false);
     applyWallpaper(load("wallpaper", ""), false);
     wire();
+    createSpiralPointer();
     startClock();
     renderIcons();
     renderDock();
@@ -910,7 +1033,10 @@
       save("welcomed", true);
       setTimeout(() => toast("Right-click the desktop for properties and settings", 4200), 900);
     }
-    document.dispatchEvent(new CustomEvent("aurora:ready", { detail: api }));
+    playInitSequence("boot", () => {
+      document.dispatchEvent(new CustomEvent("aurora:ready", { detail: api }));
+      toast("Aurora desktop ready", 2400);
+    });
   }
 
   window.Aurora = api;
