@@ -7,6 +7,7 @@ Expose a capability-checked object as `window.ChimeraNative.system` only inside 
 ## Required methods
 
 - `listProcesses({sort, includeCompatibility})` → `{provider, timestamp, processes:[{pid,ppid,name,state,cpu_percent,memory_percent,mode,executable,uid,can_signal}]}`
+- `launchTerminalCommand({command,requireInstalled:true})` → permit only allowlisted monitor commands such as `top` and `htop` after executable detection; never pass arbitrary shell text.
 - `processAction({pid,action,requirePrivilege:true})` where action is status, stop, continue, restart or kill. Restart must be rejected for processes without a registered service manager unit.
 - `signalProcessTree({pid,signal:"TERM"|"KILL",requirePrivilege:true})` → enumerate descendants from a stable process snapshot, revalidate PID/start-time identity before signalling, send TERM first, wait bounded grace, then require a second explicit confirmation for KILL.
 - `systemMetrics()` → CPU topology/usage, memory/swap, load, storage, network, temperatures, uptime, service health and boot mode, each with source and timestamp.
