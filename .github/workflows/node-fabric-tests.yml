@@ -1,0 +1,40 @@
+name: Node Fabric and System Manager Tests
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "p2p/python/**"
+      - "tests/p2p/**"
+      - "desktop/aurora-shell/assets/apps-network.js"
+      - "desktop/aurora-shell/assets/apps.js"
+      - "rootfs/etc/profile.d/chimera-environment-profile.sh"
+      - ".github/workflows/node-fabric-tests.yml"
+  pull_request:
+    paths:
+      - "p2p/python/**"
+      - "tests/p2p/**"
+      - "desktop/aurora-shell/assets/apps-network.js"
+      - "desktop/aurora-shell/assets/apps.js"
+      - "rootfs/etc/profile.d/chimera-environment-profile.sh"
+      - ".github/workflows/node-fabric-tests.yml"
+permissions:
+  contents: read
+jobs:
+  node-fabric:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python modules
+        run: python -m py_compile p2p/python/node_fabric_service.py
+      - name: Install test runner
+        run: python -m pip install pytest
+      - name: Run node fabric tests
+        run: python -m pytest -q tests/p2p/test_node_fabric_service.py
+      - name: Validate JSON stores and schema
+        run: |
+          python -m json.tool data/network/node_fabric_state.json >/dev/null
+          python -m json.tool data/neural/federated_knowledge.json >/dev/null
+          python -m json.tool p2p/schema/chimera-node-fabric-state.schema.json >/dev/null
