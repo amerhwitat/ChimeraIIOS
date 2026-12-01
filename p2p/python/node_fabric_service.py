@@ -42,7 +42,8 @@ class NodeFabric:
         self.state=read_json(self.state_path,{"schema":"CHIMERA-NODE-FABRIC-2","local_node_id":local_node_id or "node-"+uuid.uuid4().hex,"sequence":0,"nodes":[],"events":[]})
         if local_node_id: self.state["local_node_id"]=local_node_id
         elif self.state.get("local_node_id") in (None,"","uninitialized"): self.state["local_node_id"]="node-"+uuid.uuid4().hex
-        self.model_db=read_json(self.model_db_path,{"schema":"CHIMERA-FEDERATED-KNOWLEDGE-1","records":[],"outbox":[],"last_sequence_by_origin":{}})\n        self.model_db.setdefault("outbox",[])
+        self.model_db=read_json(self.model_db_path,{"schema":"CHIMERA-FEDERATED-KNOWLEDGE-1","records":[],"outbox":[],"last_sequence_by_origin":{}})
+        self.model_db.setdefault("outbox",[])
     def save(self):
         atomic_json(self.state_path,self.state)
         atomic_json(self.model_db_path,self.model_db)
