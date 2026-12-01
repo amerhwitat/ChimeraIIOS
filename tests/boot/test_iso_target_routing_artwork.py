@@ -77,6 +77,10 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('installer:/# ', installer_init)
         self.assertIn("no disk is modified", recovery_init)
         self.assertIn("no storage will be modified", installer_init)
+        self.assertIn("terminal_output serial console", RECOVERY)
+        self.assertIn("terminal_output serial console", INSTALL)
+        self.assertIn("set timeout=15", RECOVERY)
+        self.assertIn("set timeout=15", INSTALL)
 
     def test_recovery_menu_routes_to_recovery_config(self):
         start = GRUB.index('--id recovery {')
