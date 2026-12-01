@@ -164,7 +164,9 @@
     "id": "wp20",
     "name": "Chimera II OS Wallpaper 20",
     "file": "../live-image/artwork/wp20.jpg",
-    "default_profiles": []
+    "default_profiles": [
+      "win2000"
+    ]
   },
   {
     "id": "wp21",
