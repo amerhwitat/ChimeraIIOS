@@ -572,3 +572,12 @@ html[data-profile="jasper"] .dialog .content .row .k { color: #5a718d; }
 .init-sequence-track i{display:block;width:8%;height:100%;background:linear-gradient(90deg,#49b8ff,#9be8ff);transition:width .6s ease}
 .desktop-switch-btn{min-width:90px;font-size:11px}
 @media(max-width:800px){.init-sequence-progress{margin:0 18px 20px;padding:14px}.init-sequence-stage{font-size:16px}}
+
+/* Desktop gadget rail shared by Aurora/Jasper/Gates/Marine visual profiles. */
+#desktopGadgets{position:absolute;z-index:3;top:16px;right:18px;width:min(260px,32vw);display:grid;gap:8px;pointer-events:auto}
+#desktopGadgets .card{padding:10px 12px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(13,22,38,.68);color:#fff;backdrop-filter:blur(18px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#desktopGadgets .name{display:block;font-size:12px;opacity:.78;margin-bottom:4px}
+#desktopGadgets .meta{font-size:13px;line-height:1.35}
+#desktopGadgets button{width:100%;font-size:12px}
+@media(max-width:700px){#desktopGadgets{width:190px;right:8px;top:8px}#desktopGadgets .card{padding:7px}}
+.desktop-gadgets{pointer-events:auto}
