@@ -232,6 +232,12 @@
     terminals: "terminal",
     commands: "terminal",
     nic: "network",
+    gadgets: "system-monitor",
+    processes: "system-monitor",
+    cpuprofiles: "cpu4096",
+    wallpapers: "photos",
+    systemmetrics: "system-monitor",
+    shellprefs: "terminal",
     about: "about",
     docs: "docs"
   });
