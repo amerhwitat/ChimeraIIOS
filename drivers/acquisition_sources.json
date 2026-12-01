@@ -56,6 +56,16 @@
       "name": "Microsoft NDIS network driver design guide",
       "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/using-the-network-driver-design-guide",
       "kind": "documentation"
+    },
+    {
+      "name": "Microsoft inbox network driver catalog",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/inbox-network-drivers",
+      "kind": "documentation"
+    },
+    {
+      "name": "Microsoft NDIS network driver design guide",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/using-the-network-driver-design-guide",
+      "kind": "documentation"
     }
   ],
   "other_unix": [
