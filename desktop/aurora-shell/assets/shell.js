@@ -230,7 +230,8 @@
     { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" },
     { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics" },
     { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs" },
-    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers" }
+    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers" },
+    { id: "featurecenter", name: "Desktop Feature Center", glyph: "🧭", tile: ["#41a9a1", "#145b66"], app: "featurecenter" }
   ];
 
   const ICON_SYMBOLS = Object.freeze({
@@ -255,6 +256,7 @@
     systemmetrics: "system-monitor",
     shellprefs: "terminal",
     browsers: "network",
+    featurecenter: "system-monitor",
     about: "about",
     docs: "docs"
   });
@@ -340,12 +342,12 @@
   // ------------------------------------------------------------------ icons
   function desktopIcons() {
     const stored = load("icons", DEFAULT_DESKTOP);
-    if (!load("desktopCatalog20261202", false)) {
+    if (!load("desktopCatalog20261203", false)) {
       const known = new Set(stored.map((item) => item.id));
       const additions = DEFAULT_DESKTOP.filter((item) => !known.has(item.id));
       const merged = stored.concat(additions);
       save("icons", merged);
-      save("desktopCatalog20261202", true);
+      save("desktopCatalog20261203", true);
       return merged;
     }
     return stored;
