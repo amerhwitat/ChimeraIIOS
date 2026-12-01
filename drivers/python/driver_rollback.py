@@ -72,8 +72,8 @@ class DriverRollbackManager:
             char not in "0123456789abcdef" for char in binding.package_sha256.lower()
         ):
             raise DriverRollbackError("a valid SHA-256 digest is required")
-        if not binding.evidence or not binding.package_path:
-            raise DriverRollbackError("package provenance and path are required")
+        if binding.evidence not in {"E4-lab-hardware-test", "E5-release-deployment", "E4", "E5"} or not binding.package_path:
+            raise DriverRollbackError("only E4/E5 evidence and a package path can be marked known-good")
         snapshot = {
             **asdict(binding),
             "recorded_at": datetime.now(timezone.utc).isoformat(),
