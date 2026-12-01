@@ -64,6 +64,9 @@ jobs:
           assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
           assigned_profiles = {profile for item in wallpaper_index for profile in item.get("default_profiles", [])}
           assert {"win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt", "jasper", "marine", "gates"} <= assigned_profiles
+          for item in wallpaper_index:
+              artwork = (Path("wallpapers") / item["file"]).resolve()
+              assert artwork.is_file(), f"missing wallpaper asset: {item['file']}"
           gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
           for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
               assert feature in gadget_app, f"missing native system UI contract: {feature}"
