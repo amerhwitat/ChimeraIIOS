@@ -25,6 +25,12 @@ jobs:
       - name: Validate semantic Aurora desktop icon integration
         run: |
           node --check desktop/aurora-shell/assets/shell.js
+          node --check desktop/aurora-shell/assets/apps.js
+          node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          bash -n tools/chimera-driver-manager.sh
+          bash -n tools/boot/chimera-boot-visual.sh
+          python3 -m json.tool config/network/common-nic.json >/dev/null
+          python3 -m json.tool desktop/aurora/driver_panel.json >/dev/null
           python3 - <<'PY'
           import json
           from pathlib import Path
