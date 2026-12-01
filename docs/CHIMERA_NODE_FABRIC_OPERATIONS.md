@@ -18,7 +18,8 @@ python3 p2p/python/node_fabric_service.py \
   serve --listen 0.0.0.0 --port 9443 \
   --server-cert /etc/chimera/pki/node-a-server.crt \
   --server-key /etc/chimera/pki/node-a-server.key \
-  --client-ca /etc/chimera/pki/node-ca.crt
+  --client-ca /etc/chimera/pki/node-ca.crt \\
+  --admin-cert-sha256 ADMIN_CLIENT_CERT_SHA256
 ```
 
 Firewall TCP 9443 only for the intended local/VPN peers. For Internet use, publish a stable DNS name and require a valid CA-issued certificate. Do not expose the service without mutual TLS.
@@ -34,7 +35,7 @@ python3 p2p/python/node_fabric_service.py map
 python3 p2p/python/node_fabric_service.py disconnect node-b
 ```
 
-The Aurora Trusted Node Fabric panel uses the same-origin `/api/node-fabric/v1` API. The browser must present a client certificate trusted by the service CA; the API is intentionally not exposed as unauthenticated HTTP. If the native API is absent, it labels its stored node map as browser preview and never claims a peer is connected. The map is a topology diagram, not a location map.
+The Aurora Trusted Node Fabric panel uses the same-origin `/api/node-fabric/v1` API. The browser must present the pinned local System Manager client certificate, and the service also validates it against the CA. Other CA-trusted peer certificates cannot administer the local system. The API is intentionally not exposed as unauthenticated HTTP. If the native API is absent, it labels its stored node map as browser preview and never claims a peer is connected. The map is a topology diagram, not a location map.
 
 ## Model JSON database
 
