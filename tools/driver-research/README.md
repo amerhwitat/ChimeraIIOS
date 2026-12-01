@@ -1,6 +1,6 @@
 # Internet-assisted driver source research
 
-Run `python3 tools/driver-research/update_catalog.py` to query allowlisted GitHub repositories and create a commit-pinned metadata index under `build/driver-research/catalog.json`.
+Run `python3 tools/driver_research/update_catalog.py` to query allowlisted GitHub repositories and create a commit-pinned metadata index under `build/driver-research/catalog.json`.
 
 The updater uses the public GitHub API, pins each repository revision before listing driver directories, and records blob SHAs and source links. It downloads metadata only—not driver code, firmware or binaries. It never builds, executes, or installs anything.
 
