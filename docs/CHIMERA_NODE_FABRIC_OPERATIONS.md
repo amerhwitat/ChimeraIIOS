@@ -34,7 +34,7 @@ python3 p2p/python/node_fabric_service.py map
 python3 p2p/python/node_fabric_service.py disconnect node-b
 ```
 
-The Aurora Trusted Node Fabric panel uses the same-origin `/api/node-fabric/v1` API. If the native API is absent, it labels its stored node map as browser preview and never claims a peer is connected. The map is a topology diagram, not a location map.
+The Aurora Trusted Node Fabric panel uses the same-origin `/api/node-fabric/v1` API. The browser must present a client certificate trusted by the service CA; the API is intentionally not exposed as unauthenticated HTTP. If the native API is absent, it labels its stored node map as browser preview and never claims a peer is connected. The map is a topology diagram, not a location map.
 
 ## Model JSON database
 
@@ -46,7 +46,7 @@ Accepted record kinds are limited to:
 - `telemetry_summary`
 - `evaluation_summary`
 
-Records are bounded to 256 KiB, content-hashed, origin-attributed and monotonic-sequence checked. Each peer must have model exchange explicitly enabled locally; the sender also checks its own peer consent. The persistent database is `data/neural/federated_knowledge.json` (or the configured `--model-db` path).
+Records are bounded to 256 KiB, content-hashed, origin-attributed and monotonic-sequence checked. Each peer must have model exchange explicitly enabled locally; the sender also checks its own peer consent. The runtime persistent database defaults to `/var/lib/chimera/neural/federated_knowledge.json` (or the configured `--model-db` path); the repository's `data/neural/federated_knowledge.json` is an empty schema seed.
 
 Raw model weights, executable files, plugins, driver binaries, scripts, credentials and arbitrary files are not accepted. Remote records are data suggestions only; they cannot replace a model or alter system policy automatically. Model activation requires separate local validation and approval.
 
