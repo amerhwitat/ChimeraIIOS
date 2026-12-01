@@ -612,3 +612,38 @@ html[data-taskbar="left"] #desktop,html[data-taskbar="right"] #desktop{inset:var
 html[data-taskbar="right"] #desktop{inset:var(--menubar-h) var(--taskbar-h) 0 0}
 html[data-taskbar="left"] #desktop{inset:var(--menubar-h) 0 0 var(--taskbar-h)}
 html[data-taskbar="left"] #dock,html[data-taskbar="right"] #dock{left:calc(50% + (var(--taskbar-h) / 2))}
+
+
+/* User-adjustable shell transparency and global visibility controls. */
+:root { --window-opacity: .96; --menu-opacity: .96; }
+.window { opacity: var(--window-opacity); }
+#menubar, #taskbar, #dock, #startMenu, #ctxMenu, #dialogLayer .dialog {
+  opacity: var(--menu-opacity);
+}
+html[data-windows-hidden="true"] #windows {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html[data-menus-hidden="true"] #menubar,
+html[data-menus-hidden="true"] #taskbar,
+html[data-menus-hidden="true"] #dock,
+html[data-menus-hidden="true"] #startMenu,
+html[data-menus-hidden="true"] #ctxMenu {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.icon[draggable="true"] { cursor: grab; }
+.icon.dragging { opacity: .38; transform: scale(.96); }
+.window .titlebar .title[draggable="true"] { cursor: grab; }
+.window .titlebar .title[draggable="true"]:active { cursor: grabbing; }
+.setting-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(140px, 2fr) 54px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--stroke);
+  font-size: 13px;
+}
+.setting-row input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+.setting-row strong { text-align: right; font-variant-numeric: tabular-nums; }
