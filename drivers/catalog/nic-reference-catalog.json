@@ -1,0 +1,205 @@
+{
+  "schema": "koronos-driver-reference-catalog/v1",
+  "status": "reference-only-not-ported",
+  "policy": {
+    "source_reuse_requires_license_review": true,
+    "never_load_linux_windows_or_macos_kernel_binaries": true,
+    "firmware_separate_license_and_hash": true,
+    "exact_device_match_required": true,
+    "unverified_devices_remain_unbound": true,
+    "explicit_user_approval_required_for_replacement": true,
+    "rollback_required": true
+  },
+  "interfaces": {
+    "linux": "Linux netdev, DMA, NAPI, phylib, ethtool and device source are reference material only.",
+    "windows": "Use inbox driver lists and NDIS miniport design as coverage references; Windows .sys binaries are not loadable by Koronos.",
+    "macos": "Use DriverKit, PCIDriverKit and NetworkingDriverKit lifecycle/API contracts as references; Apple binaries are not loadable by Koronos."
+  },
+  "families": [
+    {
+      "id": "realtek-rtl8111-8168",
+      "vendor": "Realtek",
+      "pci": [
+        "10ec:8168"
+      ],
+      "linux": "r8169",
+      "priority": "P0",
+      "scope": "common onboard gigabit",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek",
+      "port": "PCI/BAR, descriptor rings, DMA, PHY, interrupts, RX/TX, reset"
+    },
+    {
+      "id": "realtek-rtl8125",
+      "vendor": "Realtek",
+      "pci": [
+        "10ec:8125"
+      ],
+      "linux": "r8169",
+      "priority": "P0",
+      "scope": "2.5GbE",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek",
+      "port": "Chip-specific queue, DMA, PHY and interrupt handling; do not assume RTL8111 register compatibility"
+    },
+    {
+      "id": "intel-i210-i211-i350",
+      "vendor": "Intel",
+      "pci": [
+        "8086:1533",
+        "8086:1539",
+        "8086:1521"
+      ],
+      "linux": "igb",
+      "priority": "P0",
+      "scope": "gigabit adapters",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/igb",
+      "port": "82575/igb descriptor model, EEPROM/NVM, PHY, MSI-X and DMA"
+    },
+    {
+      "id": "intel-i217-i219",
+      "vendor": "Intel",
+      "pci": [
+        "8086:* exact ID required"
+      ],
+      "linux": "e1000e",
+      "priority": "P0",
+      "scope": "integrated gigabit",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000e",
+      "port": "MAC/PHY, power states, descriptor rings, manageability and link negotiation"
+    },
+    {
+      "id": "intel-i225-i226",
+      "vendor": "Intel",
+      "pci": [
+        "8086:15f3",
+        "8086:125c"
+      ],
+      "linux": "igc",
+      "priority": "P0",
+      "scope": "2.5GbE",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/igc",
+      "port": "Queue model, PTP capability, DMA, PHY, reset and error recovery"
+    },
+    {
+      "id": "intel-10gbe",
+      "vendor": "Intel",
+      "pci": [
+        "8086:* exact ID required"
+      ],
+      "linux": "ixgbe",
+      "priority": "P1",
+      "scope": "82599/X520/X540/X550",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/ixgbe",
+      "port": "Multi-queue, MSI-X, RSS, flow control, PHY and NVM validation"
+    },
+    {
+      "id": "intel-x710-xl710",
+      "vendor": "Intel",
+      "pci": [
+        "8086:* exact ID required"
+      ],
+      "linux": "i40e",
+      "priority": "P2",
+      "scope": "X710/XL710",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/i40e",
+      "port": "Admin queue, PF/VF lifecycle and IOMMU isolation before SR-IOV"
+    },
+    {
+      "id": "broadcom-tigon3",
+      "vendor": "Broadcom",
+      "pci": [
+        "14e4:* exact ID required"
+      ],
+      "linux": "tg3",
+      "priority": "P1",
+      "scope": "NetXtreme/Tigon3",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/broadcom",
+      "port": "Firmware handshake, NVRAM, DMA rings, PHY, reset and errata"
+    },
+    {
+      "id": "qualcomm-atheros-alx",
+      "vendor": "Qualcomm/Atheros",
+      "pci": [
+        "1969:* exact ID required"
+      ],
+      "linux": "alx",
+      "priority": "P1",
+      "scope": "Killer E220x/E2400/E2500 families",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/atheros/alx",
+      "port": "Descriptor format, DMA, PHY, interrupts, power and reset"
+    },
+    {
+      "id": "usb-cdc-ethernet",
+      "vendor": "USB-IF class",
+      "usb": [
+        "CDC-ECM",
+        "CDC-NCM"
+      ],
+      "linux": "cdc_ether/cdc_ncm",
+      "priority": "P0",
+      "scope": "class-compliant USB NICs",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/usb",
+      "port": "USB host controller, CDC descriptor parsing, endpoints, packet framing and hotplug"
+    },
+    {
+      "id": "virtio-net",
+      "vendor": "VirtIO/QEMU",
+      "pci": [
+        "1af4:1000",
+        "1af4:1041"
+      ],
+      "linux": "virtio_net",
+      "priority": "P0",
+      "scope": "VM/CI networking",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/virtio_net.c",
+      "port": "Virtio PCI transport, feature negotiation, queues, DMA, notifications and reset"
+    }
+  ],
+  "wireless": [
+    {
+      "vendor": "Intel",
+      "drivers": [
+        "iwlwifi"
+      ],
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/intel/iwlwifi"
+    },
+    {
+      "vendor": "Qualcomm/Atheros",
+      "drivers": [
+        "ath9k",
+        "ath10k",
+        "ath11k"
+      ],
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/ath"
+    },
+    {
+      "vendor": "Realtek",
+      "drivers": [
+        "rtw88",
+        "rtw89"
+      ],
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/realtek"
+    },
+    {
+      "vendor": "MediaTek",
+      "drivers": [
+        "mt76"
+      ],
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/mediatek/mt76"
+    },
+    {
+      "vendor": "Broadcom",
+      "drivers": [
+        "brcmfmac",
+        "brcmsmac"
+      ],
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/broadcom"
+    }
+  ],
+  "cross_platform_sources": [
+    "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/inbox-network-drivers",
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/using-the-network-driver-design-guide",
+    "https://developer.apple.com/documentation/NetworkingDriverKit",
+    "https://developer.apple.com/documentation/PCIDriverKit",
+    "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet"
+  ]
+}
