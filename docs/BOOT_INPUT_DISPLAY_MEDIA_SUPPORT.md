@@ -7,7 +7,7 @@ Status: engineering inventory for the x86-64 ISO; not a production hardware-comp
 | Area | Current source evidence | Actual scope |
 |---|---|---|
 | Keyboard, PS/2 | `kernel/core/console_input.cpp` polls 8042 ports 0x64/0x60 and translates a subset of set-1 make codes | Basic polled console input; no full scan-code negotiation, key-up event API, USB HID or generic desktop input stack |
-| Keyboard, serial | COM1 receive IRQ4 feeds the console input ring | UART console input when a serial terminal is connected |
+| Keyboard, serial | IRQ4 handler drains COM1 receive bytes into the console ring | Source path is wired, but end-to-end command input is not accepted: full-ISO run `46605547090` reached the prompt but `help` over COM1 produced no response. Current QEMU command acceptance uses PS/2 input; COM1 is retained for output. |
 | Mouse, PS/2 | `kernel/core/ps2_mouse.cpp` and `kernel/include/chimera/ps2_mouse.h` parse standard three-byte packets; `tests/kernel/ps2_mouse_test.cpp` exercises packet parsing and is compiled with C++20 warnings-as-errors in the full-ISO workflow | Parser primitive only: sync, signed deltas, Y inversion, three buttons, overflow/malformed rejection. No 8042 controller/AUX initialization, command ACK/RESEND state machine, AUX-byte polling/IRQ12, device discovery, shared event queue, pointer API or compositor integration |
 | Mouse, USB | No USB host-controller + HID mouse path is accepted | Not implemented / not accepted |
 | VGA text | `kernel/core/koronos.cpp` writes text cells to physical 0xB8000 | 80x25 VGA-compatible text output; no general graphics framebuffer |
@@ -21,6 +21,7 @@ Status: engineering inventory for the x86-64 ISO; not a production hardware-comp
 ## Important boot and input limitations
 
 - PS/2 keyboard input is polling-based and deliberately leaves IRQ1 masked. It does not provide USB HID, Bluetooth HID, hot-plug enumeration, arbitrary layouts, complete modifier/lock state, function/navigation-key events, or a generic input event ABI.
+- COM1 receive is not end-to-end accepted yet. Do not claim serial keyboard command support until a full-ISO UART input round trip passes independently of the PS/2 keyboard path.
 - The PS/2 mouse parser is a tested byte-stream decoder, not a hardware driver. It cannot receive mouse bytes until a controller/AUX transport is implemented and wired to a consumer.
 - The native console read path blocks while polling the keyboard and serial input ring. It is not a window-system input subsystem.
 - The native display path is VGA text output. GRUB's VBE/GOP graphics do not prove that Koronos owns or can render to that framebuffer after handoff.
