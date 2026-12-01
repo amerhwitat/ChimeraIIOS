@@ -32,7 +32,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now chimera-node-fabric.service
 ```
 
-Do not start the unit with placeholder values. Keep the private keys owned by root and readable by the `chimera` service group only (for example, mode 0640). The unit expects the staged source at `/opt/aurora/repo/p2p/python/node_fabric_service.py`.
+Do not start the unit with placeholder values. Keep the private keys owned by root and readable by the `chimera` service group only (for example, mode 0640). The unit expects the staged source at `/opt/aurora/repo/p2p/python/node_fabric_service.py`. Set `CHIMERA_NODE_FABRIC_ORIGIN` in the environment file to the exact origin serving the Aurora desktop (scheme, host and port); the API reflects only that one configured origin and never uses wildcard CORS. Aurora defaults to `https://127.0.0.1:9443` for its node and System Manager APIs. The local server certificate must include `127.0.0.1` in its subject alternative names.
 
 ## Add and connect a peer
 
