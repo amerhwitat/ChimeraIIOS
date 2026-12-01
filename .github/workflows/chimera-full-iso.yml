@@ -182,7 +182,7 @@ jobs:
           # The production menu intentionally waits 300 seconds. Send Enter
           # through QEMU's monitor after firmware/GRUB startup instead of
           # weakening the ISO's user-facing timeout for CI.
-          ( sleep 5; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 30s qemu-system-x86_64 \
+          ( sleep 5; for _ in 1 2 3 4; do printf '%s\n' 'sendkey down'; sleep 0.2; done; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 45s qemu-system-x86_64 \
             -machine pc -m 1024 -smp 1 -accel tcg \
             -display none -serial none -monitor stdio \
             -no-reboot -no-shutdown -cdrom build/iso/chimera-ii-os.iso \
@@ -212,6 +212,11 @@ jobs:
       - name: Exercise native Live terminal over QEMU COM1 (not a production scheduler gate)
         run: |
           python3 tests/boot/test_live_serial_terminal.py build/iso/chimera-ii-os.iso
+
+      - name: Exercise interactive Recovery and Installer terminals with PS/2 keyboard
+        run: |
+          python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso recovery
+          python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso installer
 
       - name: Verify Live, Installer, and Recovery ring-3 probes (not production userspace)
         id: userspace_gate
