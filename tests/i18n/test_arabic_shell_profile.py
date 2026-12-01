@@ -1,0 +1,28 @@
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+def test_utf8_locale_profile_preserves_user_locale_and_sets_utf8_defaults():
+    text = (ROOT / "rootfs/etc/profile.d/chimera-utf8-profile.sh").read_text(encoding="utf-8")
+    assert "C.UTF-8" in text
+    assert "CHIMERA_UI_DIRECTION" in text
+    assert "export LANG LC_CTYPE" in text
+
+def test_arabic_command_aliases_are_opt_in_and_non_destructive_by_default():
+    text = (ROOT / "rootfs/etc/profile.d/chimera-arabic-commands.sh").read_text(encoding="utf-8")
+    assert 'CHIMERA_ARABIC_COMMANDS:-0' in text
+    assert 'command rm -i' in text
+    assert 'command cp -i' in text
+
+def test_free_arabic_font_catalog_has_license_and_upstream_metadata():
+    data = json.loads((ROOT / "config/fonts/free-fonts.json").read_text(encoding="utf-8"))
+    assert data["schema"] == "CHIMERA-FREE-FONTS-1"
+    assert all(x["license"] == "SIL Open Font License 1.1" for x in data["fonts"])
+    assert {"Noto Sans Arabic", "Noto Naskh Arabic", "Amiri"} <= {x["family"] for x in data["fonts"]}
+
+def test_arabic_alias_registry_is_utf8_and_explicitly_opt_in():
+    data = json.loads((ROOT / "config/i18n/arabic-command-aliases.json").read_text(encoding="utf-8"))
+    assert data["encoding"] == "UTF-8"
+    assert data["opt_in"] == "CHIMERA_ARABIC_COMMANDS=1"
+    assert any(x["name"] == "حذف" for x in data["aliases"])
