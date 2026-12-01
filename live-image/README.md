@@ -36,11 +36,13 @@ Run as root (the script re-executes itself with `sudo` if needed).
 ## Honest scope
 
 This image packages the project's **userland** (HTML desktop, catalogs, artwork, source
-snapshot) on a Linux kernel. It does not boot the project's native Spit Fire/Koronos
-microkernel: upstream documentation records that the kernel does not yet reach a
-verified userspace handoff, so release of a native-kernel ISO remains blocked. Nothing
-here claims otherwise — the boot menu, session and artwork are real, the microkernel is
-not in the boot path.
+snapshot) on a Linux kernel. The full-ISO CI now builds this image and, when
+`CHIMERA_LINUX_LIVE_ISO` is set, embeds its kernel, initrd and `filesystem.squashfs` into
+the main Chimera ISO. GRUB then offers Aurora, Jasper, Gates and Classic X GUI entries;
+the graphical desktop is the default when those payloads are present. The native
+Koronos Live Terminal, Installer and Recovery remain separate selectable boot targets.
+This hosted GUI still uses Debian Trixie and Debian's `linux-image-amd64`; it does not
+claim that the native Koronos microkernel runs the Wayland compositor or desktop.
 
 ## Environment knobs
 
@@ -54,7 +56,7 @@ not in the boot path.
 
 ## Kernel and release provenance (2026-12-01)
 
-This Linux live image is a separate deliverable from the native Koronos ISO:
+This Linux live image is built as a separate source artifact and embedded into the full ISO as a hosted desktop payload; it remains a separate Linux runtime from native Koronos:
 
 - The build bootstraps a Debian Trixie amd64 root filesystem with `debootstrap`.
 - It installs Debian's `linux-image-amd64`, `initramfs-tools`, `live-boot`, systemd, Xorg, Openbox, WebKit2GTK and the Aurora kiosk desktop from the configured Debian repositories.
