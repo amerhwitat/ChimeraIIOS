@@ -13,6 +13,7 @@ LIVE_BUILDER = (ROOT / "iso/chimera-live-iso.sh").read_text()
 MAIN_BUILDER = (ROOT / "build-chimera-iso.sh").read_text()
 PREPARE_LAYOUT = (ROOT / "boot/iso/prepare-layout.sh").read_text()
 RECOVERY_CONSOLE = ROOT / "tools/boot/chimera-recovery-console.sh"
+LIVE_TERMINAL_TEST = (ROOT / "tests/boot/test_live_serial_terminal.py").read_text()
 
 
 class IsoTargetRoutingTests(unittest.TestCase):
@@ -92,6 +93,26 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("configfile /boot/jasper/recovery.cfg", entry)
         self.assertIn("/boot/recovery/chimera-recovery-initramfs.cpio", RECOVERY)
 
+
+    def test_recovery_and_installer_repls_are_interactive_but_fail_closed(self):
+        recovery_init = (ROOT / "kernel/targets/recovery_init.c").read_text()
+        installer_init = (ROOT / "kernel/targets/installer_init.c").read_text()
+        self.assertIn('recovery:/# ', recovery_init)
+        self.assertIn('commands: help status pid yield repair rollback boot-normal', recovery_init)
+        self.assertIn('Recovery PID 1 active', recovery_init)
+        self.assertIn('not implemented: no verified disk repair/rollback backend', recovery_init)
+        self.assertIn('installer:/# ', installer_init)
+        self.assertIn('commands: help status plan install disks yield pid', installer_init)
+        self.assertIn('installer PID 1 active', installer_init)
+        self.assertIn('no storage will be modified', installer_init)
+
+    def test_live_terminal_qemu_harness_uses_ps2_for_commands(self):
+        self.assertIn('monitor_send_text(process, "help")', LIVE_TERMINAL_TEST)
+        self.assertIn('monitor_send_text(process, "pid")', LIVE_TERMINAL_TEST)
+        self.assertIn('monitor_send_text(process, "echo keyboard")', LIVE_TERMINAL_TEST)
+        self.assertIn('COM1 receive is not claimed by this test', LIVE_TERMINAL_TEST)
+        self.assertNotIn('serial.sendall(b"help', LIVE_TERMINAL_TEST)
+        self.assertNotIn('serial.sendall(b"pid', LIVE_TERMINAL_TEST)
 
     def test_iso_layout_preserves_interactive_recovery_menu_and_posix_console(self):
         self.assertIn(
