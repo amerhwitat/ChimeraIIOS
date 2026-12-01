@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "title": "Chimera CPU Execution Profiles",
+  "policy": "A UI selection never changes physical CPU word size. Native mode requires compatible physical CPU, kernel build and ABI. Other architectures require an explicitly installed emulator or virtual machine.",
+  "profiles": [
+    {
+      "id": "x86_64",
+      "label": "x86-64 / AMD64",
+      "bits": 64,
+      "execution": "native",
+      "requires": [
+        "x86_64 CPU",
+        "x86_64 kernel",
+        "matching ELF ABI"
+      ]
+    },
+    {
+      "id": "x86_32",
+      "label": "x86 32-bit",
+      "bits": 32,
+      "execution": "compatibility",
+      "requires": [
+        "x86 compatibility kernel support or user-mode emulator",
+        "32-bit runtime libraries"
+      ]
+    },
+    {
+      "id": "x86_16",
+      "label": "x86 16-bit",
+      "bits": 16,
+      "execution": "emulation",
+      "requires": [
+        "DOS/real-mode virtual machine or compatible emulator"
+      ]
+    },
+    {
+      "id": "aarch64",
+      "label": "AArch64",
+      "bits": 64,
+      "execution": "native-if-hardware-supported",
+      "requires": [
+        "ARM64 CPU and kernel"
+      ]
+    },
+    {
+      "id": "riscv64",
+      "label": "RISC-V 64",
+      "bits": 64,
+      "execution": "native-if-hardware-supported",
+      "requires": [
+        "RISC-V 64 CPU and kernel"
+      ]
+    },
+    {
+      "id": "chimera-r8192",
+      "label": "Chimera R8192 research architecture",
+      "bits": 8192,
+      "execution": "research-only",
+      "requires": [
+        "Research ISA simulator/compiler; not a bootable native CPU mode"
+      ]
+    },
+    {
+      "id": "chimera-c8192",
+      "label": "Chimera C8192 research architecture",
+      "bits": 8192,
+      "execution": "research-only",
+      "requires": [
+        "Research ISA simulator/compiler; not a bootable native CPU mode"
+      ]
+    }
+  ],
+  "modes": [
+    "native",
+    "compatibility",
+    "emulation",
+    "virtual-machine",
+    "research-only"
+  ]
+}
