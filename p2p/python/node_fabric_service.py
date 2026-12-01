@@ -171,7 +171,9 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         self._send(404,{"error":"not found"})
     def do_POST(self):
         try:
-            path=self.path.rstrip("/")\n            if path.startswith("/api/node-fabric/") or path.startswith("/api/system/"): self._require_admin()\n            body=self._body(); path=self.path.rstrip("/")
+            path=self.path.rstrip("/")
+            if path.startswith("/api/node-fabric/") or path.startswith("/api/system/"): self._require_admin()
+            body=self._body()
             if path=="/api/system/environment":
                 key=body.get("key"); value=body.get("value")
                 if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\r\n\0"):
