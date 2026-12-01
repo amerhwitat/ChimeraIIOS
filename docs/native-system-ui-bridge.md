@@ -8,6 +8,7 @@ Expose a capability-checked object as `window.ChimeraNative.system` only inside 
 
 - `listProcesses({sort, includeCompatibility})` → `{provider, timestamp, processes:[{pid,ppid,name,state,cpu_percent,memory_percent,mode,executable,uid,can_signal}]}`
 - `launchTerminalCommand({command,requireInstalled:true})` → permit only allowlisted monitor commands such as `top` and `htop` after executable detection; never pass arbitrary shell text.
+- `launchBrowser({browserId,requireInstalled:true,verifyExecutable:true})` → resolve only IDs in `desktop/browsers/registry.json`, verify installed package ownership and executable path, launch in a per-user sandbox, and return a structured error when unavailable. Do not invoke a shell or accept arbitrary command strings.
 - `processAction({pid,action,requirePrivilege:true})` where action is status, stop, continue, restart or kill. Restart must be rejected for processes without a registered service manager unit.
 - `signalProcessTree({pid,signal:"TERM"|"KILL",requirePrivilege:true})` → enumerate descendants from a stable process snapshot, revalidate PID/start-time identity before signalling, send TERM first, wait bounded grace, then require a second explicit confirmation for KILL.
 - `systemMetrics()` → CPU topology/usage, memory/swap, load, storage, network, temperatures, uptime, service health and boot mode, each with source and timestamp.
