@@ -291,6 +291,9 @@
     if (brand) brand.textContent = PROFILES[name].name;
     const glyph = $("#mbGlyph");
     if (glyph) glyph.textContent = PROFILES[name].glyph || "◉";
+    const perProfile = load("wallpaperByProfile", {});
+    const profileWallpaper = perProfile[name] || (state.wallpaperList || []).find((item) => (item.defaultProfiles || []).includes(name))?.url;
+    if (profileWallpaper) applyWallpaper(profileWallpaper, false);
     renderDock();
     renderTaskbar();
     document.dispatchEvent(new CustomEvent("aurora:profile", { detail: name }));
@@ -300,7 +303,12 @@
     state.wallpaper = url;
     const wp = $("#wallpaper");
     if (wp) wp.style.backgroundImage = url ? 'url("' + url + '")' : "none";
-    if (persist !== false) save("wallpaper", url);
+    if (persist !== false) {
+      save("wallpaper", url);
+      const perProfile = load("wallpaperByProfile", {});
+      perProfile[state.profile] = url;
+      save("wallpaperByProfile", perProfile);
+    }
   }
 
   function applyIconSize(size, persist) {
@@ -318,8 +326,10 @@
         const list = await response.json();
         const base = url.replace(/index\.json$/, "");
         state.wallpaperList = list.map((item) => ({
+          id: item.id || item.name || "artwork",
           name: item.name || "Artwork",
-          url: base + (item.file || item.url || "")
+          url: base + (item.file || item.url || ""),
+          defaultProfiles: item.default_profiles || []
         }));
         return;
       } catch (err) { /* try next */ }
@@ -1113,7 +1123,8 @@
     const requested = params.get("profile") || load("profile", "aurora");
     applyProfile(requested, false);
     applyIconSize(load("iconSize", 56), false);
-    applyWallpaper(load("wallpaper", ""), false);
+    const savedWallpapers = load("wallpaperByProfile", {});
+    applyWallpaper(savedWallpapers[requested] || (requested === load("profile", "aurora") ? load("wallpaper", "") : ""), false);
     toggleTaskbarPosition(load("taskbarPosition", "bottom"));
     wire();
     createSpiralPointer();
@@ -1122,6 +1133,9 @@
     renderDock();
     renderTaskbar();
     loadWallpapers().then(() => {
+      const saved = load("wallpaperByProfile", {});
+      const defaultWallpaper = state.wallpaperList.find((item) => (item.defaultProfiles || []).includes(state.profile));
+      if (!saved[state.profile] && !state.wallpaper && defaultWallpaper) applyWallpaper(defaultWallpaper.url, false);
       if (!state.wallpaper && state.wallpaperList.length) applyWallpaper(state.wallpaperList[0].url, false);
       document.dispatchEvent(new CustomEvent("aurora:wallpapers", { detail: state.wallpaperList }));
     });
