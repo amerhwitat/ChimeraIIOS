@@ -95,3 +95,12 @@ Commit `addeebabef8cea52e79214a2ae1e8f77d05fefb7` adds a legacy xAPIC MMIO fallb
 ### Production disposition remains unchanged
 
 The target init manifests still declare `payload_kind=ring3-readiness-probe` and `production_ready=false`. No complete native installer transaction, persistent installed-root reboot, recovery repair/rollback postcondition, full filesystem semantics, process lifecycle, or native Aurora desktop boot has been demonstrated. Do not publish or label the ISO production-ready until those tests and manifests change with corresponding immutable runtime evidence.
+
+
+## Interactive console keyboard and target selection — 2026-12-01
+
+The native console now accepts both COM1 UART input (IRQ4 ring) and PS/2 set-1 keyboard input. The 8042 output buffer is polled by the ring-3 read(0) consumer; IRQ1 is deliberately not unmasked because there is no dedicated keyboard interrupt handler yet. Shift/Caps, printable US keys, Enter, Backspace and Tab are translated. This removes the previous VGA-prompt-with-no-keyboard-input failure on standard QEMU/PC PS/2 devices. QEMU full-ISO Live tests now send commands through both COM1 and monitor-injected PS/2 events.
+
+Recovery PID 1 now runs an interactive diagnostic prompt, and Installer PID 1 runs an interactive planning prompt. Repair, rollback and disk-install commands explicitly refuse work until real filesystem/block backends and persistence postconditions exist; these terminals do not imply production recovery or installation.
+
+The full ISO workflow now builds the separate Debian Trixie/Aurora Linux live image and embeds its kernel, initrd and SquashFS payload. GRUB offers the hosted Aurora/Jasper/Gates/Classic GUI targets when all three files are present, with the GUI as the default. Native Koronos Live Terminal, Installer and Recovery remain selectable. The hosted desktop is **not** a native Koronos compositor/session, and the shipped Linux kernel is still Debian's package kernel, not the pinned Linux v7.2.2 source build.
