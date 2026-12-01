@@ -216,23 +216,10 @@ cp "$ROOT/boot/boot-menu-contract.json" "$DIST/boot/boot-menu-contract.json"
 cp "$ROOT/boot/livecd/live-manifest.json" "$DIST/boot/live-manifest.json"
 if [[ -d "$ROOT/build/live-boot/boot/live" ]]; then cp -a "$ROOT/build/live-boot/boot/live" "$DIST/boot/"; fi
 
-cat > "$DIST/boot/jasper/recovery.cfg" <<'EOF'
-# Keep recovery selection interactive for five minutes.
-set timeout=300
-set timeout_style=menu
-set default=0
-insmod normal
-insmod gfxterm
-insmod png
-insmod search
-if [ -f /boot/jasper/background.png ]; then background_image /boot/jasper/background.png; fi
-menuentry "Jasper Recovery — Koronos Rescue" { multiboot2 /boot/koronos/koronos.elf
-  module2 /boot/recovery/recovery-manifest.json chimera-recovery-manifest }
-menuentry "Jasper Recovery — Safe Graphics" { multiboot2 /boot/koronos/koronos.elf }
-menuentry "Jasper Recovery — GRUB Command Line" { commandline }
-menuentry "Jasper Recovery — Reboot" { reboot }
-menuentry "Jasper Recovery — Power Off" { halt }
-EOF
+# Preserve the canonical Recovery target menu. Do not replace it with the
+# historical kernel-only rescue stub: that stub omitted the ring-3 target ELF
+# and recovery initramfs, leaving the selected Recovery entry without a shell.
+cp "$ROOT/boot/jasper/recovery.cfg" "$DIST/boot/jasper/recovery.cfg"
 
 [[ -f "$ROOT/boot/boot-artwork-manifest.json" ]] && cp "$ROOT/boot/boot-artwork-manifest.json" "$DIST/boot/"
 cp "$ROOT/boot/boot-artwork-manifest.json" "$DIST/boot/spitfire/"
