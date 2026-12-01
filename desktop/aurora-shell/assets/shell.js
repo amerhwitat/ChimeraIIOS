@@ -212,7 +212,9 @@
     { id: "gadgets", name: "Desktop Gadgets", glyph: "🌤", tile: ["#45b7aa", "#145c5b"], app: "gadgets" },
     { id: "processes", name: "Process Manager", glyph: "📈", tile: ["#e69a45", "#874400"], app: "processes" },
     { id: "cpuprofiles", name: "Processor Profiles", glyph: "🧠", tile: ["#8b80df", "#40327e"], app: "cpuprofiles" },
-    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" }
+    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" },
+    { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics" },
+    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs" }
   ];
 
   const ICON_SYMBOLS = Object.freeze({
