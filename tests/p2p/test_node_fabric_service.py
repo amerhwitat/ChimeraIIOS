@@ -25,8 +25,9 @@ def test_model_record_hash_replay_and_allowlist(tmp_path):
     body["sha256"]=hashlib.sha256(json.dumps({k:v for k,v in body.items()},sort_keys=True,separators=(",",":")).encode()).hexdigest()
     assert f.accept(body)["record_id"]=="r1"
     with pytest.raises(ValueError): f.accept(body)
-    bad=dict(body); bad["kind"]="executable"
-    with pytest.raises(ValueError): f.accept(bad)
+    bad={k:v for k,v in body.items() if k!="sha256"}; bad["kind"]="executable"
+    bad["sha256"]=hashlib.sha256(json.dumps(bad,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    with pytest.raises(ValueError,match="unsupported knowledge"): f.accept(bad)
 
 def test_node_map_never_claims_unapproved_node_connected(tmp_path):
     f=make(tmp_path); f.add("peer-1","Peer One","https://node.example","b"*64)
