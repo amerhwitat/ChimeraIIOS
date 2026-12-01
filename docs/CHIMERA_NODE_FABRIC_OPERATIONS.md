@@ -27,12 +27,12 @@ Firewall TCP 9443 only for the intended local/VPN peers. For Internet use, publi
 The optional systemd unit is `chimera-node-fabric.service`. Copy `rootfs/etc/chimera/node-fabric.env.example` to `/etc/chimera/node-fabric.env`, replace all certificate paths and fingerprints, install the unit, then enable it. The unit is not enabled by default:
 
 ```bash
-sudo install -m 0600 rootfs/etc/chimera/node-fabric.env.example /etc/chimera/node-fabric.env
+sudo install -o root -g chimera -m 0640 rootfs/etc/chimera/node-fabric.env.example /etc/chimera/node-fabric.env
 sudo systemctl daemon-reload
 sudo systemctl enable --now chimera-node-fabric.service
 ```
 
-Do not start the unit with placeholder values. Keep the private keys root-readable by the `chimera` service group only.
+Do not start the unit with placeholder values. Keep the private keys owned by root and readable by the `chimera` service group only (for example, mode 0640). The unit expects the staged source at `/opt/aurora/repo/p2p/python/node_fabric_service.py`.
 
 ## Add and connect a peer
 
