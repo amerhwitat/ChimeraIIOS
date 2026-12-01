@@ -146,7 +146,13 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         value=json.loads(self.rfile.read(length))
         if not isinstance(value,dict): raise ValueError("request body must be an object")
         return value
+    def _require_admin(self):
+        cert=self.connection.getpeercert(binary_form=True)
+        expected=getattr(self,"admin_fingerprint",None)
+        if not cert or not expected or hashlib.sha256(cert).hexdigest()!=expected:
+            raise PermissionError("local System Manager client certificate is not authorized")
     def do_GET(self):
+        if self.path.startswith("/api/node-fabric/") or self.path.startswith("/api/system/"): self._require_admin()
         if self.path=="/api/node-fabric/v1/nodes": self._send(200,self.fabric.map()); return
         if self.path=="/api/system/environment":
             profile=read_json(ENV_PROFILE,{"schema":"CHIMERA-ENVIRONMENT-PROFILE-1","variables":{}})
@@ -165,7 +171,7 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         self._send(404,{"error":"not found"})
     def do_POST(self):
         try:
-            body=self._body(); path=self.path.rstrip("/")
+            path=self.path.rstrip("/")\n            if path.startswith("/api/node-fabric/") or path.startswith("/api/system/"): self._require_admin()\n            body=self._body(); path=self.path.rstrip("/")
             if path=="/api/system/environment":
                 key=body.get("key"); value=body.get("value")
                 if key not in ENV_KEYS or not isinstance(value,str) or len(value)>512 or any(ch in value for ch in "\r\n\0"):
@@ -225,12 +231,12 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
         except (ConnectionError,RuntimeError,ssl.SSLError) as exc: self._send(502,{"error":str(exc)})
     def log_message(self,fmt,*args): pass
 
-def serve(fabric,listen,port,server_cert,server_key,client_ca):
+def serve(fabric,listen,port,server_cert,server_key,client_ca,admin_fingerprint):
     context=ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
     context.load_cert_chain(server_cert,server_key)
     context.load_verify_locations(cafile=client_ca)
     context.verify_mode=ssl.CERT_REQUIRED
-    server=HTTPServer((listen,port),type("BoundNodeFabricHandler",(NodeFabricHandler,),{"fabric":fabric}))
+    server=HTTPServer((listen,port),type("BoundNodeFabricHandler",(NodeFabricHandler,),{"fabric":fabric,"admin_fingerprint":admin_fingerprint}))
     server.socket=context.wrap_socket(server.socket,server_side=True)
     print(f"Chimera node fabric listening on https://{listen}:{port} (mutual TLS required)")
     server.serve_forever()
@@ -243,9 +249,9 @@ def main():
     for cmd in ("connect","disconnect"): a=sub.add_parser(cmd); a.add_argument("node_id")
     a=sub.add_parser("share"); a.add_argument("node_id"); a.add_argument("kind",choices=sorted(ALLOWED_KINDS)); a.add_argument("json_file")
     a=sub.add_parser("accept"); a.add_argument("json_file")
-    sub.add_parser("map"); sub.add_parser("list"); s=sub.add_parser("serve"); s.add_argument("--listen",default="0.0.0.0"); s.add_argument("--port",type=int,default=9443); s.add_argument("--server-cert",required=True); s.add_argument("--server-key",required=True); s.add_argument("--client-ca",required=True)
+    sub.add_parser("map"); sub.add_parser("list"); s=sub.add_parser("serve"); s.add_argument("--listen",default="0.0.0.0"); s.add_argument("--port",type=int,default=9443); s.add_argument("--server-cert",required=True); s.add_argument("--server-key",required=True); s.add_argument("--client-ca",required=True); s.add_argument("--admin-cert-sha256",required=True)
     args=p.parse_args(); f=NodeFabric(args.state,args.model_db,args.local_node_id,args.client_cert,args.client_key)
-    if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca); return 0
+    if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca,args.admin_cert_sha256); return 0
     if args.cmd=="add": result=f.add(args.node_id,args.name,args.endpoint,args.fingerprint,args.scope)
     elif args.cmd=="approve": result=f.approve(args.node_id,args.allow_model_exchange)
     elif args.cmd=="connect": result=f.connect(args.node_id)
