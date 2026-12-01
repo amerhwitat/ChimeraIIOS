@@ -90,6 +90,21 @@ def monitor_command(process: subprocess.Popen, command: bytes) -> None:
         time.sleep(0.2)
 
 
+def monitor_send_text(process: subprocess.Popen, value: str) -> None:
+    """Inject real emulated PS/2 key events through QEMU's monitor."""
+    if process.stdin is None:
+        raise RuntimeError("QEMU monitor stdin is unavailable")
+    key_names = {" ": "spc", "-": "minus"}
+    for char in value:
+        key = key_names.get(char, char.lower())
+        process.stdin.write(f"sendkey {key}\n".encode("ascii"))
+        process.stdin.flush()
+        time.sleep(0.08)
+    process.stdin.write(b"sendkey ret\n")
+    process.stdin.flush()
+    time.sleep(0.2)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit(f"usage: {sys.argv[0]} path/to/chimera-ii-os.iso")
@@ -151,7 +166,13 @@ def main() -> int:
             print("PASS: full ISO Live boot reached native PID 1 over COM1.")
             print("PASS: help returned its command list and the prompt remained active.")
             print("PASS: a second command (pid) returned PID 1 and the prompt remained active.")
-            print("NOTE: this validates UART/TTY interaction; scheduler-managed blocking, "
+            # Also test the graphical VM keyboard. Before the PS/2 polling fix,
+            # the VGA prompt was visible but only COM1 could wake read(0).
+            monitor_send_text(process, "echo keyboard")
+            read_until(serial, transcript, b"keyboard", 20)
+            read_until(serial, transcript, b"koronos:/# ", 15)
+            print("PASS: PS/2 keyboard events reached ring-3 PID 1 and executed echo.")
+            print("NOTE: this validates UART/PS2 TTY interaction; scheduler-managed blocking, "
                   "process supervision, SMP, and production acceptance remain separate gates.")
             return 0
         except SystemExit:
