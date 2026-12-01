@@ -112,8 +112,8 @@
       const stages = [
         ["Loading Init.mp4 boot sequence", "Reusing the bundled Aurora initialization film"],
         ["Restoring desktop profile", "Preparing wallpaper, panels and application launchers"],
-        ["Starting desktop services", "Checking visual shell components and user interface"],
-        ["Finalizing session", "Ready for desktop interaction"]
+        ["Preparing desktop panels", "Arranging launcher, shortcuts and application panels"],
+        ["Visual session ready", "The desktop shell is ready for interaction"]
       ];
       let index = 0;
       title.textContent = stage === "boot" ? "Starting Aurora desktop" : "Preparing menu transition";
