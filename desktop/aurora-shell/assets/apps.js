@@ -85,7 +85,7 @@
         history.appendChild(out);
         term.scrollTop = term.scrollHeight;
       };
-      print("Aurora visual terminal — preview commands: help, uname, whoami, date, ls, cat PROJECT, profile, wallpaper, packages, drivers, isa, terminals, clear");
+      print("Aurora visual terminal — preview commands: help, uname, whoami, date, ls, cat PROJECT, profile, wallpaper, packages, drivers, isa, terminals, commands, clear");
       input.addEventListener("keydown", (event) => {
         event.stopPropagation();
         if (event.key !== "Enter") return;
@@ -96,7 +96,7 @@
         switch (name) {
           case "": break;
           case "help":
-            print("help uname whoami date ls cat profile wallpaper packages drivers isa terminals clear");
+            print("help uname whoami date ls cat profile wallpaper packages drivers isa terminals commands clear");
             break;
           case "uname":
             print("Linux aurora 6.12.107-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux (live image)");
