@@ -239,6 +239,23 @@ if ! truncate -s 1440K "$MFORMAT_TEST" || ! mformat -i "$MFORMAT_TEST" -f 1440 :
 fi
 rm -f "$MFORMAT_TEST"
 mkdir -p "$STAGE/boot/grub"
+# Optionally embed the separately built Linux/Aurora live desktop in this
+# hybrid ISO. This is the hosted Linux desktop edition, not native Koronos.
+LINUX_LIVE_ISO="${CHIMERA_LINUX_LIVE_ISO:-}"
+if [[ -n "$LINUX_LIVE_ISO" ]]; then
+  [[ -s "$LINUX_LIVE_ISO" ]] || { echo "ERROR: CHIMERA_LINUX_LIVE_ISO is missing: $LINUX_LIVE_ISO" >&2; exit 2; }
+  command -v xorriso >/dev/null 2>&1 || { echo "ERROR: xorriso is required to extract the Linux desktop payload" >&2; exit 2; }
+  mkdir -p "$STAGE/boot/linux" "$STAGE/live"
+  for spec in "/live/vmlinuz:$STAGE/boot/linux/vmlinuz" "/live/initrd.img:$STAGE/boot/linux/initrd.img" "/live/filesystem.squashfs:$STAGE/live/filesystem.squashfs"; do
+    source_path="${spec%%:*}"
+    output_path="${spec#*:}"
+    xorriso -osirrox on -indev "$LINUX_LIVE_ISO" -extract "$source_path" "$output_path" >/dev/null
+    [[ -s "$output_path" ]] || { echo "ERROR: Linux desktop payload missing: $source_path" >&2; exit 2; }
+  done
+  sha256sum "$STAGE/boot/linux/vmlinuz" "$STAGE/boot/linux/initrd.img" "$STAGE/live/filesystem.squashfs" > "$STAGE/boot/linux/payload.sha256"
+  echo "[INFO] Embedded Linux/Aurora GUI desktop kernel, initrd and SquashFS."
+fi
+
 cp "$ROOT/boot/iso/grub.cfg" "$STAGE/boot/grub/grub.cfg"
 rm -f "$OUT"
 # Pass only xorriso-native options after grub-mkrescue's "--" separator.
