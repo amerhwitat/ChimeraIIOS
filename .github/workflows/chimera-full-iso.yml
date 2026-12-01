@@ -252,8 +252,7 @@ jobs:
           python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso installer
 
       - name: Capture hosted Aurora desktop snapshot in QEMU (not native compositor acceptance)
-        continue-on-error: true
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           mkdir -p build/evidence
