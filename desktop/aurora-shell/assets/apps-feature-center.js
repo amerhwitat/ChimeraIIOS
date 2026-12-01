@@ -19,7 +19,7 @@
       status.textContent=list.children.length+" of "+features.length+" features shown. A visual preview is not a claim of native service support.";
     };
     search.addEventListener("input",render);filter.addEventListener("change",render);
-    fetch("../../desktop/compatibility/feature-parity-catalog.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{features=data.features||[];render();}).catch(e=>status.textContent="Feature catalogue unavailable: "+e.message);
+    fetch("../../repo/desktop/compatibility/feature-parity-catalog.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{features=data.features||[];render();}).catch(e=>status.textContent="Feature catalogue unavailable: "+e.message);
   }});
   A.registerPanel({id:"featurecenter",name:"Desktop Feature Center",glyph:"🧭",category:"system"});
 })();
