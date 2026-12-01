@@ -104,3 +104,20 @@ The native console now accepts both COM1 UART input (IRQ4 ring) and PS/2 set-1 k
 Recovery PID 1 now runs an interactive diagnostic prompt, and Installer PID 1 runs an interactive planning prompt. Repair, rollback and disk-install commands explicitly refuse work until real filesystem/block backends and persistence postconditions exist; these terminals do not imply production recovery or installation.
 
 The full ISO workflow now builds the separate Debian Trixie/Aurora Linux live image and embeds its kernel, initrd and SquashFS payload. GRUB offers the hosted Aurora/Jasper/Gates/Classic GUI targets when all three files are present, with the GUI as the default. Native Koronos Live Terminal, Installer and Recovery remain selectable. The hosted desktop is **not** a native Koronos compositor/session, and the shipped Linux kernel is still Debian's package kernel, not the pinned Linux v7.2.2 source build.
+
+
+## Reference traceability: Windows 2000 x86 kernel assembly and Linux v7.2.2
+
+The W2K-ASM Notepad PDF was reviewed as a historical x86 kernel reference, not as source to copy. The relevant dispatcher passages around PDF pages 254–255 show the ordering constraints in KiSwapThread/KiDispatchInterrupt: choose a ready thread, unlink it from its ready queue, update per-processor current/next thread ownership, save the required nonvolatile register frame, switch context, restore the resumed frame, lower interrupt level, and account for pending APC delivery. The system-service/exception passages additionally emphasize preserving a complete trap/context frame and validating user-versus-kernel return state before restoring execution.
+
+Those behaviors are design constraints for Koronos, not an implementation claim. The current Koronos scheduler still does not perform a production-grade resumable per-thread context switch; the present keyboard polling fix does not alter scheduler state or pretend otherwise. Before introducing a real keyboard IRQ handler, the same interrupt-frame discipline must be followed: save/restore every clobbered register, acknowledge the interrupt controller, preserve interrupt-enable state, and never return to user mode with a corrupted frame.
+
+The pinned Linux v7.2.2 review supplies complementary TTY behavior references:
+- `drivers/tty/pty.c`: PTY pair creation, lock/unlock, resize and peer lifecycle.
+- `drivers/tty/n_tty.c`: canonical buffering, line editing, EOF and read behavior.
+- `drivers/tty/tty_io.c`: TTY open/read/write/ioctl dispatch.
+- `include/linux/tty.h`: TTY object/operation and wait-state ownership.
+
+Koronos currently implements a deliberately smaller console contract: COM1 IRQ4 byte input, polled 8042 PS/2 set-1 keyboard input, basic US key translation and a line-oriented ring-3 read(0). It does not yet provide a Linux-equivalent TTY line discipline, IRQ1 handler, wait queues, poll/select, full termios ABI, process groups, foreground job control, or signal delivery. The Linux references define the missing behavioral checklist; they are not represented as already ported.
+
+The source pin remains Linux v7.2.2 commit `52c36105f76e96b638152a42e735f2e7767ed946`. The hosted GUI ISO currently uses Debian's packaged kernel; a reproducible build/install/boot of this pinned kernel remains a separate integration task.
