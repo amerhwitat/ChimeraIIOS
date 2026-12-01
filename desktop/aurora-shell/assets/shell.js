@@ -307,12 +307,12 @@
   // ------------------------------------------------------------------ icons
   function desktopIcons() {
     const stored = load("icons", DEFAULT_DESKTOP);
-    if (!load("desktopCatalog2026", false)) {
+    if (!load("desktopCatalog20261201", false)) {
       const known = new Set(stored.map((item) => item.id));
       const additions = DEFAULT_DESKTOP.filter((item) => !known.has(item.id));
       const merged = stored.concat(additions);
       save("icons", merged);
-      save("desktopCatalog2026", true);
+      save("desktopCatalog20261201", true);
       return merged;
     }
     return stored;
