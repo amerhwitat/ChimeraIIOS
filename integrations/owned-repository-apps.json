@@ -1,0 +1,315 @@
+{
+  "schema": "owned-repository-application-portfolio/v1",
+  "purpose": "Inventory of applications and reusable projects from the account's owned GitHub repositories for staged integration into ChimeraIIOS, OctavianOS, and LinuxKoronos.",
+  "policy": {
+    "status_semantics": [
+      "inventory",
+      "source-reviewed",
+      "buildable",
+      "packaged",
+      "runtime-verified",
+      "supported",
+      "blocked"
+    ],
+    "default_status": "inventory",
+    "no_binary_redistribution_without_permission": true,
+    "preserve_each_project_license_and_notices": true,
+    "pin_source_commit_and_build_provenance": true,
+    "verify_target_architecture_runtime_and_dependencies": true,
+    "sandbox_untrusted_apps": true,
+    "never_run_imported_code_during_inventory": true,
+    "security_tools_disabled_by_default": true,
+    "do_not_treat_catalog_entry_as_installed_or_supported": true
+  },
+  "targets": {
+    "ChimeraIIOS": "Freestanding/native Koronos where providers exist; otherwise explicitly labelled hosted, web, VM or compatibility execution.",
+    "OctavianOS": "Use OctavianOS application manifests, package/runtime contracts and target-specific launch tests.",
+    "LinuxKoronos": "Linux-hosted Koronos process runtime; applications execute through Linux and must not be labelled native Koronos."
+  },
+  "projects": [
+    {
+      "id": "bizx-asset-browser",
+      "name": "AssetBrowser",
+      "source": "https://github.com/amerhwitat/BizX/tree/main/AssetBrowser",
+      "category": "file-management",
+      "candidate_runtime": [
+        "python",
+        "web"
+      ],
+      "capabilities": [
+        "asset-catalog",
+        "file-browsing"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "review license",
+        "audit provider configuration and file permissions",
+        "package Python and web variants separately",
+        "test sandboxed launch"
+      ]
+    },
+    {
+      "id": "bizx-network-unified",
+      "name": "NetworkUnified",
+      "source": "https://github.com/amerhwitat/BizX/tree/main/NetworkUnified",
+      "category": "networking",
+      "candidate_runtime": [
+        "native",
+        "python",
+        "node",
+        "jvm"
+      ],
+      "capabilities": [
+        "network-api",
+        "network-tools"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "select one maintained implementation per target",
+        "review network-server permissions",
+        "pin dependencies",
+        "add API and socket integration tests"
+      ]
+    },
+    {
+      "id": "cpu4096-simulator",
+      "name": "CPU4096Simulator",
+      "source": "https://github.com/amerhwitat/CPU4096Simulator",
+      "category": "development-and-research",
+      "candidate_runtime": [
+        "jvm",
+        "web",
+        "python"
+      ],
+      "capabilities": [
+        "processor-simulation",
+        "architecture-visualization"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "review source and license",
+        "separate simulator architecture from host CPU capabilities",
+        "package and test target runtimes"
+      ]
+    },
+    {
+      "id": "cpu4096-research",
+      "name": "CPU4096",
+      "source": "https://github.com/amerhwitat/CPU4096",
+      "category": "development-and-research",
+      "candidate_runtime": [
+        "native",
+        "jvm",
+        "web"
+      ],
+      "capabilities": [
+        "processor-research"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "review source and license",
+        "run only as a simulator/research tool",
+        "never advertise simulated bit widths as physical CPU modes"
+      ]
+    },
+    {
+      "id": "pdfreaderpy",
+      "name": "PDFreaderPY",
+      "source": "https://github.com/amerhwitat/PDFreaderPY",
+      "category": "documents",
+      "candidate_runtime": [
+        "python",
+        "jvm"
+      ],
+      "capabilities": [
+        "pdf-viewing"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "review parser dependencies and license",
+        "sandbox document parsing",
+        "test malformed and large PDFs",
+        "package a desktop launcher"
+      ]
+    },
+    {
+      "id": "nlp-thamudic-tools",
+      "name": "ThamudicScan and related NLP tools",
+      "source": "https://github.com/amerhwitat/nlp",
+      "category": "language-and-research",
+      "candidate_runtime": [
+        "python",
+        "web",
+        "jvm"
+      ],
+      "capabilities": [
+        "text-analysis",
+        "unicode",
+        "research-workflows"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "select independently packaged applications",
+        "review model/data licenses",
+        "audit upload and network permissions",
+        "add Unicode and Arabic-script tests"
+      ]
+    },
+    {
+      "id": "nlp-crypot-app",
+      "name": "crypot-app",
+      "source": "https://github.com/amerhwitat/nlp/tree/main/crypot-app",
+      "category": "security-and-research",
+      "candidate_runtime": [
+        "python"
+      ],
+      "capabilities": [
+        "cryptography-research"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "security_review_required": true,
+      "next_steps": [
+        "review cryptographic implementation and dependencies",
+        "define defensive-only use",
+        "sandbox and test before exposing launcher"
+      ]
+    },
+    {
+      "id": "keygen-desktop-services",
+      "name": "Keygen desktop and GNU service catalogs",
+      "source": "https://github.com/amerhwitat/keygen",
+      "category": "system-integration",
+      "candidate_runtime": [
+        "jvm"
+      ],
+      "capabilities": [
+        "desktop-api",
+        "application-catalog",
+        "service-catalog"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "review exact modules and license",
+        "port declarative contracts only",
+        "bind privileged operations to capability checks"
+      ]
+    },
+    {
+      "id": "general-apple-bridges",
+      "name": "Shared Apple implementation and bridge examples",
+      "source": "https://github.com/amerhwitat/general",
+      "category": "cross-platform-reference",
+      "candidate_runtime": [
+        "reference"
+      ],
+      "capabilities": [
+        "platform-bridge-reference"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "inventory",
+      "next_steps": [
+        "reuse interface ideas only where portable",
+        "exclude Apple-only APIs from non-Apple builds",
+        "preserve provenance and license"
+      ]
+    },
+    {
+      "id": "bruteforce-security-tools",
+      "name": "Bruteforce security tools",
+      "source": "https://github.com/amerhwitat/bruteforce",
+      "category": "security-testing",
+      "candidate_runtime": [
+        "web",
+        "native",
+        "mobile"
+      ],
+      "capabilities": [
+        "authorized-security-lab"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "blocked",
+      "security_review_required": true,
+      "disabled_by_default": true,
+      "next_steps": [
+        "security and license review",
+        "restrict to explicitly authorized isolated labs",
+        "no default desktop launcher or automatic execution"
+      ]
+    },
+    {
+      "id": "eth-key-check",
+      "name": "Eth key check utilities",
+      "source": "https://github.com/amerhwitat/eth-key-check",
+      "category": "cryptographic-utilities",
+      "candidate_runtime": [
+        "native",
+        "jvm",
+        "mobile"
+      ],
+      "capabilities": [
+        "cryptographic-validation"
+      ],
+      "targets": [
+        "ChimeraIIOS",
+        "OctavianOS",
+        "LinuxKoronos"
+      ],
+      "status": "blocked",
+      "security_review_required": true,
+      "disabled_by_default": true,
+      "next_steps": [
+        "review secret handling and key-material exposure",
+        "remove telemetry and unsafe logging",
+        "sandbox and audit before packaging"
+      ]
+    }
+  ]
+}
