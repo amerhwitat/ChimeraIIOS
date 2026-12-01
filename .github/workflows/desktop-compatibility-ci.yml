@@ -62,6 +62,8 @@ jobs:
               assert symbol in shell, f"missing semantic icon binding: {symbol}"
           wallpaper_index = json.loads(Path("wallpapers/index.json").read_text(encoding="utf-8"))
           assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
+          assigned_profiles = {profile for item in wallpaper_index for profile in item.get("default_profiles", [])}
+          assert {"win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt", "jasper", "marine", "gates"} <= assigned_profiles
           gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
           for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
               assert feature in gadget_app, f"missing native system UI contract: {feature}"
@@ -73,7 +75,7 @@ jobs:
           assert any(item["id"] == "firefox" for item in browser_catalog["browsers"])
           assert len(browser_catalog["browsers"]) >= 10
           profiles = shell[shell.index("const PROFILES"):shell.index("const SHORTCUTS")]
-          for profile in ("win95", "win98", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt"):
+          for profile in ("win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt"):
               assert profile + ":" in profiles, f"missing desktop profile: {profile}"
           assert 'html[data-taskbar="left"] #taskbar' in css and 'html[data-taskbar="right"] #taskbar' in css
           assert "../aurora/icons/catalog.svg#app-" in shell
