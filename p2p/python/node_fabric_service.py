@@ -90,8 +90,15 @@ class NodeFabric:
         n["connection_state"]="connected"; n["last_seen"]=time.time(); n["peer_capabilities"]=reply.get("capabilities",[])
         self.state["events"].append({"event":"node-connected","node_id":node_id,"at":time.time()}); self.save(); return n
     def disconnect(self,node_id):
-        n=self._node(node_id); n["connection_state"]="disconnected"
-        self.state["events"].append({"event":"node-disconnected","node_id":node_id,"at":time.time()}); self.save(); return n
+        n=self._node(node_id); remote_notified=False
+        if n["connection_state"]=="connected" and self.cert and self.key:
+            try:
+                reply=self._post(n,"/api/node/v1/disconnect",{"protocol":"chimera-node/1","node_id":self.state["local_node_id"]})
+                remote_notified=reply.get("disconnected") is True
+            except Exception:
+                remote_notified=False
+        n["connection_state"]="disconnected"
+        self.state["events"].append({"event":"node-disconnected","node_id":node_id,"remote_notified":remote_notified,"at":time.time()}); self.save(); return n
     def share(self,node_id,kind,payload):
         n=self._node(node_id)
         if n["connection_state"]!="connected": raise ConnectionError("node is not connected")
@@ -168,6 +175,13 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
                     raise ValueError("invalid node hello")
                 peer["connection_state"]="connected"; peer["last_seen"]=time.time(); self.fabric.save()
                 self._send(200,{"protocol":"chimera-node/1","node_id":self.fabric.state["local_node_id"],"nonce":nonce,"accepted":True,"capabilities":["knowledge-json-v1"]}); return
+            if path=="/api/node/v1/disconnect":
+                peer_id=body.get("node_id"); peer=self.fabric._node(peer_id)
+                cert=self.connection.getpeercert(binary_form=True)
+                if not cert or hashlib.sha256(cert).hexdigest()!=peer["certificate_sha256"] or peer["trust_state"]!="approved":
+                    raise PermissionError("mutual TLS identity is not an approved peer")
+                peer["connection_state"]="disconnected"; self.fabric.save()
+                self._send(200,{"disconnected":True,"node_id":peer_id}); return
             if path=="/api/model/v1/records":
                 record=body; self.fabric.accept(record); self._send(200,{"accepted":True,"record_id":record.get("record_id")}); return
             self._send(404,{"error":"not found"})
