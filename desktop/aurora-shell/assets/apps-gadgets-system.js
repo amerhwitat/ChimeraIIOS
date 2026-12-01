@@ -118,12 +118,19 @@
     ];
     profiles.forEach(([id,label])=>{const o=document.createElement("option");o.value=id;o.textContent=label;select.append(o);});
     const detail=el("div","meta","Native mode is available only when the running kernel, CPU and ABI all support it.");
-    const apply=el("button","btn primary","Request profile");apply.addEventListener("click",async()=>{
+    const apply=el("button","btn primary","Request execution profile");apply.addEventListener("click",async()=>{
       try{const r=await nativeCall("selectExecutionProfile",{profile:select.value,requireRebootIfKernelChange:true});status.textContent=r.message||"Profile request accepted by native manager";}
       catch(e){status.textContent=e.message+"; no CPU mode was changed.";}
     });
     select.addEventListener("change",()=>{const p=profiles.find(x=>x[0]===select.value);detail.textContent=p[2]==="research-only"?"Research catalogue only: no executable CPU mode, native ABI or boot target is claimed.":"Requested mode: "+p[2]+". Availability is checked against actual CPU features and installed compatibility runtime.";});
-    wrap.append(status,select,detail,apply);body.append(wrap);
+    const vector=document.createElement("select");vector.className="input";vector.setAttribute("aria-label","SIMD vector capability");
+    [["auto","Auto-detect vector capabilities"],["simd-128","128-bit SIMD (SSE/SSE2)"],["simd-256","256-bit SIMD (AVX/AVX2)"],["simd-512","512-bit SIMD (AVX-512)"],["arm-sve","ARM SVE scalable vectors"],["riscv-v","RISC-V V scalable vectors"]].forEach(([id,label])=>{const o=document.createElement("option");o.value=id;o.textContent=label;vector.append(o);});
+    const vectorStatus=el("div","meta","Vector width is independent of the CPU's general-purpose register word size.");
+    const applyVector=el("button","btn","Request vector capability");applyVector.addEventListener("click",async()=>{
+      try{const r=await nativeCall("selectVectorProfile",{profile:vector.value,verifyCpuFeatures:true});vectorStatus.textContent=r.message||"Vector profile selected";}
+      catch(e){vectorStatus.textContent=e.message+"; no vector mode was changed.";}
+    });
+    wrap.append(status,select,detail,apply,el("h3","","SIMD / Vector capability"),vector,vectorStatus,applyVector);body.append(wrap);
   }});addPanel("cpuprofiles","Processor Profiles","🧠","system");
 
   A.registerApp({id:"systemmetrics",name:"System KPIs",glyph:"📊",render(body){
