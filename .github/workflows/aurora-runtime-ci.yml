@@ -71,4 +71,7 @@ jobs:
         run: |
           grep -q 'Live CD Hardware / Driver Progress' boot/iso/grub.cfg
           grep -q 'Mobile / ARM64' boot/iso/grub.cfg
-          grep -q 'Repair Terminal / Recovery' boot/iso/grub.cfg
+          grep -q 'Recovery Terminal (interactive diagnostics)' boot/iso/grub.cfg
+          grep -q 'Live Terminal (native Koronos, PS/2 + COM1)' boot/iso/grub.cfg
+          grep -q 'Installer Planning Terminal (no disk writes)' boot/iso/grub.cfg
+          grep -q 'Aurora Glass GUI Desktop (Linux live edition)' boot/iso/grub.cfg

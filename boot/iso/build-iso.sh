@@ -71,9 +71,9 @@ cp "$DIST/bootloaders/spitfire-sf1-longmode.o" "$DIST/iso/boot/spitfire/"
 cp "$DIST/bootloaders/spitfire-sf2-loader.o" "$DIST/iso/boot/spitfire/"
 
 # Jasper recovery is a real early-userspace terminal, not only a menu label.
-# Stage its dedicated initramfs and the canonical recovery menu after
-# prepare-layout, whose legacy recovery.cfg generation is intentionally kept
-# compatible with older installations.
+# Stage its dedicated initramfs and re-copy the canonical recovery menu
+# after layout preparation. This explicit copy keeps the initramfs, target
+# ELF and menu contract synchronized and guards against future layout changes.
 RECOVERY_BOOT="$ROOT/build/live-boot/boot/recovery"
 test -s "$RECOVERY_BOOT/chimera-recovery-initramfs.img" || { echo "ERROR: Jasper recovery initramfs missing: $RECOVERY_BOOT/chimera-recovery-initramfs.img" >&2; exit 2; }
 test -s "$RECOVERY_BOOT/recovery-manifest.json" || { echo "ERROR: Jasper recovery manifest missing: $RECOVERY_BOOT/recovery-manifest.json" >&2; exit 2; }

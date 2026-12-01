@@ -4,8 +4,18 @@ on:
     paths:
       - 'isa/**'
       - 'kernel/core/pty.cpp'
+      - 'kernel/core/process_fd.cpp'
+      - 'kernel/core/syscall.cpp'
+      - 'kernel/targets/live_init.c'
+      - 'tests/boot/test_live_serial_terminal.py'
       - 'kernel/include/chimera/pty.h'
+      - 'kernel/include/chimera/process_fd.h'
       - 'tests/kernel/pty_test.cpp'
+      - 'tests/kernel/process_fd_test.cpp'
+      - 'tests/kernel/run-pty-tests.sh'
+      - 'kernel/core/compat.cpp'
+      - 'tests/kernel/compat_syscall_translation_test.cpp'
+      - 'tests/kernel/CMakeLists.txt'
       - 'tools/audit_native_command_isa.py'
       - 'system/commands/command-isa-coverage.json'
       - 'config/linux-command-registry.json'
@@ -79,8 +89,18 @@ on:
     paths:
       - 'isa/**'
       - 'kernel/core/pty.cpp'
+      - 'kernel/core/process_fd.cpp'
+      - 'kernel/core/syscall.cpp'
+      - 'kernel/targets/live_init.c'
+      - 'tests/boot/test_live_serial_terminal.py'
       - 'kernel/include/chimera/pty.h'
+      - 'kernel/include/chimera/process_fd.h'
       - 'tests/kernel/pty_test.cpp'
+      - 'tests/kernel/process_fd_test.cpp'
+      - 'tests/kernel/run-pty-tests.sh'
+      - 'kernel/core/compat.cpp'
+      - 'tests/kernel/compat_syscall_translation_test.cpp'
+      - 'tests/kernel/CMakeLists.txt'
       - 'tools/audit_native_command_isa.py'
       - 'system/commands/command-isa-coverage.json'
       - 'config/linux-command-registry.json'
@@ -163,7 +183,7 @@ jobs:
           python3 tools/isa/validate_isa_coverage.py
       - name: Audit canonical command and ISA inventory against native-source claims
         run: python3 tools/audit_native_command_isa.py
-      - name: Test native Koronos PTY byte-stream foundation
+      - name: Test PTY transport, process-owned FDs, TTY line discipline and syscall mapping
         run: bash tests/kernel/run-pty-tests.sh
       - name: Validate exact binary and hexadecimal samples
         run: |

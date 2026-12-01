@@ -303,9 +303,17 @@ echo "$SHORT" > "$WORK/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 %s\n::1 localhost ip6-localhost ip6-loopback\n' "$SHORT" > "$WORK/etc/hosts"
 
 ln -sfn /lib/systemd/system/multi-user.target "$WORK/etc/systemd/system/default.target"
-mkdir -p "$WORK/etc/systemd/network" \
+mkdir -p "$WORK/etc/network" \
+         "$WORK/etc/systemd/network" \
          "$WORK/etc/systemd/system/multi-user.target.wants" \
          "$WORK/etc/systemd/system/sockets.target.wants"
+# live-boot's initramfs network hook writes /root/etc/network/interfaces.
+# Keep the path present even though the running desktop uses systemd-networkd.
+cat > "$WORK/etc/network/interfaces" <<'EOF'
+# Compatibility configuration for initramfs live-boot.
+auto lo
+iface lo inet loopback
+EOF
 printf '[Match]\nName=e*\n[Network]\nDHCP=yes\n' > "$WORK/etc/systemd/network/20-wired.network"
 ln -sfn /lib/systemd/system/systemd-networkd.service \
   "$WORK/etc/systemd/system/multi-user.target.wants/systemd-networkd.service"
@@ -342,8 +350,8 @@ mkdir -p "$ISODIR/live" "$OUT"
 rm -f "$ISODIR/live/filesystem.squashfs"
 mksquashfs "$WORK" "$ISODIR/live/filesystem.squashfs" \
   -comp xz -Xbcj x86 -b 1M -noappend -processors "$JOBS"
-
-log "boot files"
+unsquashfs -cat "$ISODIR/live/filesystem.squashfs" etc/network/interfaces \
+  | grep -q '^iface lo inet loopback$'
 cp "$WORK"/boot/vmlinuz-* "$ISODIR/live/vmlinuz"
 cp "$WORK"/boot/initrd.img-* "$ISODIR/live/initrd.img"
 mkdir -p "$ISODIR/boot/grub"
@@ -430,3 +438,5 @@ grub-mkrescue --compress=xz -o "$OUT/$ISO_NAME" "$ISODIR" -- -volid "$VOLID"
 ( cd "$OUT" && sha256sum "$ISO_NAME" > "$ISO_NAME.sha256" )
 ls -lh "$OUT/$ISO_NAME"
 cat "$OUT/$ISO_NAME.sha256"
+
+

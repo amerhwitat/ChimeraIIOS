@@ -67,6 +67,8 @@ static_assert(__builtin_offsetof(SharedState, ap_end_tsc) == 64);
 SharedState state;
 alignas(16) uint8_t ap_stack[16u * 1024u];
 volatile int selftest_result = -1;
+static bool use_x2apic = false;
+static uintptr_t xapic_mmio_base = 0;
 
 static inline void out8(uint16_t port, uint8_t value) {
     __asm__ volatile("outb %0, %1" : : "a"(value), "Nd"(port));
@@ -166,10 +168,44 @@ static void install_trampoline() {
             static_cast<uint32_t>(state.bsp_tsc_at_sipi >> 32));
 }
 
-static bool x2apic_available() {
+static bool local_apic_available() {
     uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
     __asm__ volatile("cpuid" : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx) : "a"(1u));
-    return (edx & (1u << 9u)) != 0 && (ecx & (1u << 21u)) != 0;
+    return (edx & (1u << 9u)) != 0;
+}
+
+static bool x2apic_supported() {
+    uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
+    __asm__ volatile("cpuid" : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx) : "a"(1u));
+    return (ecx & (1u << 21u)) != 0;
+}
+
+static inline volatile uint32_t *xapic_register(uint32_t offset) {
+    return reinterpret_cast<volatile uint32_t *>(xapic_mmio_base + offset);
+}
+
+static inline uint32_t xapic_read(uint32_t offset) {
+    return *xapic_register(offset);
+}
+
+static inline void xapic_write(uint32_t offset, uint32_t value) {
+    *xapic_register(offset) = value;
+    fence();
+}
+
+static bool xapic_init() {
+    uint64_t base = rdmsr64(0x1Bu);
+    // Fall back to the architected xAPIC MMIO interface when the CPU or
+    // hypervisor does not expose x2APIC. The bootstrap page tables identity-map
+    // the first 4 GiB, including the default local-APIC page at 0xFEE00000.
+    base &= ~(1ull << 10u);
+    base |= (1ull << 11u);
+    xapic_mmio_base = static_cast<uintptr_t>(base & 0x000FFFFFFFFFF000ull);
+    if (xapic_mmio_base == 0 || xapic_mmio_base >= 0x100000000ull) return false;
+    wrmsr64(0x1Bu, base);
+    const uint32_t svr = (xapic_read(0x0F0u) & ~0xFFu) | 0x1FFu;
+    xapic_write(0x0F0u, svr);
+    return true;
 }
 
 static void x2apic_init() {
@@ -180,8 +216,20 @@ static void x2apic_init() {
     wrmsr64(0x80Fu, 0x1FFull);
 }
 
-static void send_all_except_self(uint32_t icr_low) {
-    wrmsr64(0x830u, static_cast<uint64_t>(icr_low));
+static bool send_all_except_self(uint32_t icr_low) {
+    if (use_x2apic) {
+        wrmsr64(0x830u, static_cast<uint64_t>(icr_low));
+        return true;
+    }
+    if (xapic_mmio_base == 0) return false;
+    uint64_t wait = 0;
+    while ((xapic_read(0x300u) & (1u << 12u)) && wait++ < 10000000ull) pause_cpu();
+    if (xapic_read(0x300u) & (1u << 12u)) return false;
+    xapic_write(0x310u, 0u); // destination shorthand is all-excluding-self
+    xapic_write(0x300u, icr_low);
+    wait = 0;
+    while ((xapic_read(0x300u) & (1u << 12u)) && wait++ < 10000000ull) pause_cpu();
+    return (xapic_read(0x300u) & (1u << 12u)) == 0;
 }
 
 } // namespace
@@ -191,23 +239,50 @@ extern "C" int koronos_smp_selftest(void) {
     selftest_result = -1;
 
     debug_write("[SMP ] starting AP startup gate");
-    if (!x2apic_available()) {
-        debug_write("[SMP ] FAIL: x2APIC unavailable");
+    if (!local_apic_available()) {
+        debug_write("[SMP ] FAIL: local APIC unavailable");
         return selftest_result;
     }
 
     state.bsp_apic_id = initial_apic_id();
     state.bsp_tsc_at_sipi = rdtsc64();
     install_trampoline();
-    x2apic_init();
+    use_x2apic = x2apic_supported();
+    if (use_x2apic) {
+        x2apic_init();
+        debug_write("[SMP ] APIC mode=x2APIC");
+    } else {
+        if (!xapic_init()) {
+            debug_write("[SMP ] FAIL: xAPIC MMIO initialization failed");
+            return selftest_result;
+        }
+        debug_write("[SMP ] APIC mode=xAPIC-MMIO");
+    }
 
-    send_all_except_self(0x000C4500u);
+    // Linux x86 APIC definitions: INIT is a level-triggered IPI. Keep
+    // LEVELTRIG (0x8000) set for both assert and deassert; ASSERT (0x4000)
+    // is present only on the assert message. DEST_ALLBUT is 0xC0000.
+    constexpr uint32_t INIT_ASSERT_ALL_EXCEPT_SELF = 0x000CC500u;
+    constexpr uint32_t INIT_DEASSERT_ALL_EXCEPT_SELF = 0x000C8500u;
+    if (!send_all_except_self(INIT_ASSERT_ALL_EXCEPT_SELF)) {
+        debug_write("[SMP ] FAIL: INIT assert IPI was not delivered");
+        return selftest_result;
+    }
     spin_delay(BOOT_DELAY);
-    send_all_except_self(0x000C0500u);
+    if (!send_all_except_self(INIT_DEASSERT_ALL_EXCEPT_SELF)) {
+        debug_write("[SMP ] FAIL: INIT deassert IPI was not delivered");
+        return selftest_result;
+    }
     spin_delay(BOOT_DELAY);
-    send_all_except_self(0x000C0600u | SIPI_VECTOR);
+    if (!send_all_except_self(0x000C0600u | SIPI_VECTOR)) {
+        debug_write("[SMP ] FAIL: first SIPI was not delivered");
+        return selftest_result;
+    }
     spin_delay(BOOT_DELAY);
-    send_all_except_self(0x000C0600u | SIPI_VECTOR);
+    if (!send_all_except_self(0x000C0600u | SIPI_VECTOR)) {
+        debug_write("[SMP ] FAIL: second SIPI was not delivered");
+        return selftest_result;
+    }
 
     uint64_t spins = 0;
     while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();

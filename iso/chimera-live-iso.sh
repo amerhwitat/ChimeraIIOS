@@ -99,6 +99,18 @@ if [[ -s "$ROOT/desktop/aurora/assets/Init.mp4" ]]; then
   cp -f "$ROOT/desktop/aurora/assets/Init.mp4" "$STAGE/boot/grub/Init.mp4"
 fi
 
+# Jasper's GRUB entries load the shared knowledge database as a Multiboot2
+# module. Stage it at the exact path referenced by every boot target and keep
+# a checksum beside it so the ISO payload can be independently audited.
+if [[ -s "$ROOT/config/ai/knowledge-db.json" ]]; then
+  mkdir -p "$STAGE/boot/ai"
+  cp -f "$ROOT/config/ai/knowledge-db.json" "$STAGE/boot/ai/knowledge-db.json"
+  sha256sum "$STAGE/boot/ai/knowledge-db.json" > "$STAGE/boot/ai/knowledge-db.json.sha256"
+else
+  echo "ERROR: required boot knowledge database is missing: $ROOT/config/ai/knowledge-db.json" >&2
+  exit 2
+fi
+
 install_iso_dependencies() {
   local missing=()
   command -v grub-mkrescue >/dev/null 2>&1 || missing+=(grub-mkrescue)
@@ -227,6 +239,23 @@ if ! truncate -s 1440K "$MFORMAT_TEST" || ! mformat -i "$MFORMAT_TEST" -f 1440 :
 fi
 rm -f "$MFORMAT_TEST"
 mkdir -p "$STAGE/boot/grub"
+# Optionally embed the separately built Linux/Aurora live desktop in this
+# hybrid ISO. This is the hosted Linux desktop edition, not native Koronos.
+LINUX_LIVE_ISO="${CHIMERA_LINUX_LIVE_ISO:-}"
+if [[ -n "$LINUX_LIVE_ISO" ]]; then
+  [[ -s "$LINUX_LIVE_ISO" ]] || { echo "ERROR: CHIMERA_LINUX_LIVE_ISO is missing: $LINUX_LIVE_ISO" >&2; exit 2; }
+  command -v xorriso >/dev/null 2>&1 || { echo "ERROR: xorriso is required to extract the Linux desktop payload" >&2; exit 2; }
+  mkdir -p "$STAGE/boot/linux" "$STAGE/live"
+  for spec in "/live/vmlinuz:$STAGE/boot/linux/vmlinuz" "/live/initrd.img:$STAGE/boot/linux/initrd.img" "/live/filesystem.squashfs:$STAGE/live/filesystem.squashfs"; do
+    source_path="${spec%%:*}"
+    output_path="${spec#*:}"
+    xorriso -osirrox on -indev "$LINUX_LIVE_ISO" -extract "$source_path" "$output_path" >/dev/null
+    [[ -s "$output_path" ]] || { echo "ERROR: Linux desktop payload missing: $source_path" >&2; exit 2; }
+  done
+  (cd "$STAGE" && sha256sum boot/linux/vmlinuz boot/linux/initrd.img live/filesystem.squashfs) > "$STAGE/boot/linux/payload.sha256"
+  echo "[INFO] Embedded Linux/Aurora GUI desktop kernel, initrd and SquashFS."
+fi
+
 cp "$ROOT/boot/iso/grub.cfg" "$STAGE/boot/grub/grub.cfg"
 rm -f "$OUT"
 # Pass only xorriso-native options after grub-mkrescue's "--" separator.

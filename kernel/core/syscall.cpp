@@ -6,6 +6,8 @@
 #include "chimera/timer.h"
 #include "chimera/initramfs_fs.h"
 #include "chimera/console_input.h"
+#include "chimera/pty.h"
+#include "chimera/process_fd.h"
 
 namespace {
 static volatile uint32_t g_initialized = 0;
@@ -23,6 +25,7 @@ static uint64_t error_value() {
 }
 
 extern "C" int chimera_syscall_init(void) {
+    if (koronos_pty_init()!=0 || chimera_process_fd_init()!=0) return -1;
     g_initialized = 1;
     return 0;
 }
@@ -120,15 +123,50 @@ static bool copy_user_path(uint64_t address, uint64_t root, char *out, uint32_t 
     out[capacity-1u]=0;
     return false;
 }
+static bool path_equals(const char *left,const char *right) {
+    if (!left || !right) return false;
+    while (*left && *right) { if (*left++!=*right++) return false; }
+    return *left==0 && *right==0;
+}
+static int open_pty_device(const char *path,uint64_t flags,uint32_t pid) {
+    constexpr uint64_t O_ACCMODE=3u,O_NOCTTY=0x100u,O_CLOEXEC=0x80000u;
+    const uint64_t allowed=O_ACCMODE|O_NOCTTY|O_CLOEXEC;
+    if (path_equals(path,"/dev/ptmx")) {
+        if ((flags&~allowed)!=0u || (flags&O_ACCMODE)!=2u) return -30;
+        uint32_t fd=0,number=0;
+        const int rc=chimera_process_pty_open_master(pid,&fd,&number);
+        return rc==0 ? static_cast<int>(fd) : rc;
+    }
+    static const char prefix[]="/dev/pts/";
+    uint32_t i=0;
+    while (prefix[i] && path[i]==prefix[i]) ++i;
+    if (prefix[i]) return -1;
+    if (!path[i] || (flags&~allowed)!=0u || (flags&O_ACCMODE)!=2u) return -30;
+    uint32_t number=0,digits=0;
+    for (;path[i];++i) {
+        if (path[i]<'0' || path[i]>'9') return -30;
+        const uint32_t digit=static_cast<uint32_t>(path[i]-'0');
+        if (number>(CHIMERA_PROCESS_PTY_MAX-1u-digit)/10u) return -2;
+        number=number*10u+digit;
+        ++digits;
+    }
+    if (!digits) return -30;
+    uint32_t fd=0;
+    const int rc=chimera_process_pty_open_slave(pid,number,&fd);
+    return rc==0 ? static_cast<int>(fd) : rc;
+}
 static int open_initramfs_file(uint64_t path_address,uint64_t flags,uint64_t root,uint32_t pid) {
     /* The archive root is read-only. Only explicit O_CREAT under /tmp may
        allocate a writable RAM file; no disk formatting or writes are possible. */
-    constexpr uint64_t O_ACCMODE=3u, O_CREAT=0x40u, O_EXCL=0x80u, O_CLOEXEC=0x80000u;
-    if ((flags&~(O_ACCMODE|O_CREAT|O_EXCL|O_CLOEXEC))!=0u) return -30;
+    constexpr uint64_t O_ACCMODE=3u, O_CREAT=0x40u, O_EXCL=0x80u, O_CLOEXEC=0x80000u, O_NOCTTY=0x100u;
+    if ((flags&~(O_ACCMODE|O_CREAT|O_EXCL|O_CLOEXEC|O_NOCTTY))!=0u) return -30;
     if ((flags&O_CREAT) && !(flags&O_EXCL)) return -30;
     const uint64_t access=flags&O_ACCMODE;
     char path[256] = {};
     if (!copy_user_path(path_address,root,path,sizeof(path))) return -14;
+    reset_initramfs_fds(pid);
+    const int pty_fd=open_pty_device(path,flags,pid);
+    if (pty_fd!=-1) return pty_fd;
     uint32_t node=0;
     bool writable=false;
     if (flags&O_CREAT) {
@@ -142,7 +180,6 @@ static int open_initramfs_file(uint64_t path_address,uint64_t flags,uint64_t roo
         if (koronos_initramfs_lookup(path,&node)!=0 ||
             koronos_initramfs_stat_node(node,&st)!=0 || st.type!=2u) return -2;
     }
-    reset_initramfs_fds(pid);
     for (uint32_t fd=3;fd<16u;fd++) if (!initramfs_fds[fd].used) {
         initramfs_fds[fd].node=node;
         initramfs_fds[fd].offset=0;
@@ -245,15 +282,33 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             const int fd=open_initramfs_file(path,flags,active_cr3_root(),koronos_target_active_pid());
             return static_cast<uint64_t>(static_cast<int64_t>(fd));
         }
-        case CHM_SYS_CLOSE:
-            return static_cast<uint64_t>(static_cast<int64_t>(
-                close_initramfs_file(frame->rdi,koronos_target_active_pid())));
+        case CHM_SYS_CLOSE: {
+            const uint32_t pid=koronos_target_active_pid();
+            const uint64_t fd=frame->rdi;
+            if (fd>=CHIMERA_PROCESS_FD_MAX && fd>=CHIMERA_PROCESS_FD_FIRST_PTY)
+                return static_cast<uint64_t>(-9ll);
+            const int rc=fd>=CHIMERA_PROCESS_FD_FIRST_PTY
+                ? chimera_process_fd_close(pid,static_cast<uint32_t>(fd))
+                : close_initramfs_file(fd,pid);
+            return static_cast<uint64_t>(static_cast<int64_t>(rc));
+        }
         case CHM_SYS_READ: {
             /* fd 0 is the kernel-owned console. This blocks (HLT) until IRQ4
              * delivers a line, so an idle PID 1 consumes no CPU. */
             if (frame->rdi == 0u)
                 return static_cast<uint64_t>(
                     koronos_console_read_user(frame->rsi, frame->rdx));
+            if (frame->rdi>=CHIMERA_PROCESS_FD_FIRST_PTY) {
+                if (frame->rdi>=CHIMERA_PROCESS_FD_MAX) return static_cast<uint64_t>(-9ll);
+                const uint64_t root=active_cr3_root();
+                if (frame->rdx>4096u) return static_cast<uint64_t>(-22ll);
+                if (!frame->rdx) return 0;
+                if (!root || koronos_address_space_validate_user_range(root,frame->rsi,frame->rdx,1u)!=0)
+                    return static_cast<uint64_t>(-14ll);
+                return static_cast<uint64_t>(chimera_process_fd_read(
+                    koronos_target_active_pid(),static_cast<uint32_t>(frame->rdi),
+                    reinterpret_cast<void*>(frame->rsi),frame->rdx));
+            }
             const int64_t count=read_initramfs_file(frame->rdi,frame->rsi,frame->rdx,
                 active_cr3_root(),koronos_target_active_pid());
             return static_cast<uint64_t>(count);
@@ -265,8 +320,17 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
                 if (length>4096u) return static_cast<uint64_t>(-22ll);
                 return static_cast<uint64_t>(koronos_console_write_user(address,length));
             }
-            if (fd>=16u || length>4096u) return static_cast<uint64_t>(-22ll);
+            if (length>4096u) return static_cast<uint64_t>(-22ll);
             if (!length) return 0;
+            if (fd>=CHIMERA_PROCESS_FD_FIRST_PTY) {
+                if (fd>=CHIMERA_PROCESS_FD_MAX) return static_cast<uint64_t>(-9ll);
+                const uint64_t root=active_cr3_root();
+                if (!root || koronos_address_space_validate_user_range(root,address,length,0u)!=0)
+                    return static_cast<uint64_t>(-14ll);
+                return static_cast<uint64_t>(chimera_process_fd_write(pid,
+                    static_cast<uint32_t>(fd),reinterpret_cast<const void*>(address),length));
+            }
+            if (fd>=16u) return static_cast<uint64_t>(-22ll);
             reset_initramfs_fds(pid);
             InitramfsFd &entry=initramfs_fds[fd];
             const uint64_t root=active_cr3_root();
@@ -280,8 +344,60 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             entry.offset+=written;
             return written;
         }
+        /* PTY ioctl support is intentionally explicit: these four requests
+           are wired to process-owned PTY descriptors. Unknown TTY requests
+           fail closed until the complete POSIX termios/session ABI exists. */
+        case CHM_SYS_IOCTL: {
+            constexpr uint64_t TIOCGPTN=0x80045430u;
+            constexpr uint64_t TIOCSPTLCK=0x40045431u;
+            constexpr uint64_t TIOCGWINSZ=0x5413u;
+            constexpr uint64_t TIOCSWINSZ=0x5414u;
+            const uint32_t pid=koronos_target_active_pid();
+            const uint64_t fd=frame->rdi,request=frame->rsi,arg=frame->rdx;
+            const uint64_t root=active_cr3_root();
+            if (fd<CHIMERA_PROCESS_FD_FIRST_PTY || fd>=CHIMERA_PROCESS_FD_MAX)
+                return static_cast<uint64_t>(-25ll);
+            if (request==TIOCGPTN) {
+                if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(uint32_t),1u)!=0)
+                    return static_cast<uint64_t>(-14ll);
+                uint32_t number=0;
+                const int rc=chimera_process_fd_pty_number(pid,static_cast<uint32_t>(fd),&number);
+                if (rc!=0) return static_cast<uint64_t>(static_cast<int64_t>(rc));
+                *reinterpret_cast<volatile uint32_t*>(arg)=number;
+                return 0;
+            }
+            if (request==TIOCSPTLCK) {
+                if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(uint32_t),0u)!=0)
+                    return static_cast<uint64_t>(-14ll);
+                const uint32_t locked=*reinterpret_cast<const volatile uint32_t*>(arg);
+                const int rc=chimera_process_fd_pty_unlock(pid,static_cast<uint32_t>(fd),locked);
+                return static_cast<uint64_t>(static_cast<int64_t>(rc));
+            }
+            if (request==TIOCGWINSZ) {
+                if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(koronos_pty_winsize),1u)!=0)
+                    return static_cast<uint64_t>(-14ll);
+                koronos_pty_winsize size{};
+                const int rc=chimera_process_fd_get_winsize(pid,static_cast<uint32_t>(fd),&size);
+                if (rc!=0) return static_cast<uint64_t>(static_cast<int64_t>(rc));
+                volatile koronos_pty_winsize *out=reinterpret_cast<volatile koronos_pty_winsize*>(arg);
+                out->rows=size.rows; out->columns=size.columns;
+                out->pixel_width=size.pixel_width; out->pixel_height=size.pixel_height;
+                return 0;
+            }
+            if (request==TIOCSWINSZ) {
+                if (!root || koronos_address_space_validate_user_range(root,arg,sizeof(koronos_pty_winsize),0u)!=0)
+                    return static_cast<uint64_t>(-14ll);
+                const volatile koronos_pty_winsize *in=reinterpret_cast<const volatile koronos_pty_winsize*>(arg);
+                const koronos_pty_winsize size{in->rows,in->columns,in->pixel_width,in->pixel_height};
+                const int rc=chimera_process_fd_set_winsize(pid,static_cast<uint32_t>(fd),&size);
+                return static_cast<uint64_t>(static_cast<int64_t>(rc));
+            }
+            return static_cast<uint64_t>(-25ll);
+        }
         case CHM_SYS_EXIT:
         case CHM_SYS_EXIT_GROUP:
+            (void)chimera_process_fd_close_all(koronos_target_active_pid());
+            reset_initramfs_fds(0u);
             koronos_user_exit_code = frame->rdi & 0xFFu;
             koronos_syscall_trace("[SYSC] userspace exit syscall received");
             return KORONOS_USER_SYSCALL_EXIT_SENTINEL;

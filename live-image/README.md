@@ -36,11 +36,13 @@ Run as root (the script re-executes itself with `sudo` if needed).
 ## Honest scope
 
 This image packages the project's **userland** (HTML desktop, catalogs, artwork, source
-snapshot) on a Linux kernel. It does not boot the project's native Spit Fire/Koronos
-microkernel: upstream documentation records that the kernel does not yet reach a
-verified userspace handoff, so release of a native-kernel ISO remains blocked. Nothing
-here claims otherwise — the boot menu, session and artwork are real, the microkernel is
-not in the boot path.
+snapshot) on a Linux kernel. The full-ISO CI now builds this image and, when
+`CHIMERA_LINUX_LIVE_ISO` is set, embeds its kernel, initrd and `filesystem.squashfs` into
+the main Chimera ISO. GRUB then offers Aurora, Jasper, Gates and Classic X GUI entries;
+the graphical desktop is the default when those payloads are present. The native
+Koronos Live Terminal, Installer and Recovery remain separate selectable boot targets.
+This hosted GUI still uses Debian Trixie and Debian's `linux-image-amd64`; it does not
+claim that the native Koronos microkernel runs the Wayland compositor or desktop.
 
 ## Environment knobs
 
@@ -50,3 +52,16 @@ not in the boot path.
 | `OUT_DIR` | ISO output directory (default `$BUILD_ROOT/out`) |
 | `JOBS` | squashfs/xz parallelism |
 | `REBUILD_BASE=1` | recreate the base rootfs from scratch |
+
+
+## Kernel and release provenance (2026-12-01)
+
+This Linux live image is built as a separate source artifact and embedded into the full ISO as a hosted desktop payload; it remains a separate Linux runtime from native Koronos:
+
+- The build bootstraps a Debian Trixie amd64 root filesystem with `debootstrap`.
+- It installs Debian's `linux-image-amd64`, `initramfs-tools`, `live-boot`, systemd, Xorg, Openbox, WebKit2GTK and the Aurora kiosk desktop from the configured Debian repositories.
+- The live-image CI validates the fullscreen desktop at 1280x720 and 1920x1080, builds a hybrid BIOS/UEFI ISO, checks the embedded source/catalog bundle, and uploads the image as a CI artifact.
+- The pinned upstream Linux v7.2.2 reference snapshot is commit `52c36105f76e96b638152a42e735f2e7767ed946`. It is maintained as a reproducible kernel/userspace architecture reference in the source-acquisition manifest; this builder does **not** currently compile that pinned source into the live image. The shipped Linux kernel is the Debian `linux-image-amd64` package.
+- This Linux live image is not the native Koronos kernel. Do not use its successful boot or desktop tests as evidence of Koronos production acceptance.
+
+To produce a Linux image whose kernel is itself built from the pinned v7.2.2 source, a separate reproducible kernel build/configuration and modules-install integration is still required; do not silently replace the Debian kernel package or claim the source pin was compiled.

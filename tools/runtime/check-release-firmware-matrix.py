@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Fail-closed immutable-ISO six-case BIOS/UEFI release acceptance.
+"""Fail-closed immutable-ISO six-case BIOS/UEFI boot/handoff matrix.
 
 The same ISO bytes are booted for Live, Installer and Recovery under both
-SeaBIOS and OVMF. For every case the runner records the exact QEMU argv,
-firmware identity, serial trace, kernel debugcon trace, disk fixture hash,
-ISO hash, exit code and the fail-closed userspace handoff verifier result.
+SeaBIOS and OVMF. This proves boot routing and resident PID-1 handoff only;
+it is not production installer, recovery, filesystem, or desktop acceptance.
+The runner also rejects GRUB missing-module errors so a successful kernel
+handoff cannot hide stale or absent Multiboot2 payload paths.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import socket
@@ -193,7 +195,7 @@ def main() -> int:
             failure = ""
             try:
                 qmp = QMP(qmp_sock)
-                wait_for(serial_trace, ["Live Aurora / Koronos"], 90)
+                wait_for(serial_trace, ["GRUB / Aurora boot menu"], 90)
                 for _ in range(TARGETS[target]):
                     qmp.press("down")
                 qmp.press("ret")
@@ -210,6 +212,14 @@ def main() -> int:
                     150,
                 )
                 time.sleep(2)
+                serial_text = read_text(serial_trace)
+                missing_module = re.search(
+                    r"error: file `([^\`]+)` not found", serial_text, re.IGNORECASE
+                )
+                if missing_module:
+                    raise RuntimeError(
+                        f"GRUB referenced a missing ISO payload: {missing_module.group(1)}"
+                    )
                 status = "PASS"
             except Exception as exc:
                 failure = f"{type(exc).__name__}: {exc}"
@@ -271,9 +281,10 @@ def main() -> int:
         )
         results.append(result)
         all_pass = all_pass and status == "PASS"
-        print(f"[{case_name}] {status} exit={exit_code} handoff={handoff}", flush=True)
+        print(f"[{case_name}] {status} exit={exit_code} handoff={handoff} failure={failure or 'none'}", flush=True)
 
     summary = {
+        "scope": "boot-and-resident-pid1-handoff-only; not production userspace or install/recovery acceptance",
         "iso": str(iso),
         "iso_sha256": iso_hash,
         "qemu_version": qemu_version,

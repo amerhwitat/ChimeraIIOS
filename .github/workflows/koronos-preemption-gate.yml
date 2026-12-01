@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   x86_64-preemption:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
@@ -54,7 +54,7 @@ jobs:
 
   x86_64-smp:
     needs: x86_64-preemption
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
@@ -82,14 +82,14 @@ jobs:
 
   x86_64-native-stack:
     needs: x86_64-smp
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
-      - name: Run native block/VFS/PID1 gate
+      - name: Run virtio-blk sector persistence + synchronous supervisor-model test
         run: |
           chmod +x tools/runtime/check-koronos-native-stack.sh
           tools/runtime/check-koronos-native-stack.sh
@@ -110,14 +110,14 @@ jobs:
 
   x86_64-install-recovery:
     needs: x86_64-native-stack
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
-      - name: Run native installer/installed-root/recovery gate
+      - name: Run raw-sector install/recovery transaction-model test
         run: |
           chmod +x tools/runtime/check-koronos-install-recovery.sh
           tools/runtime/check-koronos-install-recovery.sh

@@ -75,6 +75,94 @@ static void echo_args(const char *line, int used, int cmd_len) {
     print("\n");
 }
 
+static int bytes_equal(const char *left,const char *right,long length) {
+    for (long i=0;i<length;i++) if (left[i]!=right[i]) return 0;
+    return 1;
+}
+
+static void make_pty_path(char *path,unsigned long number) {
+    static const char prefix[]="/dev/pts/";
+    int i=0;
+    while (prefix[i]) { path[i]=prefix[i]; ++i; }
+    if (number>=10u) path[i++]=(char)('0'+(number/10u));
+    path[i++]=(char)('0'+(number%10u));
+    path[i]=0;
+}
+
+/* Exercise the Linux open/ioctl/read/write/close ABI through actual ring-3
+ * syscalls. This verifies the PTY master/slave device path and TTY line
+ * discipline, but it does not spawn a child process or prove scheduler waits. */
+static int pty_fd_selftest(void) {
+    print("[PTY] stage=ptmx-open\n");
+    const long O_RDWR=2;
+    const long O_NOCTTY=0x100;
+    const long TIOCGPTN=0x80045430;
+    const long TIOCSPTLCK=0x40045431;
+    const long TIOCGWINSZ=0x5413;
+    const long TIOCSWINSZ=0x5414;
+    long master=init_syscall3(2,(long)"/dev/ptmx",O_RDWR|O_NOCTTY,0);
+    if (master<16) return -1;
+    print("[PTY] stage=master-open\n");
+
+    unsigned int number=0;
+    unsigned int unlocked=0;
+    if (init_syscall3(16,master,TIOCGPTN,(long)&number)!=0 ||
+        init_syscall3(16,master,TIOCSPTLCK,(long)&unlocked)!=0) {
+        (void)init_syscall3(3,master,0,0);
+        return -2;
+    }
+    print("[PTY] stage=slave-unlocked\n");
+
+    char path[20];
+    make_pty_path(path,number);
+    long slave=init_syscall3(2,(long)path,O_RDWR|O_NOCTTY,0);
+    if (slave<16) {
+        (void)init_syscall3(3,master,0,0);
+        return -3;
+    }
+    print("[PTY] stage=slave-open\n");
+
+    static const char input[]="koronos-pty\n";
+    char input_buffer[32]={0};
+    char echo_buffer[32]={0};
+    if (init_write(master,input,(long)(sizeof(input)-1))!=(long)(sizeof(input)-1) ||
+        init_read(slave,input_buffer,(long)sizeof(input_buffer))!=(long)(sizeof(input)-1) ||
+        !bytes_equal(input_buffer,input,(long)(sizeof(input)-1)) ||
+        init_read(master,echo_buffer,(long)sizeof(echo_buffer))!=(long)(sizeof(input)-1) ||
+        !bytes_equal(echo_buffer,input,(long)(sizeof(input)-1))) {
+        (void)init_syscall3(3,slave,0,0);
+        (void)init_syscall3(3,master,0,0);
+        return -4;
+    }
+    print("[PTY] stage=canonical-input-echo\n");
+
+    static const char output[]="pty-output";
+    char output_buffer[32]={0};
+    if (init_write(slave,output,(long)(sizeof(output)-1))!=(long)(sizeof(output)-1) ||
+        init_read(master,output_buffer,(long)sizeof(output_buffer))!=(long)(sizeof(output)-1) ||
+        !bytes_equal(output_buffer,output,(long)(sizeof(output)-1))) {
+        (void)init_syscall3(3,slave,0,0);
+        (void)init_syscall3(3,master,0,0);
+        return -5;
+    }
+    print("[PTY] stage=slave-output\n");
+
+    struct winsize { unsigned short rows,columns,xpixel,ypixel; };
+    struct winsize size={40,120,0,0},actual={0,0,0,0};
+    if (init_syscall3(16,master,TIOCSWINSZ,(long)&size)!=0 ||
+        init_syscall3(16,slave,TIOCGWINSZ,(long)&actual)!=0 ||
+        actual.rows!=40 || actual.columns!=120) {
+        (void)init_syscall3(3,slave,0,0);
+        (void)init_syscall3(3,master,0,0);
+        return -6;
+    }
+    print("[PTY] stage=window-size\n");
+    if (init_syscall3(3,slave,0,0)!=0 || init_syscall3(3,master,0,0)!=0)
+        return -7;
+    print("[PTY] stage=close\n");
+    return 0;
+}
+
 static void repl(long pid) {
     char line[LIVE_LINE_MAX];
     for (;;) {
@@ -135,6 +223,14 @@ __attribute__((noreturn, used)) void _start(void) {
 
     init_emit_readiness(pid);
 
+    const int pty_result=pty_fd_selftest();
+    if (pty_result!=0) {
+        print("[PTY] PTY_FD_SELFTEST FAIL code=");
+        print_uint(pty_result);
+        print("\n");
+        init_exit(2);
+    }
+    print("[PTY] PTY_FD_SELFTEST PASS\n");
     print("LIVE: native console session banner\n");
     print("LIVE: ring-3 text console active (no graphical session)\n");
 

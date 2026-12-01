@@ -191,3 +191,39 @@ The prior native-stack test names overstated what they proved. Source inspection
 - The regular boot path still says `scheduler loop entered (not desktop readiness)`, and logs no live/installer/recovery initramfs when those modules are absent.
 
 The next production work is therefore still: connect a real per-CPU scheduler and thread context to process lifecycle; connect PTY endpoints to process-owned FDs and blocking wait queues; implement canonical/raw TTY and sessions; implement a real VFS/filesystem mount; and build/install/boot an actual root tree. The test scripts and log messages now explicitly label the current sector and supervisor-model checks as such.
+
+
+## Exact Linux v7.2.2 source review (pinned snapshot)
+
+The source-acquisition job now pins the upstream Linux tree to commit `52c36105f76e96b638152a42e735f2e7767ed946`; its top-level Makefile declares `VERSION=7`, `PATCHLEVEL=2`, `SUBLEVEL=2`. The following files were fetched at that exact commit and reviewed by function and interface. The listed values are Git blob IDs, so the review can be reproduced against the same source snapshot.
+
+| Source path | Blob ID | Focused review |
+|---|---|---|
+| `drivers/tty/pty.c` | `cc7f7091ed9a205c66b64083d87cede45b350871` | `ptmx_open`, `pty_open`, `pty_close`, `pty_resize`, PTY lock and peer lifecycle |
+| `drivers/tty/n_tty.c` | `e6a0f5b40d0a56e3b31ffb2a3cf1b4ce50a48e44` | `n_tty_receive_buf_common`, canonical line extraction, VEOF and read/write buffering |
+| `drivers/tty/tty_io.c` | `6b283fd03ff8242da823da8f6cbbdaad4cfdfff4` | TTY open/release/read/write/poll/ioctl dispatch |
+| `include/linux/tty.h` | `0a46e4054dec78f80e3476b055b6a62941234213` | TTY object lifetime, operations, line-discipline and wait-state ownership |
+| `include/linux/tty_ldisc.h` | `d227a58e3e490ac9ba18a6369ba8a3d6c790cc70` | line-discipline operations and lifecycle contract |
+| `include/uapi/asm-generic/ioctls.h` | `cdc9f4ca8c27504d7058903a2f8fc4de877a82bd` | exact PTY and window-size ioctl definitions |
+| `kernel/sched/core.c` | `96226707c2f6135341aa779b8262f113e103d8ad` | `__schedule`, `try_to_wake_up`, runqueue locking and `context_switch` |
+| `kernel/fork.c` | `f0e2e131a9a5af7b25e71c1d28af1a6aebdc4319` | `copy_process` and `wake_up_new_task` |
+| `kernel/exit.c` | `2c0b1c02920f467d4bdf32d425a11c8ad637c2b5` | `do_exit` and `do_wait` |
+| `fs/exec.c` | `d01523d0d8b47fe21102927b65d7c9d0b70318e0` | `do_execveat_common`, `begin_new_exec` and argument/stack setup |
+| `fs/namei.c` | `19ce43c9a6e662da1a4dcdbc88bcd4ffec6c0c5b` | `path_openat`, VFS pathname lookup and open |
+| `drivers/block/virtio_blk.c` | `32bf3ba07a9dcdf615070c6d08cae61f879d623e` | `virtblk_probe`, request queue and block completion path |
+| `arch/x86/entry/entry_64.S` | `253f0a585927fe8b18519dd560eb4e702f8c893d` | `entry_SYSCALL_64`, kernel stack/CR3 transition and syscall return |
+| `arch/x86/kernel/process_64.c` | `d44afbe005bb512a8d1ad8a904c112559ff8596b` | `__switch_to`, architecture thread-state switch |
+
+### Concrete design implications
+
+1. **PTY allocation is a lifecycle, not just two rings.** Linux `ptmx_open` allocates a numbered pair; the master initially locks the slave; `TIOCGPTN` exposes the number; `TIOCSPTLCK` unlocks it; slave open checks peer state and lock state. Koronos now has the corresponding bounded per-PID master/slave open path and these four ioctls.
+2. **Close and resize have cross-endpoint effects.** Linux `pty_close` wakes peer readers/writers and `pty_resize` updates both ends and signals the foreground process group. Koronos currently propagates peer-close errors and window size, but has no wait queues or process-group signal delivery.
+3. **N_TTY owns canonical semantics.** Linux's default line discipline separates driver receive from canonical buffering and read-side line extraction, with EOF, erase, kill, echo and signal handling. Koronos has a tested bounded subset (canonical/raw, echo, erase/kill, VEOF and an internal SIGINT event); it does not yet implement the complete N_TTY control-character, flow-control, UTF-8, termios or job-control surface.
+4. **Blocking reads require scheduler wakeups.** Linux TTY read/poll paths use wait queues and wakeups; scheduler `try_to_wake_up` serializes task state and runqueue activation. Koronos PTY FDs currently return `-EAGAIN` when empty. A real scheduler-integrated wait/wake path is required before a POSIX shell can rely on blocking terminal input.
+5. **A shell needs process lifecycle, not only FDs.** Linux `copy_process`, `wake_up_new_task`, `do_wait`, `do_exit` and `do_execveat_common` establish child creation, runnable scheduling, exit/reap and executable replacement. Koronos does not yet implement these as a complete scheduled process model; the current Live self-test deliberately exercises both PTY endpoints within PID 1.
+6. **VFS and block layers are independent prerequisites.** `path_openat` resolves paths through VFS objects, while virtio-blk submits block requests through queues and completion handling. Koronos' `/dev/ptmx` and `/dev/pts/N` are syscall-dispatched pseudo-paths, not devpts nodes in a mounted VFS; the current sector test is not a filesystem.
+7. **Entry assembly and thread switching must be designed together.** `entry_SYSCALL_64` and `__switch_to` show that syscall frame, per-thread kernel stack, address-space transition and architecture thread state have coupled invariants. Koronos' compatibility syscall router and independent preemption test do not yet form a single integrated process scheduler.
+
+### Windows 2000 ASM notes correlation
+
+The supplied PDF review focused on pages 248–257 (dispatcher unlock, `KiSwapThread`, `KiDispatchInterrupt`, `SwapContext`, APC/DPC and NPX ownership) and pages 416–420 (`KiFastCallEntry`, `KiSystemService`, service-table bounds, argument copying, IRQL/APC invariants and syscall exit). These are 32-bit x86 Windows NT examples; they are used only to compare dispatcher/entry invariants. The x86-64 Koronos implementation is independently designed and no proprietary Windows code is copied.

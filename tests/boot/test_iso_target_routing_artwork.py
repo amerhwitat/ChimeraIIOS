@@ -2,6 +2,7 @@
 """Static regressions for the x86-64 ISO menu routing and offline artwork contract."""
 from pathlib import Path
 import unittest
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 GRUB = (ROOT / "boot/iso/grub.cfg").read_text()
@@ -10,6 +11,9 @@ RECOVERY = (ROOT / "boot/jasper/recovery.cfg").read_text()
 FULL_BUILDER = (ROOT / "tools/build-full-iso.sh").read_text()
 LIVE_BUILDER = (ROOT / "iso/chimera-live-iso.sh").read_text()
 MAIN_BUILDER = (ROOT / "build-chimera-iso.sh").read_text()
+PREPARE_LAYOUT = (ROOT / "boot/iso/prepare-layout.sh").read_text()
+RECOVERY_CONSOLE = ROOT / "tools/boot/chimera-recovery-console.sh"
+LIVE_TERMINAL_TEST = (ROOT / "tests/boot/test_live_serial_terminal.py").read_text()
 
 
 class IsoTargetRoutingTests(unittest.TestCase):
@@ -65,6 +69,23 @@ class IsoTargetRoutingTests(unittest.TestCase):
             self.assertIn(f"target={target}", config)
         self.assertIn('cp -f "$target_elf" "$STAGE/boot/targets/"', LIVE_BUILDER)
 
+    def test_console_supports_ps2_keyboard_and_recovery_has_interactive_shell(self):
+        console = (ROOT / "kernel/core/console_input.cpp").read_text()
+        recovery_init = (ROOT / "kernel/targets/recovery_init.c").read_text()
+        installer_init = (ROOT / "kernel/targets/installer_init.c").read_text()
+        self.assertIn("keyboard_poll", console)
+        self.assertIn("in8(0x64u)", console)
+        self.assertIn("sti; pause; cli", console)
+        self.assertIn('recovery:/# ', recovery_init)
+        self.assertIn('eq(line,end,"help")', recovery_init)
+        self.assertIn('installer:/# ', installer_init)
+        self.assertIn("no disk is modified", recovery_init)
+        self.assertIn("no storage will be modified", installer_init)
+        self.assertIn("terminal_output serial console", RECOVERY)
+        self.assertIn("terminal_output serial console", INSTALL)
+        self.assertIn("set timeout=300", RECOVERY)
+        self.assertIn("set timeout=300", INSTALL)
+
     def test_recovery_menu_routes_to_recovery_config(self):
         start = GRUB.index('--id recovery {')
         end = GRUB.index('\n}', start)
@@ -72,6 +93,37 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("configfile /boot/jasper/recovery.cfg", entry)
         self.assertIn("/boot/recovery/chimera-recovery-initramfs.cpio", RECOVERY)
 
+
+    def test_recovery_and_installer_repls_are_interactive_but_fail_closed(self):
+        recovery_init = (ROOT / "kernel/targets/recovery_init.c").read_text()
+        installer_init = (ROOT / "kernel/targets/installer_init.c").read_text()
+        self.assertIn('recovery:/# ', recovery_init)
+        self.assertIn('commands: help status pid yield repair rollback boot-normal', recovery_init)
+        self.assertIn('Recovery PID 1 active', recovery_init)
+        self.assertIn('not implemented: no verified disk repair/rollback backend', recovery_init)
+        self.assertIn('installer:/# ', installer_init)
+        self.assertIn('commands: help status plan install disks yield pid', installer_init)
+        self.assertIn('installer PID 1 active', installer_init)
+        self.assertIn('no storage will be modified', installer_init)
+
+    def test_live_terminal_qemu_harness_uses_ps2_for_commands(self):
+        self.assertIn('monitor_send_text(process, "help")', LIVE_TERMINAL_TEST)
+        self.assertIn('monitor_send_text(process, "pid")', LIVE_TERMINAL_TEST)
+        self.assertIn('monitor_send_text(process, "echo keyboard")', LIVE_TERMINAL_TEST)
+        self.assertIn('COM1 receive is not claimed by this test', LIVE_TERMINAL_TEST)
+        self.assertNotIn('serial.sendall(b"help', LIVE_TERMINAL_TEST)
+        self.assertNotIn('serial.sendall(b"pid', LIVE_TERMINAL_TEST)
+
+    def test_iso_layout_preserves_interactive_recovery_menu_and_posix_console(self):
+        self.assertIn(
+            'cp "$ROOT/boot/jasper/recovery.cfg" "$DIST/boot/jasper/recovery.cfg"',
+            PREPARE_LAYOUT,
+        )
+        self.assertNotIn('cat > "$DIST/boot/jasper/recovery.cfg"', PREPARE_LAYOUT)
+        console = RECOVERY_CONSOLE.read_text()
+        self.assertEqual(console.splitlines()[0], "#!/bin/sh")
+        self.assertNotIn("[[", console)
+        subprocess.run(["sh", "-n", str(RECOVERY_CONSOLE)], check=True)
 
     def test_ring3_init_elf_is_dispatched_by_matching_target_service(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
@@ -85,12 +137,46 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('Recovery handoff withheld: no native recovery init ELF/runtime', source)
         self.assertIn('Installer handoff withheld: production payload has no supported native init ELF/runtime', source)
 
+    def test_embedded_linux_desktop_is_a_conditional_graphical_default(self):
+        self.assertIn("CHIMERA_LINUX_LIVE_ISO", LIVE_BUILDER)
+        self.assertIn("/live/filesystem.squashfs", LIVE_BUILDER)
+        self.assertIn("/boot/linux/vmlinuz", LIVE_BUILDER)
+        self.assertIn("/boot/linux/initrd.img", LIVE_BUILDER)
+        self.assertIn("--id linux-aurora", GRUB)
+        self.assertIn("--id linux-jasper", GRUB)
+        self.assertIn("--id linux-gates", GRUB)
+        self.assertIn("--id linux-classic", GRUB)
+        self.assertIn("set timeout=300", GRUB)
+        self.assertIn("insmod linux", GRUB)
+        self.assertIn("CHIMERA_LINUX_LIVE_ISO", FULL_BUILDER)
+        self.assertIn('-map "$STAGE/live" /live', FULL_BUILDER)
+        self.assertIn("test_native_target_keyboard.py", (ROOT / ".github/workflows/chimera-full-iso.yml").read_text())
+        self.assertLess(GRUB.index("--id linux-aurora"), GRUB.index("--id aurora-live"))
+
     def test_mobile_target_fails_closed_on_x86_64_iso(self):
         start = GRUB.index('--id mobile {')
         end = GRUB.index('\n}', start)
         entry = GRUB[start:end]
         self.assertIn("not supported by this x86-64 ISO build", entry)
         self.assertNotIn("multiboot2", entry)
+
+    def test_firmware_matrix_rejects_missing_grub_modules_and_states_scope(self):
+        matrix = (ROOT / "tools/runtime/check-release-firmware-matrix.py").read_text()
+        self.assertIn("not production installer, recovery, filesystem, or desktop acceptance", matrix)
+        self.assertIn("missing_module = re.search", matrix)
+        self.assertIn("GRUB referenced a missing ISO payload", matrix)
+        self.assertIn('"boot-and-resident-pid1-handoff-only; not production userspace', matrix)
+
+    def test_live_iso_stages_every_multiboot_payload_referenced_by_grub(self):
+        # GRUB references these as Multiboot2 modules. Missing files do not
+        # prevent kernel startup, but silently drop boot-time context/assets.
+        self.assertIn('"$ROOT/config/ai/knowledge-db.json"', LIVE_BUILDER)
+        self.assertIn('"$STAGE/boot/ai/knowledge-db.json"', LIVE_BUILDER)
+        self.assertIn('knowledge-db.json.sha256', LIVE_BUILDER)
+        self.assertIn('module2 /boot/ai/knowledge-db.json ai-knowledge-db', GRUB)
+        self.assertIn('module2 /boot/grub/aurora-wayland-glass.jpg aurora-background', GRUB)
+        self.assertNotIn('/boot/visual/aurora-installer.png', GRUB)
+        self.assertIn('aurora-wayland-glass.jpg.b64', LIVE_BUILDER)
 
     def test_boot_artwork_is_staged_offline_by_both_builders(self):
         for builder in (FULL_BUILDER, LIVE_BUILDER):

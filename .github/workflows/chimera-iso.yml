@@ -80,7 +80,7 @@ permissions:
 
 jobs:
   iso:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -145,6 +145,7 @@ jobs:
           python3 drivers/tools/acquire_official_driver_sources.py
           python3 -m json.tool drivers/manifests/acquired-driver-sources.json >/dev/null
           test -s drivers/manifests/acquired-driver-sources.json
+          python3 tests/drivers/test_linux_source_pin.py
       - name: Validate host hardware scanner and Kore orchestrator
         run: |
           python3 hardware/host_scanner.py >/tmp/hardware.json

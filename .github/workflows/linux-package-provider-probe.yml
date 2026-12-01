@@ -1,0 +1,39 @@
+name: Linux Package Provider Probe CI
+
+on:
+  pull_request:
+    paths:
+      - "tools/package-providers/**"
+      - "tests/package_providers/**"
+      - "docs/engineering/LINUX_DISTRO_PACKAGE_REPOSITORY_CATALOG.md"
+      - ".github/workflows/linux-package-provider-probe.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/package-providers/**"
+      - "tests/package_providers/**"
+      - "docs/engineering/LINUX_DISTRO_PACKAGE_REPOSITORY_CATALOG.md"
+      - ".github/workflows/linux-package-provider-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compile probe and tests
+        run: |
+          python -m py_compile tools/package-providers/probe-linux-package-providers.py
+          python -m py_compile tests/package_providers/test_probe.py
+      - name: Run read-only probe tests
+        run: python -m unittest discover -s tests/package_providers -v
+      - name: Validate JSON output
+        run: |
+          python tools/package-providers/probe-linux-package-providers.py > "$RUNNER_TEMP/package-providers.json"
+          python -m json.tool "$RUNNER_TEMP/package-providers.json" > /dev/null

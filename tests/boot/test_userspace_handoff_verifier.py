@@ -76,10 +76,20 @@ class UserspaceHandoffVerifierTests(unittest.TestCase):
             with self.subTest(live_requirement=required):
                 self.assertIn(required, live)
 
-        for target in ("installer", "recovery"):
+        for target, prompt, command in (
+            ("installer", "installer:/# ", 'eq(line,end,"help")'),
+            ("recovery", "recovery:/# ", 'eq(line,end,"help")'),
+        ):
             with self.subTest(target=target):
                 source = (root / "kernel/targets" / (target + "_init.c")).read_text(encoding="utf-8")
-                self.assertIn("init_pid1_wait();", source)
+                # These targets are resident interactive PID 1 REPLs now;
+                # requiring the former passive wait call would reject the
+                # actual input loop and mask a regression in prompt/read wiring.
+                self.assertIn("init_emit_readiness(pid);", source)
+                self.assertIn("for(;;)", source)
+                self.assertIn("init_read(0,line", source)
+                self.assertIn(prompt, source)
+                self.assertIn(command, source)
                 self.assertNotIn("init_exit(0);", source)
 
 if __name__ == "__main__":

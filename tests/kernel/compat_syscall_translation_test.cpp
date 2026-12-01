@@ -26,6 +26,21 @@ int main() {
         CHM_ENTRY_X86_SYSCALL, 64u, 257u, &id) == 0);
     assert(id.canonical == CHM_SYS_OPEN);
 
+    // ioctl is Linux x86-64 syscall 16 (not syscall 12, which is brk).
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_SYSCALL, 64u, 16u, &id) == 0);
+    assert(id.canonical == CHM_SYS_IOCTL);
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_SYSCALL, 64u, 12u, &id) == 0);
+    assert(id.canonical == 0xFFFFFFFFu);
+    // i386 ioctl is syscall 54; syscall 45 is brk.
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_SYSCALL, 32u, 54u, &id) == 0);
+    assert(id.canonical == CHM_SYS_IOCTL);
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_SYSCALL, 32u, 45u, &id) == 0);
+    assert(id.canonical == 0xFFFFFFFFu);
+
     assert(chimera_compat_recognize_syscall(
         CHM_ENTRY_X86_SYSCALL, 64u, 24u, &id) == 0);
     assert(id.canonical == CHM_SYS_YIELD);

@@ -11,6 +11,7 @@ on:
       - "scripts/**"
       - "tools/terminals/**"
       - "iso/**"
+      - "live-image/**"
       - "tools/build-live-boot-binaries.sh"
       - "tools/build-full-iso.sh"
       - "tools/build-full-iso.*"
@@ -35,6 +36,7 @@ on:
       - "services/**"
       - "userland/**"
       - "iso/**"
+      - "live-image/**"
       - "tools/build-full-iso.*"
       - "sdk/**"
       - "CMakeLists.txt"
@@ -54,14 +56,31 @@ env:
 jobs:
   build:
     timeout-minutes: 180
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
       - name: Install ISO and cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd
+          sudo apt-get install -y cmake ninja-build nasm xorriso grub-pc-bin grub-efi-amd64-bin grub-common grub2-common mtools dosfstools qemu-system-x86 gcc g++ clang openjdk-21-jdk python3 python3-pip git curl busybox-static cpio zstd debootstrap squashfs-tools imagemagick xvfb tesseract-ocr
+
+      - name: Test clean-room PS/2 mouse packet parser
+        run: |
+          set -euo pipefail
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
+            -Ikernel/include tests/kernel/ps2_mouse_test.cpp \
+            kernel/core/ps2_mouse.cpp -o /tmp/koronos-ps2-mouse-test
+          /tmp/koronos-ps2-mouse-test
+
+      - name: Build hosted Linux/Aurora GUI desktop payload for the full ISO
+        run: |
+          set -euo pipefail
+          chmod +x live-image/build.sh
+          sudo env BUILD_ROOT="$RUNNER_TEMP/chimera-linux-live-build" \
+            OUT_DIR="$RUNNER_TEMP/chimera-linux-live-out" JOBS=2 \
+            ./live-image/build.sh chimera
+          test -s "$RUNNER_TEMP/chimera-linux-live-out/chimera-ii-os-live-amd64.iso"
 
       - name: Validate boot target routing and embedded artwork contract
         run: python3 tests/boot/test_iso_target_routing_artwork.py
@@ -75,9 +94,18 @@ jobs:
           python3 -m unittest discover -s tests/boot -p "test_chimera_iso_release_gate.py" -v
           python3 -m unittest discover -s tests/boot -p "test_verify_production_release.py" -v
 
+      - name: Restore workspace build ownership after privileged live-image build
+        run: |
+          set -euo pipefail
+          if [[ -d "$GITHUB_WORKSPACE/build" ]]; then
+            sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/build"
+          fi
+          mkdir -p build/full build/iso
+
       - name: Build ASM/C/C++ and compose ISO
         env:
           CHIMERA_AURORA_BACKGROUND: ""
+          CHIMERA_LINUX_LIVE_ISO: ${{ runner.temp }}/chimera-linux-live-out/chimera-ii-os-live-amd64.iso
         run: |
           chmod +x iso/chimera-live-iso.sh tools/build-full-iso.sh
           ./tools/build-full-iso.sh
@@ -101,6 +129,10 @@ jobs:
             test -s "$output" || { echo "::error::ISO payload missing or empty: $source"; exit 1; }
           }
           extract /boot/koronos/koronos.elf "$tmp/koronos.elf"
+          extract /boot/linux/vmlinuz "$tmp/linux-vmlinuz"
+          extract /boot/linux/initrd.img "$tmp/linux-initrd.img"
+          extract /live/filesystem.squashfs "$tmp/linux-filesystem.squashfs"
+          extract /boot/linux/payload.sha256 "$tmp/linux-payload.sha256"
           extract /boot/live/chimera-live-initramfs.cpio "$tmp/live-initramfs.cpio"
           extract /boot/live/chimera-live-initramfs.img "$tmp/live-initramfs.img"
           extract /boot/live/live-manifest.json "$tmp/live-manifest.json"
@@ -130,6 +162,7 @@ jobs:
               print(f"{target}: ISO target ELF hash and probe-only manifest verified")
           PY
           extract /boot/grub/grub.cfg "$tmp/grub.cfg"
+          extract /boot/ai/knowledge-db.json "$tmp/knowledge-db.json"
           extract /boot/grub/aurora-wayland-glass.jpg "$tmp/aurora-wayland-glass.jpg"
           extract /boot/grub/Init.mp4 "$tmp/Init.mp4"
           # Inspect the initramfs actually embedded in the ISO. This is a
@@ -148,7 +181,7 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           for name in ("live-manifest.json", "recovery-manifest.json",
                        "installation-manifest.json", "installer-contract.json",
-                       "chimera-artwork-manifest.json"):
+                       "knowledge-db.json", "chimera-artwork-manifest.json"):
               json.loads((root / name).read_text())
           if "<svg" not in (root / "chimera-wallpaper.svg").read_text():
               raise SystemExit("embedded Chimera wallpaper is not SVG source")
@@ -156,10 +189,24 @@ jobs:
           if not any(item.get("path") == "desktop/aurora/assets/chimera-infinite-research-horizon.svg" for item in artwork.get("artworks", [])):
               raise SystemExit("artwork manifest does not declare the embedded Chimera wallpaper")
           grub = (root / "grub.cfg").read_text()
-          for target in ("aurora-live", "install", "recovery"):
+          for target in ("linux-aurora", "aurora-live", "install", "recovery"):
               if f"--id {target}" not in grub:
                   raise SystemExit(f"GRUB config missing required target: {target}")
-          print("ISO payload check passed: Koronos, Live, Recovery, Installer and offline Aurora artwork are embedded.")
+          import hashlib
+          sidecar = (root / "linux-payload.sha256").read_text().splitlines()
+          expected = {
+              "boot/linux/vmlinuz": root / "linux-vmlinuz",
+              "boot/linux/initrd.img": root / "linux-initrd.img",
+              "live/filesystem.squashfs": root / "linux-filesystem.squashfs",
+          }
+          for line in sidecar:
+              digest, name = line.split(None, 1)
+              name = name.strip()
+              if name not in expected or hashlib.sha256(expected[name].read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f"embedded Linux desktop checksum mismatch: {name}")
+          if len(sidecar) != 3:
+              raise SystemExit("Linux desktop checksum manifest is incomplete")
+          print("ISO payload check passed: Linux/Aurora GUI desktop, Koronos, Live, Recovery, Installer and offline artwork are embedded.")
           PY
 
       - name: QEMU headless Koronos boot smoke test
@@ -168,7 +215,7 @@ jobs:
           # The production menu intentionally waits 300 seconds. Send Enter
           # through QEMU's monitor after firmware/GRUB startup instead of
           # weakening the ISO's user-facing timeout for CI.
-          ( sleep 5; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 30s qemu-system-x86_64 \
+          ( sleep 5; for _ in 1 2 3 4; do printf '%s\n' 'sendkey down'; sleep 0.2; done; printf '%s\n' 'sendkey ret'; sleep 1 ) | timeout 45s qemu-system-x86_64 \
             -machine pc -m 1024 -smp 1 -accel tcg \
             -display none -serial none -monitor stdio \
             -no-reboot -no-shutdown -cdrom build/iso/chimera-ii-os.iso \
@@ -198,6 +245,31 @@ jobs:
       - name: Exercise native Live terminal over QEMU COM1 (not a production scheduler gate)
         run: |
           python3 tests/boot/test_live_serial_terminal.py build/iso/chimera-ii-os.iso
+
+      - name: Exercise interactive Recovery and Installer terminals with PS/2 keyboard
+        run: |
+          python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso recovery
+          python3 tests/boot/test_native_target_keyboard.py build/iso/chimera-ii-os.iso installer
+
+      - name: Capture hosted Aurora desktop snapshot in QEMU (not native compositor acceptance)
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p build/evidence
+          xvfb-run -a python3 tests/boot/capture_qemu_desktop_snapshot.py \
+            build/iso/chimera-ii-os.iso build/evidence
+
+      - name: Upload graphical Aurora desktop snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-aurora-desktop-snapshot
+          path: |
+            build/evidence/chimera-aurora-desktop.png
+            build/evidence/chimera-aurora-desktop-ocr.txt
+            build/evidence/chimera-aurora-desktop-serial.log
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Verify Live, Installer, and Recovery ring-3 probes (not production userspace)
         id: userspace_gate
@@ -264,12 +336,14 @@ jobs:
               continue
             fi
             set +e
-            timeout 12s qemu-system-x86_64 -machine q35 -m 1024 -cdrom "$test_iso" -boot d -display none -serial none -monitor none -no-reboot -no-shutdown -debugcon "file:$trace" -global isa-debugcon.iobase=0xe9 >/dev/null 2>&1
+            timeout 90s qemu-system-x86_64 -machine q35 -m 1024 -cdrom "$test_iso" -boot d -display none -serial none -monitor none -no-reboot -no-shutdown -debugcon "file:$trace" -global isa-debugcon.iobase=0xe9 >/dev/null 2>&1
             qemu_rc=$?
             set -e
-            # The target init must remain alive after readiness. QEMU is
-            # intentionally bounded by timeout; any earlier exit means the
-            # target did not demonstrate a persistent PID 1 runtime.
+            # AP startup and the native boot path run under QEMU TCG and can take
+            # substantially longer than the Live UART test. Give the complete
+            # boot/handoff path 90s; the verifier below checks ordered CPL3,
+            # userspace-ready and kernel ACTIVE markers. QEMU must then still
+            # be alive at the end of this bounded persistence observation.
             if [[ "$qemu_rc" -ne 124 ]]; then
               echo "::warning::$target QEMU ended before the 12s persistence observation window (exit $qemu_rc)"
               accepted=false

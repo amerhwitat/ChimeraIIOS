@@ -467,7 +467,7 @@ int main(int argc, char **argv)
     if (!strcmp(cmd, "false"))
         return cmd_false();
 
-    /* Route unknown command names through the shared runtime dispatcher.
+    /* Route unknown command names through the command registry/provider dispatcher.
        Preserve argv exactly and never parse command text through a shell. */
     if (getenv("CHIMERA_DISABLE_COMPAT") == NULL) {
         const char *mode = getenv("CHIMERA_COMMAND_MODE");
@@ -487,7 +487,7 @@ int main(int argc, char **argv)
             self_path[self_len] = '\0';
             (void)setenv("CHIMERA_SHIM_BINARY", self_path, 1);
         }
-        run_argv[0] = (char *)"chimera-run";
+        run_argv[0] = (char *)"chimera";
         run_argv[1] = (char *)"--mode";
         run_argv[2] = (char *)mode;
         run_argv[3] = (char *)cmd;
@@ -499,7 +499,7 @@ int main(int argc, char **argv)
         free(run_argv);
         if (saved_errno != ENOENT) {
             errno = saved_errno;
-            perror("chimera-cmd: chimera-run");
+            perror("chimera-cmd: chimera");
             return 126;
         }
     }

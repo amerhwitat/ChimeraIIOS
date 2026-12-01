@@ -180,8 +180,8 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
            not yet provide scheduling or child supervision. */
         koronos_user_timeout_disarm();
         /* Readiness is the point where the target owns the console. Enable
-           COM1 RX (IRQ4) and the tick (IRQ0) so read(0) can block and be
-           woken by the UART instead of spinning. */
+           COM1 RX (IRQ4) and the tick (IRQ0); read(0) accepts serial bytes from
+           the UART ring and polls the 8042 for PS/2 keyboard make-codes. */
         koronos_console_start();
         log_pid1_active(static_cast<Target>(active_target), active_pid);
         return 1;
