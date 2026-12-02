@@ -32,6 +32,10 @@ jobs:
         run: node --check desktop/web-shell/shell.js
       - name: Test desktop profiles and runtime selectors
         run: node --test desktop/web-shell/test.mjs
+      - name: Install ffmpeg for SVGA media fixture
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Check mobile flashing scripts, GUI package and manifest
         run: |
           bash -n tools/mobile-flash/build-mobile-image.sh
