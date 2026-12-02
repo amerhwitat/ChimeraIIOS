@@ -1,36 +1,23 @@
-# Koronos Desktop Web Preview
+# Shared six-profile desktop preview
 
-This directory contains a browser-hosted desktop-shell preview for the Koronos visual profile.
+Open `/desktop/web-shell/` from a static server. The selector provides six named visual profiles matching the supplied reference: ChimeraIIOS, OctavianOS, Aurora, Koronos, Nova and Mobile OS.
 
-## Open
+## Included preview behavior
 
-Serve the repository root with any static HTTP server and open `/desktop/web-shell/`. The page is intentionally static and does not require a build step.
+- Per-profile identity, icon, accent and responsive layout.
+- Vertical left/right taskbar profiles and a compact mobile dock.
+- Application launcher, desktop shortcuts and taskbar window switching.
+- Movable/resizable application windows with minimize and close controls.
+- Drag-and-drop shortcuts, persisted shortcut ordering and launcher-to-desktop copying.
+- Opacity, icon zoom, interface direction and wallpaper-gradient controls.
+- Clock gadget, keyboard zoom and UTF-8/automatic text direction metadata.
 
-## Implemented in this preview
+## Native integration status
 
-- Koronos identity, launcher, desktop shortcuts and taskbar.
-- Movable application windows with minimize and close controls.
-- Launcher and taskbar window switching.
-- Persistent drag-and-drop: launcher applications can be copied onto the desktop, and desktop shortcuts can be reordered. Window dragging and responsive narrow-screen layout are also supported.
-- Window opacity, shortcut zoom, interface direction and selectable CSS wallpaper gradients.
-- Clock gadget and keyboard zoom shortcuts (Ctrl + mouse wheel, Ctrl + plus/minus).
-- System Manager panels for telemetry, process management, environment variables and configuration status.
+This is a browser preview, not a native compositor or production desktop. The preview does not provide native GPU/3D rendering, process management, filesystem access, a shell, browser package, VoiceConnect P2P, hardware telemetry, device drivers, Arabic shaping or full Unicode BiDi processing. System Manager panels identify unavailable native services instead of simulating successful operations.
 
-## Native integration boundary
-
-This is **not** a native Koronos compositor, process manager, terminal, browser, file manager, VoiceConnect transport or hardware control service. The corresponding panels deliberately report when their native service is unavailable. Process termination, environment edits, registry/configuration writes, device-driver replacement and network operations are not simulated or exposed as if they succeeded.
-
-The shell needs authenticated adapters for:
-- Window/compositor and input services.
-- Process enumeration and lifecycle operations.
-- Read-only and privileged environment/configuration access.
-- Terminal, filesystem, browser and VoiceConnect services.
-- Hardware telemetry and device/driver management.
-
-## Accessibility and internationalization
-
-The document uses UTF-8, semantic controls, accessible labels, keyboard zoom and automatic text direction. Full Arabic shaping, Unicode Bidirectional Algorithm processing, script-aware font fallback and RTL compositor support are not implemented by this web preview.
+Production integration requires authenticated compositor, process, filesystem, terminal, network, VoiceConnect, telemetry and device-management service adapters. The profile switcher does not imply Windows/macOS/Linux feature parity.
 
 ## Validation
 
-The repository workflow runs Node's JavaScript syntax check for `shell.js` and checks that the HTML references the stylesheet and script. This is a source sanity check, not browser or native-boot acceptance.
+`shell.js` is checked for JavaScript syntax. `test.mjs` checks the six profile identifiers, profile persistence, shortcut collection selectors and responsive profile taskbars with Node's built-in test runner. GitHub Actions runs those source-level checks; a green source check is not native boot acceptance.
