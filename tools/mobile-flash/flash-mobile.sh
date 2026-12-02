@@ -12,6 +12,7 @@ python3 - "$BACKUP" <<'PYBACKUP'
 import hashlib,json,pathlib,sys
 r=pathlib.Path(sys.argv[1]);m=json.loads((r/"backup-manifest.json").read_text())
 if m.get("format")!="koronos-user-backup-v1": raise SystemExit("Unsupported backup manifest")
+if "contacts.vcf" not in {x.get("path") for x in m.get("files",[])}: raise SystemExit("Contacts VCF is not covered by the backup manifest")
 for x in m["files"]:
  p=r/x["path"]
  if not p.is_file() or p.stat().st_size!=x["size"] or hashlib.sha256(p.read_bytes()).hexdigest()!=x["sha256"]: raise SystemExit("Backup verification failed: "+x["path"])
