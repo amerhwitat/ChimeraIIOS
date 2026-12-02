@@ -6,13 +6,14 @@
 <h2>2 · Preserve user data first</h2><label>Device serial <input id="serialno" placeholder="ADB/Fastboot serial"></label><label>Backup directory <input id="backupdir" placeholder="/path/to/verified-backup"></label>
 <p>Export contacts from the phone's Contacts app as a VCF file, then run:</p><pre>bash tools/mobile-flash/backup-user-data.sh SERIAL BACKUP_DIR
 # Save contacts as BACKUP_DIR/contacts.vcf
-bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR</pre>
+bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR
+bash tools/mobile-flash/identify-device.sh SERIAL BACKUP_DIR/device-identity.json</pre>
 <p>Shared files are copied where Android permits. Private app data, authenticator secrets, passkeys, work profiles and DRM require app-specific or OEM migration. Keep the old phone until migration is verified.</p>
 <h2>3 · Identify and validate exact firmware</h2><label>Manufacturer <input id="maker" placeholder="OEM manufacturer"></label><label>Exact model / regional variant <input id="model" placeholder="Model and variant"></label><label>Android version / build fingerprint <input id="build" placeholder="Exact target build"></label>
 <p>Use OEM-signed firmware for the exact model, region, carrier and partition layout. Verify the OEM public-key fingerprint independently. Prefer the OEM's signed OTA route when available.</p>
 <pre>bash tools/mobile-flash/identify-device.sh SERIAL
 bash tools/mobile-flash/build-mobile-image.sh MANIFEST MANIFEST.sig OEM_public.pem OUT_DIR
-bash tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL BACKUP_DIR</pre>
+bash tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL BACKUP_DIR BACKUP_DIR/device-identity.json</pre>
 <h2>4 · Pre-flash safety gate</h2>
 <label><input type="checkbox" id="exact"> Exact model, variant and product codename match</label><br>
 <label><input type="checkbox" id="signature"> OEM signature / trusted source and SHA-256 verified</label><br>
