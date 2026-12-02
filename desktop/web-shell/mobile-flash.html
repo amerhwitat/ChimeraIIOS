@@ -1,23 +1,31 @@
 <!doctype html>
-<html lang="en" dir="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koronos Mobile Flash Tool</title><link rel="stylesheet" href="shell.css"></head>
-<body><main class="desktop" style="padding:24px;overflow:auto"><h1>📱 Mobile Firmware Center</h1><p>Device identification, firmware validation and controlled installation.</p>
-<section class="window" style="position:relative;left:auto;top:auto;width:min(900px,100%);max-height:none">
-<div class="content">
-<h2>1 · Detect connected device</h2><button id="usb">Request USB device permission</button><button id="serial">Request serial port</button><p id="device">No device permission granted. Use host ADB/Fastboot for full device details.</p>
-<h2>2 · Device and firmware compatibility</h2><label>Manufacturer <input id="maker" placeholder="OEM manufacturer"></label><label>Exact model / variant <input id="model" placeholder="Model and hardware variant"></label><label>OS version / build ID <input id="build" placeholder="OEM build fingerprint"></label><label>Firmware bundle directory <input id="bundle" type="text" placeholder="Path passed to host script"></label>
-<h2>3 · Host-side commands</h2><pre>adb devices -l
-adb -s SERIAL shell getprop ro.product.model
-adb -s SERIAL shell getprop ro.build.fingerprint
-fastboot devices
-./tools/mobile-flash/build-mobile-image.sh MANIFEST
-./tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL</pre>
-<h2>4 · Safety checklist</h2><label><input type="checkbox" id="exact"> I verified exact model, variant and OEM build compatibility.</label><br><label><input type="checkbox" id="hash"> I verified the firmware SHA-256 and source signature.</label><br><label><input type="checkbox" id="backup"> I backed up user data and read the OEM recovery procedure.</label>
-<p><button id="ready" disabled>Enable host flashing instructions</button></p><p id="status" role="status">Flashing is performed by the host script, not this browser page. The browser does not execute shell commands or silently access USB devices.</p>
-</div></section><p><a href="README.md">Desktop preview README</a> · <a href="../../tools/mobile-flash/README.md">Flashing utility instructions</a></p></main>
+<html lang="en" dir="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koronos Mobile Upgrade Center</title><link rel="stylesheet" href="shell.css"></head>
+<body><main class="desktop" style="padding:24px;overflow:auto"><h1>📱 Mobile Upgrade & Firmware Center</h1><p>Identify · Back up · Validate · Authorized upgrade · Restore · Verify</p>
+<section class="window" style="position:relative;left:auto;top:auto;width:min(960px,100%);max-height:none"><div class="content">
+<h2>1 · Detect connected device</h2><button id="usb">Request USB permission</button><button id="serial">Request serial port</button><p id="device">Use host ADB/Fastboot for model, build and bootloader details.</p>
+<h2>2 · Preserve user data first</h2><label>Device serial <input id="serialno" placeholder="ADB/Fastboot serial"></label><label>Backup directory <input id="backupdir" placeholder="/path/to/verified-backup"></label>
+<p>Export contacts from the phone's Contacts app as a VCF file, then run:</p><pre>bash tools/mobile-flash/backup-user-data.sh SERIAL BACKUP_DIR
+# Save contacts as BACKUP_DIR/contacts.vcf
+bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR</pre>
+<p>Shared files are copied where Android permits. Private app data, authenticator secrets, passkeys, work profiles and DRM require app-specific or OEM migration. Keep the old phone until migration is verified.</p>
+<h2>3 · Identify and validate exact firmware</h2><label>Manufacturer <input id="maker" placeholder="OEM manufacturer"></label><label>Exact model / regional variant <input id="model" placeholder="Model and variant"></label><label>Android version / build fingerprint <input id="build" placeholder="Exact target build"></label>
+<p>Use OEM-signed firmware for the exact model, region, carrier and partition layout. Android version or CPU alone does not establish compatibility.</p>
+<pre>bash tools/mobile-flash/identify-device.sh SERIAL
+bash tools/mobile-flash/build-mobile-image.sh MANIFEST OUT_DIR
+bash tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL BACKUP_DIR</pre>
+<h2>4 · Pre-flash safety gate</h2>
+<label><input type="checkbox" id="exact"> Exact model, variant and product codename match</label><br>
+<label><input type="checkbox" id="signature"> OEM signature / trusted source and SHA-256 verified</label><br>
+<label><input type="checkbox" id="backup"> Backup manifest and contacts VCF verified</label><br>
+<label><input type="checkbox" id="recovery"> OEM recovery and rollback instructions available</label>
+<p><button id="ready" disabled>Enable authorized upgrade instructions</button></p><p id="status" role="status">This browser UI does not execute host commands or flash devices. The host script requires explicit serial selection and confirmation.</p>
+<h2>5 · Restore after successful boot</h2><pre>bash tools/mobile-flash/restore-user-data.sh BACKUP_DIR SERIAL</pre>
+<p>Review shared files and import contacts VCF on the phone. Restore private app data using app-specific or OEM migration.</p>
+</div></section><p><a href="../../tools/mobile-flash/README.md">Full tool documentation</a></p></main>
 <script>
-const $=id=>document.getElementById(id);function update(){ $('ready').disabled=!($('exact').checked&&$('hash').checked&&$('backup').checked&&$('model').value.trim()&&$('build').value.trim());}
-['exact','hash','backup','model','build'].forEach(id=>$(id).addEventListener('input',update));
-$('ready').addEventListener('click',()=>{$('status').textContent='Checklist acknowledged. Run the host-side build and flash commands shown above, selecting the exact device serial. This page has not flashed anything.';});
-$('usb').addEventListener('click',async()=>{try{if(!navigator.usb)throw Error('WebUSB is unavailable in this browser');const d=await navigator.usb.requestDevice({filters:[]});$('device').textContent='USB permission granted: '+(d.productName||'Unnamed USB device')+'. Use ADB/Fastboot to identify the phone and build fingerprint.';}catch(e){$('device').textContent='USB request: '+e.message;}});
-$('serial').addEventListener('click',async()=>{try{if(!navigator.serial)throw Error('Web Serial is unavailable in this browser');const p=await navigator.serial.requestPort();$('device').textContent='Serial port permission granted. This does not identify a mobile device; use ADB/Fastboot.';}catch(e){$('device').textContent='Serial request: '+e.message;}});
+const $=id=>document.getElementById(id);function update(){ $('ready').disabled=!($('exact').checked&&$('signature').checked&&$('backup').checked&&$('recovery').checked&&$('serialno').value.trim()&&$('model').value.trim()&&$('build').value.trim());}
+['exact','signature','backup','recovery','serialno','model','build'].forEach(id=>$(id).addEventListener('input',update));
+$('ready').addEventListener('click',()=>{$('status').textContent='Checks acknowledged. Follow host commands and OEM procedure; this page has not flashed anything.';});
+$('usb').addEventListener('click',async()=>{try{if(!navigator.usb)throw Error('WebUSB unavailable');const d=await navigator.usb.requestDevice({filters:[]});$('device').textContent='USB permission granted: '+(d.productName||'USB device')+'. Identify phone using ADB/Fastboot.';}catch(e){$('device').textContent=e.message;}});
+$('serial').addEventListener('click',async()=>{try{if(!navigator.serial)throw Error('Web Serial unavailable');await navigator.serial.requestPort();$('device').textContent='Serial permission granted. Use ADB/Fastboot for phone identification.';}catch(e){$('device').textContent=e.message;}});
 </script></body></html>
