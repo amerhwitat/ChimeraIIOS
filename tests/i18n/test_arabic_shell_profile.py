@@ -66,7 +66,7 @@ def test_full_arabic_command_map_generates_executable_utf8_launchers():
         )
         assert "generated" in result.stdout
         bindir = Path(temp) / "usr/bin"
-        for alias in ("عرض", "حذف", "مترجم_C", "مترجم_C++"):
+        for alias in ("عرض", "حذف", "مترجم_C", "مترجم_C++", "غيّر_الصلاحيات"):
             launcher = bindir / alias
             assert launcher.is_file()
             assert launcher.stat().st_mode & 0o111
