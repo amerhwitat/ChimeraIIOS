@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'desktop/web-shell/**'
+      - 'tools/mobile-flash/**'
       - '.github/workflows/koronos-desktop-preview.yml'
   pull_request:
     paths:
       - 'desktop/web-shell/**'
+      - 'tools/mobile-flash/**'
       - '.github/workflows/koronos-desktop-preview.yml'
   workflow_dispatch:
 jobs:
@@ -21,13 +23,19 @@ jobs:
         run: node --check desktop/web-shell/shell.js
       - name: Test desktop profiles and runtime selectors
         run: node --test desktop/web-shell/test.mjs
-      - name: Check mobile flashing scripts and manifest
+      - name: Check mobile flashing scripts, GUI package and manifest
         run: |
           bash -n tools/mobile-flash/build-mobile-image.sh
           bash -n tools/mobile-flash/flash-mobile.sh
+          bash -n tools/mobile-flash/build-gui.sh
           python3 -m json.tool tools/mobile-flash/firmware-manifest.example.json >/dev/null
           grep -q 'type exactly FLASH' tools/mobile-flash/flash-mobile.sh
           grep -q 'SHA-256 mismatch' tools/mobile-flash/build-mobile-image.sh
+          grep -qi 'does not bypass' tools/mobile-flash/README.md
+          mkdir -p build
+          bash tools/mobile-flash/build-gui.sh build/mobile-flash-gui
+          unzip -t build/mobile-flash-gui/mobile-flash-gui.zip
+          unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'mobile-flash.html'
       - name: Check preview asset references
         run: |
           grep -q 'href="shell.css"' desktop/web-shell/index.html
