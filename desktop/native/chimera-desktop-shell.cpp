@@ -244,7 +244,7 @@ void activate(GtkApplication* app, gpointer) {
   GtkWidget* spacer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
   gtk_widget_set_vexpand(spacer, TRUE);
   gtk_box_append(GTK_BOX(sidebar), spacer);
-  GtkWidget* side_status = gtk_label_new("Native shell session");
+  GtkWidget* side_status = gtk_label_new("Host GTK4 shell · Koronos native session not verified");
   gtk_widget_add_css_class(side_status, "muted");
   gtk_box_append(GTK_BOX(sidebar), side_status);
 
