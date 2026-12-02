@@ -68,36 +68,24 @@ start_frame_sequence() {
 }
 VIDEO_STARTED=0
 if [[ -f "$VIDEO" && "${CHIMERA_FORCE_INIT_FRAMES:-0}" != "1" ]]; then
-  # Do not assume that an installed player can decode this file. Start it,
-  # wait briefly, and detect immediate decoder/renderer failure before falling
-  # back to the pre-extracted SVGA PNG sequence.
+  # Play the complete intro synchronously and trust the decoder's exit status,
+  # not merely the existence of a player process. This catches delayed codec,
+  # renderer and firmware/display failures before selecting the PNG fallback.
   if command -v mpv >/dev/null 2>&1; then
-    mpv --fs --no-terminal --loop-file=inf "$VIDEO" >/tmp/chimera-boot-video.log 2>&1 &
-    VIDEO_PID=$!
-    sleep 2
-    VIDEO_STATE="$(ps -o stat= -p "$VIDEO_PID" 2>/dev/null | tr -d ' ' || true)"
-    if [[ -n "$VIDEO_STATE" && "$VIDEO_STATE" != Z* ]]; then
-      echo "$VIDEO_PID" > "$RUN_DIR/boot-video.pid"
+    progress 12 "Spit Fire" "Playing Init.mp4"
+    if mpv --fs --no-terminal --loop-file=no --keep-open=no "$VIDEO" >/tmp/chimera-boot-video.log 2>&1; then
       VIDEO_STARTED=1
-      progress 12 "Spit Fire" "Init.mp4 boot animation started"
-      log "[ OK ] Aurora MP4 boot video (mpv)"
+      log "[ OK ] Aurora MP4 boot video completed (mpv)"
     else
-      wait "$VIDEO_PID" 2>/dev/null || true
-      log "[WARN] mpv could not start Init.mp4; falling back to SVGA frames"
+      log "[WARN] mpv failed to decode or display Init.mp4; falling back to SVGA frames"
     fi
   elif command -v gst-launch-1.0 >/dev/null 2>&1; then
-    gst-launch-1.0 -q filesrc location="$VIDEO" ! decodebin ! videoconvert ! autovideosink sync=false >/tmp/chimera-boot-video.log 2>&1 &
-    VIDEO_PID=$!
-    sleep 2
-    VIDEO_STATE="$(ps -o stat= -p "$VIDEO_PID" 2>/dev/null | tr -d ' ' || true)"
-    if [[ -n "$VIDEO_STATE" && "$VIDEO_STATE" != Z* ]]; then
-      echo "$VIDEO_PID" > "$RUN_DIR/boot-video.pid"
+    progress 12 "Spit Fire" "Playing Init.mp4"
+    if gst-launch-1.0 -q filesrc location="$VIDEO" ! decodebin ! videoconvert ! autovideosink sync=false >/tmp/chimera-boot-video.log 2>&1; then
       VIDEO_STARTED=1
-      progress 12 "Spit Fire" "Init.mp4 boot animation started"
-      log "[ OK ] Aurora MP4 boot video (GStreamer)"
+      log "[ OK ] Aurora MP4 boot video completed (GStreamer)"
     else
-      wait "$VIDEO_PID" 2>/dev/null || true
-      log "[WARN] GStreamer could not start Init.mp4; falling back to SVGA frames"
+      log "[WARN] GStreamer failed to decode or display Init.mp4; falling back to SVGA frames"
     fi
   else
     log "[WARN] No MP4 player installed; falling back to SVGA frames"
