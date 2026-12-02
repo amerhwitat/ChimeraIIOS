@@ -64,3 +64,28 @@ def test_model_record_mtls_identity_must_match_claimed_origin(tmp_path):
     with pytest.raises(PermissionError,match="certificate does not match"):
         f.accept(body,authenticated_peer_fingerprint="f"*64)
     assert f.accept(body,authenticated_peer_fingerprint="a"*64)["record_id"]=="r-mtls"
+
+
+def test_offline_import_fingerprint_uses_der_certificate_bytes(monkeypatch):
+    import p2p.python.node_fabric_service as service
+    monkeypatch.setattr(service.ssl,"PEM_cert_to_DER_cert",lambda pem: b"der-certificate")
+    expected=hashlib.sha256(b"der-certificate").hexdigest()
+    assert service.certificate_fingerprint_from_pem(
+        "-----BEGIN CERTIFICATE-----\\nZmFrZQ==\\n-----END CERTIFICATE-----"
+    )==expected
+
+def test_offline_import_rejects_non_pem_certificate():
+    import p2p.python.node_fabric_service as service
+    with pytest.raises(ValueError,match="PEM-encoded"):
+        service.certificate_fingerprint_from_pem("not a certificate")
+
+def test_offline_import_requires_explicit_operator_approval(tmp_path,monkeypatch):
+    import sys
+    import p2p.python.node_fabric_service as service
+    monkeypatch.setattr(sys,"argv",[
+        "node_fabric_service","--state",str(tmp_path/"nodes.json"),
+        "--model-db",str(tmp_path/"model.json"),"accept",
+        str(tmp_path/"record.json"),"--peer-cert",str(tmp_path/"peer.pem")
+    ])
+    with pytest.raises(PermissionError,match="explicit local operator approval"):
+        service.main()
