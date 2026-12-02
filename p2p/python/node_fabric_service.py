@@ -35,6 +35,21 @@ def read_json(path:Path, default:dict)->dict:
     if not isinstance(data,dict): raise ValueError(f"invalid JSON object: {path}")
     return data
 
+
+def certificate_fingerprint_from_pem(pem_text:str)->str:
+    """Return the SHA-256 pin for a PEM certificate, rejecting malformed input."""
+    if not isinstance(pem_text,str) or "-----BEGIN CERTIFICATE-----" not in pem_text or "-----END CERTIFICATE-----" not in pem_text:
+        raise ValueError("peer certificate must be a PEM-encoded X.509 certificate")
+    try:
+        der=ssl.PEM_cert_to_DER_cert(pem_text)
+    except (ValueError,ssl.SSLError) as exc:
+        raise ValueError("peer certificate PEM is malformed") from exc
+    if not isinstance(der,bytes):
+        der=bytes.fromhex(der)
+    if not der:
+        raise ValueError("peer certificate is empty")
+    return hashlib.sha256(der).hexdigest()
+
 class NodeFabric:
     def __init__(self,state_path=DEFAULT_STATE,model_db=DEFAULT_MODEL_DB,local_node_id=None,cert=None,key=None):
         self.state_path=Path(state_path); self.model_db_path=Path(model_db)
@@ -294,8 +309,7 @@ def main():
     elif args.cmd=="share": result=f.share(args.node_id,args.kind,json.loads(Path(args.json_file).read_text()))
     elif args.cmd=="accept":
         if not args.offline_operator_approved: raise PermissionError("offline model import requires explicit local operator approval")
-        certificate=ssl.PEM_cert_to_DER_cert(Path(args.peer_cert).read_text(encoding="ascii"))
-        peer_fingerprint=hashlib.sha256(certificate).hexdigest()
+        peer_fingerprint=certificate_fingerprint_from_pem(Path(args.peer_cert).read_text(encoding="ascii"))
         result=f.accept(json.loads(Path(args.json_file).read_text(encoding="utf-8")),authenticated_peer_fingerprint=peer_fingerprint)
     elif args.cmd=="map": result=f.map()
     else: result=f.state
