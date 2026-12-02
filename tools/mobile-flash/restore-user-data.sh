@@ -7,6 +7,7 @@ python3 - "$DIR" <<'PY'
 import hashlib,json,pathlib,sys
 root=pathlib.Path(sys.argv[1]); m=json.loads((root/"backup-manifest.json").read_text())
 if m.get("format")!="koronos-user-backup-v1": raise SystemExit("Unsupported backup format")
+if "contacts.vcf" not in {x.get("path") for x in m.get("files",[])}: raise SystemExit("Contacts VCF is not covered by the backup manifest")
 for x in m["files"]:
  p=root/x["path"]
  if not p.is_file() or p.stat().st_size!=x["size"] or hashlib.sha256(p.read_bytes()).hexdigest()!=x["sha256"]: raise SystemExit("Backup integrity failure: "+x["path"])
