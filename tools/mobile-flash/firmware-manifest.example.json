@@ -4,10 +4,11 @@
   "fastboot_product": "EXACT_FASTBOOT_PRODUCT",
   "android_release": "EXACT_SUPPORTED_RELEASE",
   "build_id": "OEM_BUILD_IDENTIFIER",
+  "trusted_oem_key_sha256": "REPLACE_WITH_FINGERPRINT_VERIFIED_INDEPENDENTLY_FROM_OEM",
   "images": [
     {
       "partition": "boot",
-      "file": "images/boot.img",
+      "file": "boot.img",
       "sha256": "REPLACE_WITH_REAL_64_HEX_SHA256"
     }
   ]
