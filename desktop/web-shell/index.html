@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" dir="auto">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Koronos Desktop Preview</title><link rel="stylesheet" href="shell.css"></head>
+<body>
+<main id="desktop" class="desktop" aria-label="Koronos desktop workspace">
+<header class="topbar"><strong id="brand">🛡️ Koronos Desktop</strong><nav><button data-action="launcher" aria-expanded="false">☰ Applications</button><button data-action="system">System Manager</button><button data-action="settings">Desktop Settings</button></nav><time id="clock" aria-live="off"></time></header>
+<section id="icons" class="icons" aria-label="Desktop shortcuts">
+<button class="shortcut" draggable="true" data-app="files"><span>📁</span>Files</button>
+<button class="shortcut" draggable="true" data-app="browser"><span>🌐</span>Browser</button>
+<button class="shortcut" draggable="true" data-app="terminal"><span>⌨️</span>Terminal</button>
+<button class="shortcut" draggable="true" data-app="system"><span>📊</span>System Manager</button>
+<button class="shortcut" draggable="true" data-app="settings"><span>⚙️</span>Settings</button>
+<button class="shortcut" draggable="true" data-app="voiceconnect"><span>🎙️</span>VoiceConnect</button>
+</section>
+<section id="launcher" class="panel hidden" aria-label="Application launcher"><h2>Applications</h2><div class="appgrid"><button data-app="files">📁 Files</button><button data-app="browser">🌐 Browser</button><button data-app="terminal">⌨️ Terminal</button><button data-app="system">📊 System Manager</button><button data-app="settings">⚙️ Settings</button><button data-app="voiceconnect">🎙️ VoiceConnect</button></div></section>
+<section id="windows" aria-live="polite"></section>
+<footer class="taskbar"><button data-action="launcher">☰</button><div id="tasks"></div><span id="status">Preview session · native Koronos compositor not connected</span><button data-action="system">📈</button></footer>
+</main><script src="shell.js" defer></script></body></html>
