@@ -182,6 +182,14 @@
     const node = el("div", "icon");
     node.dataset.iconId = icon.id;
     node.tabIndex = 0;
+    node.draggable = true;
+    node.addEventListener("dragstart", (event) => {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("application/x-koronos-desktop-icon", icon.id);
+      event.dataTransfer.setData("text/plain", icon.id);
+      node.classList.add("koronos-desktop-dnd-dragging");
+    });
+    node.addEventListener("dragend", () => node.classList.remove("koronos-desktop-dnd-dragging"));
     const glyph = appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id]);
     glyph.style.setProperty("--tile-a", (icon.tile && icon.tile[0]) || "#2f7cf6");
     glyph.style.setProperty("--tile-b", (icon.tile && icon.tile[1]) || "#134a9e");
@@ -789,6 +797,33 @@
 
   // ------------------------------------------------------------------ wiring
   function wire() {
+    const iconHost = $("#desktopIcons");
+    if (iconHost) {
+      iconHost.addEventListener("dragover", (event) => {
+        if (event.dataTransfer.types.includes("application/x-koronos-desktop-icon")) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+        }
+      });
+      iconHost.addEventListener("drop", (event) => {
+        const id = event.dataTransfer.getData("application/x-koronos-desktop-icon");
+        if (!id) return;
+        event.preventDefault();
+        const list = desktopIcons();
+        const from = list.findIndex((item) => item.id === id);
+        if (from < 0) return;
+        const targetNode = event.target.closest(".icon[data-icon-id]");
+        const targetId = targetNode && targetNode.dataset.iconId;
+        const to = targetId ? list.findIndex((item) => item.id === targetId) : list.length - 1;
+        if (to < 0 || from === to) return;
+        const [moved] = list.splice(from, 1);
+        const insertAt = Math.max(0, Math.min(list.length, to > from ? to - 1 : to));
+        list.splice(insertAt, 0, moved);
+        setDesktopIcons(list);
+        select(id);
+        toast("Desktop shortcut moved");
+      });
+    }
     document.addEventListener("contextmenu", (event) => {
       if (event.target.closest(".window") || event.target.closest("#startMenu") || event.target.closest("#ctxMenu")) return;
       event.preventDefault();
