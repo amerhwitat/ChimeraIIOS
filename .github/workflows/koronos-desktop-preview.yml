@@ -51,6 +51,11 @@ jobs:
           grep -q 'CHIMERA_FORCE_INIT_FRAMES' tools/boot/chimera-boot-visual.sh
           python3 -m json.tool tools/mobile-flash/firmware-manifest.example.json >/dev/null
           grep -q 'type exactly FLASH' tools/mobile-flash/flash-mobile.sh
+          grep -q 'openssl dgst -sha256 -verify' tools/mobile-flash/build-mobile-image.sh
+          grep -q 'trusted_oem_key_sha256' tools/mobile-flash/firmware-manifest.example.json
+          grep -q 'openssl dgst -sha256 -verify' tools/mobile-flash/flash-mobile.sh
+          grep -q 'contacts.vcf' tools/mobile-flash/verify-user-backup.sh
+          grep -q 'contacts.vcf' tools/mobile-flash/restore-user-data.sh
           grep -q 'SHA-256 mismatch' tools/mobile-flash/build-mobile-image.sh
           grep -qi 'does not unlock bootloaders' tools/mobile-flash/README.md
           mkdir -p build
