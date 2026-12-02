@@ -40,7 +40,7 @@ items=[]
 for p in sorted(root.iterdir()):
     if p.is_file():
         items.append({"name":p.name,"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
-(root/"manifest.json").write_text(json.dumps({"schema":"CHIMERA-BACKGROUND-LIBRARY-1","count":len(items),"artworks":items},ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+(root/"manifest.json").write_text(json.dumps({"schema":"CHIMERA-BACKGROUND-LIBRARY-1","count":len(items),"artworks":items},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(f"[OK] staged {len(items)} Library background artworks")
 PY
 
