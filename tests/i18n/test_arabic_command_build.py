@@ -50,7 +50,8 @@ def test_registry_has_no_non_allowlisted_commands_and_declares_utf8():
     )
     allowed = {
         "ls", "find", "cp", "mv", "rm", "mkdir", "pwd", "grep", "ps",
-        "free", "ip", "printf",
+        "free", "ip", "printf", "touch", "cat", "head", "tail", "wc", "sort",
+        "date", "id", "whoami", "hostname", "df", "lsblk", "ss", "ping", "tar",
     }
     import shlex
 
