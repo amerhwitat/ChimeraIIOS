@@ -1,6 +1,7 @@
 /* VoiceConnect — voice, video and messaging client for the Aurora desktop.
  * Real microphone input via getUserMedia when the image exposes a capture device;
- * honest fallback (simulated meter) when it does not. No network stack is claimed.
+ * honest fallback (simulated meter) when it does not. Voice media signalling is
+ * not configured; trusted-node JSON exchange is managed by the separate Nodes app.
  */
 (function () {
   "use strict";
@@ -159,7 +160,9 @@
       videoBtn.addEventListener("click", () => A.toast("Video pipeline unavailable in this image (no camera device)"));
       const shareBtn = el("button", "btn", "🖥 Share");
       shareBtn.addEventListener("click", () => A.toast("Screen sharing requires a portal; not configured here"));
-      controls.append(callBtn, muteBtn, holdBtn, videoBtn, shareBtn);
+      const nodesBtn = el("button", "btn", "🕸 Trusted nodes / P2P data");
+      nodesBtn.addEventListener("click", () => A.openApp("nodes", { title: "Trusted Node Fabric" }));
+      controls.append(callBtn, muteBtn, holdBtn, videoBtn, shareBtn, nodesBtn);
       main.append(card, controls);
 
       const keypad = el("div", "keypad");
