@@ -33,6 +33,10 @@ jobs:
           bash -n tools/mobile-flash/flash-mobile.sh
           bash -n tools/mobile-flash/identify-device.sh
           bash -n tools/mobile-flash/build-gui.sh
+          bash -n tools/mobile-flash/backup-user-data.sh
+          bash -n tools/mobile-flash/verify-user-backup.sh
+          bash -n tools/mobile-flash/restore-user-data.sh
+          bash -n tools/mobile-flash/flash-mobile.sh
           bash -n tools/aurora/build-visual-assets.sh
           bash -n tools/aurora/extract-init-frames.sh
           bash -n tools/aurora/verify-init-frames.sh
@@ -52,6 +56,9 @@ jobs:
           unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'identify-device.sh'
           unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'build-gui.sh'
           unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'desktop/web-shell/README.md'
+          unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'backup-user-data.sh'
+          unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'verify-user-backup.sh'
+          unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'restore-user-data.sh'
       - name: Upload mobile flash GUI package
         uses: actions/upload-artifact@v4
         with:
