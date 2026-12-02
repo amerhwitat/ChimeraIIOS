@@ -48,3 +48,11 @@ def test_acknowledged_model_record_is_persisted_in_outbox(tmp_path):
     assert f.model_db["outbox"][0]["record"]["record_id"]==record["record_id"]
     assert f.model_db["outbox"][0]["status"]=="acknowledged"
     assert f.state["sequence"]==1
+
+def test_model_record_mtls_identity_must_match_claimed_origin(tmp_path):
+    f=make(tmp_path); n=add_approved(f); n["connection_state"]="connected"
+    body={"schema":"CHIMERA-KNOWLEDGE-ENVELOPE-1","origin_node_id":"peer-1","sequence":1,"record_id":"r-mtls","kind":"research_record","created_at":1.0,"payload":{"title":"identity binding"}}
+    body["sha256"]=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    with pytest.raises(PermissionError,match="certificate does not match"):
+        f.accept(body,authenticated_peer_fingerprint="f"*64)
+    assert f.accept(body,authenticated_peer_fingerprint="a"*64)["record_id"]=="r-mtls"
