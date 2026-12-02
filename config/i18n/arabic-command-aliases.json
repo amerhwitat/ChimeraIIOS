@@ -67,6 +67,91 @@
       "name": "شبكة",
       "command": "ip",
       "description": "أدوات الشبكة"
+    },
+    {
+      "name": "عرض_مخفي",
+      "command": "ls -la",
+      "description": "عرض الملفات المخفية"
+    },
+    {
+      "name": "إنشاء_ملف",
+      "command": "touch",
+      "description": "إنشاء ملف فارغ"
+    },
+    {
+      "name": "قراءة",
+      "command": "cat",
+      "description": "قراءة ملف نصي"
+    },
+    {
+      "name": "أول_الأسطر",
+      "command": "head",
+      "description": "عرض بداية الملف"
+    },
+    {
+      "name": "آخر_الأسطر",
+      "command": "tail",
+      "description": "عرض نهاية الملف"
+    },
+    {
+      "name": "عدد_الأسطر",
+      "command": "wc -l",
+      "description": "عد الأسطر"
+    },
+    {
+      "name": "فرز",
+      "command": "sort",
+      "description": "ترتيب الأسطر"
+    },
+    {
+      "name": "تاريخ",
+      "command": "date",
+      "description": "عرض التاريخ والوقت"
+    },
+    {
+      "name": "هوية",
+      "command": "id",
+      "description": "عرض هوية المستخدم والمجموعات"
+    },
+    {
+      "name": "مستخدم",
+      "command": "whoami",
+      "description": "عرض المستخدم الحالي"
+    },
+    {
+      "name": "اسم_الجهاز",
+      "command": "hostname",
+      "description": "عرض اسم الجهاز"
+    },
+    {
+      "name": "مساحة_الأقراص",
+      "command": "df -h",
+      "description": "عرض مساحة أنظمة الملفات"
+    },
+    {
+      "name": "الأقراص",
+      "command": "lsblk",
+      "description": "عرض أجهزة الكتل"
+    },
+    {
+      "name": "المنافذ",
+      "command": "ss -tulpn",
+      "description": "عرض منافذ الشبكة"
+    },
+    {
+      "name": "اتصال",
+      "command": "ping -c 4",
+      "description": "اختبار الاتصال"
+    },
+    {
+      "name": "ضغط",
+      "command": "tar -czf",
+      "description": "إنشاء أرشيف tar.gz"
+    },
+    {
+      "name": "فك_ضغط",
+      "command": "tar -xzf",
+      "description": "استخراج أرشيف tar.gz"
     }
   ]
 }
