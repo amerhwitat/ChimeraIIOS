@@ -35,6 +35,16 @@ if [[ -d "$LIB" ]]; then
     cp -f -- "$artwork" "$LIBRARY_BACKGROUNDS/$rel"
   done < <(find "$LIB" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) -print0 | sort -z)
 fi
+# Also include the repository-level Library, which is separate from the
+# Aurora asset library. Preserve its relative tree under backgrounds/library.
+TOP_LEVEL_LIBRARY="$ROOT/Library"
+if [[ -d "$TOP_LEVEL_LIBRARY" ]]; then
+  while IFS= read -r -d '' artwork; do
+    rel="${artwork#"$TOP_LEVEL_LIBRARY"/}"
+    mkdir -p "$LIBRARY_BACKGROUNDS/top-level/$(dirname "$rel")"
+    cp -f -- "$artwork" "$LIBRARY_BACKGROUNDS/top-level/$rel"
+  done < <(find "$TOP_LEVEL_LIBRARY" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) -print0 | sort -z)
+fi
 python3 - "$LIBRARY_BACKGROUNDS" <<'PY'
 import hashlib,json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
