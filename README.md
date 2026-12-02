@@ -1,3 +1,7 @@
+## Kali tools catalogue
+
+Aurora includes a **Kali Tools** discovery application backed by [integrations/kali-tools-catalog.json](integrations/kali-tools-catalog.json). It links to the official [Kali tools index](https://www.kali.org/tools/), [complete catalogue](https://www.kali.org/tools/all-tools/), [metapackage guide](https://www.kali.org/docs/general-use/metapackages/), and [Kali source packages](https://gitlab.com/kalilinux/packages). The catalogue does not imply that tools are installed or native Koronos-compatible; installation requires explicit consent and provenance, licence, architecture and dependency checks. Security tools remain disabled by default.
+
 ## Java portfolio migration
 
 The initial cross-repository Java audit, parity rules, and phased conversion plan are tracked in [docs/JAVA_PORTFOLIO_MIGRATION.md](docs/JAVA_PORTFOLIO_MIGRATION.md). The migration preserves freestanding boot/kernel boundaries and does not claim untested ports are complete.
