@@ -1,0 +1,32 @@
+name: Koronos Node Fabric Tests
+
+on:
+  push:
+    paths:
+      - "p2p/python/node_fabric_service.py"
+      - "tests/p2p/test_node_fabric_service.py"
+      - ".github/workflows/koronos-node-fabric.yml"
+  pull_request:
+    paths:
+      - "p2p/python/node_fabric_service.py"
+      - "tests/p2p/test_node_fabric_service.py"
+      - ".github/workflows/koronos-node-fabric.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node-fabric:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile service
+        run: python -m py_compile p2p/python/node_fabric_service.py
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Run node-fabric regression tests
+        run: python -m pytest -q tests/p2p/test_node_fabric_service.py
