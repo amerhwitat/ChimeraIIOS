@@ -23,9 +23,12 @@ def test_capability_registry_preserves_non_equivalence_principles():
     assert 'sequential-multicpu-simulation-is-not-smp' in data['principles']
 
 
-def test_real_smp_remains_unverified_until_evidence_bundle_exists():
+def test_real_smp_remains_unverified_until_runtime_bundle_exists():
     data = json.loads(REGISTRY.read_text(encoding='utf-8'))
     smp = next(cap for cap in data['capabilities'] if cap['id'] == 'real-smp')
     assert smp['status'] == 'not-verified'
-    assert not smp['evidence']
+    # A report and a reproducible script are references, not captured runtime
+    # evidence. Promotion still requires machine-readable run artifacts/logs.
+    assert all(item.get('kind') in {'report', 'script'} for item in smp['evidence'])
+    assert not any(item.get('kind') in {'workflow', 'artifact', 'runtime-log'} for item in smp['evidence'])
     assert 'at least two independently running CPUs' in data['promotion_rules']['real-smp']
