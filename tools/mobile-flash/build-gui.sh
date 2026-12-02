@@ -16,7 +16,7 @@ Use the included read-only identification and host-side flashing scripts.
 Only OEM-authorized, exact-model firmware is supported. No security bypasses.
 EOF
 TMP_ZIP="$(mktemp "${TMPDIR:-/tmp}/koronos-mobile-flash.XXXXXX.zip")"
-rm -f "$TMP_ZIP" # zip(1) must create a new archive, not update mktemp\x27s empty file
+rm -f "$TMP_ZIP" # Remove mktemp's placeholder so zip creates a valid archive
 trap 'rm -f "$TMP_ZIP"' EXIT
 (
  cd "$OUT"
