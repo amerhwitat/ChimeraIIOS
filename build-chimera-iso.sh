@@ -1620,6 +1620,7 @@ build_command_runtime(){
   install -D -m 0644 "$SCRIPT_DIR/rootfs/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh"
   install -D -m 0644 "$SCRIPT_DIR/rootfs/etc/profile.d/chimera-arabic-commands.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh"
   install -D -m 0644 "$SCRIPT_DIR/config/fonts/free-fonts.json" "$ROOTFS_DIR/usr/share/chimera/fonts/free-fonts.json"
+  install -D -m 0644 "$SCRIPT_DIR/config/aurora/font-packages.json" "$ROOTFS_DIR/usr/share/chimera/fonts/font-packages.json"
   install -D -m 0644 "$SCRIPT_DIR/config/i18n/arabic-command-aliases.json" "$ROOTFS_DIR/usr/share/chimera/i18n/arabic-command-aliases.json"
   python3 "$SCRIPT_DIR/tools/i18n/build_arabic_commands.py" --destdir "$ROOTFS_DIR" || { log_error "Arabic command launcher generation failed"; return 1; }
   [[ -x "$ROOTFS_DIR/usr/bin/عرض" && -x "$ROOTFS_DIR/usr/bin/حذف" ]] || { log_error "Arabic command launchers were not staged"; return 1; }
