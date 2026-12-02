@@ -283,7 +283,7 @@ def main():
     a=sub.add_parser("approve"); a.add_argument("node_id"); a.add_argument("--allow-model-exchange",action="store_true")
     for cmd in ("connect","disconnect"): a=sub.add_parser(cmd); a.add_argument("node_id")
     a=sub.add_parser("share"); a.add_argument("node_id"); a.add_argument("kind",choices=sorted(ALLOWED_KINDS)); a.add_argument("json_file")
-    a=sub.add_parser("accept"); a.add_argument("json_file"); a.add_argument("--peer-cert-sha256",required=True,help="SHA-256 fingerprint of the authenticated peer certificate")
+    a=sub.add_parser("accept"); a.add_argument("json_file"); a.add_argument("--peer-cert",required=True,help="PEM certificate pinned to the claimed origin node"); a.add_argument("--offline-operator-approved",action="store_true",help="confirm this offline import was explicitly approved by the local operator")
     sub.add_parser("map"); sub.add_parser("list"); s=sub.add_parser("serve"); s.add_argument("--listen",default="0.0.0.0"); s.add_argument("--port",type=int,default=9443); s.add_argument("--server-cert",required=True); s.add_argument("--server-key",required=True); s.add_argument("--client-ca",required=True); s.add_argument("--admin-cert-sha256",required=True)
     args=p.parse_args(); f=NodeFabric(args.state,args.model_db,args.local_node_id,args.client_cert,args.client_key)
     if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca,args.admin_cert_sha256); return 0
@@ -292,7 +292,11 @@ def main():
     elif args.cmd=="connect": result=f.connect(args.node_id)
     elif args.cmd=="disconnect": result=f.disconnect(args.node_id)
     elif args.cmd=="share": result=f.share(args.node_id,args.kind,json.loads(Path(args.json_file).read_text()))
-    elif args.cmd=="accept": result=f.accept(json.loads(Path(args.json_file).read_text()),authenticated_peer_fingerprint=args.peer_cert_sha256)
+    elif args.cmd=="accept":
+        if not args.offline_operator_approved: raise PermissionError("offline model import requires explicit local operator approval")
+        certificate=ssl.PEM_cert_to_DER_cert(Path(args.peer_cert).read_text(encoding="ascii"))
+        peer_fingerprint=hashlib.sha256(certificate).hexdigest()
+        result=f.accept(json.loads(Path(args.json_file).read_text(encoding="utf-8")),authenticated_peer_fingerprint=peer_fingerprint)
     elif args.cmd=="map": result=f.map()
     else: result=f.state
     print(json.dumps(result,indent=2)); return 0
