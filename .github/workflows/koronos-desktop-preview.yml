@@ -13,6 +13,10 @@ on:
     paths:
       - 'desktop/web-shell/**'
       - 'tools/mobile-flash/**'
+      - 'tools/aurora/**'
+      - 'tools/boot/**'
+      - 'iso/manifests/core-packages.txt'
+      - 'Dockerfile.comprehensive'
       - '.github/workflows/koronos-desktop-preview.yml'
   workflow_dispatch:
 jobs:
