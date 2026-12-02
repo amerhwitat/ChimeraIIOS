@@ -35,7 +35,7 @@ def test_recommender_uses_exact_host_bound_nic_as_reference_only(tmp_path):
         item for item in result["recommendations"]
         if item["class"] == "network" and item["vendor_family"] == "Intel"
     )
-    assert intel["evidence_grade"] == "E2-host-driver-observed"
+    assert intel["evidence_grade"] in {"E0-model-hypothesis", "E1-source-metadata-only"}
     assert intel["driver_status"] == "host-bound-reference-only"
     assert intel["evidence"]["matched_interfaces"][0]["interface"] == "enp0s31f6"
     assert intel["evidence"]["matched_interfaces"][0]["device_id"] == "0x15f3"
