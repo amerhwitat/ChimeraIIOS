@@ -130,8 +130,8 @@
       const wrap = el("div", "settings");
       const nav = el("div", "nav");
       const panel = el("div", "panel");
-      const sections = ["appearance", "display", "system", "shortcuts", "about"];
-      const labels = { appearance: "Appearance", display: "Display & icons", system: "System", shortcuts: "Keyboard shortcuts", about: "About" };
+      const sections = ["appearance", "display", "direction", "system", "shortcuts", "about"];
+      const labels = { appearance: "Appearance", display: "Display & icons", direction: "Language & direction", system: "System", shortcuts: "Keyboard shortcuts", about: "About" };
 
       const render = (section) => {
         panel.replaceChildren();
@@ -200,6 +200,22 @@
               modeStatus.textContent=(result.modes||[]).length+" compositor/DRM modes discovered";
             }).catch(error=>modeStatus.textContent="Display mode query failed: "+error.message);
           }
+        } else if (section === "direction") {
+          panel.appendChild(el("h3", "", "Language & text direction"));
+          panel.appendChild(el("p", "", "Choose the layout direction used by desktop windows and panels. Arabic glyphs use the free-font fallback catalog; full application translations remain a separate localization task."));
+          const select = document.createElement("select");
+          select.setAttribute("aria-label", "Desktop text direction");
+          [["auto", "Automatic"], ["ltr", "Left to right"], ["rtl", "Right to left (Arabic)"]].forEach(([value, label]) => {
+            const option = document.createElement("option"); option.value = value; option.textContent = label; select.appendChild(option);
+          });
+          select.value = localStorage.getItem("aurora.direction") || "auto";
+          select.addEventListener("change", () => {
+            localStorage.setItem("aurora.direction", select.value);
+            document.documentElement.dir = select.value;
+            document.documentElement.lang = select.value === "rtl" ? "ar" : "en";
+            A.toast("Desktop text direction: " + select.value);
+          });
+          panel.appendChild(select);
         } else if (section === "system") {
           panel.appendChild(el("h3", "", "System"));
           Object.entries(SYSTEM_INFO).forEach(([k, v]) => panel.appendChild(row(k, v)));
@@ -263,6 +279,11 @@
       panel.appendChild(row("Bundled apps", A.state.apps.length));
       panel.appendChild(row("Network panels", A.state.panels.length));
       nav.appendChild(el("div", "entry active", "Overview"));
+      const actions=el("div","toolbar");
+      [["Trusted Node Fabric","nodes"],["Environment Variables","environment"],["Registry Settings","registry"]].forEach(([label,id])=>{
+        const button=el("button","btn",label);button.type="button";button.addEventListener("click",()=>A.openApp(id));actions.appendChild(button);
+      });
+      panel.appendChild(actions);
       wrap.append(nav, panel);
       body.appendChild(wrap);
     }
@@ -323,6 +344,44 @@
       });
       grid.append(toolbar, area, el("div", "status", "Everything listed is bundled with the image; no store downloads are required."));
       body.appendChild(grid);
+    }
+  });
+
+
+  // ------------------------------------------------------------------ Environment profile editor
+  A.registerApp({
+    id:"environment",name:"Environment Variables",glyph:"⌘",
+    render(body){
+      const wrap=el("div","content");wrap.appendChild(el("h3","","User environment profile"));
+      wrap.appendChild(el("p","","Only allowlisted login-session variables are editable. Changes are persisted for future login sessions; they do not rewrite the current process environment."));
+      const status=el("div","status","Connecting to native System Manager…");wrap.appendChild(status);
+      const form=el("form","toolbar"),key=document.createElement("select"),value=document.createElement("input");
+      key.setAttribute("aria-label","Environment variable");value.placeholder="Value";value.maxLength=512;
+      const save=el("button","btn primary","Save variable");save.type="submit";form.append(key,value,save);
+      const rows=el("div","grid");wrap.append(form,rows);body.replaceChildren(wrap);
+      let allowed=[];
+      const apiBase=window.CHIMERA_SYSTEM_MANAGER_API||"/api/system";
+      const load=async()=>{try{const r=await fetch(apiBase+"/environment",{credentials:"include"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();allowed=d.allowed_keys||[];key.replaceChildren();allowed.forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;key.append(o);});rows.replaceChildren();Object.entries((d.profile||{}).variables||{}).forEach(([k,v])=>rows.appendChild(row(k,v)));status.textContent="Native environment profile · applies to new user sessions";}catch(e){status.textContent="Native System Manager unavailable: "+e.message;}};
+      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch(apiBase+"/environment",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});if(!r.ok)throw new Error("HTTP "+r.status);status.textContent="Saved for new sessions";await load();}catch(err){status.textContent="Not saved: "+err.message;}});
+      load();
+    }
+  });
+
+  // ------------------------------------------------------------------ Hive registry editor
+  A.registerApp({
+    id:"registry",name:"Registry Settings",glyph:"▤",
+    render(body){
+      const wrap=el("div","content");wrap.appendChild(el("h3","","Hive Registry"));
+      wrap.appendChild(el("p","","This is Chimera's native Hive key/value database, not a binary Windows regf hive editor. Only settings/ and user/ namespaces can be modified here."));
+      const status=el("div","status","Connecting to Hive…");wrap.appendChild(status);
+      const form=el("form","toolbar"),key=document.createElement("input"),value=document.createElement("input");
+      key.placeholder="settings/system.theme";value.placeholder="Value";key.required=true;value.required=true;
+      const save=el("button","btn primary","Save key");save.type="submit";form.append(key,value,save);
+      const rows=el("div","grid");wrap.append(form,rows);body.replaceChildren(wrap);
+      const apiBase=window.CHIMERA_SYSTEM_MANAGER_API||"/api/system";
+      const load=async()=>{try{const r=await fetch(apiBase+"/registry",{credentials:"include"});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));rows.replaceChildren();(d.entries||[]).forEach(x=>rows.appendChild(row(x.key,x.value)));status.textContent="Hive registry connected · "+(d.entries||[]).length+" entries";}catch(e){status.textContent="Hive backend unavailable or read-only: "+e.message;}};
+      form.addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch(apiBase+"/registry",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key.value,value:value.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||("HTTP "+r.status));status.textContent="Registry key saved";await load();}catch(err){status.textContent="Registry update failed: "+err.message;}});
+      load();
     }
   });
 

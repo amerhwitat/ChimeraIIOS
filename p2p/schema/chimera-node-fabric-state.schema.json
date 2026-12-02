@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chimera Node Fabric State",
+  "type": "object",
+  "required": [
+    "schema",
+    "local_node_id",
+    "sequence",
+    "nodes",
+    "events"
+  ],
+  "properties": {
+    "schema": {
+      "const": "CHIMERA-NODE-FABRIC-2"
+    },
+    "local_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "endpoint",
+          "certificate_sha256",
+          "trust_state",
+          "connection_state",
+          "model_exchange_consent"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string",
+            "format": "uri"
+          },
+          "scope": {
+            "enum": [
+              "local",
+              "internet"
+            ]
+          },
+          "certificate_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "trust_state": {
+            "enum": [
+              "discovered",
+              "approved",
+              "revoked"
+            ]
+          },
+          "connection_state": {
+            "enum": [
+              "connected",
+              "disconnected"
+            ]
+          },
+          "model_exchange_consent": {
+            "type": "boolean"
+          },
+          "last_sequence": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}
