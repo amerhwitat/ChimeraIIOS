@@ -574,3 +574,34 @@ html[dir="rtl"] .term input { direction: ltr; text-align: left; unicode-bidi: is
 html[dir="rtl"] input,
 html[dir="rtl"] textarea,
 html[dir="rtl"] select { text-align: start; }
+
+/* Consistent RTL flow for application chrome while preserving technical tokens. */
+html[dir="rtl"] .window,
+html[dir="rtl"] .window-content,
+html[dir="rtl"] .app-window,
+html[dir="rtl"] .app-content,
+html[dir="rtl"] .settings,
+html[dir="rtl"] .files,
+html[dir="rtl"] .content,
+html[dir="rtl"] .toolbar,
+html[dir="rtl"] .grid,
+html[dir="rtl"] .row,
+html[dir="rtl"] .card,
+html[dir="rtl"] .context-menu,
+html[dir="rtl"] .start-menu,
+html[dir="rtl"] .panel { direction: rtl; }
+html[dir="rtl"] .window-title,
+html[dir="rtl"] .app-title,
+html[dir="rtl"] .toolbar,
+html[dir="rtl"] .row { text-align: start; }
+html[dir="rtl"] pre,
+html[dir="rtl"] code,
+html[dir="rtl"] kbd,
+html[dir="rtl"] .mono,
+html[dir="rtl"] .term input,
+html[dir="rtl"] input[type="url"],
+html[dir="rtl"] input[type="email"] {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
