@@ -1,57 +1,19 @@
-# Mobile firmware GUI and flashing utility
+# Mobile Upgrade and Firmware Center
 
-This directory provides a browser GUI, a separate package builder, read-only device identification, firmware bundle validation, and an explicit-device flashing helper.
+## Preserve data before an upgrade
 
-## Safety and compatibility
+1. Run `bash tools/mobile-flash/backup-user-data.sh SERIAL BACKUP_DIR`. It copies user-accessible shared storage and records device/build identity.
+2. On the phone, use Contacts > Export to create a VCF file and save it as `BACKUP_DIR/contacts.vcf`.
+3. Run `bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR`. It requires the VCF and creates a SHA-256 manifest.
+4. Keep an independent copy of the backup. Do not proceed if it cannot be read and verified.
+5. After an OEM-authorized upgrade and successful boot, run `bash tools/mobile-flash/restore-user-data.sh BACKUP_DIR SERIAL`. The tool copies the VCF to Download; the user confirms the Contacts import.
 
-Use only OEM-authorized firmware for the exact manufacturer, model, hardware variant, product codename, build and partition layout. CPU family or Android release alone is not sufficient. Never flash a package intended for a different regional/carrier SKU.
+Android restricts private app-data access. Use app-specific export/backup or OEM migration. Authenticator secrets, passkeys, hardware-bound keys, DRM, work-profile data and apps that opt out of backup may not migrate. Keep the old phone until important apps and accounts are verified.
 
-The utility does not unlock bootloaders, bypass FRP, disable Verified Boot, defeat OEM authorization, remove device-owner controls, downgrade anti-rollback versions, or circumvent signed-update requirements. It does not download arbitrary firmware from the internet. If the device requires an OEM-signed OTA, vendor service tool, authorized unlock, or special recovery process, use that documented route.
+## Authorized firmware only
 
-## Build the GUI package
+Use OEM-signed firmware for the exact model, region, carrier, product codename, build and partition layout. The builder does not download or construct unknown firmware. The flash helper requires an explicit serial, exact Fastboot product match, verified image hashes, a verified backup manifest and typed confirmation. It will not bypass OEM authorization, bootloader locks, Verified Boot, FRP, anti-rollback or device-owner restrictions.
 
-From the repository root:
+## Build GUI package
 
-```sh
-bash tools/mobile-flash/build-gui.sh
-```
-
-Output: `build/mobile-flash-gui/mobile-flash-gui.zip` and its SHA-256 sidecar. The archive contains the GUI, documentation, and host scripts.
-
-## Identify a connected device
-
-Install Android platform-tools (ADB and Fastboot). Authorize USB debugging on the device if using ADB:
-
-```sh
-adb devices -l
-bash tools/mobile-flash/identify-device.sh DEVICE_SERIAL
-```
-
-The helper reads Android manufacturer/model/device/board/release/build fingerprint or, in Fastboot mode, product/variant/bootloader/security variables. It is read-only and never changes device state. WebUSB/Web Serial permissions in the browser are not a substitute for platform-tools identification.
-
-## Build a validated firmware bundle
-
-1. Copy `firmware-manifest.example.json` to `firmware-manifest.json`.
-2. Supply OEM-provided image files and exact target metadata.
-3. Replace every SHA-256 placeholder with the digest from the trusted OEM release.
-4. Run:
-
-```sh
-bash tools/mobile-flash/build-mobile-image.sh tools/mobile-flash/firmware-manifest.json
-```
-
-The output is `tools/mobile-flash/out/mobile-firmware-bundle.zip`.
-
-## Flash an authorized device
-
-Extract the validated bundle and pass its directory and exact Fastboot serial:
-
-```sh
-bash tools/mobile-flash/flash-mobile.sh /path/to/mobile-firmware-bundle DEVICE_SERIAL
-```
-
-The script rechecks image hashes, checks the selected serial and product, and requires typing the exact confirmation string. Flashing can erase data or make a device unbootable. Read the OEM recovery instructions first. The helper intentionally refuses to improvise unlock, FRP, Verified Boot, anti-rollback, or OEM authorization transitions.
-
-## Upload
-
-The desktop-preview workflow publishes the GUI ZIP as a short-lived GitHub Actions artifact for review. Firmware bundles are not uploaded automatically: they may contain proprietary, device-specific or licensed material. Publish firmware only to a private, authorized store after checking redistribution rights.
+From repository root: `bash tools/mobile-flash/build-gui.sh`. Output: `build/mobile-flash-gui/mobile-flash-gui.zip` and SHA-256 sidecar. CI may upload the GUI as a review artifact. Firmware bundles are not automatically uploaded because they may be proprietary, licensed or device-specific.
