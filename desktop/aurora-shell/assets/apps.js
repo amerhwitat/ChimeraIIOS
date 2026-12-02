@@ -187,8 +187,14 @@
           select.value = localStorage.getItem("aurora.direction") || "auto";
           select.addEventListener("change", () => {
             localStorage.setItem("aurora.direction", select.value);
-            document.documentElement.dir = select.value;
-            document.documentElement.lang = select.value === "rtl" ? "ar" : "en";
+            const browserLanguage = (navigator.language || "en").toLowerCase();
+            const resolvedDirection = select.value === "auto"
+              ? (browserLanguage.startsWith("ar") ? "rtl" : "ltr")
+              : select.value;
+            document.documentElement.dir = resolvedDirection;
+            document.documentElement.lang = resolvedDirection === "rtl"
+              ? (browserLanguage.startsWith("ar") ? browserLanguage : "ar")
+              : browserLanguage;
             A.toast("Desktop text direction: " + select.value);
           });
           panel.appendChild(select);
