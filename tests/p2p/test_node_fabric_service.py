@@ -23,7 +23,7 @@ def test_model_record_hash_replay_and_allowlist(tmp_path):
     f=make(tmp_path); n=add_approved(f); n["connection_state"]="connected"
     body={"schema":"CHIMERA-KNOWLEDGE-ENVELOPE-1","origin_node_id":"peer-1","sequence":1,"record_id":"r1","kind":"research_record","created_at":1.0,"payload":{"title":"NIC research"}}
     body["sha256"]=hashlib.sha256(json.dumps({k:v for k,v in body.items()},sort_keys=True,separators=(",",":")).encode()).hexdigest()
-    assert f.accept(body)["record_id"]=="r1"
+    assert f.accept(body,authenticated_peer_fingerprint="a"*64)["record_id"]=="r1"
     with pytest.raises(ValueError): f.accept(body)
     bad={k:v for k,v in body.items() if k!="sha256"}; bad["kind"]="executable"
     bad["sha256"]=hashlib.sha256(json.dumps(bad,sort_keys=True,separators=(",",":")).encode()).hexdigest()
@@ -48,6 +48,14 @@ def test_acknowledged_model_record_is_persisted_in_outbox(tmp_path):
     assert f.model_db["outbox"][0]["record"]["record_id"]==record["record_id"]
     assert f.model_db["outbox"][0]["status"]=="acknowledged"
     assert f.state["sequence"]==1
+
+def test_model_record_import_requires_authenticated_peer_identity(tmp_path):
+    f=make(tmp_path); n=add_approved(f); n["connection_state"]="connected"
+    body={"schema":"CHIMERA-KNOWLEDGE-ENVELOPE-1","origin_node_id":"peer-1","sequence":1,"record_id":"r-no-peer","kind":"research_record","created_at":1.0,"payload":{"title":"missing peer identity"}}
+    body["sha256"]=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    with pytest.raises(PermissionError,match="authenticated mutual-TLS peer"):
+        f.accept(body)
+
 
 def test_model_record_mtls_identity_must_match_claimed_origin(tmp_path):
     f=make(tmp_path); n=add_approved(f); n["connection_state"]="connected"
