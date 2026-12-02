@@ -25,7 +25,12 @@ def test_free_arabic_font_catalog_has_license_and_upstream_metadata():
     data = json.loads((ROOT / "config/fonts/free-fonts.json").read_text(encoding="utf-8"))
     assert data["schema"] == "CHIMERA-FREE-FONTS-1"
     assert all(x["license"] == "SIL Open Font License 1.1" for x in data["fonts"])
-    assert {"Noto Sans Arabic", "Noto Naskh Arabic", "Amiri"} <= {x["family"] for x in data["fonts"]}
+    assert {"Noto Sans Arabic", "Noto Naskh Arabic", "Amiri", "Scheherazade New"} <= {x["family"] for x in data["fonts"]}
+    assert all(x.get("package") for x in data["fonts"])
+    packages = json.loads((ROOT / "config/aurora/font-packages.json").read_text(encoding="utf-8"))
+    families = {item["id"]: item for item in packages["families"]}
+    assert "fonts-hosny-amiri" in families["amiri"]["packages"]
+    assert "fonts-sil-scheherazade" in families["scheherazade-new"]["packages"]
 
 
 def test_arabic_alias_registry_is_utf8_and_explicitly_opt_in():
@@ -46,6 +51,7 @@ def test_chimera_live_image_stages_arabic_profiles_launchers_and_font_catalog():
         "chimera-utf8-profile.sh",
         "chimera-arabic-commands.sh",
         "config/fonts/free-fonts.json",
+        "config/aurora/font-packages.json",
         "config/i18n/arabic-command-aliases.json",
         "tools/i18n/build_arabic_commands.py",
         'test -x "$WORK/usr/bin/عرض"',
