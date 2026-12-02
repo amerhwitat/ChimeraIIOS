@@ -1,0 +1,28 @@
+name: Koronos context-switch contract
+on:
+  push:
+    paths:
+      - "kernel/include/koronos/w2k_context_switch_contract.h"
+      - "tests/kernel/test_w2k_context_switch_contract.c"
+      - ".github/workflows/koronos-context-contract.yml"
+  pull_request:
+    paths:
+      - "kernel/include/koronos/w2k_context_switch_contract.h"
+      - "tests/kernel/test_w2k_context_switch_contract.c"
+      - ".github/workflows/koronos-context-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile strict C11 regression test
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic \
+            tests/kernel/test_w2k_context_switch_contract.c \
+            -o /tmp/koronos-context-contract-test
+      - name: Run regression test
+        run: /tmp/koronos-context-contract-test
