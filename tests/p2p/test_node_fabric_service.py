@@ -24,10 +24,10 @@ def test_model_record_hash_replay_and_allowlist(tmp_path):
     body={"schema":"CHIMERA-KNOWLEDGE-ENVELOPE-1","origin_node_id":"peer-1","sequence":1,"record_id":"r1","kind":"research_record","created_at":1.0,"payload":{"title":"NIC research"}}
     body["sha256"]=hashlib.sha256(json.dumps({k:v for k,v in body.items()},sort_keys=True,separators=(",",":")).encode()).hexdigest()
     assert f.accept(body,authenticated_peer_fingerprint="a"*64)["record_id"]=="r1"
-    with pytest.raises(ValueError): f.accept(body)
+    with pytest.raises(ValueError): f.accept(body,authenticated_peer_fingerprint="a"*64)
     bad={k:v for k,v in body.items() if k!="sha256"}; bad["kind"]="executable"
     bad["sha256"]=hashlib.sha256(json.dumps(bad,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-    with pytest.raises(ValueError,match="unsupported knowledge"): f.accept(bad)
+    with pytest.raises(ValueError,match="unsupported knowledge"): f.accept(bad,authenticated_peer_fingerprint="a"*64)
 
 def test_node_map_never_claims_unapproved_node_connected(tmp_path):
     f=make(tmp_path); f.add("peer-1","Peer One","https://node.example","b"*64)
