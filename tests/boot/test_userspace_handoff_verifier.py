@@ -10,11 +10,13 @@ ENTRY = "USER INIT SYSCALL: target={target} init_pid={pid}\n"
 READY = "USERSPACE READY: target={target} init_pid={pid}\n"
 ACTIVE = "KORONOS PID1 ACTIVE: target={target} init_pid={pid}\n"
 
+
 def run(target, trace):
     with tempfile.TemporaryDirectory() as td:
         log = Path(td) / "trace.log"
         log.write_text(trace, encoding="utf-8")
         return subprocess.run([sys.executable, str(SCRIPT), target, str(log)], capture_output=True, text=True)
+
 
 class UserspaceHandoffVerifierTests(unittest.TestCase):
     def test_kernel_ready_alone_is_not_userspace_ready(self):
@@ -68,13 +70,17 @@ class UserspaceHandoffVerifierTests(unittest.TestCase):
         trace = KERNEL + ENTRY.format(target="recovery", pid=3) + READY.format(target="recovery", pid=3) + ACTIVE.format(target="recovery", pid=3) + "KORONOS PANIC: page fault\n"
         self.assertEqual(run("recovery", trace).returncode, 1)
 
-    def test_all_target_init_sources_wait_instead_of_exiting(self):
+    def test_all_target_init_sources_remain_resident_after_readiness(self):
         root = Path(__file__).resolve().parents[2]
-        for target in ("live", "installer", "recovery"):
+        live = (root / "kernel/targets/live_init.c").read_text(encoding="utf-8")
+        self.assertIn("init_read(0, line", live)
+        self.assertNotIn("init_exit(0);", live)
+        for target in ("installer", "recovery"):
             with self.subTest(target=target):
                 source = (root / "kernel/targets" / (target + "_init.c")).read_text(encoding="utf-8")
                 self.assertIn("init_pid1_wait();", source)
                 self.assertNotIn("init_exit(0);", source)
+
 
 if __name__ == "__main__":
     unittest.main()
