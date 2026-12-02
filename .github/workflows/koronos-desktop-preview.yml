@@ -1,0 +1,26 @@
+name: Koronos desktop preview checks
+on:
+  push:
+    paths:
+      - 'desktop/web-shell/**'
+      - '.github/workflows/koronos-desktop-preview.yml'
+  pull_request:
+    paths:
+      - 'desktop/web-shell/**'
+      - '.github/workflows/koronos-desktop-preview.yml'
+  workflow_dispatch:
+jobs:
+  preview-source-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: node --check desktop/web-shell/shell.js
+      - name: Check preview asset references
+        run: |
+          grep -q 'href="shell.css"' desktop/web-shell/index.html
+          grep -q 'src="shell.js"' desktop/web-shell/index.html
+          test -s desktop/web-shell/shell.css
