@@ -251,6 +251,7 @@ extern "C" int koronos_smp_selftest(void) {
     bool online = false;
     bool tsc_overlap = false;
     bool pass = false;
+    bool rounds_complete = false;
 
     for (int attempt = 0; attempt < 2; ++attempt) {
         if (attempt == 1) {
@@ -314,7 +315,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_start_tsc = state.bsp_observe_tsc;
         state.start_round = 1;
         fence();
-        bool rounds_complete = true;
+        rounds_complete = true;
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
             uint64_t wait = 0;
