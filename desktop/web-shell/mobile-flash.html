@@ -9,9 +9,9 @@
 bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR</pre>
 <p>Shared files are copied where Android permits. Private app data, authenticator secrets, passkeys, work profiles and DRM require app-specific or OEM migration. Keep the old phone until migration is verified.</p>
 <h2>3 · Identify and validate exact firmware</h2><label>Manufacturer <input id="maker" placeholder="OEM manufacturer"></label><label>Exact model / regional variant <input id="model" placeholder="Model and variant"></label><label>Android version / build fingerprint <input id="build" placeholder="Exact target build"></label>
-<p>Use OEM-signed firmware for the exact model, region, carrier and partition layout. Android version or CPU alone does not establish compatibility.</p>
+<p>Use OEM-signed firmware for the exact model, region, carrier and partition layout. Verify the OEM public-key fingerprint independently. Prefer the OEM's signed OTA route when available.</p>
 <pre>bash tools/mobile-flash/identify-device.sh SERIAL
-bash tools/mobile-flash/build-mobile-image.sh MANIFEST OUT_DIR
+bash tools/mobile-flash/build-mobile-image.sh MANIFEST MANIFEST.sig OEM_public.pem OUT_DIR
 bash tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL BACKUP_DIR</pre>
 <h2>4 · Pre-flash safety gate</h2>
 <label><input type="checkbox" id="exact"> Exact model, variant and product codename match</label><br>
