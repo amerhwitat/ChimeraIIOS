@@ -4,16 +4,22 @@ set -Eeuo pipefail
 # Signature verification uses openssl dgst -sha256 -verify with the OEM-pinned key.
 BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
 SERIAL="${2:?Select a device serial explicitly}"
-BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
+BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR DEVICE_IDENTITY_JSON}"
+IDENTITY="${4:?Capture identity JSON with identify-device.sh before rebooting to Fastboot}"
 command -v adb >/dev/null || { echo "adb is required" >&2; exit 2; }
 command -v fastboot >/dev/null || { echo "fastboot is required" >&2; exit 2; }
 [[ -d "$BUNDLE" && -f "$BUNDLE/firmware-manifest.json" ]] || { echo "Invalid bundle directory" >&2; exit 2; }
+[[ -s "$IDENTITY" ]] || { echo "Pre-flash Android identity JSON is required." >&2; exit 2; }
 [[ -s "$BACKUP/backup-manifest.json" && -s "$BACKUP/contacts.vcf" ]] || { echo "A verified backup and contacts VCF are required before flashing." >&2; exit 2; }
 [[ -s "$BUNDLE/firmware-manifest.sig" && -s "$BUNDLE/oem-release-public.pem" ]] || { echo "OEM signature and public key are required." >&2; exit 2; }
 command -v openssl >/dev/null || { echo "openssl is required" >&2; exit 2; }
-python3 - "$BUNDLE" <<'PYSIG'
+python3 - "$BUNDLE" "$IDENTITY" "$SERIAL" <<'PYSIG'
 import hashlib,json,pathlib,subprocess,sys
 r=pathlib.Path(sys.argv[1]); m=r/"firmware-manifest.json"; d=json.loads(m.read_text())
+identity=json.loads(pathlib.Path(sys.argv[2]).read_text())
+if identity.get("transport")!="adb" or identity.get("serial")!=sys.argv[3]: raise SystemExit("Identity report must be captured from this exact serial in ADB mode")
+for key,field in (("manufacturer","manufacturer"),("device_model","model"),("android_device","device"),("board","board")):
+ if str(identity.get(field,"")).strip().casefold()!=str(d.get(key,"")).strip().casefold(): raise SystemExit("Exact device identity mismatch: "+field)
 key=r/"oem-release-public.pem"
 der=subprocess.check_output(["openssl","pkey","-pubin","-in",str(key),"-outform","DER"],stderr=subprocess.DEVNULL)
 if hashlib.sha256(der).hexdigest().lower()!=str(d.get("trusted_oem_key_sha256","")).lower(): raise SystemExit("OEM signing-key fingerprint mismatch")
