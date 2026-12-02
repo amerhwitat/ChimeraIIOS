@@ -11,4 +11,6 @@ test('each profile has a responsive taskbar style',()=>{for(const id of ['chimer
 
 test('icon size controls affect rendered glyphs and scale',()=>{assert.ok(css.includes('font-size:var(--icon-size)'));assert.ok(js.includes("'--icon-size'"));assert.ok(js.includes("'--scale'"));});
 test('desktop and windows expose horizontal and vertical scrolling',()=>{assert.match(css,/#windows\{[^}]*overflow-x:auto/);assert.match(css,/#windows\{[^}]*overflow-y:auto/);assert.match(css,/\.window\{[^}]*overflow:auto/);});
+test('settings bind every view and range control without NodeList errors',()=>{assert.ok(js.includes("$('[data-view]',root).forEach"));assert.ok(js.includes("$('[data-setting]',root).forEach"));assert.ok(js.includes("$('.shortcut').forEach"));});
+test('large, small and continuous icon resizing controls are wired',()=>{assert.ok(js.includes("?'42px':'18px'"));assert.ok(js.includes("27*Number(v)"));assert.ok(js.includes("e.ctrlKey"));assert.ok(js.includes("e.deltaY<0"));assert.ok(js.includes("e.key==='+'"));});
 test('single, double and triple shortcut clicks have defined behavior',()=>{assert.ok(js.includes('if(e.detail===1)return'));assert.ok(js.includes('if(e.detail===2){app(shortcut.dataset.app);return}'));assert.ok(js.includes('if(e.detail>=3){app(\'settings\');return}'));});
