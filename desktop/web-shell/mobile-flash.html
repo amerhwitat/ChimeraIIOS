@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" dir="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koronos Mobile Flash Tool</title><link rel="stylesheet" href="shell.css"></head>
+<body><main class="desktop" style="padding:24px;overflow:auto"><h1>📱 Mobile Firmware Center</h1><p>Device identification, firmware validation and controlled installation.</p>
+<section class="window" style="position:relative;left:auto;top:auto;width:min(900px,100%);max-height:none">
+<div class="content">
+<h2>1 · Detect connected device</h2><button id="usb">Request USB device permission</button><button id="serial">Request serial port</button><p id="device">No device permission granted. Use host ADB/Fastboot for full device details.</p>
+<h2>2 · Device and firmware compatibility</h2><label>Manufacturer <input id="maker" placeholder="OEM manufacturer"></label><label>Exact model / variant <input id="model" placeholder="Model and hardware variant"></label><label>OS version / build ID <input id="build" placeholder="OEM build fingerprint"></label><label>Firmware bundle directory <input id="bundle" type="text" placeholder="Path passed to host script"></label>
+<h2>3 · Host-side commands</h2><pre>adb devices -l
+adb -s SERIAL shell getprop ro.product.model
+adb -s SERIAL shell getprop ro.build.fingerprint
+fastboot devices
+./tools/mobile-flash/build-mobile-image.sh MANIFEST
+./tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL</pre>
+<h2>4 · Safety checklist</h2><label><input type="checkbox" id="exact"> I verified exact model, variant and OEM build compatibility.</label><br><label><input type="checkbox" id="hash"> I verified the firmware SHA-256 and source signature.</label><br><label><input type="checkbox" id="backup"> I backed up user data and read the OEM recovery procedure.</label>
+<p><button id="ready" disabled>Enable host flashing instructions</button></p><p id="status" role="status">Flashing is performed by the host script, not this browser page. The browser does not execute shell commands or silently access USB devices.</p>
+</div></section><p><a href="README.md">Desktop preview README</a> · <a href="../../tools/mobile-flash/README.md">Flashing utility instructions</a></p></main>
+<script>
+const $=id=>document.getElementById(id);function update(){ $('ready').disabled=!($('exact').checked&&$('hash').checked&&$('backup').checked&&$('model').value.trim()&&$('build').value.trim());}
+['exact','hash','backup','model','build'].forEach(id=>$(id).addEventListener('input',update));
+$('ready').addEventListener('click',()=>{$('status').textContent='Checklist acknowledged. Run the host-side build and flash commands shown above, selecting the exact device serial. This page has not flashed anything.';});
+$('usb').addEventListener('click',async()=>{try{if(!navigator.usb)throw Error('WebUSB is unavailable in this browser');const d=await navigator.usb.requestDevice({filters:[]});$('device').textContent='USB permission granted: '+(d.productName||'Unnamed USB device')+'. Use ADB/Fastboot to identify the phone and build fingerprint.';}catch(e){$('device').textContent='USB request: '+e.message;}});
+$('serial').addEventListener('click',async()=>{try{if(!navigator.serial)throw Error('Web Serial is unavailable in this browser');const p=await navigator.serial.requestPort();$('device').textContent='Serial port permission granted. This does not identify a mobile device; use ADB/Fastboot.';}catch(e){$('device').textContent='Serial request: '+e.message;}});
+</script></body></html>
