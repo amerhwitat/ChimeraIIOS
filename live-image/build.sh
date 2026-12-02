@@ -331,7 +331,12 @@ fi
 
 log "trimming"
 rm -rf "$WORK"/usr/share/doc/* "$WORK"/usr/share/man/* "$WORK"/usr/share/info/* 2>/dev/null || true
-rm -rf "$WORK"/usr/share/fonts/truetype/noto "$WORK"/usr/share/fonts/opentype/noto* 2>/dev/null || true
+# Keep Noto fonts: fonts-noto-core supplies Arabic glyph coverage for RTL sessions.
+# Removing these directories silently breaks Arabic shaping/rendering in the live desktop.
+test -d "$WORK/usr/share/fonts/truetype/noto" || {
+  echo "[ERROR] fonts-noto-core did not install its font directory" >&2
+  exit 1
+}
 find "$WORK/usr/share/locale" -mindepth 1 -maxdepth 1 -type d ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
 rm -rf "$WORK"/usr/share/i18n/locales/* 2>/dev/null || true
 rm -rf "$WORK"/var/log/* "$WORK"/var/cache/* "$WORK"/tmp/* "$WORK"/usr/lib/debug 2>/dev/null || true
