@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const html=readFileSync('desktop/web-shell/index.html','utf8');
+const js=readFileSync('desktop/web-shell/shell.js','utf8');
+const css=readFileSync('desktop/web-shell/shell.css','utf8');
+test('six desktop identities are selectable',()=>{for(const [id,label] of [['chimera','ChimeraIIOS'],['octavian','OctavianOS'],['aurora','Aurora'],['koronos','Koronos'],['nova','Nova'],['mobile','Mobile OS']]){assert.ok(html.includes('value="'+id+'"'));assert.ok(html.includes(label));}});
+test('profile selection persists and applies',()=>{assert.ok(js.includes('function setProfile(id)'));assert.ok(js.includes('localStorage.setItem(profileKey'));});
+test('shortcut lists use querySelectorAll helper',()=>{assert.ok(js.includes("$$('.shortcut')"));assert.ok(js.includes("$$('.shortcut',$('#icons'))"));assert.ok(!js.includes("$('.shortcut').forEach"));});
+test('each profile has a responsive taskbar style',()=>{for(const id of ['chimera','octavian','aurora','koronos','nova','mobile'])assert.ok(css.includes('data-profile="'+id+'"'));});
