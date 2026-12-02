@@ -814,10 +814,13 @@
         if (from < 0) return;
         const targetNode = event.target.closest(".icon[data-icon-id]");
         const targetId = targetNode && targetNode.dataset.iconId;
-        const to = targetId ? list.findIndex((item) => item.id === targetId) : list.length - 1;
-        if (to < 0 || from === to) return;
+        const targetIndex = targetId ? list.findIndex((item) => item.id === targetId) : -1;
+        if (targetIndex === from) return;
+        if (targetId && targetIndex < 0) return;
         const [moved] = list.splice(from, 1);
-        const insertAt = Math.max(0, Math.min(list.length, to > from ? to - 1 : to));
+        const insertAt = targetIndex < 0
+          ? list.length
+          : Math.max(0, Math.min(list.length, targetIndex > from ? targetIndex - 1 : targetIndex));
         list.splice(insertAt, 0, moved);
         setDesktopIcons(list);
         select(id);
