@@ -31,7 +31,7 @@ constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
 constexpr uint64_t BOOT_DELAY = 500000ull;
 constexpr uint64_t ONLINE_TIMEOUT = 5000000ull;
-constexpr uint64_t ROUND_TIMEOUT = 200000ull;
+constexpr uint64_t ROUND_TIMEOUT = 5000000ull;
 constexpr uint64_t ICR_TIMEOUT = 5000000ull;
 constexpr uint64_t AP_FINISH_TIMEOUT = 10000000ull;
 
@@ -314,27 +314,26 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_start_tsc = state.bsp_observe_tsc;
         state.start_round = 1;
         fence();
+        bool rounds_complete = true;
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
             uint64_t wait = 0;
-            while ((state.ap_round < round || state.ap_saw_bsp < round) && wait++ < ROUND_TIMEOUT) pause_cpu();
-            if (state.ap_round >= round && state.ap_saw_bsp >= round) ++state.overlap_samples;
-            /* Always advance the round counter: the AP follows bsp_round, so
-             * stopping early here would strand it in its handshake loop. */
+            while ((state.ap_round != round || state.ap_saw_bsp != round) &&
+                   wait++ < ROUND_TIMEOUT) pause_cpu();
+            if (state.ap_round != round || state.ap_saw_bsp != round) {
+                rounds_complete = false;
+                break;
+            }
+            /* The BSP cannot advance until the AP has observed and acknowledged
+             * this exact round. This makes each sample a concurrent handshake,
+             * not a late catch-up after the BSP has completed its loop. */
+            ++state.overlap_samples;
         }
-        /* Give the AP time to complete every round it acknowledged. */
-        uint64_t final_wait = 0;
-        while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
-               final_wait++ < AP_FINISH_TIMEOUT) pause_cpu();
-        if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
-        if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
-        state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
-        if (state.overlap_samples > ROUNDS) state.overlap_samples = ROUNDS;
         state.bsp_end_tsc = rdtsc64();
         state.stop_ap = 1;
         fence();
         uint64_t stop_wait = 0;
-        while (!state.ap_stopped && stop_wait++ < ICR_TIMEOUT) pause_cpu();
+        while (!state.ap_stopped && stop_wait++ < AP_FINISH_TIMEOUT) pause_cpu();
         fence();
 
         /* QEMU TCG keeps a per-vCPU TSC, not a shared wall clock, so a raw
@@ -343,8 +342,9 @@ extern "C" int koronos_smp_selftest(void) {
         tsc_overlap = state.ap_start_tsc != 0 && state.ap_end_tsc != 0 &&
                       state.ap_end_tsc != state.ap_start_tsc &&
                       state.bsp_end_tsc > state.bsp_start_tsc;
-        pass = online && state.bsp_apic_id != state.ap_apic_id &&
-               state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap;
+        pass = online && rounds_complete && state.bsp_apic_id != state.ap_apic_id &&
+               state.overlap_samples == ROUNDS && state.ap_round == ROUNDS &&
+               state.ap_saw_bsp == ROUNDS && tsc_overlap;
         if (pass) break;
         if (online) {
             /* Do not switch APIC modes after an AP is already executing: that
@@ -359,7 +359,9 @@ extern "C" int koronos_smp_selftest(void) {
     debug_u32("[SMP ] ap_apic_id=", state.ap_apic_id);
     debug_u32("[SMP ] ap_online=", online ? 1u : 0u);
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
+    debug_u32("[SMP ] ap_rounds=", state.ap_round);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);
+    debug_u32("[SMP ] rounds_complete=", rounds_complete ? 1u : 0u);
     debug_u32("[SMP ] tsc_overlap=", tsc_overlap ? 1u : 0u);
     debug_u32("[SMP ] bsp_tsc_start_lo=", static_cast<uint32_t>(state.bsp_start_tsc));
     debug_u32("[SMP ] ap_tsc_start_lo=", static_cast<uint32_t>(state.ap_start_tsc));
