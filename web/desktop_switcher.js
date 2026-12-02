@@ -15,18 +15,30 @@
 
   function render() {
     const current = localStorage.getItem(STORAGE_KEY) || catalog.default;
-    profiles.innerHTML = catalog.profiles.map(profile => `
-      <article class="card" style="padding:20px">
-        <h2>${profile.title}</h2>
-        <p>${profile.description}</p>
-        <p><small>${profile.family} · ${profile.mode}</small></p>
-        <button type="button" data-profile="${profile.id}" aria-pressed="${profile.id === current}">${profile.id === current ? 'Selected profile' : 'Select profile'}</button>
-      </article>
-    `).join('');
+    profiles.replaceChildren();
+    for (const profile of catalog.profiles) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.style.padding = '20px';
+      const heading = document.createElement('h2');
+      heading.textContent = `${profile.icon ? profile.icon + ' ' : ''}${profile.title}`;
+      const description = document.createElement('p');
+      description.textContent = profile.description;
+      const metadata = document.createElement('p');
+      const small = document.createElement('small');
+      small.textContent = `${profile.family} · ${profile.mode}`;
+      metadata.append(small);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.profile = profile.id;
+      button.setAttribute('aria-pressed', String(profile.id === current));
+      button.textContent = profile.id === current ? 'Selected profile' : 'Select profile';
+      card.append(heading, description, metadata, button);
+      profiles.append(card);
+    }
     const selected = catalog.profiles.find(profile => profile.id === current);
     status.textContent = `Selected preview: ${selected ? selected.title : current}. Native sessions require an installed and authorized backend.`;
   }
-
   profiles.addEventListener('click', event => {
     const button = event.target.closest('[data-profile]');
     if (!button || !catalog) return;
