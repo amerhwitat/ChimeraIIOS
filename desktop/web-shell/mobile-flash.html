@@ -8,7 +8,7 @@
 # Save contacts as BACKUP_DIR/contacts.vcf
 bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR
 bash tools/mobile-flash/identify-device.sh SERIAL BACKUP_DIR/device-identity.json</pre>
-<p>Shared files are copied where Android permits. Private app data, authenticator secrets, passkeys, work profiles and DRM require app-specific or OEM migration. Keep the old phone until migration is verified.</p>
+<p>Shared files and installed third-party package names are recorded where Android permits. After upgrade, missing app package names are reported for trusted-store reinstall. Private app data, authenticator secrets, passkeys, work profiles and DRM require app-specific or OEM migration. Keep the old phone until migration is verified.</p>
 <h2>3 · Identify and validate exact firmware</h2><label>Manufacturer <input id="maker" placeholder="OEM manufacturer"></label><label>Exact model / regional variant <input id="model" placeholder="Model and variant"></label><label>Android version / build fingerprint <input id="build" placeholder="Exact target build"></label>
 <p>Use OEM-signed firmware for the exact model, region, carrier and partition layout. Verify the OEM public-key fingerprint independently. Prefer the OEM's signed OTA route when available.</p>
 <pre>bash tools/mobile-flash/identify-device.sh SERIAL
@@ -21,7 +21,7 @@ bash tools/mobile-flash/flash-mobile.sh BUNDLE_DIR SERIAL BACKUP_DIR BACKUP_DIR/
 <label><input type="checkbox" id="recovery"> OEM recovery and rollback instructions available</label>
 <p><button id="ready" disabled>Enable authorized upgrade instructions</button></p><p id="status" role="status">This browser UI does not execute host commands or flash devices. The host script requires explicit serial selection and confirmation.</p>
 <h2>5 · Restore after successful boot</h2><pre>bash tools/mobile-flash/restore-user-data.sh BACKUP_DIR SERIAL</pre>
-<p>Review shared files and import contacts VCF on the phone. Restore private app data using app-specific or OEM migration.</p>
+<p>Review shared files and import contacts VCF on the phone. Reinstall missing apps from trusted stores, then restore private app data using app-specific or OEM migration.</p>
 </div></section><p><a href="../../tools/mobile-flash/README.md">Full tool documentation</a></p></main>
 <script>
 const $=id=>document.getElementById(id);function update(){ $('ready').disabled=!($('exact').checked&&$('signature').checked&&$('backup').checked&&$('recovery').checked&&$('serialno').value.trim()&&$('model').value.trim()&&$('build').value.trim());}
