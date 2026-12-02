@@ -13,31 +13,36 @@
       "family": "Noto Sans Arabic",
       "role": "UI sans-serif",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosansarabic"
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosansarabic",
+      "package": "fonts-noto-core"
     },
     {
       "family": "Noto Naskh Arabic",
       "role": "Arabic text and long-form UI",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notonaskharabic",
+      "package": "fonts-noto-core"
     },
     {
       "family": "Amiri",
       "role": "Arabic editorial and traditional UI",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/amiri"
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/amiri",
+      "package": "fonts-hosny-amiri"
     },
     {
       "family": "Scheherazade New",
       "role": "Arabic shaping and extended Arabic script coverage",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/scheherazadenew"
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/scheherazadenew",
+      "package": "fonts-sil-scheherazade"
     },
     {
       "family": "Noto Sans",
       "role": "Latin and multilingual fallback",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosans"
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosans",
+      "package": "fonts-noto-core"
     }
   ]
 }
