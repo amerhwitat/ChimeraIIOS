@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-# Explicit, authorized Fastboot flashing only. No unlock or security-state changes.\n# Signature verification uses openssl dgst -sha256 -verify with the OEM-pinned key.
+# Explicit, authorized Fastboot flashing only. No unlock or security-state changes.
+# Signature verification uses openssl dgst -sha256 -verify with the OEM-pinned key.
 BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL}"
 SERIAL="${2:?Select a device serial explicitly}"
 BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
