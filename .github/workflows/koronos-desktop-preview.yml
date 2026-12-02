@@ -20,7 +20,7 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check desktop/web-shell/shell.js
       - name: Test desktop profiles and runtime selectors
-        run: node --test tests/desktop/test-web-shell.mjs
+        run: node --test desktop/web-shell/test.mjs
       - name: Check preview asset references
         run: |
           grep -q 'href="shell.css"' desktop/web-shell/index.html
