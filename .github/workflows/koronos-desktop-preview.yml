@@ -4,6 +4,10 @@ on:
     paths:
       - 'desktop/web-shell/**'
       - 'tools/mobile-flash/**'
+      - 'tools/aurora/**'
+      - 'tools/boot/**'
+      - 'iso/manifests/core-packages.txt'
+      - 'Dockerfile.comprehensive'
       - '.github/workflows/koronos-desktop-preview.yml'
   pull_request:
     paths:
@@ -29,6 +33,14 @@ jobs:
           bash -n tools/mobile-flash/flash-mobile.sh
           bash -n tools/mobile-flash/identify-device.sh
           bash -n tools/mobile-flash/build-gui.sh
+          bash -n tools/aurora/build-visual-assets.sh
+          bash -n tools/aurora/extract-init-frames.sh
+          bash -n tools/aurora/verify-init-frames.sh
+          bash -n tools/boot/chimera-boot-visual.sh
+          grep -qx 'ffmpeg' iso/manifests/core-packages.txt
+          grep -qx 'mpv' iso/manifests/core-packages.txt
+          grep -qx 'feh' iso/manifests/core-packages.txt
+          grep -q 'CHIMERA_FORCE_INIT_FRAMES' tools/boot/chimera-boot-visual.sh
           python3 -m json.tool tools/mobile-flash/firmware-manifest.example.json >/dev/null
           grep -q 'type exactly FLASH' tools/mobile-flash/flash-mobile.sh
           grep -q 'SHA-256 mismatch' tools/mobile-flash/build-mobile-image.sh
