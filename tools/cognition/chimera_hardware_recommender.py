@@ -126,7 +126,7 @@ def recommend(inventory: dict, catalog: dict | None = None) -> dict:
                     "upstream_sources": sources,
                     "action": "review_exact_hardware_id_and_port_native_driver",
                     "automatic_install": False,
-                    "evidence_grade": "E2-host-driver-observed" if matched_nics else ("E1-source-metadata-only" if sources else "E0-model-hypothesis"),
+                    "evidence_grade": "E1-source-metadata-only" if sources else "E0-model-hypothesis",
                     "driver_status": "host-bound-reference-only" if matched_nics else "unverified-reference",
                 })
     output.sort(key=lambda item: (item["class"], -item["score"], item["vendor_family"]))
