@@ -37,7 +37,7 @@ jobs:
       - name: Validate desktop session launcher syntax
         run: bash -n desktop/x11/start-session.sh tools/desktop/set-default-desktop.sh
       - name: Install native build tools
-        run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config
+        run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config imagemagick
       - name: Compile Aurora native desktop components
         env:
           CHIMERA_DESKTOP_BUILD_DIR: ${{ runner.temp }}/chimera-desktop
@@ -120,6 +120,30 @@ jobs:
             echo "invalid desktop profile was accepted" >&2
             exit 1
           fi
+
+      - name: Capture actual GTK desktop preview snapshots
+        env:
+          CHIMERA_DESKTOP_BUILD_DIR: ${{ runner.temp }}/chimera-desktop
+          GTK_A11Y: none
+          GSK_RENDERER: cairo
+        run: |
+          set -euo pipefail
+          out="$CHIMERA_DESKTOP_BUILD_DIR"
+          mkdir -p "$out/screenshots"
+          for profile in aurora marine freexp freewin11; do
+            image="$out/screenshots/$profile.png"
+            xvfb-run -a -s "-screen 0 1440x900x24" bash -c '
+              set -euo pipefail
+              bin="$1"; profile="$2"; image="$3"
+              "$bin" "--desktop=$profile" &
+              pid=$!
+              trap "kill \\"$pid\\" 2>/dev/null || true; wait \\"$pid\\" 2>/dev/null || true" EXIT
+              sleep 3
+              import -window root "$image"
+              test -s "$image"
+            ' _ "$out/bin/chimera-desktop-shell" "$profile" "$image"
+          done
+          identify "$out"/screenshots/*.png
 
       - name: Record binary headers and verify portable artifact contents
         env:
