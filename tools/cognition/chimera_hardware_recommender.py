@@ -81,7 +81,7 @@ def source_matches(vendor: str, driver_names: list[str], catalog: dict) -> list[
 
 def recommend(inventory: dict, catalog: dict | None = None) -> dict:
     catalog = catalog or {}
-    blob = json.dumps(inventory, sort_keys=True).lower() + "\n" + "\n".join(
+    blob = json.dumps(inventory, sort_keys=True).lower() + "\\n" + "\\n".join(
         str(item.get("raw", "")) for item in inventory.get("devices", [])
     ).lower()
     loaded = loaded_modules()
@@ -91,7 +91,20 @@ def recommend(inventory: dict, catalog: dict | None = None) -> dict:
             hits = sum(blob.count(value.lower()) for value in [vendor, *drivers])
             active = sum(loaded.count(driver.lower()) for driver in drivers)
             sources = source_matches(vendor, drivers, catalog)
-            if hits or active or sources:
+            matched_nics = []
+            if device_class == "network":
+                for nic in inventory.get("network", []):
+                    module = str(nic.get("bound_module") or nic.get("bound_driver") or "").lower()
+                    if module in {name.lower() for name in drivers}:
+                        matched_nics.append({
+                            "interface": nic.get("interface"),
+                            "bus": nic.get("bus"),
+                            "vendor_id": nic.get("vendor_id"),
+                            "device_id": nic.get("device_id"),
+                            "bound_module": module,
+                            "modalias": nic.get("modalias"),
+                        })
+            if hits or active or sources or matched_nics:
                 source_hits = len(sources)
                 score = recurrent([
                     min(1, hits / 3), min(1, active / 2),
@@ -108,11 +121,13 @@ def recommend(inventory: dict, catalog: dict | None = None) -> dict:
                         "inventory_hits": hits,
                         "loaded_module_hits": active,
                         "upstream_source_metadata_hits": source_hits,
+                        "matched_interfaces": matched_nics,
                     },
                     "upstream_sources": sources,
                     "action": "review_exact_hardware_id_and_port_native_driver",
                     "automatic_install": False,
-                    "evidence_grade": "E1-source-metadata-only" if sources else "E0-model-hypothesis",
+                    "evidence_grade": "E2-host-driver-observed" if matched_nics else ("E1-source-metadata-only" if sources else "E0-model-hypothesis"),
+                    "driver_status": "host-bound-reference-only" if matched_nics else "unverified-reference",
                 })
     output.sort(key=lambda item: (item["class"], -item["score"], item["vendor_family"]))
     return {
@@ -130,8 +145,10 @@ def recommend(inventory: dict, catalog: dict | None = None) -> dict:
             "sources": len(catalog.get("sources", [])),
             "metadata_only": True,
         },
-        "policy": "recommend_only; exact device match, per-file license review, signature/hash verification, hardware tests and explicit user approval required",
+        "policy": "recommend_only_until_explicit_install_policy",
+        "policy_details": "Exact device match, per-file license review, signature/hash verification, native hardware tests, rollback plan and explicit user approval are required. Host-bound modules are reference evidence only.",
         "hardware_summary": inventory.get("host", {}),
+        "network_inventory": inventory.get("network", []),
         "recommendations": output,
     }
 
