@@ -37,7 +37,7 @@ jobs:
       - name: Validate desktop session launcher syntax
         run: bash -n desktop/x11/start-session.sh tools/desktop/set-default-desktop.sh
       - name: Install native build tools
-        run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config imagemagick
+        run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb xauth libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config imagemagick
       - name: Compile Aurora native desktop components
         env:
           CHIMERA_DESKTOP_BUILD_DIR: ${{ runner.temp }}/chimera-desktop
