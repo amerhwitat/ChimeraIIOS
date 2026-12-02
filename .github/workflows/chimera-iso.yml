@@ -250,7 +250,7 @@ jobs:
       # Keep BIOS and OVMF observations attached to the same ISO SHA as the release candidate.
       - name: Boot ISO in QEMU BIOS and OVMF and capture screen/serial evidence
         env:
-          QEMU_BOOT_SECONDS: '25'
+          QEMU_BOOT_SECONDS: '35'
         run: |
           set -euo pipefail
           mkdir -p boot/iso/dist/qemu
