@@ -30,18 +30,20 @@ LIBRARY_BACKGROUNDS="$OUT/backgrounds/library"
 mkdir -p "$LIBRARY_BACKGROUNDS"
 if [[ -d "$LIB" ]]; then
   while IFS= read -r -d '' artwork; do
-    cp -f -- "$artwork" "$LIBRARY_BACKGROUNDS/$(basename "$artwork")"
-  done < <(find "$LIB" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) -print0 | sort -z)
+    rel="${artwork#"$LIB"/}"
+    mkdir -p "$LIBRARY_BACKGROUNDS/$(dirname "$rel")"
+    cp -f -- "$artwork" "$LIBRARY_BACKGROUNDS/$rel"
+  done < <(find "$LIB" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) -print0 | sort -z)
 fi
 python3 - "$LIBRARY_BACKGROUNDS" <<'PY'
 import hashlib,json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
 items=[]
-for p in sorted(root.iterdir()):
-    if p.is_file():
-        items.append({"name":p.name,"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
+for p in sorted(root.rglob("*")):
+    if p.is_file() and p.name != "manifest.json":
+        items.append({"name":str(p.relative_to(root)),"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
 (root/"manifest.json").write_text(json.dumps({"schema":"CHIMERA-BACKGROUND-LIBRARY-1","count":len(items),"artworks":items},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-print(f"[OK] staged {len(items)} Library background artworks")
+print(f"[OK] staged {len(items)} Library background artworks recursively")
 PY
 
 copy_first() {
