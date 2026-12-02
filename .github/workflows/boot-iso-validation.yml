@@ -6,6 +6,11 @@ on:
     paths:
       - 'boot/**'
       - 'kernel/**'
+      - 'hardware/**'
+      - 'drivers/**'
+      - 'tools/cognition/**'
+      - 'tests/hardware/**'
+      - 'tests/cognition/**'
       - 'installer/**'
       - 'desktop/aurora/assets/**'
       - 'tools/branding/**'
@@ -116,7 +121,7 @@ jobs:
         run: |
           python3 tools/catalogs/refresh_online_catalogs.py --self-test
           python3 -m unittest discover -s tests/catalogs -p 'test_*.py' -v
-          python3 -m pytest -q tests/filesystem/test_qfs.py tests/cognition/test_hardware_recommender.py
+          python3 -m pytest -q tests/filesystem/test_qfs.py tests/cognition/test_hardware_recommender.py tests/cognition/test_hardware_recommender_nic.py tests/hardware/test_host_scanner_nics.py
       - name: Validate Aurora background contracts
         run: |
           grep -q 'background_image --mode stretch /boot/grub/aurora-wayland-glass.png' boot/iso/grub.cfg
