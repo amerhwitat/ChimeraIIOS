@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="${1:-$ROOT/build/mobile-flash-gui}"
 mkdir -p "$OUT"
-for file in desktop/web-shell/mobile-flash.html desktop/web-shell/shell.css desktop/web-shell/README.md tools/mobile-flash/README.md tools/mobile-flash/build-gui.sh tools/mobile-flash/build-mobile-image.sh tools/mobile-flash/flash-mobile.sh tools/mobile-flash/identify-device.sh tools/mobile-flash/firmware-manifest.example.json; do
+for file in desktop/web-shell/mobile-flash.html desktop/web-shell/shell.css desktop/web-shell/README.md tools/mobile-flash/README.md tools/mobile-flash/build-gui.sh tools/mobile-flash/build-mobile-image.sh tools/mobile-flash/flash-mobile.sh tools/mobile-flash/identify-device.sh tools/mobile-flash/backup-user-data.sh tools/mobile-flash/verify-user-backup.sh tools/mobile-flash/restore-user-data.sh tools/mobile-flash/firmware-manifest.example.json; do
   [[ -s "$ROOT/$file" ]] || { echo "Missing GUI package input: $file" >&2; exit 2; }
   mkdir -p "$OUT/$(dirname "$file")"
   cp -f "$ROOT/$file" "$OUT/$file"
