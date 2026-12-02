@@ -7,6 +7,7 @@ python3 - "$DIR" <<'PY'
 import hashlib,json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
 files=sorted(p for p in root.rglob('*') if p.is_file() and p.name!='backup-manifest.json')
+if "contacts.vcf" not in {x["path"] for x in files}: raise SystemExit("contacts.vcf was not included in the backup manifest")
 manifest={"format":"koronos-user-backup-v1","device_model":(root/"device-model.txt").read_text().strip(),"build_fingerprint":(root/"build-fingerprint.txt").read_text().strip(),"files":[{"path":str(p.relative_to(root)),"size":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
 (root/"backup-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
 print(f"Verified {len(files)} files; contacts VCF present; manifest written.")
