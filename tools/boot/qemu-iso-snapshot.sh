@@ -36,7 +36,7 @@ if p.is_file():
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     doc["iso_sha256"] = digest.hexdigest()
-pathlib.Path(report).write_text(json.dumps(doc, indent=2) + "\\n", encoding="utf-8")
+pathlib.Path(report).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 PY
 
 QEMU="$(command -v qemu-system-x86_64 || true)"
