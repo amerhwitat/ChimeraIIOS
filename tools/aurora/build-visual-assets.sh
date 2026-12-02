@@ -149,6 +149,10 @@ for spec in \
 done
 
 bash "$ROOT/tools/generate-aurora-media.sh" "$OUT"
+# Always prepare an SVGA image-sequence fallback for firmware/boot paths
+# without a usable hardware video decoder.
+bash "$ROOT/tools/aurora/extract-init-frames.sh" "$OUT/Init.mp4" "$OUT/init-frames" 800x600
+bash "$ROOT/tools/aurora/verify-init-frames.sh" "$OUT/init-frames"
 
 cat > "$OUT/progress/stages.json" <<'EOF'
 {"schema":"CHIMERA-AURORA-PROGRESS-2","visual_contract":"aurora-progress-v2","stages":[
