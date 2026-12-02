@@ -54,36 +54,62 @@ else
   log "[WARN] Aurora background is missing"
 fi
 
-if [[ -f "$VIDEO" && "${CHIMERA_FORCE_INIT_FRAMES:-0}" != "1" ]]; then
-  if command -v gst-launch-1.0 >/dev/null 2>&1; then
-    gst-launch-1.0 -q filesrc location="$VIDEO" ! decodebin ! videoconvert ! autovideosink sync=false >/tmp/chimera-boot-video.log 2>&1 &
-    echo $! > "$RUN_DIR/boot-video.pid"
-    progress 12 "Spit Fire" "Init.mp4 boot animation started"
-    log "[ OK ] Aurora MP4 boot video"
-  elif command -v mpv >/dev/null 2>&1; then
-    mpv --fs --no-terminal --loop-file=inf "$VIDEO" >/tmp/chimera-boot-video.log 2>&1 &
-    echo $! > "$RUN_DIR/boot-video.pid"
-    log "[ OK ] Aurora MP4 boot video (mpv)"
-  else
-    log "[WARN] MP4 decoder unavailable; trying sequential SVGA PNG fallback"
-    if [[ -s "$FRAMES/manifest.json" ]] && command -v feh >/dev/null 2>&1; then
-      feh --fullscreen --auto-zoom --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
-      echo $! > "$RUN_DIR/boot-frames.pid"
-      progress 12 "Spit Fire" "SVGA Init frame sequence started"
-      log "[ OK ] SVGA Init PNG sequence (feh)"
-    elif [[ -s "$FRAMES/manifest.json" ]]; then
-      log "[WARN] SVGA PNG sequence is staged, but feh is unavailable"
-    else
-      log "[WARN] No MP4 decoder or SVGA frame sequence available"
-    fi
-  fi
-else
-  if [[ "${CHIMERA_FORCE_INIT_FRAMES:-0}" == "1" ]]; then log "[INFO] Forced SVGA PNG sequence mode requested"; else log "[WARN] Chimera boot video is missing"; fi
+start_frame_sequence() {
   if [[ -s "$FRAMES/manifest.json" ]] && command -v feh >/dev/null 2>&1; then
     feh --fullscreen --auto-zoom --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
     echo $! > "$RUN_DIR/boot-frames.pid"
-    log "[ OK ] SVGA Init PNG sequence (video absent)"
+    progress 12 "Spit Fire" "SVGA Init frame sequence started"
+    log "[ OK ] SVGA Init PNG sequence (feh)"
+  elif [[ -s "$FRAMES/manifest.json" ]]; then
+    log "[WARN] SVGA PNG sequence is staged, but feh is unavailable"
+  else
+    log "[WARN] No MP4 decoder or SVGA frame sequence available"
   fi
+}
+VIDEO_STARTED=0
+if [[ -f "$VIDEO" && "${CHIMERA_FORCE_INIT_FRAMES:-0}" != "1" ]]; then
+  # Do not assume that an installed player can decode this file. Start it,
+  # wait briefly, and detect immediate decoder/renderer failure before falling
+  # back to the pre-extracted SVGA PNG sequence.
+  if command -v mpv >/dev/null 2>&1; then
+    mpv --fs --no-terminal --loop-file=inf "$VIDEO" >/tmp/chimera-boot-video.log 2>&1 &
+    VIDEO_PID=$!
+    sleep 2
+    VIDEO_STATE="$(ps -o stat= -p "$VIDEO_PID" 2>/dev/null | tr -d ' ' || true)"
+    if [[ -n "$VIDEO_STATE" && "$VIDEO_STATE" != Z* ]]; then
+      echo "$VIDEO_PID" > "$RUN_DIR/boot-video.pid"
+      VIDEO_STARTED=1
+      progress 12 "Spit Fire" "Init.mp4 boot animation started"
+      log "[ OK ] Aurora MP4 boot video (mpv)"
+    else
+      wait "$VIDEO_PID" 2>/dev/null || true
+      log "[WARN] mpv could not start Init.mp4; falling back to SVGA frames"
+    fi
+  elif command -v gst-launch-1.0 >/dev/null 2>&1; then
+    gst-launch-1.0 -q filesrc location="$VIDEO" ! decodebin ! videoconvert ! autovideosink sync=false >/tmp/chimera-boot-video.log 2>&1 &
+    VIDEO_PID=$!
+    sleep 2
+    VIDEO_STATE="$(ps -o stat= -p "$VIDEO_PID" 2>/dev/null | tr -d ' ' || true)"
+    if [[ -n "$VIDEO_STATE" && "$VIDEO_STATE" != Z* ]]; then
+      echo "$VIDEO_PID" > "$RUN_DIR/boot-video.pid"
+      VIDEO_STARTED=1
+      progress 12 "Spit Fire" "Init.mp4 boot animation started"
+      log "[ OK ] Aurora MP4 boot video (GStreamer)"
+    else
+      wait "$VIDEO_PID" 2>/dev/null || true
+      log "[WARN] GStreamer could not start Init.mp4; falling back to SVGA frames"
+    fi
+  else
+    log "[WARN] No MP4 player installed; falling back to SVGA frames"
+  fi
+fi
+if [[ "$VIDEO_STARTED" != "1" ]]; then
+  if [[ "${CHIMERA_FORCE_INIT_FRAMES:-0}" == "1" ]]; then
+    log "[INFO] Forced SVGA PNG sequence mode requested"
+  elif [[ ! -f "$VIDEO" ]]; then
+    log "[WARN] Chimera boot video is missing"
+  fi
+  start_frame_sequence
 fi
 
 progress 20 "Spit Fire" "Native bootstrap / handoff"
