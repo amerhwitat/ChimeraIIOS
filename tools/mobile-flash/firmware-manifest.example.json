@@ -1,9 +1,11 @@
 {
-  "manufacturer": "Example OEM",
+  "manufacturer": "EXACT_OEM_MANUFACTURER",
   "device_model": "EXACT_MODEL_AND_VARIANT",
+  "android_device": "EXACT_RO_PRODUCT_DEVICE",
+  "board": "EXACT_RO_PRODUCT_BOARD",
   "fastboot_product": "EXACT_FASTBOOT_PRODUCT",
-  "android_release": "EXACT_SUPPORTED_RELEASE",
-  "build_id": "OEM_BUILD_IDENTIFIER",
+  "android_release": "TARGET_ANDROID_RELEASE",
+  "build_id": "TARGET_OEM_BUILD_IDENTIFIER",
   "trusted_oem_key_sha256": "REPLACE_WITH_FINGERPRINT_VERIFIED_INDEPENDENTLY_FROM_OEM",
   "images": [
     {
