@@ -8,11 +8,12 @@ OUT="${2:?output directory required}"
 MODE="${3:-bios}"
 mkdir -p "$OUT"
 SERIAL="$OUT/serial.log"
+DEBUGCON="$OUT/debugcon.log"
 SCREEN="$OUT/qemu-screen.png"
 MONITOR="$OUT/monitor.sock"
 QEMU_LOG="$OUT/qemu.log"
 REPORT="$OUT/boot-report.json"
-rm -f "$SERIAL" "$SCREEN" "$MONITOR" "$QEMU_LOG"
+rm -f "$SERIAL" "$DEBUGCON" "$SCREEN" "$MONITOR" "$QEMU_LOG"
 
 python3 - "$ISO" "$MODE" "$REPORT" <<'PY'
 import hashlib, json, pathlib, sys
@@ -47,6 +48,7 @@ fi
 
 ARGS=(-machine q35,accel=tcg -m 2048 -cdrom "$ISO" -boot d -display sdl
       -monitor "unix:$MONITOR,server,nowait" -serial "file:$SERIAL"
+      -debugcon "file:$DEBUGCON" -global isa-debugcon.iobase=0xe9 -vga std
       -no-reboot -no-shutdown)
 if [[ "$MODE" == "uefi" ]]; then
   OVMF_DIR=""
@@ -116,21 +118,25 @@ fi
 
 cleanup
 trap - EXIT
-python3 - "$SERIAL" "$SCREEN" "$REPORT" "$QEMU_STARTED" <<'PY'
+python3 - "$SERIAL" "$DEBUGCON" "$SCREEN" "$REPORT" "$QEMU_STARTED" <<'PY'
 import json, pathlib, sys
-serial_path, screen_path, report_path = map(pathlib.Path, sys.argv[1:4])
-qemu_started = sys.argv[4] == "true"
+serial_path, debugcon_path, screen_path, report_path = map(pathlib.Path, sys.argv[1:5])
+qemu_started = sys.argv[5] == "true"
 serial = serial_path.read_text(errors="replace") if serial_path.exists() else ""
+debugcon = debugcon_path.read_text(errors="replace") if debugcon_path.exists() else ""
+combined = serial + "\\n" + debugcon
 markers = {
-    "kernel_ready": "KORONOS READY" in serial,
-    "pid1_active": "KORONOS PID1 ACTIVE" in serial,
-    "userspace_ready": "USERSPACE READY" in serial,
-    "panic": "KORONOS PANIC" in serial or "Kernel panic" in serial,
+    "kernel_ready": "KORONOS READY" in combined,
+    "pid1_active": "KORONOS PID1 ACTIVE" in combined,
+    "userspace_ready": "USERSPACE READY" in combined,
+    "panic": "KORONOS PANIC" in combined or "Kernel panic" in combined,
 }
 doc = json.loads(report_path.read_text(encoding="utf-8"))
 doc["qemu_started"] = qemu_started
 doc["screen_captured"] = screen_path.is_file() and screen_path.stat().st_size > 0
 doc["serial_log_bytes"] = len(serial.encode())
+doc["debugcon_log_bytes"] = len(debugcon.encode())
+doc["debugcon_log_captured"] = debugcon_path.is_file()
 doc["markers"] = markers
 doc["native_session_ready"] = markers["kernel_ready"] and markers["pid1_active"] and markers["userspace_ready"] and not markers["panic"]
 doc["limitations"].append("No production certification is inferred from a successful emulator start or a captured boot screen.")
