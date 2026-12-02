@@ -1,14 +1,16 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "userspace" / "i18n"))
 from koronos_locale import load_utf8_json, resolve_locale
 
 
 class LocaleTests(unittest.TestCase):
     def test_arabic_defaults_rtl(self):
-        p = resolve_locale("ar_JO.UTF-8".split(".")[0])
+        p = resolve_locale("ar_JO")
         self.assertEqual(p.direction, "rtl")
         self.assertEqual(p.script, "Arab")
 
