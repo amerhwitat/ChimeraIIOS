@@ -36,3 +36,16 @@ def test_live_image_builder_keeps_noto_fonts_for_arabic_rendering():
     assert "fonts-noto-core" in builder
     assert "Keep Noto fonts" in builder
     assert 'rm -rf "$WORK"/usr/share/fonts/truetype/noto' not in builder
+
+def test_chimera_live_image_stages_arabic_profiles_launchers_and_font_catalog():
+    builder = (ROOT / "live-image/build.sh").read_text(encoding="utf-8")
+    for required in (
+        "chimera-utf8-profile.sh",
+        "chimera-arabic-commands.sh",
+        "config/fonts/free-fonts.json",
+        "config/i18n/arabic-command-aliases.json",
+        "tools/i18n/build_arabic_commands.py",
+        'test -x "$WORK/usr/bin/عرض"',
+        'test -d "$WORK/usr/share/fonts/truetype/noto"',
+    ):
+        assert required in builder
