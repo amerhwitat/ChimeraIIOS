@@ -50,6 +50,8 @@ jobs:
           unzip -t build/mobile-flash-gui/mobile-flash-gui.zip
           unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'mobile-flash.html'
           unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'identify-device.sh'
+          unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'build-gui.sh'
+          unzip -l build/mobile-flash-gui/mobile-flash-gui.zip | grep -q 'desktop/web-shell/README.md'
       - name: Upload mobile flash GUI package
         uses: actions/upload-artifact@v4
         with:
