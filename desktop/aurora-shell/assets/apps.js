@@ -389,4 +389,76 @@
       body.appendChild(wrap);
     }
   });
+
+  // ------------------------------------------------------------------ Kali tools catalogue
+  A.registerApp({
+    id: "kali-tools",
+    name: "Kali Tools",
+    glyph: "🛡",
+    render(body) {
+      const wrap = el("div", "content");
+      wrap.appendChild(el("h3", "", "Kali Linux tools catalogue"));
+      wrap.appendChild(el("p", "", "Browse official Kali tools, source packages and installable metapackage groups. Availability on this OS is not implied; package installation requires a compatible Linux package provider, verified signatures, licence review and explicit approval."));
+      const links = [
+        ["All Kali tools", "https://www.kali.org/tools/all-tools/"],
+        ["Kali tools index", "https://www.kali.org/tools/"],
+        ["Metapackages and categories", "https://www.kali.org/docs/general-use/metapackages/"],
+        ["Kali source packages", "https://gitlab.com/kalilinux/packages"]
+      ];
+      const linkRow = el("div", "toolbar");
+      links.forEach(([label, url]) => {
+        const b = el("button", "btn", label);
+        b.addEventListener("click", () => window.open(url, "_blank", "noopener,noreferrer"));
+        linkRow.appendChild(b);
+      });
+      wrap.appendChild(linkRow);
+      const search = document.createElement("input");
+      search.type = "search";
+      search.placeholder = "Search Kali groups…";
+      search.setAttribute("aria-label", "Search Kali metapackages");
+      wrap.appendChild(search);
+      const groups = [
+        ["kali-linux-core", "Core system"], ["kali-linux-headless", "Headless tools"],
+        ["kali-linux-default", "Default desktop toolset"], ["kali-linux-large", "Extended toolset"],
+        ["kali-linux-everything", "Everything (very large)"], ["kali-tools-top10", "Top 10 tools"],
+        ["kali-tools-information-gathering", "Information gathering / OSINT"],
+        ["kali-tools-vulnerability", "Vulnerability assessment"], ["kali-tools-web", "Web application testing"],
+        ["kali-tools-database", "Database assessment"], ["kali-tools-fuzzing", "Protocol fuzzing"],
+        ["kali-tools-802-11", "Wi-Fi / 802.11"], ["kali-tools-bluetooth", "Bluetooth"],
+        ["kali-tools-rfid", "RFID"], ["kali-tools-sdr", "Software-defined radio"],
+        ["kali-tools-crypto-stego", "Cryptography / steganography"],
+        ["kali-tools-reverse-engineering", "Reverse engineering"], ["kali-tools-forensics", "Digital forensics"],
+        ["kali-tools-reporting", "Reporting"], ["kali-tools-hardware", "Hardware testing"],
+        ["kali-tools-voip", "Voice over IP"], ["kali-tools-sniffing-spoofing", "Traffic analysis"],
+        ["kali-tools-post-exploitation", "Post-exploitation · lab only"],
+        ["kali-tools-exploitation", "Exploitation · lab only"],
+        ["kali-tools-social-engineering", "Social-engineering awareness"],
+        ["kali-tools-windows-resources", "Windows assessment resources"],
+        ["kali-linux-labs", "Intentionally vulnerable training labs"]
+      ];
+      const list = el("div", "grid");
+      const draw = () => {
+        list.replaceChildren();
+        const q = search.value.trim().toLowerCase();
+        groups.filter(([id, label]) => (id + " " + label).toLowerCase().includes(q)).forEach(([id, label]) => {
+          const item = el("div", "row");
+          item.appendChild(el("strong", "", label));
+          item.appendChild(el("code", "", id));
+          const copy = el("button", "btn", "Copy group name");
+          copy.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(id); copy.textContent = "Copied"; }
+            catch (_) { copy.textContent = id; }
+          });
+          item.appendChild(copy);
+          list.appendChild(item);
+        });
+      };
+      search.addEventListener("input", draw);
+      draw();
+      wrap.appendChild(list);
+      wrap.appendChild(el("p", "status", "Security testing tools are disabled by default. Use them only on systems and networks you own or are explicitly authorized to assess. This catalogue does not install or execute tools."));
+      body.replaceChildren(wrap);
+    }
+  });
+
 })();
