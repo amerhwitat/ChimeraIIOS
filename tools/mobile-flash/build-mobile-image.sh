@@ -1,44 +1,48 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-# Package a user-supplied, vendor-authorized firmware set. No download, unlock,
-# security bypass, downgrade or device flashing is performed by this builder.
+# Package exact-model OEM firmware only. Signature verification is mandatory.
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-MANIFEST="${1:-$ROOT/firmware-manifest.json}"
-OUT="${2:-$ROOT/out}"
-command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 2; }
-command -v zip >/dev/null || { echo "zip is required" >&2; exit 2; }
-[[ -f "$MANIFEST" ]] || { echo "Missing manifest: $MANIFEST" >&2; exit 2; }
-mkdir -p "$OUT"
-python3 - "$MANIFEST" "$OUT" <<'PY'
-import hashlib,json,pathlib,sys,shutil
-manifest=pathlib.Path(sys.argv[1]).resolve(); out=pathlib.Path(sys.argv[2]).resolve()
-data=json.loads(manifest.read_text(encoding="utf-8"))
-required=("manufacturer","device_model","fastboot_product","android_release","build_id","images")
-missing=[k for k in required if not data.get(k)]
+MANIFEST="${1:?Usage: build-mobile-image.sh MANIFEST SIGNATURE OEM_PUBLIC_KEY [OUT_DIR]}"
+SIGNATURE="${2:?Detached OEM manifest signature required}"
+PUBLIC_KEY="${3:?OEM release public key required}"
+OUT="${4:-$ROOT/out}"
+for cmd in python3 openssl zip sha256sum; do command -v "$cmd" >/dev/null || { echo "$cmd is required" >&2; exit 2; }; done
+[[ -s "$MANIFEST" && -s "$SIGNATURE" && -s "$PUBLIC_KEY" ]] || { echo "Manifest, detached signature and OEM public key must exist" >&2; exit 2; }
+python3 - "$MANIFEST" "$PUBLIC_KEY" <<'PY'
+import hashlib,json,pathlib,subprocess,sys
+m=pathlib.Path(sys.argv[1]); key=pathlib.Path(sys.argv[2]); d=json.loads(m.read_text(encoding="utf-8"))
+required=("manufacturer","device_model","fastboot_product","android_release","build_id","trusted_oem_key_sha256","images")
+missing=[k for k in required if not d.get(k)]
 if missing: raise SystemExit("Manifest missing: "+", ".join(missing))
-if not isinstance(data["images"],list) or not data["images"]: raise SystemExit("images must be a non-empty list")
-stage=out/"mobile-firmware-bundle"
-if stage.exists(): shutil.rmtree(stage)
-stage.mkdir(parents=True)
-safe={"boot","vendor_boot","dtbo","recovery","vbmeta","init_boot","super"}
+if not isinstance(d["images"],list) or not d["images"]: raise SystemExit("images must be a non-empty list")
+fp=subprocess.check_output(["openssl","pkey","-pubin","-in",str(key),"-outform","DER"],stderr=subprocess.DEVNULL)
+actual=hashlib.sha256(fp).hexdigest()
+if actual.lower()!=str(d["trusted_oem_key_sha256"]).lower(): raise SystemExit("OEM public-key fingerprint mismatch; compare the expected fingerprint with an independent OEM source")
 seen=set()
-for item in data["images"]:
-    part=item.get("partition"); filename=item.get("file")
-    if part not in safe: raise SystemExit(f"Unsupported partition: {part}")
-    if part in seen: raise SystemExit(f"Duplicate partition: {part}")
-    seen.add(part)
-    if not filename: raise SystemExit(f"Missing file path for partition: {part}")
-    src=(manifest.parent/filename).resolve()
-    if not src.is_file(): raise SystemExit(f"Missing image: {src}")
-    digest=hashlib.sha256(src.read_bytes()).hexdigest()
-    expected=str(item.get("sha256","")).lower()
-    if len(expected)!=64 or any(c not in "0123456789abcdef" for c in expected):
-        raise SystemExit(f"Invalid SHA-256 manifest value: {src.name}")
-    if digest!=expected: raise SystemExit(f"SHA-256 mismatch: {src.name}")
-    shutil.copy2(src,stage/(part+".img"))
-data["images"]=[{"partition":x["partition"],"file":x["partition"]+".img","sha256":hashlib.sha256((stage/(x["partition"]+".img")).read_bytes()).hexdigest()} for x in data["images"]]
-(stage/"firmware-manifest.json").write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
-print("Validated firmware bundle:",stage)
+for item in d["images"]:
+ part=item.get("partition"); name=item.get("file")
+ if part not in {"boot","vendor_boot","dtbo","recovery","vbmeta","init_boot","super"}: raise SystemExit("Unsupported partition: "+str(part))
+ p=pathlib.PurePosixPath(str(name or ""))
+ if p.is_absolute() or ".." in p.parts or len(p.parts)!=1: raise SystemExit("Image filename must be a safe basename: "+str(name))
+ if name in seen: raise SystemExit("Duplicate image filename: "+name)
+ seen.add(name)
+ src=m.parent/name
+ if not src.is_file(): raise SystemExit("Missing image: "+str(src))
+ digest=hashlib.sha256(src.read_bytes()).hexdigest()
+ if digest.lower()!=str(item.get("sha256","")).lower(): raise SystemExit("Image SHA-256 mismatch: "+name)
+PY
+openssl dgst -sha256 -verify "$PUBLIC_KEY" -signature "$SIGNATURE" "$MANIFEST"
+mkdir -p "$OUT"
+STAGE="$OUT/mobile-firmware-bundle"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+cp "$MANIFEST" "$STAGE/firmware-manifest.json"
+cp "$SIGNATURE" "$STAGE/firmware-manifest.sig"
+cp "$PUBLIC_KEY" "$STAGE/oem-release-public.pem"
+python3 - "$MANIFEST" "$STAGE" <<'PY'
+import json,pathlib,shutil,sys
+m=pathlib.Path(sys.argv[1]); stage=pathlib.Path(sys.argv[2]); d=json.loads(m.read_text())
+for item in d["images"]: shutil.copy2(m.parent/item["file"],stage/item["file"])
 PY
 (
  cd "$OUT"
@@ -46,4 +50,4 @@ PY
  zip -qr mobile-firmware-bundle.zip mobile-firmware-bundle
 )
 sha256sum "$OUT/mobile-firmware-bundle.zip"
-echo "Bundle ready: $OUT/mobile-firmware-bundle.zip"
+echo "Signed OEM firmware bundle ready: $OUT/mobile-firmware-bundle.zip"
