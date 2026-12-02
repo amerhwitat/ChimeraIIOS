@@ -71,3 +71,5 @@ The native API provides:
 The Aurora System Panel exposes Trusted Node Fabric, Environment Variables and Registry Settings. All controls report backend unavailability instead of pretending browser-only changes are system changes.
 
 Inbound model records are bound to the authenticated mutual-TLS leaf-certificate SHA-256 fingerprint as well as the claimed `origin_node_id`. A CA-trusted client cannot submit a record while impersonating a different approved node. The origin node must also be approved, connected and independently opted in to model exchange; sequence and content-hash checks still apply. The handler rejects missing or mismatched peer certificates before persisting records.
+
+Offline JSON imports through the `accept` CLI are also identity-bound: supply `--peer-cert-sha256` with the SHA-256 fingerprint obtained from the authenticated peer certificate. The importer rejects a missing fingerprint, an invalid digest, or a fingerprint that differs from the pinned origin node. Do not treat a JSON file or its content hash as proof of peer identity.
