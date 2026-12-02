@@ -85,7 +85,7 @@
         history.appendChild(out);
         term.scrollTop = term.scrollHeight;
       };
-      print("Aurora shell — commands: help, uname, whoami, date, ls, cat PROJECT, profile, wallpaper, clear");
+      print("Aurora visual terminal — preview commands: help, uname, whoami, date, ls, cat PROJECT, profile, wallpaper, packages, drivers, isa, terminals, commands, clear");
       input.addEventListener("keydown", (event) => {
         event.stopPropagation();
         if (event.key !== "Enter") return;
@@ -96,7 +96,7 @@
         switch (name) {
           case "": break;
           case "help":
-            print("help uname whoami date ls cat profile wallpaper clear");
+            print("help uname whoami date ls cat profile wallpaper packages drivers isa terminals commands clear");
             break;
           case "uname":
             print("Linux aurora 6.12.107-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux (live image)");
@@ -107,6 +107,12 @@
           case "cat": print(args[0] === "PROJECT" ? "See /opt/aurora/PROJECT.md — upstream repo, branch, commit and build date." : "cat: " + (args[0] || "") + ": permission denied (live image)"); break;
           case "profile": print("active desktop profile: " + A.state.profile); break;
           case "wallpaper": print(A.state.wallpaper || "default"); break;
+          case "packages": A.openApp("packages"); break;
+          case "drivers": A.openApp("drivers"); break;
+          case "isa": A.openApp("isa"); break;
+          case "commands": A.openApp("commands"); break;
+          case "network": A.openApp("nic"); break;
+          case "terminals": A.openApp("terminals"); break;
           case "clear": history.replaceChildren(); break;
           default: print(name + ": command not found — try 'help'");
         }
@@ -171,11 +177,29 @@
           });
           panel.appendChild(seg);
           const info = el("div");
-          [["Resolution", window.screen.width + " × " + window.screen.height],
+          [["Current browser viewport", window.innerWidth + " × " + window.innerHeight],
+            ["Screen", window.screen.width + " × " + window.screen.height],
             ["Device pixel ratio", window.devicePixelRatio || 1],
             ["Renderer", "WebKit2GTK (software rendering)"]].forEach(([k, v]) => info.appendChild(row(k, v)));
-          panel.appendChild(el("h3", "", "Display"));
+          panel.appendChild(el("h3", "", "Display & resolution"));
           panel.appendChild(info);
+          const modeStatus=el("div","status","Native display modes unavailable in browser preview");
+          const modeList=el("div","grid");panel.append(modeStatus,modeList);
+          const native=window.ChimeraNative&&window.ChimeraNative.system;
+          if(native&&typeof native.listDisplayModes==="function"){
+            native.listDisplayModes().then(result=>{
+              modeList.replaceChildren();
+              (result.modes||[]).forEach(mode=>{
+                const button=el("button","btn small",mode.width+" × "+mode.height+(mode.refresh_hz?" @ "+mode.refresh_hz+" Hz":""));
+                button.addEventListener("click",async()=>{
+                  if(!confirm("Switch display to "+mode.width+" × "+mode.height+"? A timed rollback will be armed."))return;
+                  try{const changed=await native.setDisplayMode({modeId:mode.id,rollbackSeconds:15});modeStatus.textContent=changed.message||"Mode changed; confirm on-screen to keep it.";}
+                  catch(error){modeStatus.textContent="Mode change failed: "+error.message;}
+                });modeList.append(button);
+              });
+              modeStatus.textContent=(result.modes||[]).length+" compositor/DRM modes discovered";
+            }).catch(error=>modeStatus.textContent="Display mode query failed: "+error.message);
+          }
         } else if (section === "system") {
           panel.appendChild(el("h3", "", "System"));
           Object.entries(SYSTEM_INFO).forEach(([k, v]) => panel.appendChild(row(k, v)));
@@ -330,4 +354,76 @@
       body.appendChild(wrap);
     }
   });
+  A.registerApp({id:"packages",name:"Package Manager Center",glyph:"📦",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Package Manager Center"));
+    wrap.append(el("p","","Native package operations use chimera-pkg and the packaged Tk panel. This browser view is catalog-only."));
+    const status=el("div","status","Loading provider catalog…"); const list=el("div","grid");
+    const command="python3 /usr/share/chimera/aurora/package_manager_panel.py";
+    const copy=el("button","btn","Copy native panel command"); copy.addEventListener("click",()=>{if(navigator.clipboard)navigator.clipboard.writeText(command).then(()=>A.toast("Command copied")).catch(()=>A.toast(command));else A.toast(command);});
+    wrap.append(status,copy,list); body.appendChild(wrap);
+    fetch("../../repo/appcenter/catalog/package-managers.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.providers||[]).forEach(p=>{const card=el("div","card");card.append(el("strong","name",p.name),el("div","meta",p.family+" · "+p.availability));list.appendChild(card);});status.textContent=(data.providers||[]).length+" provider definitions · native bridge detects availability";}).catch(e=>{status.textContent="Provider catalog unavailable: "+e.message;});
+  }});
+  A.registerApp({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Hardware & Driver Manager"));
+    wrap.append(el("p","","Hardware support is device- and kernel-specific. A device is supported only after its PCI/USB ID, bound driver, firmware and functional probe are recorded."));
+    const status=el("div","status","Loading driver policy…"); const pages=el("div","grid");
+    const command="sudo /usr/bin/chimera-driver-manager inventory";
+    const copy=el("button","btn","Copy native inventory command"); copy.addEventListener("click",()=>{if(navigator.clipboard)navigator.clipboard.writeText(command).then(()=>A.toast("Command copied")).catch(()=>A.toast(command));else A.toast(command);});
+    wrap.append(status,copy,pages); body.appendChild(wrap);
+    fetch("../../repo/desktop/aurora/driver_panel.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{(data.pages||[]).forEach(name=>pages.appendChild(el("div","card",name)));status.textContent="Policy loaded · hardware scan has not run in this browser preview";}).catch(e=>{status.textContent="Driver policy unavailable: "+e.message;});
+  }});
+  A.registerApp({id:"isa",name:"ISA Explorer",glyph:"⚙",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Universal ISA Catalog"));
+    const status=el("div","status","Loading ISA catalog…"); const list=el("div","grid");
+    wrap.append(status,list,el("p","status","Catalog presence does not imply encoder, decoder, simulator, compiler or native CPU execution support.")); body.appendChild(wrap);
+    fetch("../../repo/isa/isa_database.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const rows=Array.isArray(data.architectures)?data.architectures:[];const forms=rows.reduce((n,row)=>n+(Number(row[7])||0),0);status.textContent=rows.length+" architecture rows · "+forms+" listed forms · "+(data.version||"unknown");rows.forEach(row=>{const card=el("div","card");card.append(el("strong","name",String(row[0])),el("div","meta",String(row[2]||row[1])+" · "+String(row[4])+" · "+(Number(row[7])||0)+" forms"));list.appendChild(card);});}).catch(e=>{status.textContent="ISA catalog unavailable: "+e.message;});
+  }});
+  A.registerPanel({id:"packages",name:"Package Manager Center",glyph:"📦",app:"packages",category:"system"});
+  A.registerPanel({id:"drivers",name:"Drivers & Hardware",glyph:"🧩",app:"drivers",category:"system"});
+  A.registerPanel({id:"isa",name:"ISA Explorer",glyph:"⚙",app:"isa",category:"developer"});
+
+  A.registerApp({id:"terminals",name:"Aurora Terminals",glyph:"⌨",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Aurora Terminals"));
+    const status=el("div","status","Loading terminal registry…"); const list=el("div","grid"); wrap.append(status,list); body.appendChild(wrap);
+    fetch("../../repo/aurora/terminals/registry.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{const entries=data.entries||[];entries.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item.name),el("div","meta",item.display+" · "+item.build));list.appendChild(card);});status.textContent=entries.length+" terminal registry entries · installed binaries must be detected by the native image";}).catch(e=>{status.textContent="Terminal registry unavailable: "+e.message;});
+  }});
+  A.registerPanel({id:"terminals",name:"Aurora Terminals",glyph:"⌨",app:"terminals",category:"developer"});
+
+  A.registerApp({id:"commands",name:"Command & ISA Catalog",glyph:"⌘",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Command & ISA Catalog"));
+    const summary=el("div","status","Loading command and architecture coverage…");
+    const search=el("input","input"); search.type="search"; search.placeholder="Search Linux, BSD, macOS, Windows, PowerShell and Chimera commands";
+    const list=el("div","grid"); wrap.append(summary,search,list); body.appendChild(wrap);
+    let entries=[];
+    const render=()=>{const q=search.value.trim().toLowerCase();const found=entries.filter(item=>!q||(item.name+" "+item.family).toLowerCase().includes(q));list.replaceChildren();found.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item.name),el("div","meta",item.family));list.appendChild(card);});summary.textContent=found.length+" matching catalog entries · "+entries.length+" total · display is catalog-only, not execution availability";};
+    search.addEventListener("input",render);
+    Promise.all([
+      fetch("../../repo/system/commands/chimera-command-list.json").then(r=>{if(!r.ok)throw new Error("command catalog HTTP "+r.status);return r.json();}),
+      fetch("../../repo/system/commands/command-isa-coverage.json").then(r=>{if(!r.ok)throw new Error("coverage HTTP "+r.status);return r.json();})
+    ]).then(([catalog,coverage])=>{
+      Object.entries(catalog).forEach(([family,values])=>{if(Array.isArray(values))values.forEach(value=>{if(typeof value==="string")entries.push({name:value,family});else if(value&&typeof value.name==="string")entries.push({name:value.name,family});});});
+      const seen=new Set();entries=entries.filter(item=>{const key=item.family+":"+item.name;if(seen.has(key))return false;seen.add(key);return true;});
+      const counts=coverage.counts||{};
+      summary.textContent=(counts.unique_commands||entries.length)+" unique commands · "+(counts.isa_architectures||0)+" ISA architecture families · "+(counts.native_source_commands||0)+" native-source commands";
+      render();
+    }).catch(error=>{summary.textContent="Command catalog unavailable: "+error.message;});
+  }});
+  A.registerPanel({id:"commands",name:"Command & ISA Catalog",glyph:"⌘",app:"commands",category:"developer"});
+
+  A.registerApp({id:"nic",name:"Network & NIC",glyph:"🌐",render(body){
+    const wrap=el("div","content"); wrap.append(el("h3","","Common Network Interface"));
+    const status=el("div","status","Loading network bootstrap contract…"); const list=el("div","grid"); wrap.append(status,list); body.appendChild(wrap);
+    fetch("../../repo/config/network/common-nic.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{
+      status.textContent="Architecture: "+data.status+" · service: "+data.service+" · common interface: "+data.kernel_interface;
+      const cards=[
+        ["Ethernet", (data.ethernet.device_classes||[]).join(", "), "Requires a matching bound device driver and DHCP/DNS functional test."],
+        ["Wi-Fi", (data.wifi.kernel_apis||[]).join(", "), "Requires device-specific driver/firmware and a Wi-Fi supplicant."],
+        ["IP and DHCP", data.common_ip.manager, (data.common_ip.services||[]).join(", ")],
+        ["Driver bootstrap", "HTTPS + SHA-256 + signature/ABI gate", "Downloads are staged; raw/foreign drivers are quarantined."]
+      ];
+      cards.forEach(item=>{const card=el("div","card");card.append(el("strong","name",item[0]),el("div","meta",item[1]),el("p","sub",item[2]));list.appendChild(card);});
+    }).catch(e=>{status.textContent="Network contract unavailable: "+e.message;});
+  }});
+  A.registerPanel({id:"nic",name:"Network & NIC",glyph:"🌐",app:"nic",category:"network"});
+
 })();

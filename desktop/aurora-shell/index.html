@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aurora Desktop</title>
 <link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/mouse-theme.css">
 </head>
 <body>
 <div id="shell">
@@ -35,6 +36,7 @@
   <nav id="taskbar" aria-label="Taskbar">
     <div class="tb-group tb-left">
       <button class="tb-btn" id="tbStart" title="Start">⊞</button>
+      <button class="tb-btn desktop-switch-btn" id="tbDesktopSwitch" title="Switch desktop appearance" aria-label="Switch desktop appearance">▾ Desktop</button>
       <button class="tb-btn" id="tbSearch" title="Search">⌕</button>
     </div>
     <div class="tb-group" id="tbTasks"></div>
@@ -70,6 +72,9 @@
 <script src="assets/apps.js"></script>
 <script src="assets/apps-voiceconnect.js"></script>
 <script src="assets/apps-network.js"></script>
+<script src="assets/apps-gadgets-system.js"></script>
+<script src="assets/apps-browsers.js"></script>
+<script src="assets/apps-feature-center.js"></script>
 <script>window.Aurora && window.Aurora.boot();</script>
 </body>
 </html>

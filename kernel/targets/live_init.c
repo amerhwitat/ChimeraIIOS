@@ -75,7 +75,7 @@ static void echo_args(const char *line, int used, int cmd_len) {
     print("\n");
 }
 
-static void repl(long pid) {
+__attribute__((noreturn)) static void repl(long pid) {
     char line[LIVE_LINE_MAX];
     for (;;) {
         prompt();
@@ -117,8 +117,7 @@ static void repl(long pid) {
         } else if (token_eq(tok, len, "clear")) {
             print("\x1b[2J\x1b[H");
         } else if (token_eq(tok, len, "exit")) {
-            print("PID 1 exiting\n");
-            init_exit(0);
+            print("PID 1 cannot exit while it owns the Live session; use the system power controls.\n");
         } else {
             print("unknown command: ");
             (void)init_write(1, tok, len);
@@ -139,5 +138,4 @@ __attribute__((noreturn, used)) void _start(void) {
     print("LIVE: ring-3 text console active (no graphical session)\n");
 
     repl(pid);
-    init_exit(0);
 }
