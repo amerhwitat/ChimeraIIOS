@@ -21,7 +21,7 @@ p = pathlib.Path(iso)
 doc = {
     "schema": "CHIMERA-QEMU-BOOT-OBSERVATION-1",
     "mode": mode,
-    "iso_sha256": hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None,
+    "iso_sha256": None,
     "qemu_started": False,
     "screen_captured": False,
     "serial_log_bytes": 0,
@@ -30,7 +30,13 @@ doc = {
     "production_ready": False,
     "limitations": ["A QEMU display capture is diagnostic only; native session acceptance requires PID1, VFS, graphics, input and target-specific runtime postconditions."]
 }
-pathlib.Path(report).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+if p.is_file():
+    digest = hashlib.sha256()
+    with p.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    doc["iso_sha256"] = digest.hexdigest()
+pathlib.Path(report).write_text(json.dumps(doc, indent=2) + "\\n", encoding="utf-8")
 PY
 
 QEMU="$(command -v qemu-system-x86_64 || true)"
@@ -84,7 +90,9 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
+QEMU_STARTED=false
 if [[ -S "$MONITOR" ]]; then
+  QEMU_STARTED=true
   python3 - "$MONITOR" "$SCREEN" <<'PY'
 import socket, sys, time
 monitor, screen = sys.argv[1:]
@@ -108,9 +116,10 @@ fi
 
 cleanup
 trap - EXIT
-python3 - "$SERIAL" "$SCREEN" "$REPORT" <<'PY'
+python3 - "$SERIAL" "$SCREEN" "$REPORT" "$QEMU_STARTED" <<'PY'
 import json, pathlib, sys
-serial_path, screen_path, report_path = map(pathlib.Path, sys.argv[1:])
+serial_path, screen_path, report_path = map(pathlib.Path, sys.argv[1:4])
+qemu_started = sys.argv[4] == "true"
 serial = serial_path.read_text(errors="replace") if serial_path.exists() else ""
 markers = {
     "kernel_ready": "KORONOS READY" in serial,
@@ -119,7 +128,7 @@ markers = {
     "panic": "KORONOS PANIC" in serial or "Kernel panic" in serial,
 }
 doc = json.loads(report_path.read_text(encoding="utf-8"))
-doc["qemu_started"] = True
+doc["qemu_started"] = qemu_started
 doc["screen_captured"] = screen_path.is_file() and screen_path.stat().st_size > 0
 doc["serial_log_bytes"] = len(serial.encode())
 doc["markers"] = markers
