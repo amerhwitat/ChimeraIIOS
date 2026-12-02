@@ -63,7 +63,6 @@ static void help(void) {
     print("  yield         yield the CPU once\n");
     print("  tsc           print the CPU timestamp counter (hex)\n");
     print("  clear         clear the console\n");
-    print("  exit          terminate PID 1\n");
 }
 
 static void echo_args(const char *line, int used, int cmd_len) {
@@ -117,8 +116,7 @@ __attribute__((noreturn)) static void repl(long pid) {
         } else if (token_eq(tok, len, "clear")) {
             print("\x1b[2J\x1b[H");
         } else if (token_eq(tok, len, "exit")) {
-            print("PID 1 exiting\n");
-            init_exit(0);
+            print("PID 1 is persistent; use reboot or shutdown from the system manager\n");
         } else {
             print("unknown command: ");
             (void)init_write(1, tok, len);
