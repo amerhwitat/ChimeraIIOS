@@ -30,6 +30,11 @@ on:
     paths:
       - 'boot/**'
       - 'kernel/**'
+      - 'hardware/**'
+      - 'drivers/**'
+      - 'tools/cognition/**'
+      - 'tests/hardware/**'
+      - 'tests/cognition/**'
       - 'installer/**'
       - 'desktop/aurora/assets/**'
       - 'tools/branding/**'
