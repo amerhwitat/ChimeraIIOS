@@ -18,3 +18,6 @@ test('single, double and triple shortcut clicks have defined precedence',()=>{as
 test('only one Ctrl-wheel handler and two keyboard handlers are registered',()=>{assert.equal(js.split("document.addEventListener('wheel'").length-1,1);assert.equal(js.split("document.addEventListener('keydown'").length-1,2);});
 
 test('window title can be dragged to the desktop as an app shortcut',()=>{assert.ok(js.includes("title.className='window-shortcut'"));assert.ok(js.includes("title.draggable=true"));assert.ok(js.includes("e.dataTransfer.effectAllowed='copy'"));assert.ok(css.includes('.window header .window-shortcut{cursor:grab'));});
+
+test('icon sizing also scales application launcher icons',()=>{assert.ok(js.includes("'--launcher-icon-size'"));assert.ok(css.includes('#launcher .appgrid button{font-size:var(--launcher-icon-size'));});
+test('wallpaper picker accepts validated local image files',()=>{assert.ok(js.includes('data-setting=\"wallpaper-file\"'));assert.ok(js.includes('URL.createObjectURL(file)'));assert.ok(js.includes('file.size>8*1024*1024'));assert.ok(js.includes('URL.revokeObjectURL(wallpaperObjectUrl)'));});
