@@ -45,6 +45,11 @@ jobs:
           bash -n tools/aurora/build-visual-assets.sh
           bash -n tools/aurora/extract-init-frames.sh
           bash -n tools/aurora/verify-init-frames.sh
+          grep -q 'set gfxmode=800x600' boot/iso/grub.cfg
+          mkdir -p build/ci-init-frames
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i color=c=black:s=320x240:d=1 -pix_fmt yuv420p build/ci-init-frames/fixture.mp4
+          bash tools/aurora/extract-init-frames.sh build/ci-init-frames/fixture.mp4 build/ci-init-frames/frames 800x600
+          bash tools/aurora/verify-init-frames.sh build/ci-init-frames/frames
           bash -n tools/boot/chimera-boot-visual.sh
           grep -qx 'ffmpeg' iso/manifests/core-packages.txt
           grep -qx 'mpv' iso/manifests/core-packages.txt
