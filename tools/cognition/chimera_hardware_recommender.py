@@ -81,7 +81,7 @@ def source_matches(vendor: str, driver_names: list[str], catalog: dict) -> list[
 
 def recommend(inventory: dict, catalog: dict | None = None) -> dict:
     catalog = catalog or {}
-    blob = json.dumps(inventory, sort_keys=True).lower() + "\n" + "\\n".join(
+    blob = json.dumps(inventory, sort_keys=True).lower() + "\n" + "\n".join(
         str(item.get("raw", "")) for item in inventory.get("devices", [])
     ).lower()
     loaded = loaded_modules()
