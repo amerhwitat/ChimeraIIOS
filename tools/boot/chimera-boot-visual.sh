@@ -54,7 +54,7 @@ else
   log "[WARN] Aurora background is missing"
 fi
 
-if [[ -f "$VIDEO" ]]; then
+if [[ -f "$VIDEO" && "${CHIMERA_FORCE_INIT_FRAMES:-0}" != "1" ]]; then
   if command -v gst-launch-1.0 >/dev/null 2>&1; then
     gst-launch-1.0 -q filesrc location="$VIDEO" ! decodebin ! videoconvert ! autovideosink sync=false >/tmp/chimera-boot-video.log 2>&1 &
     echo $! > "$RUN_DIR/boot-video.pid"
@@ -78,7 +78,7 @@ if [[ -f "$VIDEO" ]]; then
     fi
   fi
 else
-  log "[WARN] Chimera boot video is missing"
+  if [[ "${CHIMERA_FORCE_INIT_FRAMES:-0}" == "1" ]]; then log "[INFO] Forced SVGA PNG sequence mode requested"; else log "[WARN] Chimera boot video is missing"; fi
   if [[ -s "$FRAMES/manifest.json" ]] && command -v feh >/dev/null 2>&1; then
     feh --fullscreen --auto-zoom --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
     echo $! > "$RUN_DIR/boot-frames.pid"
