@@ -893,6 +893,14 @@
   function boot() {
     const params = new URLSearchParams(location.search);
     const requested = params.get("profile") || load("profile", "aurora");
+    const directionMode = localStorage.getItem("aurora.direction") || "auto";
+    const browserLanguage = (navigator.language || "en").toLowerCase();
+    document.documentElement.dir = directionMode === "auto"
+      ? (browserLanguage.startsWith("ar") ? "rtl" : "ltr")
+      : directionMode;
+    document.documentElement.lang = document.documentElement.dir === "rtl"
+      ? (browserLanguage.startsWith("ar") ? browserLanguage : "ar")
+      : browserLanguage;
     applyProfile(requested, false);
     applyIconSize(load("iconSize", 56), false);
     applyWallpaper(load("wallpaper", ""), false);
