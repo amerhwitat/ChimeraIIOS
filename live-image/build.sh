@@ -127,6 +127,7 @@ mkdir -p "$WORK"/dev "$WORK"/proc "$WORK"/sys "$WORK"/run "$WORK"/tmp "$WORK"/mn
 install -D -m 0644 "$REPO_DIR/rootfs/etc/profile.d/chimera-utf8-profile.sh" "$WORK/etc/profile.d/chimera-utf8-profile.sh"
 install -D -m 0644 "$REPO_DIR/rootfs/etc/profile.d/chimera-arabic-commands.sh" "$WORK/etc/profile.d/chimera-arabic-commands.sh"
 install -D -m 0644 "$REPO_DIR/config/fonts/free-fonts.json" "$WORK/usr/share/chimera/fonts/free-fonts.json"
+install -D -m 0644 "$REPO_DIR/config/aurora/font-packages.json" "$WORK/usr/share/chimera/fonts/font-packages.json"
 install -D -m 0644 "$REPO_DIR/config/i18n/arabic-command-aliases.json" "$WORK/usr/share/chimera/i18n/arabic-command-aliases.json"
 install -D -m 0644 "$REPO_DIR/system/commands/chimera-arabic.json" "$WORK/usr/share/chimera/i18n/chimera-arabic.json"
 python3 "$REPO_DIR/tools/i18n/build_arabic_commands.py" --destdir "$WORK"
