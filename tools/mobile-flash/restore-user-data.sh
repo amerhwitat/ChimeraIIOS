@@ -26,6 +26,14 @@ if [[ -z "$ACTUAL_MODEL" || "${ACTUAL_MODEL,,}" != "${EXPECTED_MODEL,,}" ]]; the
   echo "Restore target model mismatch: backup=$EXPECTED_MODEL device=$ACTUAL_MODEL" >&2
   exit 4
 fi
+if [[ -s "$DIR/installed-user-packages.txt" ]]; then
+  CURRENT_PACKAGES="$(adb -s "$SERIAL" shell pm list packages -3 2>/dev/null | tr -d '\r' | sort)"
+  MISSING_PACKAGES="$(comm -23 <(sort "$DIR/installed-user-packages.txt") <(printf '%s\n' "$CURRENT_PACKAGES" | sort) || true)"
+  if [[ -n "$MISSING_PACKAGES" ]]; then
+    printf "%s\n" "$MISSING_PACKAGES" > "$DIR/missing-app-packages.txt"
+    echo "Some previously installed apps are absent; see $DIR/missing-app-packages.txt and reinstall from trusted stores."
+  fi
+fi
 adb -s "$SERIAL" push "$DIR/contacts.vcf" /sdcard/Download/koronos-contacts-restore.vcf
 echo "VCF copied to Download. Open it on the phone and confirm Contacts import."
 echo "Review shared-storage files and restore selectively. Use app-specific/OEM migration for private app data."
