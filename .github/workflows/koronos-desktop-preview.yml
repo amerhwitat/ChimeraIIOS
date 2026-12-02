@@ -1,4 +1,5 @@
 name: Koronos desktop preview checks
+# Build and validate the authorized mobile GUI package on every matching change.
 on:
   push:
     paths:
