@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-# Explicit, authorized Fastboot flashing only. No unlock or security-state changes.
+# Explicit, authorized Fastboot flashing only. No unlock or security-state changes.\n# Signature verification uses openssl dgst -sha256 -verify with the OEM-pinned key.
 BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL}"
 SERIAL="${2:?Select a device serial explicitly}"
 BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
@@ -18,6 +18,7 @@ der=subprocess.check_output(["openssl","pkey","-pubin","-in",str(key),"-outform"
 if hashlib.sha256(der).hexdigest().lower()!=str(d.get("trusted_oem_key_sha256","")).lower(): raise SystemExit("OEM signing-key fingerprint mismatch")
 subprocess.run(["openssl","dgst","-sha256","-verify",str(key),"-signature",str(r/"firmware-manifest.sig"),str(m)],check=True)
 for x in d["images"]:
+ if x.get("partition") not in {"boot","vendor_boot","dtbo","recovery","vbmeta","init_boot","super"}: raise SystemExit("Unsupported partition")
  p=pathlib.PurePosixPath(str(x.get("file","")))
  if p.is_absolute() or ".." in p.parts or len(p.parts)!=1: raise SystemExit("Unsafe image filename")
  if not (r/p).is_file(): raise SystemExit("Missing signed image: "+str(p))
