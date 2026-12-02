@@ -83,6 +83,7 @@ SMP_CPU="${CHIMERA_SMP_CPU:-max}"
 echo "== QEMU CPU model: $SMP_CPU (set CHIMERA_SMP_CPU to exercise xAPIC fallback) =="
 set +e
 timeout 180s qemu-system-x86_64 \
+  -accel tcg,thread=multi \
   -machine pc \
   -cpu "$SMP_CPU" \
   -smp 2 \
