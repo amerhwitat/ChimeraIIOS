@@ -53,6 +53,10 @@ jobs:
           grep -qi 'type exactly FLASH' tools/mobile-flash/flash-mobile.sh
           grep -q 'openssl dgst -sha256 -verify' tools/mobile-flash/build-mobile-image.sh
           grep -q 'trusted_oem_key_sha256' tools/mobile-flash/firmware-manifest.example.json
+          grep -q 'identity_json' tools/mobile-flash/identify-device.sh
+          grep -q 'android_device' tools/mobile-flash/firmware-manifest.example.json
+          grep -q 'Exact device identity mismatch' tools/mobile-flash/flash-mobile.sh
+          grep -q 'Backup was not captured from the selected device serial' tools/mobile-flash/flash-mobile.sh
           grep -q 'Signature verification uses openssl dgst -sha256 -verify' tools/mobile-flash/flash-mobile.sh
           grep -q 'contacts.vcf' tools/mobile-flash/verify-user-backup.sh
           grep -q 'contacts.vcf' tools/mobile-flash/restore-user-data.sh
