@@ -30,3 +30,9 @@ def test_arabic_alias_registry_is_utf8_and_explicitly_opt_in():
     assert data["encoding"] == "UTF-8"
     assert data["opt_in"] == "CHIMERA_ARABIC_COMMANDS=1"
     assert any(x["name"] == "حذف" for x in data["aliases"])
+
+def test_live_image_builder_keeps_noto_fonts_for_arabic_rendering():
+    builder = (ROOT / "live-image/build.sh").read_text(encoding="utf-8")
+    assert "fonts-noto-core" in builder
+    assert "Keep Noto fonts" in builder
+    assert 'rm -rf "$WORK"/usr/share/fonts/truetype/noto' not in builder
