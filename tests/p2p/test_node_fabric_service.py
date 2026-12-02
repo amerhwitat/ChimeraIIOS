@@ -71,7 +71,7 @@ def test_offline_import_fingerprint_uses_der_certificate_bytes(monkeypatch):
     monkeypatch.setattr(service.ssl,"PEM_cert_to_DER_cert",lambda pem: b"der-certificate")
     expected=hashlib.sha256(b"der-certificate").hexdigest()
     assert service.certificate_fingerprint_from_pem(
-        "-----BEGIN CERTIFICATE-----\\nZmFrZQ==\\n-----END CERTIFICATE-----"
+        "-----BEGIN CERTIFICATE-----\nZmFrZQ==\n-----END CERTIFICATE-----"
     )==expected
 
 def test_offline_import_rejects_non_pem_certificate():
@@ -89,3 +89,9 @@ def test_offline_import_requires_explicit_operator_approval(tmp_path,monkeypatch
     ])
     with pytest.raises(PermissionError,match="explicit local operator approval"):
         service.main()
+
+def test_offline_import_rejects_malformed_pem():
+    import p2p.python.node_fabric_service as service
+    malformed = "-----BEGIN CERTIFICATE-----\nnot-base64!\n-----END CERTIFICATE-----"
+    with pytest.raises(ValueError, match="malformed"):
+        service.certificate_fingerprint_from_pem(malformed)
