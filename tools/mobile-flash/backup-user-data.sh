@@ -8,6 +8,7 @@ mkdir -p "$OUT/shared-storage"
 adb -s "$SERIAL" shell getprop ro.product.model > "$OUT/device-model.txt"
 adb -s "$SERIAL" shell getprop ro.build.fingerprint > "$OUT/build-fingerprint.txt"
 adb -s "$SERIAL" shell getprop ro.build.version.release > "$OUT/android-release.txt"
+adb -s "$SERIAL" shell pm list packages -3 2>/dev/null | tr -d '\r' | sort > "$OUT/installed-user-packages.txt" || true
 for dir in DCIM Pictures Movies Music Documents Download Android/media; do
   mkdir -p "$OUT/shared-storage/$dir"
   adb -s "$SERIAL" pull "/sdcard/$dir/." "$OUT/shared-storage/$dir/" || echo "WARN: partial/unavailable /sdcard/$dir" >&2
