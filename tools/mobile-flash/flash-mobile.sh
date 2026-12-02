@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 # Explicit, authorized Fastboot flashing only. No unlock or security-state changes.
 # Signature verification uses openssl dgst -sha256 -verify with the OEM-pinned key.
-BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL}"
+BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
 SERIAL="${2:?Select a device serial explicitly}"
 BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
 command -v adb >/dev/null || { echo "adb is required" >&2; exit 2; }
