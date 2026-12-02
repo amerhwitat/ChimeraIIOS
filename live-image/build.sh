@@ -102,7 +102,7 @@ if [ ! -f "$BASE/.packages-installed" ]; then
       python3 python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
       libgl1 libglx-mesa0 libegl1 libgles2 \
       openbox xterm feh \
-      fonts-dejavu-core fonts-liberation2 fonts-noto-core fonts-noto-ui-core fonts-noto-ui-extra fonts-hosny-amiri fonts-sil-scheherazade fonts-freefont-otf fonts-noto-color-emoji \
+      fonts-dejavu-core fonts-liberation2 fonts-noto-core fonts-noto-ui-core fonts-noto-ui-extra fonts-hosny-amiri fonts-sil-scheherazade fonts-freefont-otf fonts-unifont fonts-noto-color-emoji \
       sudo ca-certificates curl wget less nano htop pciutils usbutils file unzip xz-utils \
       iproute2 iputils-ping netbase procps psmisc rsync \
       e2fsprogs dosfstools parted gdisk alsa-utils kmod
