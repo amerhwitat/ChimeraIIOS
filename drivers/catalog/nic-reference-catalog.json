@@ -25,7 +25,7 @@
       "linux": "r8169",
       "priority": "P0",
       "scope": "common onboard gigabit",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/realtek",
       "port": "PCI/BAR, descriptor rings, DMA, PHY, interrupts, RX/TX, reset"
     },
     {
@@ -37,7 +37,7 @@
       "linux": "r8169",
       "priority": "P0",
       "scope": "2.5GbE",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/realtek",
       "port": "Chip-specific queue, DMA, PHY and interrupt handling; do not assume RTL8111 register compatibility"
     },
     {
@@ -51,7 +51,7 @@
       "linux": "igb",
       "priority": "P0",
       "scope": "gigabit adapters",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/igb",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/intel/igb",
       "port": "82575/igb descriptor model, EEPROM/NVM, PHY, MSI-X and DMA"
     },
     {
@@ -63,7 +63,7 @@
       "linux": "e1000e",
       "priority": "P0",
       "scope": "integrated gigabit",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000e",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/intel/e1000e",
       "port": "MAC/PHY, power states, descriptor rings, manageability and link negotiation"
     },
     {
@@ -76,7 +76,7 @@
       "linux": "igc",
       "priority": "P0",
       "scope": "2.5GbE",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/igc",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/intel/igc",
       "port": "Queue model, PTP capability, DMA, PHY, reset and error recovery"
     },
     {
@@ -88,7 +88,7 @@
       "linux": "ixgbe",
       "priority": "P1",
       "scope": "82599/X520/X540/X550",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/ixgbe",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/intel/ixgbe",
       "port": "Multi-queue, MSI-X, RSS, flow control, PHY and NVM validation"
     },
     {
@@ -100,7 +100,7 @@
       "linux": "i40e",
       "priority": "P2",
       "scope": "X710/XL710",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/i40e",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/intel/i40e",
       "port": "Admin queue, PF/VF lifecycle and IOMMU isolation before SR-IOV"
     },
     {
@@ -112,7 +112,7 @@
       "linux": "tg3",
       "priority": "P1",
       "scope": "NetXtreme/Tigon3",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/broadcom",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/broadcom",
       "port": "Firmware handshake, NVRAM, DMA rings, PHY, reset and errata"
     },
     {
@@ -124,7 +124,7 @@
       "linux": "alx",
       "priority": "P1",
       "scope": "Killer E220x/E2400/E2500 families",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/atheros/alx",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/atheros/alx",
       "port": "Descriptor format, DMA, PHY, interrupts, power and reset"
     },
     {
@@ -137,7 +137,7 @@
       "linux": "cdc_ether/cdc_ncm",
       "priority": "P0",
       "scope": "class-compliant USB NICs",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/usb",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/usb",
       "port": "USB host controller, CDC descriptor parsing, endpoints, packet framing and hotplug"
     },
     {
@@ -150,7 +150,7 @@
       "linux": "virtio_net",
       "priority": "P0",
       "scope": "VM/CI networking",
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/virtio_net.c",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/virtio_net.c",
       "port": "Virtio PCI transport, feature negotiation, queues, DMA, notifications and reset"
     }
   ],
@@ -160,7 +160,7 @@
       "drivers": [
         "iwlwifi"
       ],
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/intel/iwlwifi"
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/wireless/intel/iwlwifi"
     },
     {
       "vendor": "Qualcomm/Atheros",
@@ -169,7 +169,7 @@
         "ath10k",
         "ath11k"
       ],
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/ath"
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/wireless/ath"
     },
     {
       "vendor": "Realtek",
@@ -177,14 +177,14 @@
         "rtw88",
         "rtw89"
       ],
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/realtek"
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/wireless/realtek"
     },
     {
       "vendor": "MediaTek",
       "drivers": [
         "mt76"
       ],
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/mediatek/mt76"
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/wireless/mediatek/mt76"
     },
     {
       "vendor": "Broadcom",
@@ -192,7 +192,7 @@
         "brcmfmac",
         "brcmsmac"
       ],
-      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/broadcom"
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/wireless/broadcom"
     }
   ],
   "cross_platform_sources": [
@@ -200,7 +200,7 @@
     "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/using-the-network-driver-design-guide",
     "https://developer.apple.com/documentation/NetworkingDriverKit",
     "https://developer.apple.com/documentation/PCIDriverKit",
-    "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet"
+    "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet"
   ],
   "windows_driver_families": [
     {
