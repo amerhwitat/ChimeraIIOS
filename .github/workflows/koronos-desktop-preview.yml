@@ -64,6 +64,8 @@ jobs:
           grep -q 'Signature verification uses openssl dgst -sha256 -verify' tools/mobile-flash/flash-mobile.sh
           grep -q 'contacts.vcf' tools/mobile-flash/verify-user-backup.sh
           grep -q 'contacts.vcf' tools/mobile-flash/restore-user-data.sh
+          grep -q 'installed-user-packages.txt' tools/mobile-flash/backup-user-data.sh
+          grep -q 'missing-app-packages.txt' tools/mobile-flash/restore-user-data.sh
           grep -q 'SHA-256 mismatch' tools/mobile-flash/build-mobile-image.sh
           grep -qi 'will not bypass OEM authorization' tools/mobile-flash/README.md
           mkdir -p build
