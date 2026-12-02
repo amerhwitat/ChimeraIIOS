@@ -56,9 +56,13 @@ jobs:
           grep -qx 'feh' iso/manifests/core-packages.txt
           grep -q 'CHIMERA_FORCE_INIT_FRAMES' tools/boot/chimera-boot-visual.sh
           grep -q 'find "$LIB" -type f' tools/aurora/build-visual-assets.sh
+          grep -q 'TOP_LEVEL_LIBRARY="$ROOT/Library"' tools/aurora/build-visual-assets.sh
           grep -q 'rglob' tools/aurora/build-visual-assets.sh
-          grep -q 'VIDEO_STATE' tools/boot/chimera-boot-visual.sh
+          grep -q 'mpv failed to decode or display Init.mp4' tools/boot/chimera-boot-visual.sh
+          grep -q 'gst-launch-1.0' tools/boot/chimera-boot-visual.sh
           grep -q 'start_frame_sequence' tools/boot/chimera-boot-visual.sh
+          grep -q -- '--cycle-once' tools/boot/chimera-boot-visual.sh
+          grep -q 'aurora-boot.png' tools/boot/chimera-boot-visual.sh
           python3 -m json.tool tools/mobile-flash/firmware-manifest.example.json >/dev/null
           grep -qi 'type exactly FLASH' tools/mobile-flash/flash-mobile.sh
           grep -q 'openssl dgst -sha256 -verify' tools/mobile-flash/build-mobile-image.sh
