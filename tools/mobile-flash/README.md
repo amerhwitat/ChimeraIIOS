@@ -9,7 +9,7 @@ If the manufacturer publishes a signed OTA for this exact device, prefer the dev
 ## Preserve data and capture identity
 
 1. Connect Android and authorize ADB debugging.
-2. Run `bash tools/mobile-flash/backup-user-data.sh SERIAL BACKUP_DIR`. It copies user-accessible shared storage and records device/build identity.
+2. Run `bash tools/mobile-flash/backup-user-data.sh SERIAL BACKUP_DIR`. It copies user-accessible shared storage, records device/build identity and saves the installed third-party package inventory.
 3. Run `bash tools/mobile-flash/identify-device.sh SERIAL BACKUP_DIR/device-identity.json` while Android is booted. It records manufacturer, model, product codename, board, Android release and build fingerprint.
 4. On the phone, use Contacts > Export to create a VCF file and save it as `BACKUP_DIR/contacts.vcf`.
 5. Run `bash tools/mobile-flash/verify-user-backup.sh BACKUP_DIR`. It requires a valid VCF and creates a SHA-256 manifest.
