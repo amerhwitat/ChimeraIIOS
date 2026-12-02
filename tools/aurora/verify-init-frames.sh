@@ -9,5 +9,9 @@ if not frames or len(frames)!=m["count"]: raise SystemExit("frame sequence count
 for f in frames:
  b=f.read_bytes()
  if not b.startswith(b"\x89PNG\r\n\x1a\n"): raise SystemExit(f"invalid PNG: {f}")
+ if len(b)<24: raise SystemExit(f"truncated PNG: {f}")
+ import struct
+ w,h=struct.unpack(">II",b[16:24])
+ if (w,h)!=(800,600): raise SystemExit(f"expected 800x600 SVGA frame, got {w}x{h}: {f}")
 print(f"[OK] verified {len(frames)} sequential PNG frames")
 PY
