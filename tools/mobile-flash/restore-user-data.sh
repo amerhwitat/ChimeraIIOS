@@ -12,6 +12,8 @@ for x in m["files"]:
  p=root/x["path"]
  if not p.is_file() or p.stat().st_size!=x["size"] or hashlib.sha256(p.read_bytes()).hexdigest()!=x["sha256"]: raise SystemExit("Backup integrity failure: "+x["path"])
 if not (root/"contacts.vcf").is_file(): raise SystemExit("Contacts VCF missing")
+vcf=(root/"contacts.vcf").read_text(encoding="utf-8",errors="replace")
+if "BEGIN:VCARD" not in vcf or "END:VCARD" not in vcf: raise SystemExit("Contacts VCF is invalid")
 PY
 adb devices | awk 'NR>1 && $2=="device" {print $1}' | grep -Fxq "$SERIAL" || { echo "Target device is not authorized/connected in ADB" >&2; exit 3; }
 adb -s "$SERIAL" push "$DIR/contacts.vcf" /sdcard/Download/koronos-contacts-restore.vcf
