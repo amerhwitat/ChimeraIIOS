@@ -4,3 +4,7 @@ html,body{overflow:auto;scrollbar-gutter:stable}.desktop{overflow:auto;overscrol
 
 /* Keep both axes reachable when desktop content or windows exceed the viewport. */
 #desktop{overflow:auto;scrollbar-gutter:stable}#windows{overflow:auto;overflow-x:auto;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable both-edges}.window{overflow:auto;overflow-x:auto;overflow-y:auto;scrollbar-width:thin;min-width:220px;min-height:160px}.window .content{min-width:0;overflow-wrap:anywhere}.icons{max-width:calc(100% - 90px);max-height:calc(100% - 150px);overflow:auto;scrollbar-width:thin;grid-auto-rows:minmax(76px,auto)}
+
+#launcher .appgrid button{font-size:var(--launcher-icon-size,18px)}
+#launcher .appgrid button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.window input[type=file]{display:block;width:100%;margin-top:7px}
