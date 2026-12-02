@@ -25,9 +25,12 @@ RUN_DIR="${CHIMERA_RUNTIME_DIR:-/run/chimera}"
 LOG="${CHIMERA_BOOT_LOG:-$RUN_DIR/boot.log}"
 BG="${CHIMERA_AURORA_BACKGROUND_JPG:-$ASSET_DIR/aurora-wayland-glass.jpg}"
 VIDEO="${CHIMERA_BOOT_VIDEO:-$ASSET_DIR/Init.mp4}"
+FRAMES="${CHIMERA_BOOT_FRAMES:-$ASSET_DIR/init-frames}"
 
 mkdir -p "$RUN_DIR"
 : > "$LOG"
+exec 2> >(tee -a "$LOG" >&2)
+[[ "${CHIMERA_VERBOSE:-0}" == "1" ]] && set -x
 log(){ printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "$LOG"; }
 PROGRESS="${CHIMERA_PROGRESS_HELPER:-/usr/share/chimera/aurora-progress.sh}"
 progress(){ [[ -x "$PROGRESS" ]] && "$PROGRESS" set "$1" "$2" "$3" >/dev/null 2>&1 || true; }
@@ -62,10 +65,25 @@ if [[ -f "$VIDEO" ]]; then
     echo $! > "$RUN_DIR/boot-video.pid"
     log "[ OK ] Aurora MP4 boot video (mpv)"
   else
-    log "[WARN] MP4 staged but no GStreamer/mpv provider is installed"
+    log "[WARN] MP4 decoder unavailable; trying sequential SVGA PNG fallback"
+    if [[ -s "$FRAMES/manifest.json" ]] && command -v feh >/dev/null 2>&1; then
+      feh --fullscreen --auto-zoom --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
+      echo $! > "$RUN_DIR/boot-frames.pid"
+      progress 12 "Spit Fire" "SVGA Init frame sequence started"
+      log "[ OK ] SVGA Init PNG sequence (feh)"
+    elif [[ -s "$FRAMES/manifest.json" ]]; then
+      log "[WARN] SVGA PNG sequence is staged, but feh is unavailable"
+    else
+      log "[WARN] No MP4 decoder or SVGA frame sequence available"
+    fi
   fi
 else
   log "[WARN] Chimera boot video is missing"
+  if [[ -s "$FRAMES/manifest.json" ]] && command -v feh >/dev/null 2>&1; then
+    feh --fullscreen --auto-zoom --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
+    echo $! > "$RUN_DIR/boot-frames.pid"
+    log "[ OK ] SVGA Init PNG sequence (video absent)"
+  fi
 fi
 
 progress 20 "Spit Fire" "Native bootstrap / handoff"
