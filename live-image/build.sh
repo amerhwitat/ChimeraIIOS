@@ -123,6 +123,19 @@ cp -a "$BASE/." "$WORK/" 2>/dev/null || true
 rm -rf "$WORK"/dev "$WORK"/proc "$WORK"/sys "$WORK"/run
 mkdir -p "$WORK"/dev "$WORK"/proc "$WORK"/sys "$WORK"/run "$WORK"/tmp "$WORK"/mnt "$WORK"/media
 
+# Stage UTF-8 login defaults, Arabic command launchers and the libre font catalog.
+install -D -m 0644 "$REPO_DIR/rootfs/etc/profile.d/chimera-utf8-profile.sh" "$WORK/etc/profile.d/chimera-utf8-profile.sh"
+install -D -m 0644 "$REPO_DIR/rootfs/etc/profile.d/chimera-arabic-commands.sh" "$WORK/etc/profile.d/chimera-arabic-commands.sh"
+install -D -m 0644 "$REPO_DIR/config/fonts/free-fonts.json" "$WORK/usr/share/chimera/fonts/free-fonts.json"
+install -D -m 0644 "$REPO_DIR/config/i18n/arabic-command-aliases.json" "$WORK/usr/share/chimera/i18n/arabic-command-aliases.json"
+python3 "$REPO_DIR/tools/i18n/build_arabic_commands.py" --destdir "$WORK"
+test -x "$WORK/usr/bin/عرض" && test -x "$WORK/usr/bin/حذف"
+test -d "$WORK/usr/share/fonts/truetype/noto"
+bash -n "$WORK/etc/profile.d/chimera-utf8-profile.sh" "$WORK/etc/profile.d/chimera-arabic-commands.sh"
+dash -n "$WORK/etc/profile.d/chimera-utf8-profile.sh" "$WORK/etc/profile.d/chimera-arabic-commands.sh"
+python3 -m json.tool "$WORK/usr/share/chimera/fonts/free-fonts.json" >/dev/null
+python3 -m json.tool "$WORK/usr/share/chimera/i18n/arabic-command-aliases.json" >/dev/null
+
 # ------------------------------------------------------------- payload
 log "staging payload"
 PAY="$WORK/opt/aurora"
