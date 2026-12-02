@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+DIR="${1:?Usage: restore-user-data.sh BACKUP_DIR DEVICE_SERIAL}"
+SERIAL="${2:?Usage: restore-user-data.sh BACKUP_DIR DEVICE_SERIAL}"
+command -v adb >/dev/null || { echo "adb is required" >&2; exit 2; }
+python3 - "$DIR" <<'PY'
+import hashlib,json,pathlib,sys
+root=pathlib.Path(sys.argv[1]); m=json.loads((root/"backup-manifest.json").read_text())
+if m.get("format")!="koronos-user-backup-v1": raise SystemExit("Unsupported backup format")
+for x in m["files"]:
+ p=root/x["path"]
+ if not p.is_file() or p.stat().st_size!=x["size"] or hashlib.sha256(p.read_bytes()).hexdigest()!=x["sha256"]: raise SystemExit("Backup integrity failure: "+x["path"])
+if not (root/"contacts.vcf").is_file(): raise SystemExit("Contacts VCF missing")
+PY
+adb devices | awk 'NR>1 && $2=="device" {print $1}' | grep -Fxq "$SERIAL" || { echo "Target device is not authorized/connected in ADB" >&2; exit 3; }
+adb -s "$SERIAL" push "$DIR/contacts.vcf" /sdcard/Download/koronos-contacts-restore.vcf
+echo "VCF copied to Download. Open it on the phone and confirm Contacts import."
+echo "Review shared-storage files and restore selectively. Use app-specific/OEM migration for private app data."
