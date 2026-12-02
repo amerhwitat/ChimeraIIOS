@@ -105,7 +105,7 @@ try:
 except Exception:
     pass
 s.sendall(b"sendkey ret\n")
-time.sleep(25)
+time.sleep(float(__import__("os").environ.get("QEMU_BOOT_SECONDS", "25")) )
 s.sendall(("screendump " + screen + "\n").encode())
 time.sleep(1)
 s.close()
