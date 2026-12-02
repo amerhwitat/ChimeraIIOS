@@ -346,6 +346,13 @@ extern "C" int koronos_smp_selftest(void) {
         pass = online && state.bsp_apic_id != state.ap_apic_id &&
                state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap;
         if (pass) break;
+        if (online) {
+            /* Do not switch APIC modes after an AP is already executing: that
+             * leaves the secondary CPU active and can fault the BSP's fallback
+             * MSR/MMIO transition. Preserve the failed overlap counters. */
+            debug_write("[SMP ] AP online but overlap gate failed; preserving APIC mode for diagnostics");
+            break;
+        }
     }
 
     debug_u32("[SMP ] bsp_apic_id=", state.bsp_apic_id);
