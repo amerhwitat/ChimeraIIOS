@@ -69,3 +69,5 @@ The native API provides:
 - `GET/POST /api/system/registry`: Hive list and bounded writes under `settings/` or `user/`; no arbitrary key paths or shell execution.
 
 The Aurora System Panel exposes Trusted Node Fabric, Environment Variables and Registry Settings. All controls report backend unavailability instead of pretending browser-only changes are system changes.
+
+Inbound model records are bound to the authenticated mutual-TLS leaf-certificate SHA-256 fingerprint as well as the claimed `origin_node_id`. A CA-trusted client cannot submit a record while impersonating a different approved node. The origin node must also be approved, connected and independently opted in to model exchange; sequence and content-hash checks still apply. The handler rejects missing or mismatched peer certificates before persisting records.
