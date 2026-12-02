@@ -214,7 +214,7 @@ static void xapic_send_all_except_self(uint32_t icr_low) {
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
     wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < ICR_TIMEOUT) pause_cpu();
 }
 
 static void x2apic_init() {
