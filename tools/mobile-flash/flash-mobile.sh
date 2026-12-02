@@ -30,9 +30,14 @@ for x in d["images"]:
  if p.is_absolute() or ".." in p.parts or len(p.parts)!=1: raise SystemExit("Unsafe image filename")
  if not (r/p).is_file(): raise SystemExit("Missing signed image: "+str(p))
 PYSIG
-python3 - "$BACKUP" <<'PYBACKUP'
+python3 - "$BACKUP" "$SERIAL" "$IDENTITY" <<'PYBACKUP'
 import hashlib,json,pathlib,sys
 r=pathlib.Path(sys.argv[1]);m=json.loads((r/"backup-manifest.json").read_text())
+serial=sys.argv[2]; identity=json.loads(pathlib.Path(sys.argv[3]).read_text())
+metadata=(r/"backup-metadata.txt").read_text(encoding="utf-8")
+if "serial="+serial not in metadata.splitlines(): raise SystemExit("Backup was not captured from the selected device serial")
+if str(m.get("device_model","")).casefold()!=str(identity.get("model","")).casefold(): raise SystemExit("Backup model does not match captured device identity")
+if str(m.get("build_fingerprint",""))!=str(identity.get("fingerprint","")): raise SystemExit("Backup build fingerprint does not match captured device identity")
 if m.get("format")!="koronos-user-backup-v1": raise SystemExit("Unsupported backup manifest")
 if "contacts.vcf" not in {x.get("path") for x in m.get("files",[])}: raise SystemExit("Contacts VCF is not covered by the backup manifest")
 for x in m["files"]:
