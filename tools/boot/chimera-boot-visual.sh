@@ -23,7 +23,7 @@ ROOT="${CHIMERA_REPO_ROOT:-/usr/share/chimera}"
 ASSET_DIR="${CHIMERA_BOOT_ASSET_DIR:-/boot/visual}"
 RUN_DIR="${CHIMERA_RUNTIME_DIR:-/run/chimera}"
 LOG="${CHIMERA_BOOT_LOG:-$RUN_DIR/boot.log}"
-BG="${CHIMERA_AURORA_BACKGROUND_JPG:-$ASSET_DIR/aurora-wayland-glass.jpg}"
+BG="${CHIMERA_AURORA_BACKGROUND:-$ASSET_DIR/aurora-boot.png}"
 VIDEO="${CHIMERA_BOOT_VIDEO:-$ASSET_DIR/Init.mp4}"
 FRAMES="${CHIMERA_BOOT_FRAMES:-$ASSET_DIR/init-frames}"
 
@@ -56,7 +56,7 @@ fi
 
 start_frame_sequence() {
   if [[ -s "$FRAMES/manifest.json" ]] && command -v feh >/dev/null 2>&1; then
-    feh --fullscreen --auto-zoom --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
+    feh --fullscreen --auto-zoom --cycle-once --slideshow-delay 0.083333 --hide-pointer "$FRAMES"/frame-*.png >/tmp/chimera-boot-frames.log 2>&1 &
     echo $! > "$RUN_DIR/boot-frames.pid"
     progress 12 "Spit Fire" "SVGA Init frame sequence started"
     log "[ OK ] SVGA Init PNG sequence (feh)"
