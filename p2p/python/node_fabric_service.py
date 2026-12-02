@@ -130,10 +130,11 @@ class NodeFabric:
         origin=record.get("origin_node_id"); seq=record.get("sequence")
         peer=next((n for n in self.state["nodes"] if n["node_id"]==origin),None)
         if not peer or peer["trust_state"]!="approved" or not peer.get("model_exchange_consent"): raise PermissionError("origin node is not approved for model exchange")
-        if authenticated_peer_fingerprint is not None:
-            authenticated=authenticated_peer_fingerprint.lower().replace(":","")
-            if not HEX64.fullmatch(authenticated) or authenticated!=peer.get("certificate_sha256"):
-                raise PermissionError("mutual TLS certificate does not match the claimed model-record origin")
+        if not isinstance(authenticated_peer_fingerprint,str):
+            raise PermissionError("model records require an authenticated mutual-TLS peer")
+        authenticated=authenticated_peer_fingerprint.lower().replace(":","")
+        if not HEX64.fullmatch(authenticated) or authenticated!=peer.get("certificate_sha256"):
+            raise PermissionError("mutual TLS certificate does not match the claimed model-record origin")
         if peer["connection_state"]!="connected": raise ConnectionError("origin node is not connected")
         if not isinstance(seq,int) or seq<=self.model_db["last_sequence_by_origin"].get(origin,0): raise ValueError("replayed or invalid sequence")
         self.model_db["records"].append(record); self.model_db["last_sequence_by_origin"][origin]=seq; peer["last_sequence"]=seq
@@ -282,7 +283,7 @@ def main():
     a=sub.add_parser("approve"); a.add_argument("node_id"); a.add_argument("--allow-model-exchange",action="store_true")
     for cmd in ("connect","disconnect"): a=sub.add_parser(cmd); a.add_argument("node_id")
     a=sub.add_parser("share"); a.add_argument("node_id"); a.add_argument("kind",choices=sorted(ALLOWED_KINDS)); a.add_argument("json_file")
-    a=sub.add_parser("accept"); a.add_argument("json_file")
+    a=sub.add_parser("accept"); a.add_argument("json_file"); a.add_argument("--peer-cert-sha256",required=True,help="SHA-256 fingerprint of the authenticated peer certificate")
     sub.add_parser("map"); sub.add_parser("list"); s=sub.add_parser("serve"); s.add_argument("--listen",default="0.0.0.0"); s.add_argument("--port",type=int,default=9443); s.add_argument("--server-cert",required=True); s.add_argument("--server-key",required=True); s.add_argument("--client-ca",required=True); s.add_argument("--admin-cert-sha256",required=True)
     args=p.parse_args(); f=NodeFabric(args.state,args.model_db,args.local_node_id,args.client_cert,args.client_key)
     if args.cmd=="serve": serve(f,args.listen,args.port,args.server_cert,args.server_key,args.client_ca,args.admin_cert_sha256); return 0
@@ -291,7 +292,7 @@ def main():
     elif args.cmd=="connect": result=f.connect(args.node_id)
     elif args.cmd=="disconnect": result=f.disconnect(args.node_id)
     elif args.cmd=="share": result=f.share(args.node_id,args.kind,json.loads(Path(args.json_file).read_text()))
-    elif args.cmd=="accept": result=f.accept(json.loads(Path(args.json_file).read_text()))
+    elif args.cmd=="accept": result=f.accept(json.loads(Path(args.json_file).read_text()),authenticated_peer_fingerprint=args.peer_cert_sha256)
     elif args.cmd=="map": result=f.map()
     else: result=f.state
     print(json.dumps(result,indent=2)); return 0
