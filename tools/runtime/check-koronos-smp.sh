@@ -79,7 +79,7 @@ grub-mkrescue -o "$ISO" "$OUT/isoroot"
 sha256sum "$ISO" | tee "$OUT/iso.sha256"
 
 echo "== Booting QEMU (2 CPUs, real INIT/SIPI) =="
-SMP_CPU="${CHIMERA_SMP_CPU:-max}"
+SMP_CPU="${CHIMERA_SMP_CPU:-qemu64,+x2apic}"
 echo "== QEMU CPU model: $SMP_CPU (set CHIMERA_SMP_CPU to exercise xAPIC fallback) =="
 set +e
 timeout 180s qemu-system-x86_64 \
@@ -87,7 +87,7 @@ timeout 180s qemu-system-x86_64 \
   -machine pc \
   -cpu "$SMP_CPU" \
   -smp 2 \
-  -m 256M \
+  -m 512M \
   -cdrom "$ISO" \
   -boot d \
   -serial "file:$SERIALL" \
