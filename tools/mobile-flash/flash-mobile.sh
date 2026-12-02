@@ -8,6 +8,20 @@ command -v adb >/dev/null || { echo "adb is required" >&2; exit 2; }
 command -v fastboot >/dev/null || { echo "fastboot is required" >&2; exit 2; }
 [[ -d "$BUNDLE" && -f "$BUNDLE/firmware-manifest.json" ]] || { echo "Invalid bundle directory" >&2; exit 2; }
 [[ -s "$BACKUP/backup-manifest.json" && -s "$BACKUP/contacts.vcf" ]] || { echo "A verified backup and contacts VCF are required before flashing." >&2; exit 2; }
+[[ -s "$BUNDLE/firmware-manifest.sig" && -s "$BUNDLE/oem-release-public.pem" ]] || { echo "OEM signature and public key are required." >&2; exit 2; }
+command -v openssl >/dev/null || { echo "openssl is required" >&2; exit 2; }
+python3 - "$BUNDLE" <<'PYSIG'
+import hashlib,json,pathlib,subprocess,sys
+r=pathlib.Path(sys.argv[1]); m=r/"firmware-manifest.json"; d=json.loads(m.read_text())
+key=r/"oem-release-public.pem"
+der=subprocess.check_output(["openssl","pkey","-pubin","-in",str(key),"-outform","DER"],stderr=subprocess.DEVNULL)
+if hashlib.sha256(der).hexdigest().lower()!=str(d.get("trusted_oem_key_sha256","")).lower(): raise SystemExit("OEM signing-key fingerprint mismatch")
+subprocess.run(["openssl","dgst","-sha256","-verify",str(key),"-signature",str(r/"firmware-manifest.sig"),str(m)],check=True)
+for x in d["images"]:
+ p=pathlib.PurePosixPath(str(x.get("file","")))
+ if p.is_absolute() or ".." in p.parts or len(p.parts)!=1: raise SystemExit("Unsafe image filename")
+ if not (r/p).is_file(): raise SystemExit("Missing signed image: "+str(p))
+PYSIG
 python3 - "$BACKUP" <<'PYBACKUP'
 import hashlib,json,pathlib,sys
 r=pathlib.Path(sys.argv[1]);m=json.loads((r/"backup-manifest.json").read_text())
