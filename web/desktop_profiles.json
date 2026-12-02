@@ -218,6 +218,60 @@
       "family": "Windows",
       "mode": "web-profile-or-vm",
       "description": "Modern Windows 11-inspired visual shell; real Windows requires an authorized VM backend."
+    },
+    {
+      "id": "chimera-ii-os",
+      "title": "ChimeraIIOS Desktop",
+      "family": "Chimera",
+      "mode": "native-shell-preview",
+      "icon": "🐉",
+      "wallpaper": "/assets/wallpapers/aurora-glass-3840x2160.svg",
+      "description": "Power. Freedom. Unity. Unified application launcher, system tools, terminal and taskbar. Browser preview; native session remains separately gated."
+    },
+    {
+      "id": "octavian-os",
+      "title": "OctavianOS Desktop",
+      "family": "Octavian",
+      "mode": "native-shell-preview",
+      "icon": "🌊",
+      "wallpaper": "/apps/octavianos/aurora/assets/octavian-octopus-aurora.svg",
+      "description": "Elegant. Secure. Future-Ready. OctavianOS workspace identity with launcher, dock and productivity tools."
+    },
+    {
+      "id": "aurora-desktop",
+      "title": "Aurora Desktop",
+      "family": "Aurora",
+      "mode": "native-or-web",
+      "icon": "✨",
+      "wallpaper": "/assets/wallpapers/aurora-glass-3840x2160.svg",
+      "description": "Create. Explore. Belong. Glass menu bar, launcher, widgets and dock."
+    },
+    {
+      "id": "koronos-desktop",
+      "title": "Koronos Desktop",
+      "family": "Koronos",
+      "mode": "native-session-unverified",
+      "icon": "🛡️",
+      "wallpaper": "/apps/octavianos/marine/assets/marine-desktop.svg",
+      "description": "Secure. Reliable. Enterprise-Grade. Native administration and recovery desktop target; native graphical-session acceptance not yet demonstrated."
+    },
+    {
+      "id": "nova-desktop",
+      "title": "Nova Desktop",
+      "family": "Nova",
+      "mode": "design-target",
+      "icon": "⚛️",
+      "wallpaper": "/assets/wallpapers/marine-blue-3840x2160.svg",
+      "description": "Lightweight. Modern. Versatile. Productivity, media, graphics and quick-launch profile design target."
+    },
+    {
+      "id": "mobile-os",
+      "title": "Mobile OS · Tablet / Phone",
+      "family": "Mobile",
+      "mode": "design-target",
+      "icon": "📱",
+      "wallpaper": "/assets/wallpapers/aurora-glass-3840x2160.svg",
+      "description": "Touch. Go. Anywhere. Touch-first phone and tablet interface design target; no native mobile runtime claim."
     }
   ]
 }
