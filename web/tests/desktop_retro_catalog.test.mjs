@@ -32,3 +32,14 @@ test('emulator entries declare an execution boundary', () => {
     assert.ok(['browser-wasm', 'native', 'external'].includes(e.backend));
   }
 });
+
+test('six ecosystem desktop identities have stable icon, wallpaper and honest runtime mode', () => {
+  const expected = ['chimera-ii-os', 'octavian-os', 'aurora-desktop', 'koronos-desktop', 'nova-desktop', 'mobile-os'];
+  for (const id of expected) {
+    const profile = desktop.profiles.find(p => p.id === id);
+    assert.ok(profile, `missing ecosystem profile: ${id}`);
+    assert.ok(profile.title && profile.icon && profile.wallpaper && profile.mode);
+  }
+  assert.equal(desktop.profiles.find(p => p.id === 'koronos-desktop').mode, 'native-session-unverified');
+  assert.equal(desktop.profiles.find(p => p.id === 'mobile-os').mode, 'design-target');
+});
