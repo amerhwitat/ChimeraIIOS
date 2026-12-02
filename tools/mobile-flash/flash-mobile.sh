@@ -3,9 +3,19 @@ set -Eeuo pipefail
 # Explicit, authorized Fastboot flashing only. No unlock or security-state changes.
 BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL}"
 SERIAL="${2:?Select a device serial explicitly}"
+BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
 command -v adb >/dev/null || { echo "adb is required" >&2; exit 2; }
 command -v fastboot >/dev/null || { echo "fastboot is required" >&2; exit 2; }
 [[ -d "$BUNDLE" && -f "$BUNDLE/firmware-manifest.json" ]] || { echo "Invalid bundle directory" >&2; exit 2; }
+[[ -s "$BACKUP/backup-manifest.json" && -s "$BACKUP/contacts.vcf" ]] || { echo "A verified backup and contacts VCF are required before flashing." >&2; exit 2; }
+python3 - "$BACKUP" <<'PYBACKUP'
+import hashlib,json,pathlib,sys
+r=pathlib.Path(sys.argv[1]);m=json.loads((r/"backup-manifest.json").read_text())
+if m.get("format")!="koronos-user-backup-v1": raise SystemExit("Unsupported backup manifest")
+for x in m["files"]:
+ p=r/x["path"]
+ if not p.is_file() or p.stat().st_size!=x["size"] or hashlib.sha256(p.read_bytes()).hexdigest()!=x["sha256"]: raise SystemExit("Backup verification failed: "+x["path"])
+PYBACKUP
 python3 - "$BUNDLE" <<'PY'
 import hashlib,json,pathlib,sys
 root=pathlib.Path(sys.argv[1]); m=json.loads((root/"firmware-manifest.json").read_text())
@@ -45,3 +55,4 @@ for x in json.load(open(sys.argv[1]))["images"]: print(x["partition"]+"\t"+x["fi
 PY
 )
 echo "Flash commands completed. Verify the device-specific boot procedure and vendor release notes."
+echo "After successful boot, restore contacts with: bash tools/mobile-flash/restore-user-data.sh \"$BACKUP\" \"$SERIAL\""
