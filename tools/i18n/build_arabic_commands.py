@@ -6,13 +6,17 @@ import argparse
 import json
 import re
 import shlex
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "config/i18n/arabic-command-aliases.json"
 COMMAND_MAP = ROOT / "system/commands/chimera-arabic.json"
 COMMAND_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+-]*$")
-ALIAS_RE = re.compile(r"^[\w.+-]+$", re.UNICODE)
+
+
+def valid_alias(name: str) -> bool:
+    return bool(name) and all(unicodedata.category(ch)[0] in {"L", "N", "M"} or ch in "_.+-" for ch in name)
 
 
 def main() -> int:
@@ -33,14 +37,14 @@ def main() -> int:
         argv = shlex.split(item.get("command", ""))
         if not argv or not COMMAND_RE.fullmatch(argv[0]):
             raise SystemExit(f"invalid command in Arabic registry: {item!r}")
-        if not name or not ALIAS_RE.fullmatch(name):
+        if not valid_alias(name):
             raise SystemExit(f"invalid Arabic command name: {name!r}")
         launchers[name] = argv
 
     for command, name in command_map["aliases"].items():
         if not isinstance(command, str) or not COMMAND_RE.fullmatch(command):
             raise SystemExit(f"unsafe command name in Arabic map: {command!r}")
-        if not isinstance(name, str) or not name or not ALIAS_RE.fullmatch(name):
+        if not isinstance(name, str) or not valid_alias(name):
             raise SystemExit(f"invalid Arabic alias for {command!r}: {name!r}")
         launchers.setdefault(name, [command])
 
