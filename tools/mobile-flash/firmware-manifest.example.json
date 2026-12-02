@@ -1,0 +1,14 @@
+{
+  "manufacturer": "Example OEM",
+  "device_model": "EXACT_MODEL_AND_VARIANT",
+  "fastboot_product": "EXACT_FASTBOOT_PRODUCT",
+  "android_release": "EXACT_SUPPORTED_RELEASE",
+  "build_id": "OEM_BUILD_IDENTIFIER",
+  "images": [
+    {
+      "partition": "boot",
+      "file": "images/boot.img",
+      "sha256": "REPLACE_WITH_REAL_64_HEX_SHA256"
+    }
+  ]
+}
