@@ -11,7 +11,7 @@ for cmd in python3 openssl zip sha256sum; do command -v "$cmd" >/dev/null || { e
 python3 - "$MANIFEST" "$PUBLIC_KEY" <<'PY'
 import hashlib,json,pathlib,subprocess,sys
 m=pathlib.Path(sys.argv[1]); key=pathlib.Path(sys.argv[2]); d=json.loads(m.read_text(encoding="utf-8"))
-required=("manufacturer","device_model","fastboot_product","android_release","build_id","trusted_oem_key_sha256","images")
+required=("manufacturer","device_model","android_device","board","fastboot_product","android_release","build_id","trusted_oem_key_sha256","images")
 missing=[k for k in required if not d.get(k)]
 if missing: raise SystemExit("Manifest missing: "+", ".join(missing))
 if not isinstance(d["images"],list) or not d["images"]: raise SystemExit("images must be a non-empty list")
