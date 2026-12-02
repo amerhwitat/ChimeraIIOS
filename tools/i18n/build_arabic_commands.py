@@ -1,36 +1,68 @@
 #!/usr/bin/env python3
-"""Generate UTF-8 Arabic command launcher scripts from the reviewed alias registry."""
+"""Generate UTF-8 Arabic command launchers from the reviewed command registries."""
 from __future__ import annotations
-import argparse, json, os, re, shlex
+
+import argparse
+import json
+import re
+import shlex
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "config/i18n/arabic-command-aliases.json"
-ALLOWED = {"ls", "find", "cp", "mv", "rm", "mkdir", "pwd", "grep", "ps", "free", "ip", "printf"}
+COMMAND_MAP = ROOT / "system/commands/chimera-arabic.json"
+COMMAND_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+-]*$")
+ALIAS_RE = re.compile(r"^[\w.+-]+$", re.UNICODE)
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--destdir", required=True, help="staging root; scripts are installed under usr/bin")
     args = parser.parse_args()
-    data = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    if data.get("encoding") != "UTF-8" or not isinstance(data.get("aliases"), list):
+
+    legacy = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    command_map = json.loads(COMMAND_MAP.read_text(encoding="utf-8"))
+    if legacy.get("encoding") != "UTF-8" or not isinstance(legacy.get("aliases"), list):
         raise SystemExit("invalid Arabic command registry")
+    if not isinstance(command_map.get("aliases"), dict):
+        raise SystemExit("invalid Arabic command map")
+
+    launchers: dict[str, list[str]] = {}
+    for item in legacy["aliases"]:
+        name = item.get("name", "")
+        argv = shlex.split(item.get("command", ""))
+        if not argv or not COMMAND_RE.fullmatch(argv[0]):
+            raise SystemExit(f"invalid command in Arabic registry: {item!r}")
+        if not name or not ALIAS_RE.fullmatch(name):
+            raise SystemExit(f"invalid Arabic command name: {name!r}")
+        launchers[name] = argv
+
+    for command, name in command_map["aliases"].items():
+        if not isinstance(command, str) or not COMMAND_RE.fullmatch(command):
+            raise SystemExit(f"unsafe command name in Arabic map: {command!r}")
+        if not isinstance(name, str) or not name or not ALIAS_RE.fullmatch(name):
+            raise SystemExit(f"invalid Arabic alias for {command!r}: {name!r}")
+        launchers.setdefault(name, [command])
+
     out = Path(args.destdir) / "usr/bin"
     out.mkdir(parents=True, exist_ok=True)
-    for item in data["aliases"]:
-        name = item.get("name", "")
-        command = item.get("command", "")
-        if not name or not all(1536 <= ord(ch) <= 1791 or ch == "_" for ch in name):
-            raise SystemExit(f"invalid Arabic command name: {name!r}")
-        argv = shlex.split(command)
-        if not argv or argv[0] not in ALLOWED:
-            raise SystemExit(f"command is not allowlisted: {command!r}")
+    for name, argv in sorted(launchers.items()):
+        command = argv[0]
+        quoted = " ".join(shlex.quote(part) for part in argv)
+        lines = [
+            "#!/bin/sh",
+            "# Generated from reviewed Chimera Arabic command registries; do not edit.",
+            f"command -v {shlex.quote(command)} >/dev/null 2>&1 || {{ printf '%s\\n' {shlex.quote('الأمر غير مثبت: ' + command)} >&2; exit 127; }}",
+            f"exec {quoted} \"$@\"",
+            "",
+        ]
         target = out / name
-        lines = ["#!/bin/sh", "# Generated from config/i18n/arabic-command-aliases.json; do not edit.", "exec " + " ".join(shlex.quote(x) for x in argv) + ' "$@"', ""]
         target.write_text("\n".join(lines), encoding="utf-8")
         target.chmod(0o755)
-    print(f"generated {len(data['aliases'])} Arabic command launchers in {out}")
+
+    print(f"generated {len(launchers)} Arabic command launchers in {out}")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
