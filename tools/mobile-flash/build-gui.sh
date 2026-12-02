@@ -13,10 +13,17 @@ Koronos Mobile Flash GUI package
 Open desktop/web-shell/mobile-flash.html in a modern browser.
 The browser UI does not execute host commands or silently access devices.
 Use the included host-side scripts and follow README.md for firmware validation.
+This package supports authorized devices only; it does not bypass OEM locks,
+Verified Boot, FRP, device-owner controls, or vendor authorization.
 EOF
+# Build outside the package tree so repeat runs never include the previous ZIP.
+TMP_ZIP="$(mktemp "${TMPDIR:-/tmp}/koronos-mobile-flash.XXXXXX.zip")"
+trap 'rm -f "$TMP_ZIP"' EXIT
 (
  cd "$OUT"
- zip -qr "$OUT/mobile-flash-gui.zip" .
+ zip -qr "$TMP_ZIP" desktop README.txt
 )
+mv -f "$TMP_ZIP" "$OUT/mobile-flash-gui.zip"
+trap - EXIT
 sha256sum "$OUT/mobile-flash-gui.zip"
 echo "GUI package: $OUT/mobile-flash-gui.zip"
