@@ -1,36 +1,129 @@
 #!/usr/bin/env python3
-import json,os,platform,subprocess,shutil,datetime
+"""Read-only host hardware inventory; never loads, replaces or unloads a driver."""
+import datetime
+import json
+import os
+import platform
+import shutil
+import subprocess
+from pathlib import Path
+
 
 def run(cmd):
-    try:return subprocess.run(cmd,capture_output=True,text=True,timeout=15).stdout[:200000]
-    except Exception:return ""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=15).stdout[:200000]
+    except Exception:
+        return ""
+
+
+def read_text(path):
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+
+
+def linux_network_inventory(sys_class_net="/sys/class/net"):
+    """Return structured NIC IDs and currently bound host modules, without MAC addresses."""
+    root = Path(sys_class_net)
+    rows = []
+    if not root.is_dir():
+        return rows
+    for iface in sorted(root.iterdir(), key=lambda item: item.name):
+        if iface.name == "lo":
+            continue
+        device_link = iface / "device"
+        if not device_link.exists():
+            # Keep virtual interfaces visible, but do not invent a PCI/USB identity.
+            rows.append({
+                "interface": iface.name,
+                "bus": "virtual",
+                "operstate": read_text(iface / "operstate"),
+                "mtu": read_text(iface / "mtu"),
+                "bound_driver": "",
+                "bound_module": "",
+                "vendor_id": "",
+                "device_id": "",
+                "modalias": "",
+            })
+            continue
+        device = device_link.resolve()
+        vendor = read_text(device / "vendor") or read_text(device / "idVendor")
+        product = read_text(device / "device") or read_text(device / "idProduct")
+        driver_path = device / "driver"
+        module_path = driver_path / "module"
+        driver = driver_path.resolve().name if driver_path.exists() else ""
+        module = module_path.resolve().name if module_path.exists() else driver
+        bus = "pci" if read_text(device / "vendor") else ("usb" if read_text(device / "idVendor") else "unknown")
+        rows.append({
+            "interface": iface.name,
+            "bus": bus,
+            "pci_address": device.name if bus == "pci" else "",
+            "vendor_id": vendor.lower(),
+            "device_id": product.lower(),
+            "subsystem_vendor_id": read_text(device / "subsystem_vendor").lower(),
+            "subsystem_device_id": read_text(device / "subsystem_device").lower(),
+            "class_code": read_text(device / "class").lower(),
+            "modalias": read_text(device / "modalias"),
+            "bound_driver": driver,
+            "bound_module": module,
+            "operstate": read_text(iface / "operstate"),
+            "mtu": read_text(iface / "mtu"),
+            "ifindex": read_text(iface / "ifindex"),
+        })
+    return rows
+
 
 def linux_block_inventory():
-    raw=run(["lsblk","-J","-o","NAME,KNAME,PATH,TYPE,SIZE,PHY-SEC,LOG-SEC,MIN-IO,OPT-IO,ROTA,TRAN,FSTYPE,MOUNTPOINTS,MODEL"])
-    try:return json.loads(raw).get("blockdevices",[])
-    except Exception:return []
+    raw = run(["lsblk", "-J", "-o", "NAME,KNAME,PATH,TYPE,SIZE,PHY-SEC,LOG-SEC,MIN-IO,OPT-IO,ROTA,TRAN,FSTYPE,MOUNTPOINTS,MODEL"])
+    try:
+        return json.loads(raw).get("blockdevices", [])
+    except Exception:
+        return []
+
 
 def scan():
-    osname=platform.system()
-    out={"schema":"chimera-hardware-inventory-v2","timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-         "host":{"os":osname,"release":platform.release(),"machine":platform.machine(),"python":platform.python_version(),
-                 "page_size":getattr(os,"sysconf",lambda *_:4096)("SC_PAGE_SIZE") if hasattr(os,"sysconf") else 4096},
-         "devices":[],"storage":[]}
-    if osname=="Linux":
-        out["host"]["dmi"]=run(["dmidecode","-t","system"]) if shutil.which("dmidecode") else ""
-        if shutil.which("lspci"): out["devices"].append({"class":"pci","raw":run(["lspci","-Dnnk"])})
-        if shutil.which("lsusb"): out["devices"].append({"class":"usb","raw":run(["lsusb","-nn"])})
-        out["devices"].append({"class":"sysfs","entries":os.listdir("/sys/devices")[:1000] if os.path.isdir("/sys/devices") else []})
-        out["storage"]=linux_block_inventory()
-    elif osname=="Windows":
-        ps=shutil.which("powershell") or shutil.which("pwsh")
+    osname = platform.system()
+    out = {
+        "schema": "chimera-hardware-inventory-v3",
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "host": {
+            "os": osname,
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "python": platform.python_version(),
+            "page_size": getattr(os, "sysconf", lambda *_: 4096)("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096,
+        },
+        "devices": [],
+        "network": [],
+        "storage": [],
+    }
+    if osname == "Linux":
+        out["host"]["dmi"] = run(["dmidecode", "-t", "system"]) if shutil.which("dmidecode") else ""
+        if shutil.which("lspci"):
+            out["devices"].append({"class": "pci", "raw": run(["lspci", "-Dnnk"])})
+        if shutil.which("lsusb"):
+            out["devices"].append({"class": "usb", "raw": run(["lsusb", "-nn"])})
+        out["devices"].append({"class": "sysfs", "entries": os.listdir("/sys/devices")[:1000] if os.path.isdir("/sys/devices") else []})
+        out["network"] = linux_network_inventory()
+        out["storage"] = linux_block_inventory()
+    elif osname == "Windows":
+        ps = shutil.which("powershell") or shutil.which("pwsh")
         if ps:
-            out["devices"].append({"class":"pnp","raw":run([ps,"-NoProfile","-Command","Get-PnpDevice | Select Status,Class,FriendlyName,InstanceId | ConvertTo-Json -Depth 4"])})
-            out["host"]["computer"]=run([ps,"-NoProfile","-Command","Get-CimInstance Win32_ComputerSystem | ConvertTo-Json -Depth 4"])
-    elif osname=="Darwin":
-        out["devices"].append({"class":"system_profiler","raw":run(["system_profiler","SPHardwareDataType","SPPCIDataType","SPUSBDataType","SPDisplaysDataType","SPNetworkDataType"])})
-        out["devices"].append({"class":"ioreg","raw":run(["ioreg","-l"])})
+            out["devices"].append({"class": "pnp", "raw": run([ps, "-NoProfile", "-Command", "Get-PnpDevice | Select Status,Class,FriendlyName,InstanceId | ConvertTo-Json -Depth 4"])})
+            out["host"]["computer"] = run([ps, "-NoProfile", "-Command", "Get-CimInstance Win32_ComputerSystem | ConvertTo-Json -Depth 4"])
+            raw = run([ps, "-NoProfile", "-Command", "Get-NetAdapter | Select Name,InterfaceDescription,Status,DriverName,DriverVersion,PnPDeviceID | ConvertTo-Json -Depth 4"])
+            try:
+                parsed = json.loads(raw) if raw else []
+                out["network"] = parsed if isinstance(parsed, list) else ([parsed] if parsed else [])
+            except json.JSONDecodeError:
+                out["network"] = []
+    elif osname == "Darwin":
+        out["devices"].append({"class": "system_profiler", "raw": run(["system_profiler", "SPHardwareDataType", "SPPCIDataType", "SPUSBDataType", "SPDisplaysDataType", "SPNetworkDataType"])})
+        out["devices"].append({"class": "ioreg", "raw": run(["ioreg", "-l"])})
+        out["network"] = [{"platform": "Darwin", "source": "system_profiler", "raw": run(["system_profiler", "SPNetworkDataType"])}]
     return out
 
-if __name__=="__main__":
-    print(json.dumps(scan(),indent=2))
+
+if __name__ == "__main__":
+    print(json.dumps(scan(), indent=2))
