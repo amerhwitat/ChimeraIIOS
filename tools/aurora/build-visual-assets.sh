@@ -31,7 +31,7 @@ mkdir -p "$LIBRARY_BACKGROUNDS"
 if [[ -d "$LIB" ]]; then
   while IFS= read -r -d '' artwork; do
     cp -f -- "$artwork" "$LIBRARY_BACKGROUNDS/$(basename "$artwork")"
-  done < <(find "$LIB" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \\) -print0 | sort -z)
+  done < <(find "$LIB" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) -print0 | sort -z)
 fi
 python3 - "$LIBRARY_BACKGROUNDS" <<'PY'
 import hashlib,json,pathlib,sys
