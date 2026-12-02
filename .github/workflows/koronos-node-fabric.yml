@@ -1,4 +1,5 @@
 name: Koronos Node Fabric Tests
+# Keep PEM parsing and offline-import authorization covered on every PR and branch push.
 
 on:
   push:
