@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 # Explicit, authorized Fastboot flashing only. No unlock or security-state changes.
 # Signature verification uses openssl dgst -sha256 -verify with the OEM-pinned key.
-BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR}"
+BUNDLE="${1:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR DEVICE_IDENTITY_JSON}"
 SERIAL="${2:?Select a device serial explicitly}"
 BACKUP="${3:?Usage: flash-mobile.sh BUNDLE_DIR DEVICE_SERIAL VERIFIED_BACKUP_DIR DEVICE_IDENTITY_JSON}"
 IDENTITY="${4:?Capture identity JSON with identify-device.sh before rebooting to Fastboot}"
