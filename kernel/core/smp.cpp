@@ -315,6 +315,8 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_start_tsc = state.bsp_observe_tsc;
         state.start_round = 1;
         fence();
+        /* Each BSP round waits for the AP's exact acknowledgement; this is
+         * an AP/BSP overlap probe, not proof of scheduler task migration. */
         rounds_complete = true;
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
