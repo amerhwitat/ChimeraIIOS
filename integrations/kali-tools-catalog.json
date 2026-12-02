@@ -1,0 +1,186 @@
+{
+  "schema": "chimera-kali-tools-catalog/v1",
+  "source": {
+    "title": "Kali Linux Tools",
+    "catalogue_url": "https://www.kali.org/tools/",
+    "all_tools_url": "https://www.kali.org/tools/all-tools/",
+    "metapackages_url": "https://www.kali.org/docs/general-use/metapackages/",
+    "source_packages_url": "https://gitlab.com/kalilinux/packages",
+    "last_reviewed": "2026-12-02"
+  },
+  "policy": {
+    "catalogue_only_until_verified": true,
+    "install_requires_explicit_user_consent": true,
+    "verify_package_signature_repository_license_architecture_dependencies": true,
+    "sandbox_untrusted_tools": true,
+    "security_tools_disabled_by_default": true,
+    "require_authorized_lab_or_asset_scope_for_active_testing": true,
+    "never_claim_native_koronos_support_from_linux_package_availability": true,
+    "no_automatic_execution_or_scanning": true
+  },
+  "metapackages": [
+    {
+      "id": "kali-linux-core",
+      "category": "system",
+      "label": "Core system",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-linux-headless",
+      "category": "system",
+      "label": "Headless tools",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-linux-default",
+      "category": "desktop",
+      "label": "Default desktop toolset",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-linux-large",
+      "category": "desktop",
+      "label": "Extended toolset",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-linux-everything",
+      "category": "desktop",
+      "label": "All Kali metapackages (large)",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-top10",
+      "category": "security",
+      "label": "Top 10 security tools",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-information-gathering",
+      "category": "security",
+      "label": "Information gathering / OSINT",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-vulnerability",
+      "category": "security",
+      "label": "Vulnerability assessment",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-web",
+      "category": "security",
+      "label": "Web application testing",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-database",
+      "category": "security",
+      "label": "Database assessment",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-fuzzing",
+      "category": "security",
+      "label": "Protocol fuzzing",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-802-11",
+      "category": "wireless",
+      "label": "Wi-Fi / 802.11",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-bluetooth",
+      "category": "wireless",
+      "label": "Bluetooth",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-rfid",
+      "category": "wireless",
+      "label": "RFID",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-sdr",
+      "category": "wireless",
+      "label": "Software-defined radio",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-crypto-stego",
+      "category": "security",
+      "label": "Cryptography / steganography",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-reverse-engineering",
+      "category": "development",
+      "label": "Reverse engineering",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-forensics",
+      "category": "forensics",
+      "label": "Digital forensics",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-reporting",
+      "category": "forensics",
+      "label": "Reporting",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-hardware",
+      "category": "hardware",
+      "label": "Hardware testing",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-voip",
+      "category": "network",
+      "label": "Voice over IP",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-sniffing-spoofing",
+      "category": "network",
+      "label": "Traffic analysis",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-post-exploitation",
+      "category": "security",
+      "label": "Post-exploitation (lab only)",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-exploitation",
+      "category": "security",
+      "label": "Exploitation (lab only)",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-social-engineering",
+      "category": "security",
+      "label": "Social-engineering awareness",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-tools-windows-resources",
+      "category": "development",
+      "label": "Windows assessment resources",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    },
+    {
+      "id": "kali-linux-labs",
+      "category": "labs",
+      "label": "Intentionally vulnerable training labs",
+      "url": "https://www.kali.org/tools/kali-meta/"
+    }
+  ],
+  "note": "This is a linkable catalogue and package-group index, not a declaration that these packages are installed, licensed for redistribution, available on Koronos, or verified on all target architectures. Consult the official live catalogue for the complete and current per-tool list."
+}
