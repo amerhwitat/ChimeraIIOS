@@ -17,8 +17,10 @@ echo "Connected ADB devices:"
 adb devices -l
 echo "Connected Fastboot devices:"
 fastboot devices
-if ! adb -s "$SERIAL" get-state >/dev/null 2>&1 && ! fastboot -s "$SERIAL" getvar product >/dev/null 2>&1; then
- echo "Selected serial is not reachable in ADB or Fastboot: $SERIAL" >&2; exit 3
+if ! fastboot devices | awk '{print $1}' | grep -Fxq "$SERIAL"; then
+ echo "Selected serial is not in Fastboot mode: $SERIAL" >&2
+ echo "If it is in Android, inspect it with adb first, then use the OEM-approved reboot-to-bootloader procedure and rerun." >&2
+ exit 3
 fi
 M="$BUNDLE/firmware-manifest.json"
 MODEL="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["device_model"])' "$M")"
