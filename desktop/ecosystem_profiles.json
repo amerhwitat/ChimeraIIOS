@@ -1,0 +1,102 @@
+{
+  "schema": "koronos-ecosystem-desktop-profiles/v1",
+  "note": "Shared identity and capability contract. A profile entry is not proof that its native compositor, apps, drivers or target hardware are implemented.",
+  "shared_feature_families": {
+    "windows": [
+      "taskbar",
+      "start-launcher",
+      "window-snap",
+      "file-manager",
+      "notifications",
+      "quick-settings",
+      "process-manager"
+    ],
+    "macos": [
+      "menu-bar",
+      "dock",
+      "window-overview",
+      "search-launcher",
+      "widgets",
+      "translucent-surfaces"
+    ],
+    "linux": [
+      "virtual-workspaces",
+      "shell-selection",
+      "terminal",
+      "package-apps",
+      "system-monitor",
+      "accessibility",
+      "open-protocols"
+    ],
+    "internationalization": [
+      "UTF-8",
+      "locale-selection",
+      "RTL-layout",
+      "BiDi-text",
+      "Arabic-shaping",
+      "font-fallback"
+    ]
+  },
+  "profiles": [
+    {
+      "id": "chimera-ii-os",
+      "name": "ChimeraIIOS Desktop",
+      "icon": "🐉",
+      "tagline": "Power. Freedom. Unity.",
+      "visual_profile": "chimera-aurora",
+      "status": "web-and-host-shell-preview",
+      "target": "ChimeraIIOS"
+    },
+    {
+      "id": "octavian-os",
+      "name": "OctavianOS Desktop",
+      "icon": "🌊",
+      "tagline": "Elegant. Secure. Future-Ready.",
+      "visual_profile": "octavian-aurora",
+      "status": "web-and-host-shell-preview",
+      "target": "OctavianOS"
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora Desktop",
+      "icon": "✨",
+      "tagline": "Create. Explore. Belong.",
+      "visual_profile": "aurora-glass",
+      "status": "web-and-host-shell-preview",
+      "target": "shared"
+    },
+    {
+      "id": "koronos",
+      "name": "Koronos Desktop",
+      "icon": "🛡️",
+      "tagline": "Secure. Reliable. Enterprise-Grade.",
+      "visual_profile": "koronos-enterprise",
+      "status": "native-session-unverified",
+      "target": "Koronos"
+    },
+    {
+      "id": "nova",
+      "name": "Nova Desktop",
+      "icon": "⚛️",
+      "tagline": "Lightweight. Modern. Versatile.",
+      "visual_profile": "nova-lightweight",
+      "status": "design-target",
+      "target": "shared"
+    },
+    {
+      "id": "mobile-os",
+      "name": "Mobile OS (Tablet/Phone)",
+      "icon": "📱",
+      "tagline": "Touch. Go. Anywhere.",
+      "visual_profile": "mobile-touch",
+      "status": "design-target",
+      "target": "shared"
+    }
+  ],
+  "policy": {
+    "source_reference": "Windows 2000, Linux and macOS user experience patterns are compatibility references only.",
+    "licensing": "Implement original code against documented interfaces and compatible open standards; preserve upstream license obligations.",
+    "readiness": "Do not promote design-target or preview status to native-ready without boot, input, graphics, process and app acceptance evidence.",
+    "unsupported": "Return explicit unsupported status; never silently emulate unavailable kernel or device services."
+  }
+}
