@@ -72,7 +72,7 @@ jobs:
               assert feature in gadget_app, f"missing native system UI contract: {feature}"
           browser_app = Path("desktop/aurora-shell/assets/apps-browsers.js").read_text(encoding="utf-8")
           feature_app = Path("desktop/aurora-shell/assets/apps-feature-center.js").read_text(encoding="utf-8")
-          assert "launchBrowser" in browser_app and "requireInstalled: true" in browser_app
+          assert "launchBrowser" in browser_app and "requireInstalled:true" in browser_app
           assert "feature-parity-catalog.json" in feature_app
           browser_catalog = json.loads(Path("desktop/browsers/registry.json").read_text(encoding="utf-8"))
           assert any(item["id"] == "firefox" for item in browser_catalog["browsers"])
