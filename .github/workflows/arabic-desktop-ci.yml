@@ -1,9 +1,9 @@
 name: Arabic desktop compatibility
 on:
   push:
-    paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
+    paths: ['desktop/**','tests/desktop/**','tests/i18n/**','config/i18n/**','config/fonts/**','rootfs/etc/profile.d/**','tools/i18n/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
   pull_request:
-    paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
+    paths: ['desktop/**','tests/desktop/**','tests/i18n/**','config/i18n/**','config/fonts/**','rootfs/etc/profile.d/**','tools/i18n/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -19,6 +19,19 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install pytest
       - name: Validate JSON locale and desktop profiles
-        run: python -m pytest -q tests/desktop/test_arabic_desktop_contract.py
+        run: python -m pytest -q tests/desktop/test_arabic_desktop_contract.py tests/i18n
+      - name: Build and verify Arabic command launchers
+        run: |
+          python tools/i18n/build_arabic_commands.py --destdir /tmp/chimera-arabic-bin
+          test -x /tmp/chimera-arabic-bin/usr/bin/عرض
+          file /tmp/chimera-arabic-bin/usr/bin/عرض
+      - name: Compile and run UTF-8 and emoji self-test
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Idesktop/aurora/i18n \
+            desktop/aurora/i18n/aurora_utf.cpp \
+            desktop/aurora/i18n/aurora_emoji.cpp \
+            desktop/aurora/i18n/aurora_utf_selftest.cpp \
+            -o /tmp/aurora-utf-selftest
+          /tmp/aurora-utf-selftest
       - name: Compile C header smoke test
         run: printf '#include "desktop/i18n/chimera_i18n.h"\nint main(void){return chm_arabic_sa().direction != CHM_RTL;}\n' | cc -x c -I. -std=c11 -Wall -Wextra -Werror -o /tmp/chm-arabic-test -
