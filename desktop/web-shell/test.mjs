@@ -8,3 +8,7 @@ test('six desktop identities are selectable',()=>{for(const [id,label] of [['chi
 test('profile selection persists and applies',()=>{assert.ok(js.includes('function setProfile(id)'));assert.ok(js.includes('localStorage.setItem(profileKey'));});
 test('shortcut lists use querySelectorAll helper',()=>{assert.ok(js.includes("$$('.shortcut')"));assert.ok(js.includes("$$('.shortcut',$('#icons'))"));assert.ok(!js.includes("$('.shortcut').forEach"));});
 test('each profile has a responsive taskbar style',()=>{for(const id of ['chimera','octavian','aurora','koronos','nova','mobile'])assert.ok(css.includes('data-profile="'+id+'"'));});
+
+test('icon size controls affect rendered glyphs and scale',()=>{assert.ok(css.includes('font-size:var(--icon-size)'));assert.ok(js.includes("'--icon-size'"));assert.ok(js.includes("'--scale'"));});
+test('desktop and windows expose horizontal and vertical scrolling',()=>{assert.match(css,/#windows\{[^}]*overflow-x:auto/);assert.match(css,/#windows\{[^}]*overflow-y:auto/);assert.match(css,/\.window\{[^}]*overflow:auto/);});
+test('single, double and triple shortcut clicks have defined behavior',()=>{assert.ok(js.includes('if(e.detail===1)return'));assert.ok(js.includes('if(e.detail===2){app(shortcut.dataset.app);return}'));assert.ok(js.includes('if(e.detail>=3){app(\'settings\');return}'));});
