@@ -59,7 +59,7 @@ echo "[linux] source:  $URL"
 echo "[linux] container: starting"
 
 docker run --rm -v "$WORK:/w" -w /w -e VERSION="$VERSION" -e URL="$URL" \
-  -e SUMS="$SUMS" -e JOBS="$JOBS" "$IMAGE" bash -lc '
+  -e SUMS="$SUMS" -e JOBS="$JOBS" -e IMAGE="$IMAGE" "$IMAGE" bash -lc '
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 if ! apt-get update -qq >/tmp/apt.log 2>&1; then
