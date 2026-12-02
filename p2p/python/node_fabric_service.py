@@ -121,7 +121,7 @@ class NodeFabric:
         if reply.get("accepted") is not True or reply.get("record_id")!=record["record_id"]: raise ValueError("peer did not acknowledge the exact record")
         self.model_db["outbox"].append({"record":record,"peer_node_id":node_id,"status":"acknowledged","sent_at":time.time()})
         self.state["events"].append({"event":"knowledge-shared","node_id":node_id,"record_id":record["record_id"],"at":time.time()}); self.save(); return record
-    def accept(self,record):
+    def accept(self,record,authenticated_peer_fingerprint=None):
         if not isinstance(record,dict): raise ValueError("record must be an object")
         digest=record.get("sha256"); body={k:v for k,v in record.items() if k!="sha256"}
         canonical=json.dumps(body,sort_keys=True,separators=(",",":")).encode()
@@ -130,6 +130,10 @@ class NodeFabric:
         origin=record.get("origin_node_id"); seq=record.get("sequence")
         peer=next((n for n in self.state["nodes"] if n["node_id"]==origin),None)
         if not peer or peer["trust_state"]!="approved" or not peer.get("model_exchange_consent"): raise PermissionError("origin node is not approved for model exchange")
+        if authenticated_peer_fingerprint is not None:
+            authenticated=authenticated_peer_fingerprint.lower().replace(":","")
+            if not HEX64.fullmatch(authenticated) or authenticated!=peer.get("certificate_sha256"):
+                raise PermissionError("mutual TLS certificate does not match the claimed model-record origin")
         if peer["connection_state"]!="connected": raise ConnectionError("origin node is not connected")
         if not isinstance(seq,int) or seq<=self.model_db["last_sequence_by_origin"].get(origin,0): raise ValueError("replayed or invalid sequence")
         self.model_db["records"].append(record); self.model_db["last_sequence_by_origin"][origin]=seq; peer["last_sequence"]=seq
@@ -240,7 +244,13 @@ class NodeFabricHandler(BaseHTTPRequestHandler):
                 peer["connection_state"]="disconnected"; self.fabric.save()
                 self._send(200,{"disconnected":True,"node_id":peer_id}); return
             if path=="/api/model/v1/records":
-                record=body; self.fabric.accept(record); self._send(200,{"accepted":True,"record_id":record.get("record_id")}); return
+                cert=self.connection.getpeercert(binary_form=True)
+                if not cert:
+                    raise PermissionError("model records require an authenticated mutual-TLS peer")
+                peer_fingerprint=hashlib.sha256(cert).hexdigest()
+                record=body
+                self.fabric.accept(record,authenticated_peer_fingerprint=peer_fingerprint)
+                self._send(200,{"accepted":True,"record_id":record.get("record_id")}); return
             self._send(404,{"error":"not found"})
         except KeyError as exc: self._send(400,{"error":"missing or unknown field: "+str(exc)})
         except PermissionError as exc: self._send(403,{"error":str(exc)})
