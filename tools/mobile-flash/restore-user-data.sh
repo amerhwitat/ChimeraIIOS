@@ -16,6 +16,16 @@ vcf=(root/"contacts.vcf").read_text(encoding="utf-8",errors="replace")
 if "BEGIN:VCARD" not in vcf or "END:VCARD" not in vcf: raise SystemExit("Contacts VCF is invalid")
 PY
 adb devices | awk 'NR>1 && $2=="device" {print $1}' | grep -Fxq "$SERIAL" || { echo "Target device is not authorized/connected in ADB" >&2; exit 3; }
+EXPECTED_MODEL="$(python3 - "$DIR/backup-manifest.json" <<'PYMODEL'
+import json,sys
+print(json.load(open(sys.argv[1]))["device_model"])
+PYMODEL
+)"
+ACTUAL_MODEL="$(adb -s "$SERIAL" shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
+if [[ -z "$ACTUAL_MODEL" || "${ACTUAL_MODEL,,}" != "${EXPECTED_MODEL,,}" ]]; then
+  echo "Restore target model mismatch: backup=$EXPECTED_MODEL device=$ACTUAL_MODEL" >&2
+  exit 4
+fi
 adb -s "$SERIAL" push "$DIR/contacts.vcf" /sdcard/Download/koronos-contacts-restore.vcf
 echo "VCF copied to Download. Open it on the phone and confirm Contacts import."
 echo "Review shared-storage files and restore selectively. Use app-specific/OEM migration for private app data."
