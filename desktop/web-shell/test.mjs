@@ -6,6 +6,7 @@ const js=readFileSync('desktop/web-shell/shell.js','utf8');
 const css=readFileSync('desktop/web-shell/shell.css','utf8');
 
 test('six desktop identities are selectable',()=>{for(const [id,label] of [['chimera','ChimeraIIOS'],['octavian','OctavianOS'],['aurora','Aurora'],['koronos','Koronos'],['nova','Nova'],['mobile','Mobile OS']]){assert.ok(html.includes('value="'+id+'"'));assert.ok(html.includes(label));}});
+test('mobile upgrade app has a dedicated shortcut glyph and GUI entry',()=>{assert.ok(js.includes("flash:'📱'"));assert.ok(js.includes('mobile-flash.html'));});
 test('profile selection persists and applies',()=>{assert.ok(js.includes('function setProfile(id)'));assert.ok(js.includes('localStorage.setItem(profileKey'));});
 test('shortcut collection and drag binding use the querySelectorAll helper',()=>{assert.ok(js.includes("$$('.shortcut').forEach(bindIconDrag)"));assert.ok(js.includes("$$('.shortcut',$('#icons'))"));assert.ok(!js.includes("$$$$('.shortcut')"));});
 test('each profile has a responsive taskbar style',()=>{for(const id of ['chimera','octavian','aurora','koronos','nova','mobile'])assert.ok(css.includes('data-profile="'+id+'"'));});
