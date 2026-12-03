@@ -17,6 +17,30 @@
   },
   "families": [
     {
+      "id": "vmware-vmxnet3",
+      "vendor": "VMware",
+      "pci": [
+        "15ad:07b0"
+      ],
+      "linux": "vmxnet3",
+      "priority": "P0",
+      "scope": "VMware paravirtual network adapter",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/vmxnet3",
+      "port": "PCI transport, descriptor rings, DMA mapping, interrupts, offload negotiation, link state and reset"
+    },
+    {
+      "id": "vmware-legacy-vmxnet",
+      "vendor": "VMware",
+      "pci": [
+        "15ad:0720"
+      ],
+      "linux": "vmxnet",
+      "priority": "P2",
+      "scope": "legacy VMware virtual network adapter",
+      "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/vmxnet",
+      "port": "Legacy queue model, DMA, interrupts, packet framing and reset; qualify separately from vmxnet3"
+    },
+    {
       "id": "realtek-rtl8111-8168",
       "vendor": "Realtek",
       "pci": [
