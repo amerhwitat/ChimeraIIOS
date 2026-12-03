@@ -1,4 +1,4 @@
-import json,subprocess,unittest
+import json,os,subprocess,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 MANIFEST=ROOT/"services/server-stack/server-profiles.json"
@@ -11,6 +11,20 @@ class ServerStackTests(unittest.TestCase):
  def test_help(self):
   r=subprocess.run(["bash",str(SCRIPT),"--help"],capture_output=True,text=True); self.assertEqual(r.returncode,0,r.stderr); self.assertIn("No firewall",r.stdout)
 
+
+ def test_dry_run_never_executes_package_manager(self):
+  with tempfile.TemporaryDirectory() as td:
+   marker=Path(td)/"apt-was-run"
+   fake=Path(td)/"apt-get"
+   fake.write_text("#!/bin/sh\\ntouch "+str(marker)+"\\n")
+   fake.chmod(0o755)
+   env=os.environ.copy()
+   env["PATH"]=td+os.pathsep+env.get("PATH","")
+   env["CHIMERA_SERVER_STACK_PROFILE"]=str(MANIFEST)
+   result=subprocess.run(["bash",str(SCRIPT),"install","web","--dry-run"],env=env,capture_output=True,text=True)
+   self.assertEqual(result.returncode,0,result.stderr)
+   self.assertIn("apt-get install",result.stdout)
+   self.assertFalse(marker.exists())
  def test_examples_are_loopback_only(self):
   base=ROOT/"services/server-stack/examples"
   httpd=(base/"httpd-vhost.conf.example").read_text()
