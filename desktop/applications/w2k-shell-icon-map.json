@@ -1,0 +1,163 @@
+{
+  "schema": "koronos.w2k.shell-icon-map/v1",
+  "source_reference": "W2K-ASM.txt - Notepad.pdf",
+  "source_asset_status": "No embedded bitmap/icon assets were extractable from the PDF; references such as shortcut.bmp are placeholders. This map uses existing freedesktop icon-theme names and does not claim to import Microsoft-owned artwork.",
+  "theme_fallback_order": [
+    "Papirus",
+    "Adwaita",
+    "hicolor",
+    "Tango"
+  ],
+  "icons": [
+    {
+      "role": "my-computer",
+      "icon": "computer",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "my-documents",
+      "icon": "folder-documents",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "network-neighborhood",
+      "icon": "network-workgroup",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "recycle-bin-empty",
+      "icon": "user-trash",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "recycle-bin-full",
+      "icon": "user-trash-full",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "internet-explorer",
+      "icon": "web-browser",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "outlook-express",
+      "icon": "mail-message-new",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "control-panel",
+      "icon": "preferences-system",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "printers",
+      "icon": "printer",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "dial-up-networking",
+      "icon": "network-vpn",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "briefcase",
+      "icon": "folder-publicshare",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "search",
+      "icon": "system-search",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "help",
+      "icon": "help-browser",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "run",
+      "icon": "system-run",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "notepad",
+      "icon": "accessories-text-editor",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "paint",
+      "icon": "applications-graphics",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "calculator",
+      "icon": "accessories-calculator",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "task-manager",
+      "icon": "utilities-system-monitor",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "display-properties",
+      "icon": "preferences-desktop-display",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "folder",
+      "icon": "folder",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "file",
+      "icon": "text-x-generic",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "shortcut",
+      "icon": "emblem-symbolic-link",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "floppy-drive",
+      "icon": "media-floppy",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "cd-rom-drive",
+      "icon": "media-optical",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "hard-disk-drive",
+      "icon": "drive-harddisk",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "network-drive",
+      "icon": "folder-remote",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "mail-message",
+      "icon": "mail-message",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "address-book",
+      "icon": "x-office-address-book",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "calendar",
+      "icon": "x-office-calendar",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "internet-shortcut",
+      "icon": "text-html",
+      "theme": "freedesktop"
+    }
+  ]
+}
