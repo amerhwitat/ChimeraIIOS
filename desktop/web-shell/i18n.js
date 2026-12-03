@@ -17,7 +17,7 @@ const dict={
 'English':'English','العربية':'العربية'
 };
 const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
-function apply(lang,persist=true){lang=lang==='ar'?'ar':'en';const root=document.documentElement;root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';const map=lang==='ar'?dict:reverse;
+function apply(lang,persist=true){lang=lang==='ar'?'ar':'en';const root=document.documentElement;root.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const map=lang==='ar'?dict:reverse;
 const walk=node=>{const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.nodeValue.trim();if(map[k])n.nodeValue=n.nodeValue.replace(k,map[k]);}
 node.querySelectorAll?.('[title],[aria-label],[placeholder]').forEach(el=>['title','aria-label','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&map[v])el.setAttribute(a,map[v]);}));};
 walk(document.body);if(persist)try{localStorage.setItem('koronos.uiLanguage',lang)}catch(_){}
