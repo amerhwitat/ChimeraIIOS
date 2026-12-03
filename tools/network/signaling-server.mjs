@@ -1,4 +1,4 @@
-import { WebSocketServer } from 'ws';
+import { WebSocket, WebSocketServer } from 'ws';
 import { timingSafeEqual } from 'node:crypto';
 
 const HOST = process.env.CHIMERA_SIGNAL_HOST || '127.0.0.1';
@@ -24,7 +24,7 @@ function cleanPeer(peer) {
   return { id:String(peer?.id||''), nick:String(peer?.nick||'Chimera').slice(0,32), avatar:String(peer?.avatar||'✦').slice(0,8), game:String(peer?.game||'').slice(0,64) };
 }
 function send(ws,msg) {
-  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
 }
 function broadcast(r,msg,except) {
   for (const [id,entry] of r) if (entry.ws!==except) send(entry.ws,msg);
