@@ -7,10 +7,10 @@ The optional WebSocket signaling relay supports VoiceConnect, Network Hub and Ga
 ```sh
 cd tools/network
 npm install
-CHIMERA_SIGNAL_HOST=127.0.0.1 npm start
+CHIMERA_SIGNAL_HOST=127.0.0.1 CHIMERA_SIGNAL_TOKEN="$(openssl rand -hex 32)" npm start
 ```
 
-The default endpoint is `ws://127.0.0.1:8780`. The server accepts unauthenticated joins only when bound to loopback. It refuses to bind to a non-loopback address unless `CHIMERA_SIGNAL_TOKEN` is set. Configure the same strong token in each authorized VoiceConnect client.
+The default endpoint is `ws://127.0.0.1:8780`. The server refuses to start unless `CHIMERA_SIGNAL_TOKEN` is set, even when bound to loopback. Configure the same strong token in each authorized VoiceConnect client. The token is required because a local reverse proxy can expose a loopback listener to remote peers.
 
 ## Host service
 
