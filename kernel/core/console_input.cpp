@@ -166,7 +166,7 @@ extern "C" int64_t koronos_console_read_user(uint64_t address, uint64_t length) 
         echo_byte(byte);
     }
     return static_cast<int64_t>(used);
-}extern "C" void koronos_keyboard_input_irq(void) {
+}\n\nextern "C" void koronos_keyboard_input_irq(void) {
     const uint8_t scan = in8(0x60u);
     if (scan == 0xE0u || scan == 0xE1u) keyboard_extended = 1;
     else if (keyboard_extended) keyboard_extended = 0;
