@@ -5,10 +5,12 @@ const HOST = process.env.CHIMERA_SIGNAL_HOST || '127.0.0.1';
 const PORT = Number(process.env.CHIMERA_SIGNAL_PORT || 8780);
 const MAX = 64 * 1024;
 const TOKEN = process.env.CHIMERA_SIGNAL_TOKEN || '';
-if (!TOKEN) {
-  throw new Error('CHIMERA_SIGNAL_TOKEN is required before starting the signaling relay');
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
+if (!TOKEN && !LOOPBACK_HOSTS.has(HOST)) {
+  throw new Error('CHIMERA_SIGNAL_TOKEN is required when binding beyond loopback');
 }
 function tokenMatches(candidate) {
+  if (!TOKEN) return LOOPBACK_HOSTS.has(HOST) && !candidate;
   const a = Buffer.from(String(candidate || ''));
   const b = Buffer.from(TOKEN);
   return a.length === b.length && timingSafeEqual(a, b);
