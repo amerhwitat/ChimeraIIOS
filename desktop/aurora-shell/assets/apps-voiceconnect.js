@@ -79,8 +79,8 @@
     results.push(["Microphone API", navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "available" : "unavailable"]);
     results.push(["Audio output", typeof AudioContext !== "undefined" || typeof window.webkitAudioContext !== "undefined" ? "available" : "unavailable"]);
     results.push(["WebRTC", typeof RTCPeerConnection !== "undefined" ? "available" : "unavailable"]);
-    results.push(["Transport", "local broker + loopback probe"]);
-    results.push(["Signalling", "not configured in this image"]);
+    results.push(["Transport", "WebRTC peer connection + STUN-assisted ICE"]);
+    results.push(["Signalling", "manual SDP exchange; no rendezvous service"]);
     return results;
   }
 
@@ -234,7 +234,7 @@
 
     wrap.append(aside, main);
     body.replaceChildren(wrap);
-    body.appendChild(el("div", "status", "VoiceConnect 2.0 · local demo transport · no external signalling configured"));
+    body.appendChild(el("div", "status", "VoiceConnect 2.1 · WebRTC P2P · manual SDP exchange; TURN relay not bundled"));
   }
 
   A.registerApp({
