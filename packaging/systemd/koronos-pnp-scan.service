@@ -5,7 +5,7 @@ Wants=systemd-udev-settle.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/koronos-pnp --output /var/lib/koronos/pnp/hardware-plan.json
+ExecStart=/usr/bin/python3 /usr/lib/chimera/tools/pnp/pnp_manager.py --catalog /usr/share/chimera/drivers/nic-reference-catalog.json --output /var/lib/koronos/pnp/hardware-plan.json
 User=root
 Group=root
 UMask=0077
