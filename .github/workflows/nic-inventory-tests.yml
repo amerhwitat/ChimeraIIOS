@@ -25,6 +25,8 @@ on:
       - '.github/workflows/nic-inventory-tests.yml'
       - 'services/server-stack/**'
       - 'tests/server-stack/**'
+      - 'drivers/driver_rollback.py'
+      - 'tests/driver_rollback/**'
       - 'rootfs/usr/lib/chimera/server-stack/**'
   pull_request:
     paths:
@@ -35,6 +37,8 @@ on:
       - '.github/workflows/nic-inventory-tests.yml'
       - 'services/server-stack/**'
       - 'tests/server-stack/**'
+      - 'drivers/driver_rollback.py'
+      - 'tests/driver_rollback/**'
       - 'rootfs/usr/lib/chimera/server-stack/**'
   workflow_dispatch:
 
@@ -69,6 +73,7 @@ jobs:
       - name: Validate optional web and mail service profiles
         run: |
           python3 -m unittest discover -s tests/server-stack -p 'test_*.py' -v
+          python3 -m unittest discover -s tests/driver_rollback -p 'test_*.py' -v
           bash -n services/server-stack/chimera-server-stack services/server-stack/install-server-stack.sh
           python3 -m json.tool services/server-stack/server-profiles.json >/dev/null
       - name: Validate JSON output and read-only contract
