@@ -669,7 +669,10 @@ import_rootfs_source(){
   local source_real target_real
   source_real="$(realpath -e "$ROOTFS_SOURCE_DIR")"
   target_real="$(realpath -m "$ROOTFS_DIR")"
+  build_real="$(realpath -m "$BUILD_DIR")"
   [[ "$source_real" != "$target_real" ]] || { log_error 'Rootfs source and build destination must be different directories'; return 2; }
+  case "$source_real/" in "$build_real/"*) log_error 'Rootfs source must be outside the build directory because build cleanup removes generated intermediates'; return 2;; esac
+  case "$build_real/" in "$source_real/"*) log_error 'Build directory must not be nested inside the rootfs source'; return 2;; esac
   [[ -d "$source_real/etc" ]] || { log_error "Invalid rootfs source (missing /etc): $source_real"; return 2; }
   [[ -d "$source_real/bin" || -d "$source_real/usr/bin" ]] || { log_error "Invalid rootfs source (missing /bin and /usr/bin): $source_real"; return 2; }
   cleanup_generated_build_artifacts
