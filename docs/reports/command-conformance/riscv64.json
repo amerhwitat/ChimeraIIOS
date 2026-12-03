@@ -1,0 +1,393 @@
+{
+  "architecture": "riscv64",
+  "binary": "/w/run-riscv64/chimera-cmd",
+  "commands": [
+    "arch",
+    "basename",
+    "cat",
+    "clear",
+    "cp",
+    "cut",
+    "dirname",
+    "echo",
+    "env",
+    "expr",
+    "false",
+    "head",
+    "id",
+    "ln",
+    "ls",
+    "mkdir",
+    "mktemp",
+    "mv",
+    "nl",
+    "nproc",
+    "printenv",
+    "printf",
+    "pwd",
+    "readlink",
+    "realpath",
+    "rm",
+    "rmdir",
+    "seq",
+    "sleep",
+    "sort",
+    "stat",
+    "sync",
+    "tail",
+    "tee",
+    "test",
+    "touch",
+    "tr",
+    "true",
+    "tty",
+    "uname",
+    "uniq",
+    "unlink",
+    "uptime",
+    "wc"
+  ],
+  "failed": 0,
+  "passed": 55,
+  "results": [
+    {
+      "name": "pwd",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "/tmp/chm-conf-lbfb7zb_\n"
+    },
+    {
+      "name": "echo",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "hello world\n"
+    },
+    {
+      "name": "ls",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "only.txt\n"
+    },
+    {
+      "name": "cp",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "mv",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "touch",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "mkdir",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "rm",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "cat",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "payload\n"
+    },
+    {
+      "name": "clear",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "\u001b[2J\u001b[H"
+    },
+    {
+      "name": "true",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "false",
+      "rc": 1,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "basename",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "c.txt\n"
+    },
+    {
+      "name": "basename-suffix",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "c\n"
+    },
+    {
+      "name": "dirname",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "/a/b\n"
+    },
+    {
+      "name": "dirname-dot",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ".\n"
+    },
+    {
+      "name": "head",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "a\nb\n"
+    },
+    {
+      "name": "tail",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "b\nc\n"
+    },
+    {
+      "name": "wc",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "2 3 6\n"
+    },
+    {
+      "name": "nl",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "     1\ta\n     2\tb\n"
+    },
+    {
+      "name": "sort",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "a\nb\nc\n"
+    },
+    {
+      "name": "uniq",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "a\nb\n"
+    },
+    {
+      "name": "tee",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "x\n"
+    },
+    {
+      "name": "tr",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "xyz\n"
+    },
+    {
+      "name": "tr-delete",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "ac\n"
+    },
+    {
+      "name": "cut",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "b\n"
+    },
+    {
+      "name": "cut-range",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "a:c\n"
+    },
+    {
+      "name": "seq",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "1\n2\n3\n"
+    },
+    {
+      "name": "seq-step",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "1\n3\n5\n"
+    },
+    {
+      "name": "printf",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "x-5\n"
+    },
+    {
+      "name": "test-gt",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "test-lt",
+      "rc": 1,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "test-z",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "test-file",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "printenv",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "yes\n"
+    },
+    {
+      "name": "env",
+      "reason": "native-only under emulation",
+      "status": "skipped"
+    },
+    {
+      "name": "env-set",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "HOSTNAME=7b26c5ac1162\nPWD=/w\nHOME=/root\nSHLVL=1\nPATH=/w/run-riscv64:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nDEBIAN_FRONTEND=noninteractive\n_=/usr/bin/python3\nLC_CTYPE=C.UTF-8\nCHIM"
+    },
+    {
+      "name": "uname",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "Linux\n"
+    },
+    {
+      "name": "uname-machine",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "riscv64\n"
+    },
+    {
+      "name": "arch",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "riscv64\n"
+    },
+    {
+      "name": "id",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "uid=0 gid=0\n"
+    },
+    {
+      "name": "tty",
+      "rc": 1,
+      "status": "pass",
+      "stdout": "not a tty\n"
+    },
+    {
+      "name": "nproc",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "12\n"
+    },
+    {
+      "name": "sleep",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "ln",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "ln-s",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "unlink",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "rmdir",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "realpath",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "/tmp/chm-conf-lbfb7zb_\n"
+    },
+    {
+      "name": "readlink",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "src.txt\n"
+    },
+    {
+      "name": "mktemp",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "tmp.KYL5s6\n"
+    },
+    {
+      "name": "mktemp-d",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "tmp.9dbM41\n"
+    },
+    {
+      "name": "stat",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "File: src.txt\nSize: 8\nMode: 0644\nUid: 0\nGid: 0\nMtime: 1796101437\n"
+    },
+    {
+      "name": "sync",
+      "rc": 0,
+      "status": "pass",
+      "stdout": ""
+    },
+    {
+      "name": "uptime",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "up 26999 seconds\n"
+    },
+    {
+      "name": "expr",
+      "rc": 0,
+      "status": "pass",
+      "stdout": "5\n"
+    }
+  ],
+  "runner": "qemu-riscv64-static",
+  "schema": "CHM-NATIVE-COMMAND-CONFORMANCE-1",
+  "skipped": 1,
+  "total": 56
+}
