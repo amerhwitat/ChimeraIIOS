@@ -79,6 +79,41 @@ def test_native_installer_shell_syntax() -> None:
     subprocess.run(["bash", "-n", str(ROOT / "installer" / "gui" / "aurora-installer.sh")], check=True)
 
 
+def test_native_plan_network_first_and_multiboot_review() -> None:
+    inventory = {
+        "architecture": "x86_64", "virtualization": "none",
+        "memory_bytes": 8 * 1024**3, "disks": [{"name": "sda", "type": "disk"}],
+        "network_interfaces": [],
+        "bootloader_evidence": {
+            "efi_boot_entries": ["Boot0001* Windows Boot Manager"],
+            "os_prober_entries": ["/dev/sda2:Ubuntu:Ubuntu:linux"],
+            "note": "read-only"
+        }
+    }
+    plan = native_installer.plan(inventory, "desktop", 4096, "sda", "dual")
+    assert [step["id"] for step in plan["workflow"][:2]] == ["network", "source"]
+    assert plan["workflow"][-1]["id"] == "summary"
+    assert plan["selection"]["install_mode"] == "dual"
+    assert plan["review_transaction"]["state"] == "awaiting-review"
+    assert plan["review_transaction"]["requires_bootloader_backup_and_restore_plan"] is True
+    assert plan["review_transaction"]["destructive_operations_enabled"] is False
+    assert plan["storage"]["formatting_enabled"] is False
+
+
+def test_native_plan_supports_single_multi_and_preserve_modes() -> None:
+    inventory = {
+        "architecture": "x86_64", "virtualization": "none",
+        "memory_bytes": 8 * 1024**3, "disks": [{"name": "sda", "type": "disk"}],
+        "network_interfaces": [],
+        "bootloader_evidence": {"efi_boot_entries": [], "os_prober_entries": [], "note": "read-only"}
+    }
+    for mode in ("single", "dual", "multi", "preserve"):
+        plan = native_installer.plan(inventory, "desktop", 4096, "sda", mode)
+        assert plan["selection"]["install_mode"] == mode
+        assert plan["review_transaction"]["summary_required"] is True
+        assert plan["review_transaction"]["destructive_operations_enabled"] is False
+
+
 def test_network_is_first_interactive_installer_phase() -> None:
     phases = json.loads((ROOT / "installer" / "installation_phases.json").read_text())
     by_id = {phase["id"]: phase for phase in phases["phases"]}
@@ -110,7 +145,7 @@ def test_network_is_first_interactive_installer_phase() -> None:
     assert stage.count('cp -f "$ROOT/tools/chimera-installer-network.sh"') == 1
 
 if __name__ == "__main__":
-    tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog, test_native_plan_records_network_and_safe_storage, test_native_plan_rejects_uninventoried_disk, test_native_installer_python_syntax, test_native_installer_shell_syntax, test_network_is_first_interactive_installer_phase]
+    tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog, test_native_plan_records_network_and_safe_storage, test_native_plan_rejects_uninventoried_disk, test_native_plan_network_first_and_multiboot_review, test_native_plan_supports_single_multi_and_preserve_modes, test_native_installer_python_syntax, test_native_installer_shell_syntax, test_network_is_first_interactive_installer_phase]
     for test in tests:
         test()
     print(f"PASS: {len(tests)} installer planning and safety tests")
