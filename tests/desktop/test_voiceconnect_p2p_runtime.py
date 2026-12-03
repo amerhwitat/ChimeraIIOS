@@ -64,5 +64,5 @@ def test_voiceconnect_signaling_server_requires_token_off_loopback():
     server = (ROOT / "tools/network/signaling-server.mjs").read_text(encoding="utf-8")
     assert "CHIMERA_SIGNAL_TOKEN" in server
     assert "timingSafeEqual" in server
-    assert "TOKEN is required before starting the signaling relay" in server
+    assert "TOKEN is required when binding beyond loopback" in server
     assert "tokenMatches(m.token)" in server
