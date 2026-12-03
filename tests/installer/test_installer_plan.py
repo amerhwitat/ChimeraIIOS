@@ -8,8 +8,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "installer"))
+sys.path.insert(0, str(ROOT / "installer"))
 
 from installer_plan import build_plan, load_capability_catalog  # noqa: E402
+import chimera_installer as native_installer  # noqa: E402
 
 
 def test_linux_workstation_plan_is_safe() -> None:
@@ -38,7 +40,7 @@ def test_windows_server_plan_and_catalog() -> None:
 
 
 if __name__ == "__main__":
-    tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog]
+    tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog, test_native_plan_records_network_and_safe_storage, test_native_plan_rejects_uninventoried_disk, test_native_installer_python_syntax, test_native_installer_shell_syntax]
     for test in tests:
         test()
-    print(f"PASS: {len(tests)} installer planner and network-order tests")
+    print(f"PASS: {len(tests)} installer planning and safety tests")
