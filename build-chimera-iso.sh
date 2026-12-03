@@ -17,6 +17,8 @@ Options:
   --storage PATH              Place build intermediates and ISO output under PATH.
   --full                      Clean state, disable resume, refresh catalogs, and rebuild Docker without cache.
   --skip-native-iso           Skip the additional boot/iso/build-iso.sh native ISO pipeline.
+  --skip-docker-image         Skip Docker entirely; import a prebuilt root filesystem with --rootfs-source.
+  --rootfs-source PATH        Use an existing root filesystem directory instead of exporting a Docker image.
   --install-build-deps        Opt in to host build-tool installation; tries alternate available package managers if one fails.
 
 Notes:
@@ -139,6 +141,8 @@ BUILD_SUCCEEDED=0
 CHIMERA_PUSH="${CHIMERA_PUSH:-0}"
 BUILD_DOCKER=1
 BUILD_ISO=1
+SKIP_DOCKER_IMAGE=0
+ROOTFS_SOURCE_DIR=""
 
 # Architecture-aware media profile. Current boot artifacts are x86_64-only.
 detect_cpu_arch() {
@@ -230,6 +234,8 @@ while [[ $# -gt 0 ]]; do
     --sync-dos-payloads) DOS_FETCH_ON_BUILD=1; shift;;
     --docker-only) BUILD_ISO=0; shift;;
     --iso-only) BUILD_DOCKER=0; shift;;
+    --skip-docker-image|--no-docker-image) BUILD_DOCKER=0; SKIP_DOCKER_IMAGE=1; shift;;
+    --rootfs-source) [[ -n "${2:-}" ]] || { log_error '--rootfs-source requires a directory'; exit 2; }; ROOTFS_SOURCE_DIR="$2"; BUILD_DOCKER=0; SKIP_DOCKER_IMAGE=1; shift 2;;
     --resume) RESUME_BUILD=1; shift;;
     --clean-state) CLEAN_STATE=1; shift;;
     --full) FULL_BUILD=1; shift;;
@@ -488,15 +494,21 @@ run_stage(){ CURRENT_STAGE="$1"; log_info "Starting stage: $1"; "$2"; state_mark
 
 check_deps(){
   header 'BUILD DEPENDENCIES'
-  if ! command -v docker >/dev/null || ! command -v cpio >/dev/null || ! command -v grub-mkrescue >/dev/null || ! command -v xorriso >/dev/null || ! command -v mksquashfs >/dev/null; then
+  local missing_required=0
+  [[ "$BUILD_DOCKER" == 0 ]] || command -v docker >/dev/null 2>&1 || missing_required=1
+  command -v cpio >/dev/null 2>&1 || missing_required=1
+  command -v grub-mkrescue >/dev/null 2>&1 || missing_required=1
+  command -v xorriso >/dev/null 2>&1 || missing_required=1
+  command -v mksquashfs >/dev/null 2>&1 || missing_required=1
+  if (( missing_required )); then
     if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
       bash "$SCRIPT_DIR/tools/chimera-build-deps.sh" || { log_error 'Build dependency fallback installer failed'; exit 2; }
     else
-      log_error 'Required build tools are missing. Install Docker, cpio, grub-mkrescue, xorriso and mksquashfs; optional fallback: CHIMERA_INSTALL_BUILD_DEPS=1.'
+      log_error 'Required build tools are missing. Install the required ISO tools (and Docker unless --skip-docker-image is used); optional fallback: CHIMERA_INSTALL_BUILD_DEPS=1.'
       exit 2
     fi
   fi
-  command -v docker >/dev/null || { log_error 'Docker is required'; exit 2; }
+  if [[ "$BUILD_DOCKER" == 1 ]]; then command -v docker >/dev/null || { log_error 'Docker is required when building the Docker image'; exit 2; }; fi
   command -v cpio >/dev/null || { log_error 'cpio is required'; exit 2; }
   command -v grub-mkrescue >/dev/null || { log_error 'grub-mkrescue is required'; exit 2; }
   command -v xorriso >/dev/null || { log_error 'xorriso is required'; exit 2; }
@@ -504,7 +516,7 @@ check_deps(){
   command -v busybox >/dev/null || log_warning 'busybox unavailable on host; create_installer currently requires host BusyBox. Install busybox-static (Debian/Ubuntu) before the installer stage.'
   # Docker CLI presence does not imply that a daemon is running. Diagnose the
   # endpoint and optionally start a local Linux daemon when explicitly enabled.
-  if ! docker info >/dev/null 2>&1; then
+  if [[ "$BUILD_DOCKER" == 1 ]] && ! docker info >/dev/null 2>&1; then
     # Capture the actual failure rather than collapsing socket permissions,
     # a stale context, and a stopped daemon into the same generic message.
     local docker_diag docker_socket
@@ -647,6 +659,29 @@ export_rootfs(){
     log_error 'Rootfs export is incomplete'
     exit 1
   }
+}
+
+
+import_rootfs_source(){
+  header 'STEP 2: IMPORT PREBUILT ROOTFS (DOCKER SKIPPED)'
+  [[ -n "$ROOTFS_SOURCE_DIR" ]] || { log_error '--skip-docker-image requires --rootfs-source PATH'; return 2; }
+  [[ -d "$ROOTFS_SOURCE_DIR" ]] || { log_error "Rootfs source directory does not exist: $ROOTFS_SOURCE_DIR"; return 2; }
+  local source_real target_real
+  source_real="$(realpath -e "$ROOTFS_SOURCE_DIR")"
+  target_real="$(realpath -m "$ROOTFS_DIR")"
+  [[ "$source_real" != "$target_real" ]] || { log_error 'Rootfs source and build destination must be different directories'; return 2; }
+  [[ -d "$source_real/etc" ]] || { log_error "Invalid rootfs source (missing /etc): $source_real"; return 2; }
+  [[ -d "$source_real/bin" || -d "$source_real/usr/bin" ]] || { log_error "Invalid rootfs source (missing /bin and /usr/bin): $source_real"; return 2; }
+  cleanup_generated_build_artifacts
+  mkdir -p "$ROOTFS_DIR"
+  cp -a -- "$source_real/." "$ROOTFS_DIR/"
+  [[ -d "$ROOTFS_DIR/etc" && ( -d "$ROOTFS_DIR/bin" || -d "$ROOTFS_DIR/usr/bin" ) ]] || {
+    log_error 'Imported rootfs validation failed after copy'
+    return 1
+  }
+  mkdir -p "$ROOTFS_DIR/run" "$ROOTFS_DIR/tmp" "$ROOTFS_DIR/var/log" "$ROOTFS_DIR/var/cache" "$ROOTFS_DIR/var/tmp" "$ROOTFS_DIR/var/spool"
+  chmod 1777 "$ROOTFS_DIR/tmp" "$ROOTFS_DIR/var/tmp" 2>/dev/null || true
+  log_success "Imported prebuilt rootfs from $source_real"
 }
 
 create_boot_menu(){
@@ -1651,11 +1686,15 @@ main(){
     log_success "Docker-only pipeline completed."
     return 0
   fi
-  if [[ "$BUILD_DOCKER" == 0 ]]; then
-    docker image inspect "$DOCKER_IMAGE:$DOCKER_TAG" >/dev/null 2>&1 || {
+  if [[ "$BUILD_DOCKER" == 0 && "$SKIP_DOCKER_IMAGE" == 0 ]]; then
+    command -v docker >/dev/null 2>&1 && docker image inspect "$DOCKER_IMAGE:$DOCKER_TAG" >/dev/null 2>&1 || {
       log_error "--iso-only requires an existing Docker image: $DOCKER_IMAGE:$DOCKER_TAG"
       return 2
     }
+  fi
+  if [[ "$SKIP_DOCKER_IMAGE" == 1 && -z "$ROOTFS_SOURCE_DIR" ]]; then
+    log_error "--skip-docker-image requires --rootfs-source PATH"
+    return 2
   fi
   if [[ "$DOS_FETCH_ON_BUILD" == 1 ]]; then
     export CHIMERA_DOS_FETCH_ON_BUILD=1
@@ -1682,12 +1721,12 @@ main(){
   CURRENT_STAGE=""
   local completed="$(state_get)"
   for stage in docker rootfs docker-publish commands terminals-shells boot installer branding apache features package-managers games sdk squashfs iso verify native-iso report; do
-    if [[ "$stage" == docker && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker build for --iso-only"; continue; fi
-    if [[ "$stage" == docker-publish && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker publish for --iso-only"; continue; fi
+    if [[ "$stage" == docker && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker image build"; continue; fi
+    if [[ "$stage" == docker-publish && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker image publish"; continue; fi
     if [[ "$RESUME_BUILD" == 1 && -n "$completed" ]] && state_done "$completed" "$stage"; then log_info "Skipping completed stage: $stage"; continue; fi
     case "$stage" in
       docker) run_stage docker build_docker;;
-      rootfs) run_stage rootfs export_rootfs; if [[ "$BUILD_DOCKER" == 0 ]]; then cleanup_docker_after_rootfs; fi;;
+      rootfs) if [[ "$SKIP_DOCKER_IMAGE" == 1 ]]; then run_stage rootfs import_rootfs_source; else run_stage rootfs export_rootfs; if [[ "$BUILD_DOCKER" == 0 ]]; then cleanup_docker_after_rootfs; fi; fi;;
       docker-publish) run_stage docker-publish push_docker_image; cleanup_docker_after_rootfs;;
       commands) run_stage commands build_command_runtime;;
       terminals-shells) run_stage terminals-shells stage_terminal_shell_suite;;
