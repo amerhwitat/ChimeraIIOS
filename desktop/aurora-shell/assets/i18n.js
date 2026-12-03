@@ -73,6 +73,7 @@
       const select = document.querySelector("#tbLanguage");
       if (select) select.value = event.detail.language;
     });
+    // Global language shortcut: Alt+Shift+L.
     document.addEventListener("keydown", (event) => {
       if (event.altKey && event.shiftKey && event.code === "KeyL") {
         event.preventDefault();
