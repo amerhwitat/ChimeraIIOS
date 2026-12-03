@@ -428,6 +428,14 @@
     const maxBtn = el("button", "max", ""); maxBtn.title = "Maximise";
     lights.append(closeBtn, minBtn, maxBtn);
     const title = el("div", "title", opts.title || opts.app);
+    title.draggable = true;
+    title.title = "Drag to desktop to create an application shortcut";
+    title.addEventListener("dragstart", (event) => {
+      event.dataTransfer.effectAllowed = "copy";
+      event.dataTransfer.setData("application/x-koronos-app-shortcut", JSON.stringify({
+        app: opts.app, title: opts.title || opts.app
+      }));
+    });
     const ctl = el("div", "winctl");
     const cMin = el("button", "", "—"); cMin.title = "Minimise";
     const cMax = el("button", "", "□"); cMax.title = "Maximise";
@@ -770,6 +778,13 @@
       toast("Removed from desktop");
       return;
     }
+    if (event.ctrlKey && (key === "+" || key === "=" || key === "-" || key === "_")) {
+      event.preventDefault();
+      const delta = (key === "-" || key === "_") ? -4 : 4;
+      applyIconSize(Math.max(24, Math.min(112, state.iconSize + delta)));
+      toast("Icon size: " + state.iconSize + " px", 900);
+      return;
+    }
     if (key === "F5") { event.preventDefault(); location.reload(); return; }
     if (key === "Escape") { hideContextMenu(); hideStart(); toggleOverview(false); return; }
     if (key === "F1") { event.preventDefault(); shortcutsDialog(); return; }
@@ -800,12 +815,36 @@
     const iconHost = $("#desktopIcons");
     if (iconHost) {
       iconHost.addEventListener("dragover", (event) => {
-        if (event.dataTransfer.types.includes("application/x-koronos-desktop-icon")) {
+        if (event.dataTransfer.types.includes("application/x-koronos-desktop-icon") ||
+            event.dataTransfer.types.includes("application/x-koronos-app-shortcut")) {
           event.preventDefault();
           event.dataTransfer.dropEffect = "move";
         }
       });
+      iconHost.addEventListener("wheel", (event) => {
+        if (!event.ctrlKey) return;
+        event.preventDefault();
+        const next = Math.max(24, Math.min(112, state.iconSize + (event.deltaY < 0 ? 4 : -4)));
+        applyIconSize(next);
+        toast("Icon size: " + next + " px", 900);
+      }, { passive: false });
       iconHost.addEventListener("drop", (event) => {
+        const shortcutData = event.dataTransfer.getData("application/x-koronos-app-shortcut");
+        if (shortcutData) {
+          event.preventDefault();
+          try {
+            const payload = JSON.parse(shortcutData);
+            if (!payload || typeof payload.app !== "string" || typeof payload.title !== "string") return;
+            const list = desktopIcons();
+            if (list.some((item) => item.app === payload.app && item.name === payload.title)) {
+              toast("Desktop shortcut already exists"); return;
+            }
+            const id = "shortcut-" + Date.now().toString(36);
+            list.push({ id, name: payload.title, glyph: "▣", tile: ["#4ea3ff", "#1558b0"], app: payload.app });
+            setDesktopIcons(list); select(id); toast("Shortcut added to desktop");
+          } catch (_) { toast("Invalid application shortcut"); }
+          return;
+        }
         const id = event.dataTransfer.getData("application/x-koronos-desktop-icon");
         if (!id) return;
         event.preventDefault();
