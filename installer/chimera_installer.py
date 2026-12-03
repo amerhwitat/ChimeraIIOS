@@ -166,7 +166,7 @@ def inventory():
         "efi_boot_entries": boot_entries.splitlines() if boot_entries else [],
         "os_prober_entries": os_probe.splitlines() if os_probe else [],
         "grub_cfg_present": any(Path(p).exists() for p in (
-            "/boot/grub/grub.cfg", "/boot/grub2/grub.cfg", "/efi/EFI"),
+            "/boot/grub/grub.cfg", "/boot/grub2/grub.cfg", "/efi/EFI")
         ),
         "windows_boot_manager_present": any(Path(p).exists() for p in (
             "/boot/efi/EFI/Microsoft/Boot/bootmgfw.efi",
