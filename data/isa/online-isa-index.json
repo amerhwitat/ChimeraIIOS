@@ -66,15 +66,15 @@
     "unknown": "غير_مترجم",
     "vector": "متجه"
   },
-  "candidate_definition_count": 7344,
-  "generated_utc": "2026-10-17T08:10:48.370824+00:00",
+  "candidate_definition_count": 6618,
+  "generated_utc": "2026-11-13T09:53:58.711006+00:00",
   "schema_version": "1.0",
   "source_policy": "Source metadata and hashes plus TableGen definition identifiers only. Not an exhaustive instruction list and not a conformance claim.",
   "sources": [
     {
       "authority": "Intel",
-      "bytes_read": 151352,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 151350,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -236,173 +236,13 @@
         },
         {
           "depth": 2,
-          "name": "10th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/10th-generation-intel-core-desktop-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "10th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/10th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "11th Gen Intel® Core™ Mobile Processor Technical Specifications",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/11th-gen-intel-core-mobile-processor-technical-specifications/"
-        },
-        {
-          "depth": 2,
-          "name": "11th Gen Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/11th-gen-intel-core-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "11th Generation Intel® Core™ (TGL-U) and Evo™ Launch 2020",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/11th-generation-intel-core-tgl-u-and-evo-launch-2020/"
-        },
-        {
-          "depth": 2,
-          "name": "11th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/11th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "11th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/11th-generation-intel-core-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "12th Gen Intel® Core",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/12th-gen-intel-core/"
-        },
-        {
-          "depth": 2,
-          "name": "12th Gen Intel® Core™ Mobile Processor Technical Specifications",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/12th-gen-intel-core-mobile-processor-technical-specifications/"
-        },
-        {
-          "depth": 2,
-          "name": "12th Generation Intel® Core™ Processor",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/12th-generation-intel-core-processor/"
-        },
-        {
-          "depth": 2,
-          "name": "12th Generation Intel® Core™ Processor",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/12th-generation-intel-core-processor_1/"
-        },
-        {
-          "depth": 2,
-          "name": "13th Gen Intel® Core",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/13th-gen-intel-core/"
-        },
-        {
-          "depth": 2,
-          "name": "13th Gen Intel® Core™ Desktop Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/13th-gen-intel-core-desktop-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "13th Gen Intel® Core™ Mobile Processor Technical Specifications",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/13th-gen-intel-core-mobile-processor-technical-specifications/"
-        },
-        {
-          "depth": 2,
-          "name": "13th Generation Intel® Core™ Mobile Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/13th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "14th Generation Intel® Core™ Mobile Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/14th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "1st Generation Intel® Xeon® Scalable Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/1st-generation-intel-xeon-scalable-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "2019",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/2019/"
-        },
-        {
-          "depth": 2,
-          "name": "2020",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/2020/"
-        },
-        {
-          "depth": 2,
-          "name": "2021",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/2021/"
-        },
-        {
-          "depth": 2,
-          "name": "2nd Generation Intel® Xeon® Scalable Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/2nd-generation-intel-xeon-scalable-processors/"
-        },
-        {
-          "depth": 2,
           "name": "3rd Generation Intel Xeon Processors Instruction Throughput and Latency",
           "url": "https://www.intel.com/content/www/us/en/content-details/679103/instruction-throughput-and-latency.html"
         },
         {
           "depth": 2,
-          "name": "3rd Generation Intel® Xeon® Scalable Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/3rd-generation-intel-xeon-scalable-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "4th Generation Intel® Xeon® Scalable Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/4th-generation-intel-xeon-scalable-processors/"
-        },
-        {
-          "depth": 2,
           "name": "5th Generation Intel Xeon Processors Landing Page",
           "url": "https://www.intel.com/content/www/us/en/products/docs/processors/xeon/5th-gen-xeon-scalable-processors.html"
-        },
-        {
-          "depth": 2,
-          "name": "5th Generation Intel® Xeon® Scalable Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/5th-generation-intel-xeon-scalable-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "6th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/6th-generation-intel-core-desktop-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "6th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/6th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "7th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/7th-generation-intel-core-desktop-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "7th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/7th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "8th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/8th-generation-intel-core-desktop-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "8th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/8th-generation-intel-core-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "9th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/9th-generation-intel-core-desktop-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "9th Generation Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/9th-generation-intel-core-mobile-processors/"
         },
         {
           "depth": 2,
@@ -426,11 +266,6 @@
         },
         {
           "depth": 2,
-          "name": "AI Partner Solutions",
-          "url": "https://www.intel.com/content/www/us/en/partner-alliance/membership/benefits/partners-ai.html"
-        },
-        {
-          "depth": 2,
           "name": "AI PCs Powered by Intel",
           "url": "https://www.intel.com/content/www/us/en/ai-pc/overview.html"
         },
@@ -446,16 +281,6 @@
         },
         {
           "depth": 2,
-          "name": "Architecture Day 2020",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/architecture-day-2020/"
-        },
-        {
-          "depth": 2,
-          "name": "Architecture Day 2021",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/architecture-day-2021/"
-        },
-        {
-          "depth": 2,
           "name": "Artificial Intelligence",
           "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/artificial-intelligence/overview.html"
         },
@@ -466,32 +291,27 @@
         },
         {
           "depth": 2,
-          "name": "Artificial Intelligence (AI) 2025 Holiday Buyers Guide November 26,2025",
-          "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/2025-holiday-buyers-guide.html"
-        },
-        {
-          "depth": 2,
-          "name": "Artificial Intelligence (AI) Intel at AI Infra Summit 2026 August 26,2026",
+          "name": "Artificial Intelligence (AI) Intel at AI Infra Summit 2026 August 26, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/intel-at-ai-infra-summit-2026.html"
         },
         {
           "depth": 2,
-          "name": "Artificial Intelligence (AI) Intel at OCP 2026 October 12,2026",
+          "name": "Artificial Intelligence (AI) Intel at OCP 2026 October 12, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/intel-at-ocp-2026.html"
         },
         {
           "depth": 2,
-          "name": "Artificial Intelligence (AI) Intel at Web Summit 2026 October 15,2026",
+          "name": "Artificial Intelligence (AI) Intel at Web Summit 2026 October 15, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/intel-at-web-summit-2026.html"
         },
         {
           "depth": 2,
-          "name": "Artificial Intelligence (AI) Press Kit: Intel at CES 2026 January 05,2026",
-          "url": "https://www.intel.com/content/www/us/en/newsroom/press-hub/press-kit/artificial-intelligence/press-kit-intel-at-ces-2026.html"
+          "name": "Artificial Intelligence (AI) Postcard from MassRobotics October 16, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/postcard-massrobotics-physical-ai-startup-speed.html"
         },
         {
           "depth": 2,
-          "name": "Artificial Intelligence (AI) Press Kit: Intel at Computex 2026 June 01,2026",
+          "name": "Artificial Intelligence (AI) Press Kit: Intel at Computex 2026 June 01, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/press-hub/press-kit/artificial-intelligence/press-kit-intel-at-computex-2026.html"
         },
         {
@@ -503,21 +323,6 @@
           "depth": 2,
           "name": "Automotive",
           "url": "https://www.intel.com/content/www/us/en/automotive/overview.html"
-        },
-        {
-          "depth": 2,
-          "name": "Battery Life",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/battery-life/"
-        },
-        {
-          "depth": 2,
-          "name": "Benchmarks and Measurements",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/benchmarks-and-measurements/"
-        },
-        {
-          "depth": 2,
-          "name": "Bluetooth",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/bluetooth/"
         },
         {
           "depth": 2,
@@ -541,52 +346,37 @@
         },
         {
           "depth": 2,
-          "name": "CES 2019 - wrnch AI Demo*",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ces-2019-wrnch-ai-demo/"
-        },
-        {
-          "depth": 2,
-          "name": "CES 2021",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ces-2021/"
-        },
-        {
-          "depth": 2,
-          "name": "CES 2022",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ces-2022/"
-        },
-        {
-          "depth": 2,
-          "name": "CES 2024",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ces-2024/"
-        },
-        {
-          "depth": 2,
-          "name": "CES 2025",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ces-2025/"
-        },
-        {
-          "depth": 2,
-          "name": "CES 2026",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ces-2026/"
-        },
-        {
-          "depth": 2,
           "name": "Client",
           "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/client/overview.html"
         },
         {
           "depth": 2,
-          "name": "Client Computing Introducing Panther Lake: By the Numbers October 14,2025",
+          "name": "Client Computing Googlebook with Intel Core Ultra Series 3 September 21, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/googlebook-launches-with-intel-core-ultra-series-3-processors.html"
+        },
+        {
+          "depth": 2,
+          "name": "Client Computing Intel Agentic PCs Give ASU Football an Edge September 04, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-agentic-pcs-give-asu-football-on-field-edge.html"
+        },
+        {
+          "depth": 2,
+          "name": "Client Computing Intel-Powered Robots Help Make Mining Safer October 12, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/deep-underground-intel-powered-robots-make-mining-safer.html"
+        },
+        {
+          "depth": 2,
+          "name": "Client Computing Introducing Panther Lake: By the Numbers October 14, 2025",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/introducing-panther-lake-by-the-numbers.html"
         },
         {
           "depth": 2,
-          "name": "Client Computing Press Kit: Intel Pro Day 2026 March 26,2026",
+          "name": "Client Computing Press Kit: Intel Pro Day 2026 March 26, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/press-hub/press-kit/client-computing/press-kit-intel-pro-day-2026.html"
         },
         {
           "depth": 2,
-          "name": "Client Computing Press Kit: Intel Technology Tour 2025 October 09,2025",
+          "name": "Client Computing Press Kit: Intel Technology Tour 2025 October 09, 2025",
           "url": "https://www.intel.com/content/www/us/en/newsroom/press-hub/press-kit/client-computing/press-kit-intel-technology-tour-2025.html"
         },
         {
@@ -606,38 +396,8 @@
         },
         {
           "depth": 2,
-          "name": "Computex 2021",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/computex-2021/"
-        },
-        {
-          "depth": 2,
-          "name": "Computex 2024",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/computex-2024/"
-        },
-        {
-          "depth": 2,
-          "name": "Computex 2025",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/computex-2025/"
-        },
-        {
-          "depth": 2,
-          "name": "Computex 2026",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/computex-2026/"
-        },
-        {
-          "depth": 2,
-          "name": "Connectivity",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/connectivity/"
-        },
-        {
-          "depth": 2,
           "name": "Connectivity",
           "url": "https://www.intel.com/content/www/us/en/policy/policy-connectivity.html"
-        },
-        {
-          "depth": 2,
-          "name": "Corporate Information My commitment to you and our company August 07,2025",
-          "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/my-commitment-to-you-and-our-company.html"
         },
         {
           "depth": 2,
@@ -656,33 +416,53 @@
         },
         {
           "depth": 2,
-          "name": "Data Centers Scaling Sandboxed Agentic AI on Xeon CPUs October 08,2026",
+          "name": "Data Center AMD & Intel Simplify x86 AI Dev via PyTorch October 20, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/amd-intel-simplify-x86-ai-development-with-pytorch.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Beyond Prefill and Decode September 15, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/beyond-prefill-and-decode-disaggregation-moves-from-tokens-to-frames.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Boosting Agentic AI with Intel® Xeon® CPUs October 06, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/boosting-agentic-ai-throughput-with-intel-xeon-cpus.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Confidential Computing: Momentum & Focus October 09, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/opinion/confidential-computing-growing-momentum-sharpened-focus.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Connecting Software & Systems for Production AI October 06, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/software-connects-open-blueprint-for-production-ai.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Enterprise infrastructure must move fast for agent October 27, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/agentic-ai-moving-fast-enterprise-infrastructure-needs-move-with-it.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Intel Software Optimizations Boost AI Inference September 16, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/intel-software-optimizations-boost-ai-inference-in-mlperf-v6-1.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Intel® Agent Toolkit & Openshell September 28, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/intel-agent-toolkit-adds-nvidia-openshell-for-policy-enforced-sandboxes.html"
+        },
+        {
+          "depth": 2,
+          "name": "Data Center Scaling Sandboxed Agentic AI on Xeon CPUs October 08, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/data-center/scaling-sandboxed-agentic-ai-xeon-6.html"
         },
         {
           "depth": 2,
           "name": "Design and Enablement",
           "url": "https://www.intel.com/content/www/us/en/support/services.html"
-        },
-        {
-          "depth": 2,
-          "name": "Desktop",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/desktop/"
-        },
-        {
-          "depth": 2,
-          "name": "Desktop",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/desktop_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Desktop",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/desktop_2/"
-        },
-        {
-          "depth": 2,
-          "name": "Desktop",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-pentium-silver-desktop-processors/"
         },
         {
           "depth": 2,
@@ -706,11 +486,6 @@
         },
         {
           "depth": 2,
-          "name": "Disclosures",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/disclosures/"
-        },
-        {
-          "depth": 2,
           "name": "Distributor Directory",
           "url": "https://www.intel.com/content/www/us/en/partner/showcase/partner-directory/distributor-select-region.html"
         },
@@ -718,21 +493,6 @@
           "depth": 2,
           "name": "Diversity & Inclusion",
           "url": "https://www.intel.com/content/www/us/en/diversity/diversity-at-intel.html"
-        },
-        {
-          "depth": 2,
-          "name": "Edge",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/edge/"
-        },
-        {
-          "depth": 2,
-          "name": "Edge",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/edge_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Edge",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/edge_2/"
         },
         {
           "depth": 2,
@@ -776,33 +536,13 @@
         },
         {
           "depth": 2,
-          "name": "Ethernet",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ethernet/"
-        },
-        {
-          "depth": 2,
           "name": "Ethernet Products",
           "url": "https://www.intel.com/content/www/us/en/support/products/36773/network-and-i-o/ethernet-products.html"
         },
         {
           "depth": 2,
-          "name": "Events",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/events/"
-        },
-        {
-          "depth": 2,
-          "name": "Events Archive",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/events-archive/"
-        },
-        {
-          "depth": 2,
           "name": "Executive leadership",
           "url": "https://www.intel.com/content/www/us/en/corporate/executive-leadership.html"
-        },
-        {
-          "depth": 2,
-          "name": "Experience the Googlebook",
-          "url": "https://www.intel.com/content/www/us/en/products/systems-devices/googlebook.html"
         },
         {
           "depth": 2,
@@ -826,11 +566,6 @@
         },
         {
           "depth": 2,
-          "name": "form",
-          "url": "https://www.intel.com/content/www/us/en/forms/privacy-contact-us.html"
-        },
-        {
-          "depth": 2,
           "name": "Game Development",
           "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/gamedev/overview.html"
         },
@@ -838,11 +573,6 @@
           "depth": 2,
           "name": "Gaming Systems",
           "url": "https://www.intel.com/content/www/us/en/gaming/serious-gaming.html"
-        },
-        {
-          "depth": 2,
-          "name": "Get Help",
-          "url": "https://www.intel.com/content/www/us/en/partner-alliance/help/overview.html"
         },
         {
           "depth": 2,
@@ -871,18 +601,8 @@
         },
         {
           "depth": 2,
-          "name": "Government",
-          "url": "https://www.intel.com/content/www/us/en/government/public-sector-solutions-overview.html"
-        },
-        {
-          "depth": 2,
           "name": "Graphics",
           "url": "https://www.intel.com/content/www/us/en/support/products/80939/graphics.html"
-        },
-        {
-          "depth": 2,
-          "name": "Graphics and Accelerators",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/graphics-and-accelerators/"
         },
         {
           "depth": 2,
@@ -906,11 +626,6 @@
         },
         {
           "depth": 2,
-          "name": "Hot Chips 2021",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/hot-chips-2021/"
-        },
-        {
-          "depth": 2,
           "name": "HPC Cluster Tuning on 3rd Generation Intel Xeon Scalable Processors",
           "url": "https://www.intel.com/content/www/us/en/developer/articles/guide/hpc-cluster-tuning-on-3rd-generation-xeon.html"
         },
@@ -926,43 +641,13 @@
         },
         {
           "depth": 2,
-          "name": "IFA 2019",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ifa-2019/"
-        },
-        {
-          "depth": 2,
-          "name": "IFA 2024",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/ifa-2024/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel Atom® Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-atom-processors/"
+          "name": "Intel & Oracle boost enterprise AI on OCI. Read More",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/intel-oracle-collaborate-on-enterprise-and-agentic-ai.html"
         },
         {
           "depth": 2,
           "name": "Intel Atom® Processors",
           "url": "https://www.intel.com/content/www/us/en/products/details/processors/atom.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel Atom® Processors x6000RE Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-atom-processors-x6000re-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel Atom® Processors x7000C Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-atom-processors-x7000c-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel Atom® Processors x7000E Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-atom-processors-x7000e-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel Atom® Processors x7000RE Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-atom-processors-x7000re-series/"
         },
         {
           "depth": 2,
@@ -986,12 +671,27 @@
         },
         {
           "depth": 2,
-          "name": "Intel Foundry Meet the Intel Pioneer Behind EMIB Chip Packaging May 28,2026",
+          "name": "Intel Foundry Building America's Capacity to Innovate October 21, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/opinion/building-america-capacity-to-innovate.html"
+        },
+        {
+          "depth": 2,
+          "name": "Intel Foundry Intel Advancing High-NA EUV Photoresist September 17, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/intel-foundry/how-intel-researchers-are-advancing-chemistry-behind-high-na-euv-tools.html"
+        },
+        {
+          "depth": 2,
+          "name": "Intel Foundry Intel Foundry and ASML Accelerate High-NA EUV September 07, 2026",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/intel-foundry/intel-foundry-asml-accelerate-industry-readiness-for-high-na-euv.html"
+        },
+        {
+          "depth": 2,
+          "name": "Intel Foundry Meet the Intel Pioneer Behind EMIB Chip Packaging May 28, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/meet-the-inventor-of-emib.html"
         },
         {
           "depth": 2,
-          "name": "Intel Foundry Press Kit: Intel Foundry Direct Connect 2025 April 29,2025",
+          "name": "Intel Foundry Press Kit: Intel Foundry Direct Connect 2025 April 29, 2025",
           "url": "https://www.intel.com/content/www/us/en/newsroom/press-hub/press-kit/corporate/intel-foundry-direct-connect-2025.html"
         },
         {
@@ -1006,6 +706,11 @@
         },
         {
           "depth": 2,
+          "name": "Intel Reports Third-Quarter 2026 Financial Results Read More",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/intel-third-quarter-2026-financial-results.html"
+        },
+        {
+          "depth": 2,
           "name": "Intel Robotics",
           "url": "https://www.intel.com/content/www/us/en/products/details/robotics.html"
         },
@@ -1016,28 +721,13 @@
         },
         {
           "depth": 2,
-          "name": "Intel Technology Tour (ITT) 2025",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-technology-tour-itt-2025/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel vPro powered by 12th Gen Intel Core processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-vpro-powered-by-12th-gen-intel-core-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel vPro®",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-vpro/"
+          "name": "Intel to Report Third-Quarter 2026 Financial Resul Read More",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/intel-reports-third-quarter-2026-financial-results.html"
         },
         {
           "depth": 2,
           "name": "Intel vPro® for Business",
           "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/vpro/overview.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel vPro® powered by 13th Gen Intel® Core™ processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-vpro-powered-by-13th-gen-intel-core-processors/"
         },
         {
           "depth": 2,
@@ -1067,22 +757,7 @@
         {
           "depth": 2,
           "name": "Intel® Arc™ G-Series Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-arc-g-series-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Arc™ G-Series Processors",
           "url": "https://www.intel.com/content/www/us/en/products/details/processors/arc/g-series/handheld-gaming.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Arc™ G3 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-arc-g3-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Arc™ Graphics",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-arc-graphics/"
         },
         {
           "depth": 2,
@@ -1091,33 +766,8 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Celeron® Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-celeron-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ (14th Gen) Desktop Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-14th-gen-desktop-processors/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® Core™ i7 Processors",
           "url": "https://www.intel.com/content/www/us/en/products/details/processors/core/i7/docs.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ M Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-m-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ N Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-n-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors/"
         },
         {
           "depth": 2,
@@ -1126,83 +776,8 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Core™ Processors (14th Gen)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors-14th-gen/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Processors (Series 1)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors-series-1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Processors (Series 1)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors-series-1_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Processors (Series 2)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors-series-2/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Processors (Series 3)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors-series-3/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Processors (Series 3)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-processors-series-3_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® Core™ Ultra Processors",
           "url": "https://www.intel.com/content/www/us/en/products/details/processors/core-ultra.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 1)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 1)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-1_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 2)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-2/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 2)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-2_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 2)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-2_2/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 3)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-3/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Core™ Ultra Processors (Series 3)",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-core-ultra-processors-series-3_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Data Center GPU Flex Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-data-center-gpu-flex-series/"
         },
         {
           "depth": 2,
@@ -1221,43 +796,8 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Evo™ designs powered by 11th Generation Intel Core processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-evo-designs-powered-by-11th-generation-intel-core-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Evo™ designs powered by 12th Generation Intel Core processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-evo-designs-powered-by-12th-generation-intel-core-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Evo™ designs powered by 13th Generation Intel Core processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-evo-designs-powered-by-13th-generation-intel-core-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Evo™ designs powered by Intel Core Ultra Series 1 & 2 processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-evo-designs-powered-by-intel-core-ultra-series-1-2-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Evo™ designs powered by Intel Core Ultra Series 3 processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-evo-designs-powered-by-intel-core-ultra-series-3-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Evo™ Edition",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-evo-edition/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® FPGAs",
           "url": "https://www.intel.com/content/www/us/en/programmable/support/support-resources.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Gaudi® AI Accelerator",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-gaudi-ai-accelerator/"
         },
         {
           "depth": 2,
@@ -1271,53 +811,13 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Innovation 2021",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-innovation-2021/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Innovation 2022",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-innovation-2022/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Innovation 2023",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-innovation-2023/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® Intelligent Fabric Processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/network-io/intelligent-fabric-processors.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Iris® Xᵉ MAX",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-iris-x%E1%B5%89-max/"
+          "url": "https://www.intel.com/content/www/us/en/products/details/network-io"
         },
         {
           "depth": 2,
           "name": "Intel® NUCs",
           "url": "https://www.intel.com/content/www/us/en/support/products/98414/mini-pcs.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Optane™ Persistent Memory",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-optane-persistent-memory/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Optane™ Persistent Memory 200 Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-optane-persistent-memory-200-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Optane™ SSD P5800X Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-optane-ssd-p5800x-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Optane™ Technology",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-optane-technology/"
         },
         {
           "depth": 2,
@@ -1331,23 +831,8 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Pentium® Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-pentium-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-processors/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® Server BIOS Support",
           "url": "https://www.intel.com/content/www/us/en/support/articles/000088822.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Server GPU",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-server-gpu/"
         },
         {
           "depth": 2,
@@ -1361,23 +846,8 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Xeon® 6",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-6/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® Xeon® 6 Processors with E-Cores Deep Dive",
           "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/xeon6-e-cores.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® 6+",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-6_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® 600 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-600-processors/"
         },
         {
           "depth": 2,
@@ -1386,78 +856,13 @@
         },
         {
           "depth": 2,
-          "name": "Intel® Xeon® D Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-d-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-processors/"
-        },
-        {
-          "depth": 2,
           "name": "Intel® Xeon® Processors",
           "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon.html"
         },
         {
           "depth": 2,
-          "name": "Intel® Xeon® Processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/all.html"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-processors_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W-2200 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-w-2200-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W-2400 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-w-2400-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W-2500 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-w-2500-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W-3300 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-w-3300-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W-3400 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-w-3400-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Intel® Xeon® W-3500 Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-xeon-w-3500-processors/"
-        },
-        {
-          "depth": 2,
           "name": "International and digital trade policy",
           "url": "https://www.intel.com/content/www/us/en/policy/policy-trade.html"
-        },
-        {
-          "depth": 2,
-          "name": "Investor Day 2022",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/investor-day-2022/"
-        },
-        {
-          "depth": 2,
-          "name": "ISC 2022",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/isc-2022/"
-        },
-        {
-          "depth": 2,
-          "name": "ISC 2023",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/isc-2023/"
         },
         {
           "depth": 2,
@@ -1491,43 +896,18 @@
         },
         {
           "depth": 2,
-          "name": "Manufacturing at Intel How Silicon Die Become Chip Packages February 19,2025",
+          "name": "Manufacturing at Intel How Silicon Die Become Chip Packages February 19, 2025",
           "url": "https://www.intel.com/content/www/us/en/newsroom/tech101/manufacturing/how-silicon-die-become-chip-packages.html"
         },
         {
           "depth": 2,
-          "name": "Manufacturing at Intel Understanding Moore's Law April 09,2025",
+          "name": "Manufacturing at Intel Understanding Moore's Law April 09, 2025",
           "url": "https://www.intel.com/content/www/us/en/newsroom/tech101/manufacturing/understanding-moores-law.html"
         },
         {
           "depth": 2,
           "name": "Memory & Storage",
           "url": "https://www.intel.com/content/www/us/en/support/products/35125/memory-and-storage.html"
-        },
-        {
-          "depth": 2,
-          "name": "Memory and Storage",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/memory-and-storage/"
-        },
-        {
-          "depth": 2,
-          "name": "Mobile",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-pentium-silver-mobile-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Mobile",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/mobile/"
-        },
-        {
-          "depth": 2,
-          "name": "Mobile",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/mobile_1/"
-        },
-        {
-          "depth": 2,
-          "name": "Mobile",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/mobile_2/"
         },
         {
           "depth": 2,
@@ -1556,21 +936,6 @@
         },
         {
           "depth": 2,
-          "name": "Optane™ Memory H10 with Solid State Storage",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/optane-memory-h10-with-solid-state-storage/"
-        },
-        {
-          "depth": 2,
-          "name": "Optane™ Memory M10 Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/optane-memory-m10-series/"
-        },
-        {
-          "depth": 2,
-          "name": "Optane™ SSD DC P4800X Series",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/optane-ssd-dc-p4800x-series/"
-        },
-        {
-          "depth": 2,
           "name": "other branded products",
           "url": "https://www.intel.com/content/www/us/en/support/topics/support-for-other-intel-products.html"
         },
@@ -1583,11 +948,6 @@
           "depth": 2,
           "name": "Our Values",
           "url": "https://www.intel.com/content/www/us/en/corporate-responsibility/our-values.html"
-        },
-        {
-          "depth": 2,
-          "name": "Overview",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/overview/"
         },
         {
           "depth": 2,
@@ -1606,23 +966,8 @@
         },
         {
           "depth": 2,
-          "name": "Pentium® Gold Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-pentium-gold-processors/"
-        },
-        {
-          "depth": 2,
-          "name": "Pentium® Silver Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/intel-pentium-silver-processors/"
-        },
-        {
-          "depth": 2,
           "name": "Performance Hybrid Architecture Landing Page",
           "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/hybrid-architecture.html"
-        },
-        {
-          "depth": 2,
-          "name": "Platforms",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/platforms/"
         },
         {
           "depth": 2,
@@ -1633,16 +978,6 @@
           "depth": 2,
           "name": "Process Technologies",
           "url": "https://www.intel.com/content/www/us/en/foundry/process.html"
-        },
-        {
-          "depth": 2,
-          "name": "Processors",
-          "url": "http://www.intel.com/PerformanceIndex"
-        },
-        {
-          "depth": 2,
-          "name": "Processors",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/processors/"
         },
         {
           "depth": 2,
@@ -1663,6 +998,16 @@
           "depth": 2,
           "name": "Product Specs",
           "url": "https://www.intel.com/content/www/us/en/ark.html"
+        },
+        {
+          "depth": 2,
+          "name": "Read more",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/intel-classiq-accelerate-scalable-quantum-computing.html"
+        },
+        {
+          "depth": 2,
+          "name": "Related News",
+          "url": "https://www.intel.com/content/www/us/en/search.html"
         },
         {
           "depth": 2,
@@ -1696,13 +1041,13 @@
         },
         {
           "depth": 2,
-          "name": "Security and Manageability",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/security-and-manageability/"
+          "name": "See the details",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/radixark-open-ai-inference.html"
         },
         {
           "depth": 2,
-          "name": "See the details",
-          "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/intel-accelerates-open-infrastructure-agentic-ai-era.html"
+          "name": "See the innovations",
+          "url": "https://www.intel.com/content/www/us/en/customer-spotlight/stories/49ers-partnership.html"
         },
         {
           "depth": 2,
@@ -1716,8 +1061,8 @@
         },
         {
           "depth": 2,
-          "name": "Server Products",
-          "url": "https://www.intel.com/content/www/us/en/products/details/servers.html"
+          "name": "Server products",
+          "url": "https://www.intel.com/content/www/us/en/products/details/servers"
         },
         {
           "depth": 2,
@@ -1771,11 +1116,6 @@
         },
         {
           "depth": 2,
-          "name": "Small Business",
-          "url": "https://www.intel.com/content/www/us/en/business/small-business/sme-pc-study.html"
-        },
-        {
-          "depth": 2,
           "name": "Software",
           "url": "https://www.intel.com/content/www/us/en/software/software-overview.html"
         },
@@ -1796,16 +1136,6 @@
         },
         {
           "depth": 2,
-          "name": "Supercomputing 22",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/supercomputing-22/"
-        },
-        {
-          "depth": 2,
-          "name": "Supercomputing 23",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/supercomputing-23/"
-        },
-        {
-          "depth": 2,
           "name": "Supplier.intel.com",
           "url": "https://www.intel.com/content/www/us/en/supplier/overview.html"
         },
@@ -1818,16 +1148,6 @@
           "depth": 2,
           "name": "Supply chain",
           "url": "https://www.intel.com/content/www/us/en/policy/policy-supply-chain.html"
-        },
-        {
-          "depth": 2,
-          "name": "Supply Chain Transparency",
-          "url": "https://www.intel.com/content/www/us/en/policy/policy-human-trafficking-and-slavery.html"
-        },
-        {
-          "depth": 2,
-          "name": "Sustainability",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/sustainability/"
         },
         {
           "depth": 2,
@@ -1891,16 +1211,6 @@
         },
         {
           "depth": 2,
-          "name": "Vision 2022",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/vision-2022/"
-        },
-        {
-          "depth": 2,
-          "name": "Vision 2024",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/vision-2024/"
-        },
-        {
-          "depth": 2,
           "name": "Watch video",
           "url": "https://www.intel.com/content/www/us/en/corporate-responsibility/a-world-of-opportunity-video.html"
         },
@@ -1931,708 +1241,23 @@
         },
         {
           "depth": 2,
-          "name": "Wi-Fi",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/wi-fi/"
-        },
-        {
-          "depth": 2,
-          "name": "Wired",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/wired/"
-        },
-        {
-          "depth": 2,
-          "name": "Wireless",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/wireless/"
-        },
-        {
-          "depth": 2,
           "name": "Wireless",
           "url": "https://www.intel.com/content/www/us/en/support/products/59485/wireless.html"
         },
         {
           "depth": 2,
-          "name": "Wireless Postcard from MWC 2025: Intel Xeon 6 SoC in Barcelona March 03,2025",
+          "name": "Wireless Postcard from MWC 2025: Intel Xeon 6 SoC in Barcelona March 03, 2025",
           "url": "https://www.intel.com/content/www/us/en/newsroom/news/wireless/postcard-mwc-2025-intel-xeon-6-soc-barcelona.html"
         },
         {
           "depth": 2,
-          "name": "Wireless Press Kit: Intel at MWC Barcelona 2026 February 27,2026",
+          "name": "Wireless Press Kit: Intel at MWC Barcelona 2026 February 27, 2026",
           "url": "https://www.intel.com/content/www/us/en/newsroom/press-hub/press-kit/wireless/press-kit-intel-at-mwc-barcelona-2026.html"
         },
         {
           "depth": 2,
           "name": "Workforce",
           "url": "https://www.intel.com/content/www/us/en/policy/policy-workforce.html"
-        },
-        {
-          "depth": 2,
-          "name": "WWAN",
-          "url": "http://www.intel.com/content/www/us/en/products/performance/benchmarks/wwan/"
-        },
-        {
-          "depth": 3,
-          "name": "13th Gen Intel® Core™ Mobile Processors for Edge",
-          "url": "https://www.intel.com/content/www/us/en/products/details/embedded-processors/core/13thgenmobile.html"
-        },
-        {
-          "depth": 3,
-          "name": "13th Gen Intel® Core™ Processors for Edge",
-          "url": "https://www.intel.com/content/www/us/en/products/details/embedded-processors/core/13thgen.html"
-        },
-        {
-          "depth": 3,
-          "name": "5th Gen Intel® Xeon® processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/5th-gen-xeon-scalable-processors.html"
-        },
-        {
-          "depth": 3,
-          "name": "5th Gen Intel® Xeon® processors product brief",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/processors/xeon/5th-gen-xeon-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "AI PC. Transformational Technology.",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/processors/core-ultra/ai-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "Browse developer resources",
-          "url": "https://www.intel.com/content/www/us/en/developer/platform/gaudi/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Compare",
-          "url": "https://www.intel.com/content/www/us/en/products/compare.html"
-        },
-        {
-          "depth": 3,
-          "name": "Compare 2.4 GHz vs. 5 GHz vs. 6 GHz",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/wireless/2-4-vs-5ghz.html"
-        },
-        {
-          "depth": 3,
-          "name": "Compare Products",
-          "url": "https://www.intel.com/compare/"
-        },
-        {
-          "depth": 3,
-          "name": "Connect with the team",
-          "url": "https://www.intel.com/content/www/us/en/now/xeon-6-series-processors/contact-us.html"
-        },
-        {
-          "depth": 3,
-          "name": "Controllers",
-          "url": "https://www.intel.com/content/www/us/en/products/details/ethernet/600-controllers/products.html"
-        },
-        {
-          "depth": 3,
-          "name": "Developer tools for Intel® Xeon® processors",
-          "url": "https://www.intel.com/content/www/us/en/developer/platform/xeon.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore graphics",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/discrete-gpus/arc/desktop/b-series/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore Intel esports",
-          "url": "https://www.intel.com/content/www/us/en/gaming/esports.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore Intel vPro Certified Apps and Accessories",
-          "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/vpro/vpro-apps-and-accessories.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore Intel vPro® Manageability",
-          "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/vpro/vpro-manageability/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore Intel vPro® Security",
-          "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/vpro/vpro-security/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore Intel® Connectivity Performance Suite",
-          "url": "https://www.intel.com/content/www/us/en/products/details/wireless/connectivity-performance-suite.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore Intel® Device IQ",
-          "url": "https://www.intel.com/content/www/us/en/content-details/915267/content.html"
-        },
-        {
-          "depth": 3,
-          "name": "Explore processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/core-ultra/series-2.html"
-        },
-        {
-          "depth": 3,
-          "name": "Find AI PC developer resources",
-          "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/ai-pc/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Find your PC",
-          "url": "https://www.intel.com/content/www/us/en/products/systems-devices/find-the-right-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "Get Intel® Battery Life Diagnostic Tool",
-          "url": "https://www.intel.com/content/www/us/en/developer/articles/tool/battery-life-diagnostic-tool.html"
-        },
-        {
-          "depth": 3,
-          "name": "Get product support",
-          "url": "https://www.intel.com/content/www/us/en/support/products/230021/graphics/data-center-gpu/intel-data-center-gpu-flex-series.html"
-        },
-        {
-          "depth": 3,
-          "name": "How to build a gaming PC",
-          "url": "https://www.intel.com/content/www/us/en/gaming/resources/how-to-build-a-gaming-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "How to choose a prebuilt gaming PC",
-          "url": "https://www.intel.com/content/www/us/en/gaming/resources/how-to-choose-prebuilt-gaming-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "How to choose: Prebuilt vs. custom PC",
-          "url": "https://www.intel.com/content/www/us/en/gaming/resources/how-to-choose-pre-built-vs-custom-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "How to find the right budget gaming PC",
-          "url": "https://www.intel.com/content/www/us/en/gaming/resources/finding-the-right-budget-gaming-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "How to fix high CPU usage",
-          "url": "https://www.intel.com/content/www/us/en/gaming/resources/how-to-fix-high-cpu-usage.html"
-        },
-        {
-          "depth": 3,
-          "name": "HPC software and tools",
-          "url": "https://www.intel.com/content/www/us/en/high-performance-computing/hpc-software-and-programming.html"
-        },
-        {
-          "depth": 3,
-          "name": "Hugging Face",
-          "url": "https://www.intel.com/content/www/us/en/developer/ecosystem/hugging-face.html"
-        },
-        {
-          "depth": 3,
-          "name": "Independent Hardware Vendors Acceleration Program",
-          "url": "https://www.intel.com/content/www/us/en/partner/programs/ihv-acceleration-program.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel AI for Enterprise RAG",
-          "url": "https://www.intel.com/content/www/us/en/goal/how-to-implement-rag.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Atom® P5900 processor product brief",
-          "url": "https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/atom-p5900-product-brief.pdf"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Atom® P6900 processor product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/930281/consolidate-ai-network-architecture-with-intel-atom-p6900-processors.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Atom® x7000E developer kits",
-          "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/atom-x7000e-dev-kit.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Bluetooth® technology",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/wireless/bluetooth-solutions.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Corporate Responsibility Report",
-          "url": "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2026-08/csr-2025-26-full-report.pdf"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Gaudi 2 AI Accelerator",
-          "url": "https://www.intel.com/content/www/us/en/content-details/839363/intel-gaudi-2-ai-accelerators-white-paper.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Gaudi 3 Mezzanine Card: HL-325L",
-          "url": "https://www.intel.com/content/www/us/en/content-details/817487/intel-gaudi-3-ai-accelerator-325-l-oam-mezzanine-card-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Gaudi 3 PCIe Card: HL-338",
-          "url": "https://www.intel.com/content/www/us/en/content-details/817488/intel-gaudi-3-ai-accelerator-hl-338-pcie-add-in-card-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Gaudi 3 UBB: HLB-325",
-          "url": "https://www.intel.com/content/www/us/en/content-details/817489/intel-gaudi-3-ai-accelerator-hlb-325-baseboard-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel Xeon Supporting Agentic AI",
-          "url": "https://www.intel.com/content/www/us/en/content-details/928829/content-details.html"
-        },
-        {
-          "depth": 3,
-          "name": "intel.com/AIPC",
-          "url": "https://www.intel.com/content/www/us/en/now/ai-pc-possibilities.html"
-        },
-        {
-          "depth": 3,
-          "name": "intel.com/overclocking",
-          "url": "https://www.intel.com/content/www/us/en/gaming/overclocking-intel-processors.html"
-        },
-        {
-          "depth": 3,
-          "name": "intel.com/thunderbolt",
-          "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/thunderbolt/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Arc™ B-Series GPUs for desktops",
-          "url": "https://www.intel.com/content/www/us/en/products/details/discrete-gpus/arc/desktop/b-series.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Arc™ GPU for the edge Explore GPUs for the edge",
-          "url": "https://www.intel.com/content/www/us/en/products/details/discrete-gpus/arc/edge.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Arc™ GPU-based laptops",
-          "url": "https://www.intel.com/content/www/us/en/products/details/discrete-gpus/arc/laptops.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Arc™ GPU-based laptops Explore laptop GPUs",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/discrete-gpus/arc/mobile/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Arc™ Graphics drivers",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/discrete-gpus/arc/software/drivers.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Arc™ Pro B-series GPUs for workstations Explore workstation GPUs",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/discrete-gpus/arc/workstations/b-series/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Connectivity Analytics Program",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/wireless/connectivity-analytics.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Connectivity Performance Suite",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/wireless/connectivity-performance-suite.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 3 processor 304 (6M Cache, up to 4.30 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246020/intel-core-3-processor-304-6m-cache-up-to-4-30-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 3 processor 305 (6M Cache, up to 4.30 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246019/intel-core-3-processor-305-6m-cache-up-to-4-30-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 5 processor 315 (6M Cache, up to 4.40 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246127/intel-core-5-processor-315-6m-cache-up-to-4-40-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 5 processor 320 (6M Cache, up to 4.60 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246018/intel-core-5-processor-320-6m-cache-up-to-4-60-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 5 processor 330 (6M Cache, up to 4.60 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246016/intel-core-5-processor-330-6m-cache-up-to-4-60-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 7 processor 350 (6M Cache, up to 4.80 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246017/intel-core-7-processor-350-6m-cache-up-to-4-80-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ 7 processor 360 (6M Cache, up to 4.80 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246015/intel-core-7-processor-360-6m-cache-up-to-4-80-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/embedded-processors/core/14thgen.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/core/edge.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 5 Processor 322 (12M Cache, up to 4.40 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245716/intel-core-ultra-5-processor-322-12m-cache-up-to-4-40-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 5 Processor 325 (12M Cache, up to 4.50 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245720/intel-core-ultra-5-processor-325-12m-cache-up-to-4-50-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 5 Processor 332 (12M Cache, up to 4.40 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245718/intel-core-ultra-5-processor-332-12m-cache-up-to-4-40-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 5 Processor 335 (12M Cache, up to 4.60 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245727/intel-core-ultra-5-processor-335-12m-cache-up-to-4-60-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 5 Processor 336H (18M Cache, up to 4.60 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245533/intel-core-ultra-5-processor-336h-18m-cache-up-to-4-60-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 5 Processor 338H (18M Cache, up to 4.70 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245531/intel-core-ultra-5-processor-338h-18m-cache-up-to-4-70-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 7 Processor 355 (12M Cache, up to 4.70 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245722/intel-core-ultra-7-processor-355-12m-cache-up-to-4-70-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 7 Processor 356H (18M Cache, up to 4.70 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245532/intel-core-ultra-7-processor-356h-18m-cache-up-to-4-70-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 7 Processor 365 (12M Cache, up to 4.80 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245713/intel-core-ultra-7-processor-365-12m-cache-up-to-4-80-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 7 Processor 366H (18M Cache, up to 4.80 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245530/intel-core-ultra-7-processor-366h-18m-cache-up-to-4-80-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra 9 Processor 386H (18M Cache, up to 4.90 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245529/intel-core-ultra-9-processor-386h-18m-cache-up-to-4-90-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra Processors (Series 1) for Edge Applications",
-          "url": "https://www.intel.com/content/www/us/en/products/details/embedded-processors/core-ultra.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra X7 Processor 358H (18M Cache, up to 4.80 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245527/intel-core-ultra-x7-processor-358h-18m-cache-up-to-4-80-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra X7 Processor 368H (18M Cache, up to 5.00 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245523/intel-core-ultra-x7-processor-368h-18m-cache-up-to-5-00-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra X9 processor 378H (18M Cache, up to 5.00 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/246128/intel-core-ultra-x9-processor-378h-18m-cache-up-to-5-00-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Core™ Ultra X9 Processor 388H (18M Cache, up to 5.10 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245526/intel-core-ultra-x9-processor-388h-18m-cache-up-to-5-10-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Data Center GPU Flex 140",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/230020/intel-data-center-gpu-flex-140/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Data Center GPU Flex 170",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/230019/intel-data-center-gpu-flex-170/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Data Center GPU Flex 170V",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/240233/intel-data-center-gpu-flex-170v/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Edge Software Hub",
-          "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/edge-solutions/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Wi-Fi 6 Speed and connection you can depend on.",
-          "url": "https://www.intel.com/content/www/us/en/products/details/wireless/wi-fi-6-series.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Wi-Fi technology",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/wireless/solutions.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 for Entry Server product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/845775/intel-xeon-6-for-entry-server-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 for Entry-Level Servers",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/entry.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 processors for Workstation",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/workstations.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 processors product brief",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/xeon-6-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 SoC",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/edge.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 SoC with P-cores product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/846173/scale-up-network-and-edge-performance-with-a-power-optimized-and-highly-integrated-server-platform.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 with E-core processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/6-e-core-series.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6 with P-core processors",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/6-p-core-series.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 600 processors platform brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/873086/intel-xeon-600-processors-for-workstation-gnr-w-platform-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® 6700 with P-cores product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/845774/intel-xeon-6700-with-p-cores-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® CPU Max 9460 Processor (97.5M Cache, 2.20 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/232595/intel-xeon-cpu-max-9460-processor-97-5m-cache-2-20-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® CPU Max 9462 Processor (75M Cache, 2.70 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/232597/intel-xeon-cpu-max-9462-processor-75m-cache-2-70-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® CPU Max 9468 Processor (105M Cache, 2.10 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/232596/intel-xeon-cpu-max-9468-processor-105m-cache-2-10-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® CPU Max 9470 Processor (105M Cache, 2.00 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/232594/intel-xeon-cpu-max-9470-processor-105m-cache-2-00-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® CPU Max 9480 Processor (112.5M Cache, 1.90 GHz)",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/232592/intel-xeon-cpu-max-9480-processor-112-5m-cache-1-90-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "Intel® Xeon® CPU Max series product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/765366/intel-xeon-cpu-max-series-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "Learn more",
-          "url": "https://www.intel.com/content/www/us/en/ai-pc/business.html"
-        },
-        {
-          "depth": 3,
-          "name": "Learn more",
-          "url": "https://www.intel.com/content/www/us/en/products/details/network-io/ipu/adapter-e2100.html"
-        },
-        {
-          "depth": 3,
-          "name": "Learn more",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/core-ultra/edge.html"
-        },
-        {
-          "depth": 3,
-          "name": "NetSec SD-WAN developer kit",
-          "url": "https://www.intel.com/content/www/us/en/developer/topic-technology/edge-5g/hardware/netsec-sd-wan-dev-kit.html"
-        },
-        {
-          "depth": 3,
-          "name": "Network Adapters",
-          "url": "https://www.intel.com/content/www/us/en/products/details/ethernet/600-network-adapters/products.html"
-        },
-        {
-          "depth": 3,
-          "name": "oneAPI GPU Optimization Guide",
-          "url": "https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2024-1/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "Overclocking on unlocked Intel® Core™ processors",
-          "url": "https://www.intel.com/content/www/us/en/gaming/resources/how-to-overclock.html"
-        },
-        {
-          "depth": 3,
-          "name": "Read The Blueprint for Growth",
-          "url": "https://www.intel.com/content/www/us/en/content-details/919636/content-details.html"
-        },
-        {
-          "depth": 3,
-          "name": "Read the product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/871378/content-details.html"
-        },
-        {
-          "depth": 3,
-          "name": "Read the product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/915979/content-details.html"
-        },
-        {
-          "depth": 3,
-          "name": "Read the product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/919247/content-details.html"
-        },
-        {
-          "depth": 3,
-          "name": "Read the white paper",
-          "url": "https://www.intel.com/content/www/us/en/content-details/817486/intel-gaudi-3-ai-accelerator-white-paper"
-        },
-        {
-          "depth": 3,
-          "name": "Read the white paper",
-          "url": "https://www.intel.com/content/www/us/en/content-details/892383/content.html"
-        },
-        {
-          "depth": 3,
-          "name": "Read the Zero Trust white paper",
-          "url": "https://www.intel.com/content/www/us/en/security/contributions-zero-trust.html"
-        },
-        {
-          "depth": 3,
-          "name": "See all Intel Xeon features",
-          "url": "https://www.intel.com/content/www/us/en/products/details/processors/xeon/features.html"
-        },
-        {
-          "depth": 3,
-          "name": "See product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/768797/intel-data-center-gpu-flex-series-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "See product specs",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245625/intel-arc-g3-extreme-processor-12m-cache-up-to-4-70-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "See product specs",
-          "url": "https://www.intel.com/content/www/us/en/products/sku/245626/intel-arc-g3-processor-12m-cache-up-to-4-60-ghz/specifications.html"
-        },
-        {
-          "depth": 3,
-          "name": "See reference design",
-          "url": "https://www.intel.com/content/www/us/en/content-details/833842/intel-gaudi-3-ai-accelerator-32-node-cluster-reference-design-white-paper"
-        },
-        {
-          "depth": 3,
-          "name": "The Intel HPC story",
-          "url": "https://www.intel.com/content/www/us/en/high-performance-computing/overview.html"
-        },
-        {
-          "depth": 3,
-          "name": "View controllers",
-          "url": "https://www.intel.com/content/www/us/en/ark/products/series/246043/intel-ethernet-e835-controllers-up-to-200gbe.html"
-        },
-        {
-          "depth": 3,
-          "name": "View E835 controller product brief",
-          "url": "https://www.intel.com/content/www/us/en/content-details/913514/intel-ethernet-controller-e835-product-brief.html"
-        },
-        {
-          "depth": 3,
-          "name": "View network adapters",
-          "url": "https://www.intel.com/content/www/us/en/ark/products/series/245454/intel-ethernet-e835-network-adapters-up-to-200gbe.html"
-        },
-        {
-          "depth": 3,
-          "name": "Vision Product Portfolio",
-          "url": "https://www.intel.com/content/www/us/en/internet-of-things/computer-vision/vision-products.html"
-        },
-        {
-          "depth": 3,
-          "name": "Visit Intel Gaudi Software",
-          "url": "https://www.intel.com/content/www/us/en/software/ai-accelerators/gaudi-software.html"
-        },
-        {
-          "depth": 3,
-          "name": "What Is an AI PC?",
-          "url": "https://www.intel.com/content/www/us/en/learn/what-is-an-ai-pc.html"
-        },
-        {
-          "depth": 3,
-          "name": "What’s the difference between CPU vs. GPU?",
-          "url": "https://www.intel.com/content/www/us/en/products/docs/processors/cpu-vs-gpu.html"
-        },
-        {
-          "depth": 3,
-          "name": "www.intel.com/content/www/us/en/security/security-as-a-component-of-tech.html",
-          "url": "https://www.intel.com/content/www/us/en/security/security-as-a-component-of-tech.html"
-        },
-        {
-          "depth": 3,
-          "name": "www.intel.com/Performance-vPro",
-          "url": "https://www.intel.com/Performance-vPro"
-        },
-        {
-          "depth": 3,
-          "name": "www.intel.com/performance-vpro",
-          "url": "https://www.intel.com/performance-vpro"
-        },
-        {
-          "depth": 3,
-          "name": "Xeon CPU Supports System Level TCO for Agentic AI",
-          "url": "https://www.intel.com/content/www/us/en/content-details/929278/system-level-tco-in-agentic-ai-optimizing-cpu-gpu-ratios-with-cpu-bound-work.html"
-        },
-        {
-          "depth": 3,
-          "name": "Xᵉ-HPG Microarchitecture",
-          "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/introduction-to-the-xe-hpg-architecture.html"
         }
       ],
       "family": "x86",
@@ -2641,13 +1266,13 @@
       "id": "intel-sdm",
       "kind": "official-document-index",
       "link_depth_limit": 10,
-      "sha256": "f405c1263418c56b19104513649eec6080a3a21a5956415941bc3aab5d93d020",
+      "sha256": "f5c13ae05e4a738002944d6aa32dea2b3ca4f2efbd4c4e6421924b644cb9edd4",
       "status": "ok",
       "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
     },
     {
       "authority": "AMD",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "The read operation timed out",
       "family": "x86-64",
       "family_arabic": "إكس 86-64",
@@ -2658,8 +1283,8 @@
     },
     {
       "authority": "Arm",
-      "bytes_read": 10268,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 8434,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -2670,14 +1295,14 @@
       "id": "arm-architecture-reference",
       "kind": "official-document-index",
       "link_depth_limit": 10,
-      "sha256": "8cee92dffdb3a5499ca8a3a56b2399d5bb54866a09aad813342b3b73eee1e06d",
+      "sha256": "89b98c1a7f15377ac42bff86c0912004ecfe15c8d6e495da555166e0e695ef95",
       "status": "ok",
       "url": "https://developer.arm.com/documentation/ddi0487/latest"
     },
     {
       "authority": "RISC-V International",
       "bytes_read": 374,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -3320,26 +1945,21 @@
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 2858,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
-      "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 0,
-      "definition_identifiers": [],
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
+      "error": "HTTP Error 429: Too Many Requests",
       "family": "x86",
       "family_arabic": "معمارية إكس 86",
-      "http_content_type": "text/plain",
       "id": "llvm-x86-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "186f7cba79e32e3863ead22da57fd6a8ba6bd8b3b6df6a3a65b167c081ceb1db",
-      "status": "ok",
+      "status": "unavailable",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/X86/X86InstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 653479,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 660754,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 1145,
+      "definition_identifier_count": 1154,
       "definition_identifiers": [
         "AArch64AssertZExtBool",
         "AArch64CB",
@@ -3700,6 +2320,7 @@
         "DisallowMisalignedMemAccesses",
         "EMITBKEY",
         "EMITMTETAGGED",
+        "EMITNONHINTED",
         "EOR3",
         "ERET",
         "ERETAA",
@@ -3776,6 +2397,7 @@
         "HasFP8FMA",
         "HasFPARMv8",
         "HasFPRCVT",
+        "HasFPv2",
         "HasFRInt3264",
         "HasFastIncVL",
         "HasFlagM",
@@ -3812,6 +2434,7 @@
         "HasNoCSSC",
         "HasNoFullFP16",
         "HasNoLSE",
+        "HasNonStreamingMatMulFP64_or_SVE_PERM256",
         "HasNonStreamingSVE2_or_SME2",
         "HasNonStreamingSVE2p2_or_SME2p2",
         "HasNonStreamingSVE_or_SME2",
@@ -3844,6 +2467,7 @@
         "HasSMEB16B16",
         "HasSMEF16F16",
         "HasSMEF16F16_or_SMEF8F16",
+        "HasSMEF16F8F16",
         "HasSMEF64F64",
         "HasSMEF8F16",
         "HasSMEF8F32",
@@ -3880,6 +2504,7 @@
         "HasSVESM4",
         "HasSVE_B16MM",
         "HasSVE_F16F32MM",
+        "HasSVE_LRCPC",
         "HasSVE_or_SME",
         "HasTEV",
         "HasTHE",
@@ -4098,6 +2723,7 @@
         "PACNBIASPPC",
         "PACNBIBSPPC",
         "PAUTH_EPILOGUE",
+        "PAUTH_EPILOGUE_ENTRY_SP",
         "PAUTH_PROLOGUE",
         "PRFMl",
         "PRFMui",
@@ -4170,6 +2796,7 @@
         "SD_AArch64rshrnb",
         "SEH_AddFP",
         "SEH_AllocZ",
+        "SEH_EndC",
         "SEH_EpilogEnd",
         "SEH_EpilogStart",
         "SEH_Nop",
@@ -4177,8 +2804,10 @@
         "SEH_PrologEnd",
         "SEH_SaveAnyRegI",
         "SEH_SaveAnyRegIP",
+        "SEH_SaveAnyRegQ",
         "SEH_SaveAnyRegQP",
         "SEH_SaveAnyRegQPX",
+        "SEH_SaveAnyRegQX",
         "SEH_SaveFPLR",
         "SEH_SaveFPLR_X",
         "SEH_SaveFReg",
@@ -4492,797 +3121,25 @@
       "http_content_type": "text/plain",
       "id": "llvm-aarch64-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "1b08f8f2ab098d5825dd90ce4719a4002c5429b14b3968917f5439940e0f5177",
+      "sha256": "9e6b9106721f1b45388e02b4d7dc07dd7adda506cd2b2f7670e9e6617c55ea0f",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/AArch64/AArch64InstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 264258,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
-      "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 766,
-      "definition_identifiers": [
-        "ADJCALLSTACKDOWN",
-        "ADJCALLSTACKUP",
-        "ADR",
-        "AM2OffsetImmAsmOperand",
-        "AM3OffsetAsmOperand",
-        "ARMBcci64",
-        "ARMBranchTarget",
-        "ARMCCal",
-        "ARMCCeq",
-        "ARMCCge",
-        "ARMCCgt",
-        "ARMCChi",
-        "ARMCChs",
-        "ARMCCle",
-        "ARMCClo",
-        "ARMCCls",
-        "ARMCClt",
-        "ARMCCmi",
-        "ARMCCne",
-        "ARMCCpl",
-        "ARMCCvc",
-        "ARMCCvs",
-        "ARMLocalRecover",
-        "ARMMemBarrierMCR",
-        "ARMPreload",
-        "ARMSmlald",
-        "ARMSmlaldx",
-        "ARMSmlsld",
-        "ARMSmlsldx",
-        "ARMVCCElse",
-        "ARMVCCNone",
-        "ARMVCCThen",
-        "ARMVectorRegCast",
-        "ARMVectorRegCastImpl",
-        "ARMWrapper",
-        "ARMWrapperJT",
-        "ARMWrapperPIC",
-        "ARMaddc",
-        "ARMadde",
-        "ARMasrl",
-        "ARMasrs1",
-        "ARMbfi",
-        "ARMbr2jt",
-        "ARMbrcond",
-        "ARMbrjt",
-        "ARMcall",
-        "ARMcall_nolink",
-        "ARMcall_pred",
-        "ARMcallseq_end",
-        "ARMcallseq_start",
-        "ARMcmn",
-        "ARMcmov",
-        "ARMcmp",
-        "ARMcmpZ",
-        "ARMcopystructbyval",
-        "ARMcsinc",
-        "ARMcsinv",
-        "ARMcsneg",
-        "ARMeh_sjlj_longjmp",
-        "ARMeh_sjlj_setjmp",
-        "ARMeh_sjlj_setup_dispatch",
-        "ARMimmAllOnesD",
-        "ARMimmAllOnesV",
-        "ARMimmAllZerosD",
-        "ARMimmAllZerosV",
-        "ARMimmOneV",
-        "ARMintretglue",
-        "ARMldrd",
-        "ARMlsll",
-        "ARMlsls",
-        "ARMlsrl",
-        "ARMlsrs1",
-        "ARMmemcopy",
-        "ARMpic_add",
-        "ARMqadd16b",
-        "ARMqadd8b",
-        "ARMqsub16b",
-        "ARMqsub8b",
-        "ARMretglue",
-        "ARMrrx",
-        "ARMseretglue",
-        "ARMsmlal",
-        "ARMsmlalbb",
-        "ARMsmlalbt",
-        "ARMsmlaltb",
-        "ARMsmlaltt",
-        "ARMsmmlar",
-        "ARMsmmlsr",
-        "ARMsmulwb",
-        "ARMsmulwt",
-        "ARMssat",
-        "ARMstrd",
-        "ARMsubc",
-        "ARMsube",
-        "ARMtcret",
-        "ARMthread_pointer",
-        "ARMumaal",
-        "ARMumlal",
-        "ARMuqadd16b",
-        "ARMuqadd8b",
-        "ARMuqsub16b",
-        "ARMuqsub8b",
-        "ARMusat",
-        "ARMvbicImm",
-        "ARMvcmp",
-        "ARMvcmpz",
-        "ARMvdup",
-        "ARMvduplane",
-        "ARMvgetlanes",
-        "ARMvgetlaneu",
-        "ARMvidup",
-        "ARMvmovFPImm",
-        "ARMvmovImm",
-        "ARMvmulls",
-        "ARMvmullu",
-        "ARMvmvnImm",
-        "ARMvorrImm",
-        "ARMvrev16",
-        "ARMvrev32",
-        "ARMvrev64",
-        "ARMvshlImm",
-        "ARMvshls",
-        "ARMvshlu",
-        "ARMvshrsImm",
-        "ARMvshruImm",
-        "ASRi",
-        "ASRr",
-        "ASRs1",
-        "AddrMode3AsmOperand",
-        "AddrMode5AsmOperand",
-        "AddrMode5FP16AsmOperand",
-        "AddrMode6Align16AsmOperand",
-        "AddrMode6Align32AsmOperand",
-        "AddrMode6Align64AsmOperand",
-        "AddrMode6Align64or128AsmOperand",
-        "AddrMode6Align64or128or256AsmOperand",
-        "AddrMode6AlignNoneAsmOperand",
-        "AddrMode6AsmOperand",
-        "AddrMode6dupAlign16AsmOperand",
-        "AddrMode6dupAlign32AsmOperand",
-        "AddrMode6dupAlign64AsmOperand",
-        "AddrMode6dupAlign64or128AsmOperand",
-        "AddrMode6dupAlignNoneAsmOperand",
-        "AdrLabelAsmOperand",
-        "B",
-        "BB",
-        "BCCZi64",
-        "BCCi64",
-        "BFC",
-        "BFI",
-        "BKPT",
-        "BL",
-        "BLX",
-        "BLX_noip",
-        "BLX_pred",
-        "BLX_pred_noip",
-        "BLXi",
-        "BL_PUSHLR",
-        "BL_pred",
-        "BMOVPCB_CALL",
-        "BMOVPCRX_CALL",
-        "BR_JTadd",
-        "BR_JTm_i12",
-        "BR_JTm_rs",
-        "BR_JTr",
-        "BT",
-        "BX",
-        "BXJ",
-        "BX_CALL",
-        "BX_RET",
-        "BX_pred",
-        "Bcc",
-        "BitfieldAsmOperand",
-        "CATCHRET",
-        "CDP",
-        "CDP2",
-        "CLEANUPRET",
-        "CLREX",
-        "CLZ",
-        "CMNri",
-        "CMNrr",
-        "CMNrsi",
-        "CMNrsr",
-        "CMP_SWAP_16",
-        "CMP_SWAP_32",
-        "CMP_SWAP_64",
-        "CMP_SWAP_8",
-        "CONSTPOOL_ENTRY",
-        "COPY_STRUCT_BYVAL_I32",
-        "CPS1p",
-        "CPS2p",
-        "CPS3p",
-        "CRC32B",
-        "CRC32CB",
-        "CRC32CH",
-        "CRC32CW",
-        "CRC32H",
-        "CRC32W",
-        "CoprocNumAsmOperand",
-        "CoprocOptionAsmOperand",
-        "CoprocRegAsmOperand",
-        "D",
-        "DA",
-        "DA_UPD",
-        "DB",
-        "DBG",
-        "DB_UPD",
-        "DMB",
-        "DPRRegListAsmOperand",
-        "DSB",
-        "DSubReg_f64_reg",
-        "DSubReg_i16_reg",
-        "DSubReg_i32_reg",
-        "DSubReg_i8_reg",
-        "DX",
-        "ERET",
-        "FPDRegListWithVPRAsmOperand",
-        "FPSRegListWithVPRAsmOperand",
-        "GPRPairOp",
-        "HINT",
-        "HLT",
-        "HVC",
-        "IA",
-        "IA_UPD",
-        "IB",
-        "IB_UPD",
-        "ISB",
-        "ITasm",
-        "Imm0_15AsmOperand",
-        "Imm0_1AsmOperand",
-        "Imm0_239AsmOperand",
-        "Imm0_255AsmOperand",
-        "Imm0_255ExprAsmOperand",
-        "Imm0_31AsmOperand",
-        "Imm0_32AsmOperand",
-        "Imm0_3AsmOperand",
-        "Imm0_63AsmOperand",
-        "Imm0_65535AsmOperand",
-        "Imm0_65535ExprAsmOperand",
-        "Imm0_7AsmOperand",
-        "Imm16AsmOperand",
-        "Imm1_15AsmOperand",
-        "Imm1_16AsmOperand",
-        "Imm1_31AsmOperand",
-        "Imm1_32AsmOperand",
-        "Imm1_7AsmOperand",
-        "Imm24bitAsmOperand",
-        "Imm256_65535ExprAsmOperand",
-        "Imm32AsmOperand",
-        "Imm8AsmOperand",
-        "Imm8_255AsmOperand",
-        "InstSyncBarrierOptOperand",
-        "Int_eh_sjlj_dispatchsetup",
-        "Int_eh_sjlj_longjmp",
-        "Int_eh_sjlj_setjmp",
-        "Int_eh_sjlj_setjmp_nofp",
-        "Int_eh_sjlj_setup_dispatch",
-        "JUMPTABLE_ADDRS",
-        "JUMPTABLE_INSTS",
-        "JUMPTABLE_TBB",
-        "JUMPTABLE_TBH",
-        "KCFI_CHECK_ARM",
-        "KCFI_CHECK_Thumb1",
-        "KCFI_CHECK_Thumb2",
-        "LD",
-        "LDA",
-        "LDAB",
-        "LDAEX",
-        "LDAEXB",
-        "LDAEXD",
-        "LDAEXH",
-        "LDAH",
-        "LDMIA_RET",
-        "LDRBT_POST",
-        "LDRBT_POST_IMM",
-        "LDRBT_POST_REG",
-        "LDRConstPool",
-        "LDRD",
-        "LDRD_POST",
-        "LDRD_PRE",
-        "LDREX",
-        "LDREXB",
-        "LDREXD",
-        "LDREXH",
-        "LDRH",
-        "LDRLIT_ga_abs",
-        "LDRLIT_ga_pcrel",
-        "LDRLIT_ga_pcrel_ldr",
-        "LDRSB",
-        "LDRSH",
-        "LDRT_POST",
-        "LDRT_POST_IMM",
-        "LDRT_POST_REG",
-        "LDRcp",
-        "LDX",
-        "LEApcrel",
-        "LEApcrelJT",
-        "LOADDUAL",
-        "LSLi",
-        "LSLr",
-        "LSRi",
-        "LSRr",
-        "LSRs1",
-        "MCR",
-        "MCR2",
-        "MCRR",
-        "MCRR2",
-        "MEMCPY",
-        "MLA",
-        "MLAv5",
-        "MLS",
-        "MOVCCi",
-        "MOVCCi16",
-        "MOVCCi32imm",
-        "MOVCCr",
-        "MOVCCsi",
-        "MOVCCsr",
-        "MOVPCLR",
-        "MOVPCRX",
-        "MOVTi16",
-        "MOVTi16_ga_pcrel",
-        "MOV_ga_pcrel",
-        "MOV_ga_pcrel_ldr",
-        "MOVi",
-        "MOVi16",
-        "MOVi16_ga_pcrel",
-        "MOVi32imm",
-        "MOVr",
-        "MOVr_TC",
-        "MOVsi",
-        "MOVsr",
-        "MRC",
-        "MRC2",
-        "MRRC",
-        "MRRC2",
-        "MRS",
-        "MRSbanked",
-        "MRSsys",
-        "MSR",
-        "MSRbanked",
-        "MSRi",
-        "MUL",
-        "MULv5",
-        "MVEPairVectorIndex0",
-        "MVEPairVectorIndex2",
-        "MVEShiftImm1_15AsmOperand",
-        "MVEShiftImm1_7AsmOperand",
-        "MVE_VIDUP_imm",
-        "MVE_VIDUP_imm_asmoperand",
-        "MVNCCi",
-        "MVNi",
-        "MVNr",
-        "MVNsi",
-        "MVNsr",
-        "MemBarrierOptOperand",
-        "MemImm12OffsetAsmOperand",
-        "MemNoOffsetAsmOperand",
-        "MemNoOffsetTAsmOperand",
-        "MemRegOffsetAsmOperand",
-        "ModImmAsmOperand",
-        "ModImmNegAsmOperand",
-        "ModImmNotAsmOperand",
-        "PICADD",
-        "PICLDR",
-        "PICLDRB",
-        "PICLDRH",
-        "PICLDRSB",
-        "PICLDRSH",
-        "PICSTR",
-        "PICSTRB",
-        "PICSTRH",
-        "PKHBT",
-        "PKHTB",
-        "PostIdxImm8AsmOperand",
-        "PostIdxImm8s4AsmOperand",
-        "PostIdxRegAsmOperand",
-        "PostIdxRegShiftedAsmOperand",
-        "QADD",
-        "QADD16",
-        "QADD8",
-        "QASX",
-        "QDADD",
-        "QDSUB",
-        "QSAX",
-        "QSUB",
-        "QSUB16",
-        "QSUB8",
-        "RBIT",
-        "REV",
-        "REV16",
-        "REVSH",
-        "RFEDA",
-        "RFEDA_UPD",
-        "RFEDB",
-        "RFEDB_UPD",
-        "RFEIA",
-        "RFEIA_UPD",
-        "RFEIB",
-        "RFEIB_UPD",
-        "RORi",
-        "RORr",
-        "RRX",
-        "RRXi",
-        "RegListAsmOperand",
-        "RegListWithAPSRAsmOperand",
-        "RotImmAsmOperand",
-        "SADD16",
-        "SADD8",
-        "SASX",
-        "SB",
-        "SBFX",
-        "SDIV",
-        "SDTARMVCMP",
-        "SDTARMVCMPZ",
-        "SDTARMVGETLN",
-        "SDTARMVIDUP",
-        "SDTARMVMOVIMM",
-        "SDTARMVMULL",
-        "SDTARMVORRIMM",
-        "SDTARMVSH",
-        "SDTARMVSHIMM",
-        "SDTARMVSHUF",
-        "SDTBinaryArithWithFlags",
-        "SDTBinaryArithWithFlagsInOut",
-        "SDTIntUnaryOpWithFlagsIn",
-        "SDTIntUnaryOpWithFlagsOut",
-        "SDT_ARMAnd",
-        "SDT_ARMBCC_i64",
-        "SDT_ARMBFI",
-        "SDT_ARMBr2JT",
-        "SDT_ARMBrJT",
-        "SDT_ARMBrcond",
-        "SDT_ARMCMov",
-        "SDT_ARMCSel",
-        "SDT_ARMCallSeqEnd",
-        "SDT_ARMCallSeqStart",
-        "SDT_ARMCmp",
-        "SDT_ARMEH_SJLJ_Longjmp",
-        "SDT_ARMEH_SJLJ_Setjmp",
-        "SDT_ARMEH_SJLJ_SetupDispatch",
-        "SDT_ARMIntShiftParts",
-        "SDT_ARMMEMBARRIER",
-        "SDT_ARMMEMCPY",
-        "SDT_ARMPICAdd",
-        "SDT_ARMPREFETCH",
-        "SDT_ARMSaveCallPC",
-        "SDT_ARMStructByVal",
-        "SDT_ARMTCRET",
-        "SDT_ARMThreadPointer",
-        "SDT_ARMcall",
-        "SDT_ARMldrd",
-        "SDT_ARMstrd",
-        "SDT_LongMac",
-        "SDT_MulHSR",
-        "SDT_WIN__DBZCHK",
-        "SEH_EpilogEnd",
-        "SEH_EpilogStart",
-        "SEH_Nop",
-        "SEH_Nop_Ret",
-        "SEH_PrologEnd",
-        "SEH_SaveFRegs",
-        "SEH_SaveLR",
-        "SEH_SaveRegs",
-        "SEH_SaveRegs_Ret",
-        "SEH_SaveSP",
-        "SEH_StackAlloc",
-        "SEL",
-        "SETEND",
-        "SETPAN",
-        "SHADD16",
-        "SHADD8",
-        "SHASX",
-        "SHSAX",
-        "SHSUB16",
-        "SHSUB8",
-        "SMC",
-        "SMLAL",
-        "SMLALBB",
-        "SMLALBT",
-        "SMLALTB",
-        "SMLALTT",
-        "SMLALv5",
-        "SMMLA",
-        "SMMLAR",
-        "SMMLS",
-        "SMMLSR",
-        "SMMUL",
-        "SMMULR",
-        "SMULL",
-        "SMULLv5",
-        "SPACE",
-        "SPRRegListAsmOperand",
-        "SRSDA",
-        "SRSDA_UPD",
-        "SRSDB",
-        "SRSDB_UPD",
-        "SRSIA",
-        "SRSIA_UPD",
-        "SRSIB",
-        "SRSIB_UPD",
-        "SSAT",
-        "SSAT16",
-        "SSAX",
-        "SSUB16",
-        "SSUB8",
-        "SSubReg_f16_reg",
-        "SSubReg_f32_reg",
-        "STL",
-        "STLB",
-        "STLEX",
-        "STLEXB",
-        "STLEXD",
-        "STLEXH",
-        "STLH",
-        "STOREDUAL",
-        "STRBT_POST",
-        "STRBT_POST_IMM",
-        "STRBT_POST_REG",
-        "STRBi_preidx",
-        "STRBr_preidx",
-        "STRD",
-        "STRD_POST",
-        "STRD_PRE",
-        "STREX",
-        "STREXB",
-        "STREXD",
-        "STREXH",
-        "STRH",
-        "STRH_POST",
-        "STRH_PRE",
-        "STRH_preidx",
-        "STRT_POST",
-        "STRT_POST_IMM",
-        "STRT_POST_REG",
-        "STRi_preidx",
-        "STRr_preidx",
-        "SUBS_PC_LR",
-        "SVC",
-        "SWP",
-        "SWPB",
-        "SXTAB",
-        "SXTAB16",
-        "SXTAH",
-        "SXTB",
-        "SXTB16",
-        "SXTH",
-        "ShiftedImmAsmOperand",
-        "ShiftedRegAsmOperand",
-        "ShifterImmAsmOperand",
-        "SpeculationBarrierISBDSBEndBB",
-        "SpeculationBarrierSBEndBB",
-        "SubReg_i16_lane",
-        "SubReg_i32_lane",
-        "SubReg_i8_lane",
-        "TAILJMPd",
-        "TAILJMPr",
-        "TAILJMPr4",
-        "TB",
-        "TCRETURNdi",
-        "TCRETURNri",
-        "TCRETURNrinotr12",
-        "TPsoft",
-        "TRAP",
-        "TSB",
-        "TT",
-        "ThumbBranchTarget",
-        "TraceSyncBarrierOptOperand",
-        "UADD16",
-        "UADD8",
-        "UASX",
-        "UBFX",
-        "UDF",
-        "UDIV",
-        "UHADD16",
-        "UHADD8",
-        "UHASX",
-        "UHSAX",
-        "UHSUB16",
-        "UHSUB8",
-        "UMAAL",
-        "UMLAL",
-        "UMLALv5",
-        "UMULL",
-        "UMULLv5",
-        "UQADD16",
-        "UQADD8",
-        "UQASX",
-        "UQSAX",
-        "UQSUB16",
-        "UQSUB8",
-        "USAD8",
-        "USADA8",
-        "USAT",
-        "USAT16",
-        "USAX",
-        "USUB16",
-        "USUB8",
-        "UXTAB",
-        "UXTAB16",
-        "UXTAH",
-        "UXTB",
-        "UXTB16",
-        "UXTH",
-        "WB",
-        "WIN__CHKSTK",
-        "WIN__DBZCHK",
-        "WT",
-        "_OFFSET",
-        "_OPTION",
-        "_POST",
-        "_POST_IMM",
-        "_POST_REG",
-        "_PRE",
-        "_PRE_IMM",
-        "_PRE_REG",
-        "addr_offset_none",
-        "addrmode3",
-        "addrmode3_pre",
-        "addrmode5",
-        "addrmode5_pre",
-        "addrmode5fp16",
-        "addrmode6",
-        "addrmode6align16",
-        "addrmode6align32",
-        "addrmode6align64",
-        "addrmode6align64or128",
-        "addrmode6align64or128or256",
-        "addrmode6alignNone",
-        "addrmode6dup",
-        "addrmode6dupalign16",
-        "addrmode6dupalign32",
-        "addrmode6dupalign64",
-        "addrmode6dupalign64or128",
-        "addrmode6dupalignNone",
-        "addrmode6oneL32",
-        "addrmode_imm12",
-        "addrmode_imm12_pre",
-        "addrmodepc",
-        "adrlabel",
-        "am2offset_imm",
-        "am2offset_reg",
-        "am3offset",
-        "am6offset",
-        "and_su",
-        "arm_bl_target",
-        "arm_blx_target",
-        "arm_br_target",
-        "arm_i32imm",
-        "asr_imm",
-        "asr_imm_XFORM",
-        "atomic_load_azext_acquire_16",
-        "atomic_load_azext_acquire_8",
-        "atomic_load_nonext_acquire_32",
-        "atomic_store_release_16",
-        "atomic_store_release_32",
-        "atomic_store_release_8",
-        "bb_mul",
-        "bf_inv_mask_imm",
-        "brtarget",
-        "bt_mul",
-        "c_imm",
-        "coproc_option_imm",
-        "cpinst_operand",
-        "dpr_reglist",
-        "fadd_mlx",
-        "fadd_mlx_contract",
-        "fmul_su",
-        "fmul_su_contract",
-        "fp_dreglist_with_vpr",
-        "fp_sreglist_with_vpr",
-        "fsub_mlx",
-        "fsub_mlx_contract",
-        "gi_imm_not_XFORM",
-        "hi16",
-        "i",
-        "i12",
-        "ii",
-        "imm0_1",
-        "imm0_15",
-        "imm0_239",
-        "imm0_255",
-        "imm0_255_expr",
-        "imm0_3",
-        "imm0_31",
-        "imm0_32",
-        "imm0_63",
-        "imm0_65535",
-        "imm0_65535_expr",
-        "imm0_65535_neg",
-        "imm0_7",
-        "imm16",
-        "imm16_31",
-        "imm1_15",
-        "imm1_16",
-        "imm1_16_XFORM",
-        "imm1_31",
-        "imm1_32",
-        "imm1_32_XFORM",
-        "imm1_7",
-        "imm24b",
-        "imm256_65535_expr",
-        "imm32",
-        "imm8",
-        "imm8_255",
-        "imm8_or_16",
-        "imm_even",
-        "imm_neg_XFORM",
-        "imm_not_XFORM",
-        "imm_odd",
-        "instsyncb_opt",
-        "ldaex_1",
-        "ldaex_2",
-        "ldaex_4",
-        "ldrex_1",
-        "ldrex_2",
-        "ldrex_4",
-        "ldst_so_reg",
-        "ldstm_mode",
-        "lo16AllZero",
-        "memb_opt",
-        "mod_imm",
-        "mod_imm_neg",
-        "mod_imm_not",
-        "mve_shift_imm1_15",
-        "mve_shift_imm1_7",
-        "neon_vcvt_imm32",
-        "nohash_imm",
-        "p_imm",
-        "pclabel",
-        "postidx_imm8",
-        "postidx_imm8s4",
-        "postidx_reg",
-        "r",
-        "reglist",
-        "reglist_with_apsr",
-        "ri",
-        "rot_imm",
-        "rot_imm_XFORM",
-        "rr",
-        "rs",
-        "rsi",
-        "rsr",
-        "sext_16_node",
-        "sext_bottom_16",
-        "sext_top_16",
-        "shift_imm",
-        "shift_so_reg_imm",
-        "shift_so_reg_reg",
-        "so_reg_imm",
-        "so_reg_reg",
-        "spr_reglist",
-        "stlex_1",
-        "stlex_2",
-        "stlex_4",
-        "strex_1",
-        "strex_2",
-        "strex_4",
-        "t_addr_offset_none",
-        "tb_mul",
-        "top16Zero",
-        "topbitsallzero32",
-        "tsb_opt",
-        "tt_mul",
-        "win__chkstk",
-        "win__dbzchk",
-        "xor_su"
-      ],
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
+      "error": "HTTP Error 429: Too Many Requests",
       "family": "ARM32",
       "family_arabic": "آرم 32 بت",
-      "http_content_type": "text/plain",
       "id": "llvm-arm-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "7d235f542c6af3ec3329464b37c642bd758fb782ddd04f78cfa0fd26d230580b",
-      "status": "ok",
+      "status": "unavailable",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/ARM/ARMInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 104343,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 104495,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 337,
       "definition_identifiers": [
@@ -5629,16 +3486,16 @@
       "http_content_type": "text/plain",
       "id": "llvm-riscv-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "d828d525db81b8b46a5d9a290ab5336c0abdba3de3ea9ad9e0322d6aab29bec3",
+      "sha256": "ef0f680be032bb89f132c9f1921c0379d174c95f258cfc5821206e656349da92",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/RISCV/RISCVInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 140718,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 142674,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 569,
+      "definition_identifier_count": 571,
       "definition_identifiers": [
         "ABSMacro",
         "ADD",
@@ -5721,6 +3578,7 @@
         "ATOMIC_SWAP_I32_POSTRA",
         "ATOMIC_SWAP_I8",
         "ATOMIC_SWAP_I8_POSTRA",
+        "AnyOffsetAsmOperand",
         "B",
         "BAL_BR",
         "BEQ",
@@ -5930,6 +3788,7 @@
         "MULOUMacro",
         "MULT",
         "MULTu",
+        "MemBase",
         "MipsCIns",
         "MipsDivRem",
         "MipsDivRem16",
@@ -5959,7 +3818,6 @@
         "MipsMSubu",
         "MipsMTLOHI",
         "MipsMemAsmOperand",
-        "MipsMemSimmPtrAsmOperand",
         "MipsMult",
         "MipsMultu",
         "MipsRet",
@@ -6008,6 +3866,7 @@
         "PseudoSDIV",
         "PseudoUDIV",
         "PtrRC",
+        "PtrRegAsmOperand",
         "RDHWR",
         "ROL",
         "ROLImm",
@@ -6057,6 +3916,7 @@
         "SImm16RelaxedAsmOperandClass",
         "SImm32AsmOperandClass",
         "SImm32RelaxedAsmOperandClass",
+        "SImmPtrAsmOperand",
         "SLE",
         "SLEImm",
         "SLEU",
@@ -6165,12 +4025,11 @@
         "immZExt5To31",
         "immZExt7",
         "immZExtRange2To64",
+        "imm_offset",
         "immz",
         "jmptarget",
         "li16_imm",
         "mem",
-        "mem_ea",
-        "mem_msa",
         "mem_simm",
         "mem_simm10_lsl",
         "mem_simm9_exp",
@@ -6215,16 +4074,16 @@
       "http_content_type": "text/plain",
       "id": "llvm-mips-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "7ed878da493d8775f207c8901f943b7ec6ad1adec1ac3c48f2e396c9d0d1c44f",
+      "sha256": "8da5870e3160294af84747d1045556dbc857092b7a4a5b46a3875a8cbc4bed54",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/Mips/MipsInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 259381,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 258624,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 747,
+      "definition_identifier_count": 745,
       "definition_identifiers": [
         "ADD4TLS",
         "ADDEX",
@@ -6623,8 +4482,6 @@
         "PPCany_fctidz",
         "PPCany_fctiwuz",
         "PPCany_fctiwz",
-        "PPCatomicCmpSwap_16",
-        "PPCatomicCmpSwap_8",
         "PPCbcds",
         "PPCbcdsr",
         "PPCbcdtrunc",
@@ -6979,23 +4836,22 @@
       "http_content_type": "text/plain",
       "id": "llvm-powerpc-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "e36f46f9b110b6fe5ee1d389031a06794d71216f6ab809dd21ea7009f3f7de9f",
+      "sha256": "95f7e07ce048485c46774f1cba5d72585ac548793718045a6e31d0711b6719ec",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/PowerPC/PPCInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 129144,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 130107,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 718,
+      "definition_identifier_count": 717,
       "definition_identifiers": [
         "ADA_ENTRY",
         "ADA_ENTRY_VALUE",
         "ADJCALLSTACKDOWN",
         "ADJCALLSTACKUP",
         "ADJDYNALLOC",
-        "AEXT128",
         "AFI",
         "AFIMux",
         "AGF",
@@ -7586,7 +5442,6 @@
         "OILL64",
         "OILMux",
         "PACK",
-        "PAIR128",
         "PCC",
         "PFCR",
         "PFD",
@@ -7706,24 +5561,25 @@
         "XILF64",
         "XPLINK_STACKALLOC",
         "ZAP",
-        "ZEXT128",
-        "adasym"
+        "adasym",
+        "aext128",
+        "zext128"
       ],
       "family": "IBM Z / SystemZ",
       "family_arabic": "آي بي إم زد",
       "http_content_type": "text/plain",
       "id": "llvm-systemz-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "e00b3a86b06da0e144e72e4259eee6c2f6326a8898095afe3d306c19921b6b93",
+      "sha256": "2b1fbcd8e03a4c3243a9117589cb34ede929a8ca5185a6399d2c4fab395adbdc",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/SystemZ/SystemZInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 86632,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 92280,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 361,
+      "definition_identifier_count": 384,
       "definition_identifiers": [
         "ADDRri",
         "ADDRrr",
@@ -7738,6 +5594,7 @@
         "BINDri",
         "BINDrr",
         "CALL",
+        "CALL_LONGJUMP",
         "CALLi",
         "CALLri",
         "CALLrii",
@@ -7793,6 +5650,12 @@
         "FCC_ULE",
         "FCMPD",
         "FCMPD_V9",
+        "FCMPED",
+        "FCMPED_V9",
+        "FCMPEQ",
+        "FCMPEQ_V9",
+        "FCMPES",
+        "FCMPES_V9",
         "FCMPQ",
         "FCMPQ_V9",
         "FCMPS",
@@ -7921,6 +5784,7 @@
         "RETRY",
         "RETTri",
         "RETTrr",
+        "ReadCycleCounter",
         "RegCCOp",
         "RegCC_GEZ",
         "RegCC_GZ",
@@ -7969,6 +5833,12 @@
         "SMACri",
         "SMACrr",
         "SPARC64",
+        "SPany_cmpfcc",
+        "SPany_cmpfccv9",
+        "SPany_ftoi",
+        "SPany_ftox",
+        "SPany_itof",
+        "SPany_xtof",
         "SPbpicc",
         "SPbpxcc",
         "SPbrfcc",
@@ -7985,12 +5855,21 @@
         "SPlo",
         "SPloadbig",
         "SPloadlittle",
+        "SPreadcyclecounter",
         "SPselectfcc",
         "SPselecticc",
         "SPselectreg",
         "SPselectxcc",
         "SPstorebig",
         "SPstorelittle",
+        "SPstrict_cmpfcc",
+        "SPstrict_cmpfcc_v9",
+        "SPstrict_cmpfccs",
+        "SPstrict_cmpfccs_v9",
+        "SPstrict_ftoi",
+        "SPstrict_ftox",
+        "SPstrict_itof",
+        "SPstrict_xtof",
         "SPxtof",
         "STBAR",
         "STCSRri",
@@ -8092,14 +5971,14 @@
       "http_content_type": "text/plain",
       "id": "llvm-sparc-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "852de4f6ca3ca7f7c407e43bc30e8a68622e409ce8e2ca2ae65d71d3792358be",
+      "sha256": "31c39b8fb358017f0edde3fd2b98a650a9ca4e527bb68046248c848741f84a74",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/Sparc/SparcInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
       "bytes_read": 69552,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 294,
       "definition_identifiers": [
@@ -8409,10 +6288,10 @@
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 109719,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 120055,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 491,
+      "definition_identifier_count": 493,
       "definition_identifiers": [
         "ADDI_D",
         "ADDI_W",
@@ -8855,6 +6734,8 @@
         "loongarch_tail_large",
         "loongarch_tail_medium",
         "mul_const_oneuse",
+        "seteq_zero_selcond",
+        "setne_zero_selcond",
         "sexti32",
         "shiftMask32",
         "shiftMaskGRLen",
@@ -8911,13 +6792,13 @@
       "http_content_type": "text/plain",
       "id": "llvm-loongarch-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "c0a65323bf13ae3c7b881447785c47adc5d250a8f104753ab7c9f08a7c031907",
+      "sha256": "644971d60af434d69ce869804d20700db0ba7e689e50ecc2da9496fe3a12f7d9",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/LoongArch/LoongArchInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "HTTP Error 404: Not Found",
       "family": "Hexagon",
       "family_arabic": "هيكساغون",
@@ -8929,7 +6810,7 @@
     {
       "authority": "LLVM Project",
       "bytes_read": 43033,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 224,
       "definition_identifiers": [
@@ -9169,10 +7050,10 @@
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 149281,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 149980,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 627,
+      "definition_identifier_count": 629,
       "definition_identifiers": [
         "A16",
         "ABID",
@@ -9420,6 +7301,8 @@
         "VOP3PModsNeg",
         "VOP3PModsNegAbs",
         "VOP3PModsNegs",
+        "VOP3PModsPkAddMulOpSel0",
+        "VOP3PModsPkFmaOpSel0",
         "VOP3PNoModsDOT",
         "VOP3PNoModsF32",
         "VOPDComponentTable",
@@ -9807,21 +7690,22 @@
       "http_content_type": "text/plain",
       "id": "llvm-amdgpu-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "f71f5f63455b6143ec66a704771db0df86254f5f98ae443651374d7878432f55",
+      "sha256": "110e53c9f12901e7f26805b6cfe15fe53f495efd1b21d6b095cffd426875c4fc",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/AMDGPU/SIInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 113668,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 113833,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 371,
+      "definition_identifier_count": 372,
       "definition_identifiers": [
         "ABS_S",
         "ADD16x2",
         "ADDR",
         "ADDR_base",
+        "ALLOCA_U",
         "AddrSpaceConst",
         "AddrSpaceGeneric",
         "AddrSpaceGlobal",
@@ -9924,10 +7808,8 @@
         "DIV_FULL_F32",
         "DIV_RN_F32",
         "DIV_RN_F64",
-        "DOT2_",
-        "DOT4_",
-        "DYNAMIC_STACKALLOC",
         "EvictionAndPrefetchHint",
+        "F16FTZFlag",
         "F16RT",
         "F16X2RT",
         "F32RT",
@@ -9957,6 +7839,7 @@
         "I64toI32L_Sink",
         "I64toV2I32",
         "I64toV4I16",
+        "LD_i128",
         "LD_i16",
         "LD_i32",
         "LD_i64",
@@ -10013,6 +7896,7 @@
         "SDTDeclareArrayParam",
         "SDTDeclareScalarParam",
         "SDTDynAllocaOp",
+        "SDTIntBitCount64",
         "SDTMoveParamProfile",
         "SDTMulWide",
         "SDTPRMT",
@@ -10026,6 +7910,7 @@
         "SMIN16x2",
         "STACKRESTORE_",
         "STACKSAVE_",
+        "ST_i128",
         "ST_i16",
         "ST_i32",
         "ST_i64",
@@ -10076,6 +7961,7 @@
         "call",
         "callseq_end",
         "callseq_start",
+        "clz_b64",
         "cond2cc",
         "cond_signed",
         "debugtrapinst",
@@ -10085,6 +7971,8 @@
         "doMADWideOpt",
         "doNoF32FTZ",
         "doRsqrtOpt",
+        "dp2a",
+        "dp4a",
         "dyn_alloca",
         "f16",
         "f16imm",
@@ -10111,7 +7999,6 @@
         "fpround_oneuse",
         "fshl_clamp",
         "fshr_clamp",
-        "getFTZFlag",
         "hasAtomAddF64",
         "hasAtomMinMaxAndOrXor",
         "hasAtomScope",
@@ -10159,9 +8046,7 @@
         "hasTcgen05ShiftSupport",
         "hasTensormapReplaceSupport",
         "hasTensormapReplaceSwizzleAtomicitySupport",
-        "ii",
         "inst_name",
-        "ir",
         "noHWROT32",
         "noPTXASUnreachableBug",
         "nvptx_build_vector",
@@ -10169,11 +8054,10 @@
         "nvptx_fmaxnum3",
         "nvptx_fminimum3",
         "nvptx_fminnum3",
+        "popc_b64",
         "prmt",
         "proxy_reg",
         "retglue",
-        "ri",
-        "rr",
         "shl_clamp",
         "smul_wide",
         "srl_clamp",
@@ -10195,17 +8079,18 @@
       "http_content_type": "text/plain",
       "id": "llvm-nvptx-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "da0d0afec3aa34ec4d9a4931e01962788fcf48a72c6fb9f5cc2d18fe96aa66cb",
+      "sha256": "c6c8fab2a5c807ba35c028b49ce41b827038eba3d42aa65aae9efbacf2cbe0f6",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/NVPTX/NVPTXInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 19844,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 19896,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 71,
       "definition_identifiers": [
+        "HasAcquireReleaseAtomics",
         "HasAddr32",
         "HasAddr64",
         "HasAtomics",
@@ -10221,7 +8106,6 @@
         "HasMutableGlobals",
         "HasNontrappingFPToInt",
         "HasReferenceTypes",
-        "HasRelaxedAtomics",
         "HasRelaxedSIMD",
         "HasSIMD128",
         "HasSignExt",
@@ -10283,16 +8167,16 @@
       "http_content_type": "text/plain",
       "id": "llvm-wasm-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "cfbbe83205b4986f8633a58cef287bbe8c9f5366cffb9ec4d2a37541592327c7",
+      "sha256": "464b6c3916e105f0fc9ccf01183f31b390768654f9fd01212bbec2e005190d8b",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/WebAssembly/WebAssemblyInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
-      "bytes_read": 54746,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 54865,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 182,
+      "definition_identifier_count": 186,
       "definition_identifiers": [
         "ADDR_SPACE_CAST",
         "ADDRri",
@@ -10304,6 +8188,7 @@
         "BPFHasALU32",
         "BPFHasBswap",
         "BPFHasGotox",
+        "BPFHasHmul",
         "BPFHasLdsx",
         "BPFHasLoadAcqStoreRel",
         "BPFHasMovsx",
@@ -10443,6 +8328,9 @@
         "Select_Ri_32_64",
         "Select_Ri_64_32",
         "SrcAddrSpace",
+        "UNWIND_EXIT",
+        "UNWIND_EXIT_PSEUDO",
+        "UNWIND_GOTO",
         "XADDD",
         "XADDW",
         "XADDW32",
@@ -10482,14 +8370,14 @@
       "http_content_type": "text/plain",
       "id": "llvm-bpf-tablegen",
       "kind": "machine-readable-instruction-definitions",
-      "sha256": "9bae1626f1016974c5a05ef8d48d451d53e147c5a9ef9607ab342bb3039870af",
+      "sha256": "04b55b0a7d5dc8eb44247e4d27d87082a3f1d4ef28d6d6feca61b9698bb6c8ce",
       "status": "ok",
       "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/lib/Target/BPF/BPFInstrInfo.td"
     },
     {
       "authority": "LLVM Project",
       "bytes_read": 52685,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 241,
       "definition_identifiers": [
@@ -10747,7 +8635,7 @@
     {
       "authority": "LLVM Project",
       "bytes_read": 89459,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 200,
       "definition_identifiers": [
@@ -10963,7 +8851,7 @@
     },
     {
       "authority": "LLVM Project",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "HTTP Error 404: Not Found",
       "family": "OpenRISC",
       "family_arabic": "أوبن ريسك",
@@ -10975,7 +8863,7 @@
     {
       "authority": "Loongson",
       "bytes_read": 1714242,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -10999,7 +8887,7 @@
     {
       "authority": "WebAssembly Community Group",
       "bytes_read": 10128,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -11251,13 +9139,13 @@
       "id": "official-webassembly-core",
       "kind": "official-virtual-isa-specification",
       "link_depth_limit": 10,
-      "sha256": "483f3b02f04d41c0ca67aefddad7763859fb0eb88863945893c1ee991183dedc",
+      "sha256": "9ef9af39d46c0a4720dd8a0b00661bdfb6b235f8607ee126a1092e97c3507c14",
       "status": "ok",
       "url": "https://webassembly.github.io/spec/core/"
     },
     {
       "authority": "Linux kernel documentation",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "HTTP Error 404: Not Found",
       "family": "eBPF",
       "family_arabic": "إي بي بي إف",
@@ -11268,8 +9156,8 @@
     },
     {
       "authority": "NVIDIA",
-      "bytes_read": 3928317,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 3966036,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -11278,14 +9166,14 @@
       "http_content_type": "text/html",
       "id": "nvidia-ptx-isa",
       "kind": "official-virtual-isa-reference",
-      "sha256": "f1e14ad07468e26bf3724e41be86f3a68ab7914bcf0fc9824a6ad31a1eb2ec26",
+      "sha256": "d49421ac86771be10f49b1923f502dadfcd374988efde73b3b0474835fce74da",
       "status": "ok",
       "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/"
     },
     {
       "authority": "OpenRISC",
       "bytes_read": 15637,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -11809,7 +9697,7 @@
     {
       "authority": "AMD",
       "bytes_read": 2575,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -11820,14 +9708,14 @@
       "id": "amd-microblaze-reference",
       "kind": "official-architecture-reference",
       "link_depth_limit": 10,
-      "sha256": "22650617e7a005d5a7146da36ee39dcf5da510b6545fa9c1a46977e78a5cd40b",
+      "sha256": "89a9d6fa4b46c64512a195b1eb3865f6aaf70528c64e51c95588b122b513c6cb",
       "status": "ok",
       "url": "https://docs.amd.com/r/en-US/ug984-vivado-microblaze-ref"
     },
     {
       "authority": "OpenPOWER Foundation",
       "bytes_read": 16572,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -12875,7 +10763,7 @@
     },
     {
       "authority": "IBM",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "source exceeds 4194304 byte safety limit",
       "family": "IBM z/Architecture",
       "family_arabic": "آي بي إم زد",
@@ -12887,7 +10775,7 @@
     {
       "authority": "Oracle",
       "bytes_read": 36288,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -16880,8 +14768,8 @@
     },
     {
       "authority": "MIPS",
-      "bytes_read": 197657,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 197062,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -16913,13 +14801,13 @@
       "id": "mips-architecture-docs",
       "kind": "architecture-documentation-index",
       "link_depth_limit": 10,
-      "sha256": "b57d274d84f72313195b7b9919e35531fd20730a8f2be2c92c5681bc07c1d363",
+      "sha256": "5d83f088ef8f6b262921c209575b38c51480807c78bf258c5df2f92de0bd4b34",
       "status": "ok",
       "url": "https://www.mips.com/products/architectures/"
     },
     {
       "authority": "Microchip",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "HTTP Error 403: Forbidden",
       "family": "AVR",
       "family_arabic": "معمارية إيه في آر",
@@ -16930,7 +14818,7 @@
     },
     {
       "authority": "Texas Instruments",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "source exceeds 4194304 byte safety limit",
       "family": "MSP430",
       "family_arabic": "إم إس بي 430",
@@ -16941,24 +14829,19 @@
     },
     {
       "authority": "Zilog",
-      "bytes_read": 1587333,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
-      "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
-      "definition_identifier_count": 0,
-      "definition_identifiers": [],
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
+      "error": "HTTP Error 403: Forbidden",
       "family": "Z80",
       "family_arabic": "غير مترجم",
-      "http_content_type": "application/pdf",
       "id": "zilog-z80-reference",
       "kind": "architecture-reference",
-      "sha256": "e3c83da5a5d8e372364c20fa53665e6fbb165ec6ac38c8c1eebc359603447b5e",
-      "status": "ok",
+      "status": "unavailable",
       "url": "https://www.zilog.com/docs/z80/um0080.pdf"
     },
     {
       "authority": "Arm Keil",
-      "bytes_read": 10268,
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "bytes_read": 8434,
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "coverage_note": "Source definitions are discovery candidates only; they do not establish ISA conformance or runtime support.",
       "definition_identifier_count": 0,
       "definition_identifiers": [],
@@ -16967,13 +14850,13 @@
       "http_content_type": "text/html",
       "id": "keil-8051-instruction-set",
       "kind": "instruction-set-reference",
-      "sha256": "8cee92dffdb3a5499ca8a3a56b2399d5bb54866a09aad813342b3b73eee1e06d",
+      "sha256": "89b98c1a7f15377ac42bff86c0912004ecfe15c8d6e495da555166e0e695ef95",
       "status": "ok",
       "url": "https://www.keil.com/support/man/docs/is51/is51_instructions.htm"
     },
     {
       "authority": "NXP",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "source exceeds 4194304 byte safety limit",
       "family": "Motorola 68000",
       "family_arabic": "موتورولا 68000",
@@ -16984,7 +14867,7 @@
     },
     {
       "authority": "Bitsavers archive",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "HTTP Error 403: Forbidden",
       "family": "VAX",
       "family_arabic": "غير مترجم",
@@ -16995,7 +14878,7 @@
     },
     {
       "authority": "Renesas",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "HTTP Error 404: Not Found",
       "family": "Renesas RX",
       "family_arabic": "رينيساس آر إكس",
@@ -17006,7 +14889,7 @@
     },
     {
       "authority": "AMD",
-      "checked_utc": "2026-10-17T08:10:48.370824+00:00",
+      "checked_utc": "2026-11-13T09:53:58.711006+00:00",
       "error": "The read operation timed out",
       "family": "x86-64",
       "family_arabic": "إكس 86-64",
@@ -17016,6 +14899,6 @@
       "url": "https://www.amd.com/en/search/documentation/hub.html"
     }
   ],
-  "successful_source_count": 30,
-  "unavailable_source_count": 11
+  "successful_source_count": 27,
+  "unavailable_source_count": 14
 }

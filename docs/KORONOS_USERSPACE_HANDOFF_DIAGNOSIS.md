@@ -1,3 +1,86 @@
+# Current source audit — 2026-11-17 (supersedes older status bullets below)
+
+This update is based on the current `main` source files at the time of review.
+It is a source audit, not a fresh kernel build or QEMU runtime result.
+
+## What has advanced since the older diagnosis
+
+The x86-64 path now has more than a placeholder privilege transition:
+
+- `kernel/arch/x86_64/user_entry.asm` installs user selectors, a 64-bit TSS/RSP0,
+  configures the SYSCALL MSRs, saves a kernel continuation and CR3, switches to
+  the selected address space, and enters ring 3 with `iretq`.
+- Its syscall entry saves the user register frame, switches to a dedicated
+  kernel syscall stack, dispatches the syscall, and returns to userspace with
+  an `iretq` frame. The native exit sentinel restores the saved kernel CR3 and
+  original kernel continuation.
+- `kernel/core/interrupt.cpp` configures the DPL3 INT 0x80 gate and validates
+  the CPU-saved CS RPL before recording the first CPL3-origin syscall.
+- `kernel/core/target_launch.cpp` admits the target ELF, invokes the ELF
+  address-space loader, sets the active root/PID, enters ring 3 and requires
+  the syscall acknowledgement plus a target/PID readiness marker.
+
+These are meaningful x86-64 single-process handoff components. They should not
+be described using the older diagnosis that said the TSS, user selectors, ring-3
+entry and syscall-origin check were wholly absent.
+
+## What still prevents a production userspace
+
+The decisive limitation remains the lifecycle after entry:
+
+- `process.h` still declares `CHIMERA_PROCESS_LOAD_PLAN_ONLY`; `process.cpp`
+  is a metadata/admission table, not an owner of a saved, resumable CPU context,
+  kernel stack, parent/child relationship, wait status or address-space lifetime.
+- `scheduler.cpp` schedules callbacks. Its callback is run to completion;
+  yield/block/exit update callback state but do not switch to another saved
+  user register frame. `chimera_sched_run_parallel()` returns zero.
+- `target_launch.cpp` calls `koronos_arch_enter_user()` synchronously. When
+  the probe exits or the PIT deadline aborts it, the launcher disarms the timer,
+  destroys the address space and marks the process exited/faulted. This is a
+  bounded one-shot execution, not persistent PID 1.
+- The current three target init ELFs are readiness probes. Live does not yet
+  provide a production shell/desktop, Installer does not write/install to a
+  selected disk, and Recovery does not perform filesystem/boot repairs.
+- The initramfs modules are not yet unpacked into a mounted production rootfs
+  with VFS-backed filesystems and the required `/dev`, `/proc`, `/sys`, and
+  writable `/tmp` semantics.
+
+## Correct Linux reference and implementation order
+
+Linux `init/main.c` separates early kernel initialization from persistent
+userspace: `rest_init()` creates PID 1 and `kthreadd`, starts scheduling,
+and `kernel_init()` completes initramfs/rootfs setup before executing init.
+PID 1 remains a schedulable task. Koronos should follow the architecture, not
+copy Linux internals blindly:
+
+1. Replace the callback-only task abstraction for user processes with
+   architecture-owned saved interrupt/register frames, kernel stacks,
+   address-space ownership, process states and synchronization.
+2. Implement a timer/interrupt-safe context switch that can suspend and resume
+   a CPL3 process without unwinding the original launcher's C stack.
+3. Start PID 1 as a normal schedulable process; keep it alive after readiness.
+   Treat PID 1 exit as a target failure.
+4. Add initramfs unpacking, rootfs/VFS and process syscalls before claiming a
+   general userspace.
+5. Implement and test the separate Live, Installer and Recovery behaviors.
+6. Add AP startup and real per-CPU scheduling before claiming SMP.
+
+Do not try to fix the lifecycle by removing address-space teardown, increasing
+the PIT deadline, faking process states, or relaxing the handoff verifier. Those
+changes would mask missing ownership/context-switch semantics.
+
+## Verification boundary
+
+No current-source audit can substitute for the canonical build and fresh
+runtime traces. The release gate must still run Live, Installer and Recovery
+under BIOS and UEFI from one immutable ISO SHA, require the same nonzero PID
+through the CPL3 syscall and readiness events, and independently test desktop
+startup, installer persistence, recovery postconditions and real AP overlap.
+The readiness-probe manifests must remain `production_ready=false` until those
+tests pass with production target implementations.
+
+---
+
 # Koronos userspace handoff: zero process-context diagnosis
 
 ## Observed boot output
@@ -123,3 +206,46 @@ The latest review of the x86-64 source separates acceptance tests from actual ex
 The latest repository validation is green, but it is not a QEMU proof: https://github.com/amerhwitat/ChimeraIIOS/actions/runs/39126421943
 
 Do not publish a release or report userspace-ready until a freestanding Koronos build and independent QEMU Live, Installer, and Recovery traces prove the real user-mode entry, first syscall, same kernel-owned nonzero PID, readiness handshake, and target behavior. Keep the PR draft while these conditions are unmet.
+
+
+## Updated source audit and ISO integration fix (2026-11-14)
+
+This section supersedes older statements above where the x86-64 implementation has since advanced. It records source-level findings only; no new ISO or QEMU run is claimed here.
+
+### Linux reference sequence
+
+The current upstream Linux reference is [init/main.c](https://github.com/torvalds/linux/blob/master/init/main.c):
+
+1. rest_init() creates the init task first so it receives PID 1, then creates kthreadd and starts the scheduler.
+2. kernel_init() waits for kthreadd, completes kernel initialization, and enters kernel_init_freeable().
+3. kernel_init_freeable() prepares SMP and core services, waits for initramfs, opens the initial console when available, and prepares the real root namespace when an early /init is not executable from the initramfs.
+4. kernel_init() executes the selected init process (/init first for initramfs, then configured/default init paths). PID 1 remains an ordinary userspace process; it is not a short-lived kernel callback.
+
+Koronos should preserve the same separation: discover/validate boot modules, make a root filesystem available, create a kernel-owned process with an address space and user stack, enter CPL3, and keep PID 1 schedulable while services and the selected target run. A one-shot readiness probe is not a substitute for persistent PID 1.
+
+### Current Koronos source state
+
+- kernel/core/target_launch.cpp now performs target selection, ELF admission, PT_LOAD mapping through the address-space loader, CR3 setup, ring-3 entry, and validates a CPL3-origin syscall plus the target/PID readiness marker.
+- kernel/core/process.cpp remains a process admission/state table; the CHIMERA_PROCESS_LOAD_PLAN_ONLY marker remains in the public process header. The bootstrap launcher still enters one user process synchronously and returns to the kernel on exit or its PIT deadline. It is not yet a general process-aware preemptive scheduler with persistent PID 1, child lifecycle, wait/reap, and signals.
+- kernel/targets/live_init.c, installer_init.c, and recovery_init.c are explicitly ring-3 readiness probes. They emit the handshake, exercise basic syscalls, and exit. Live is not a graphical desktop, Installer is a storage dry run, and Recovery is diagnostics-only.
+- The Multiboot2 initramfs modules are still passed as payload data. The native Koronos path does not yet unpack them into a mounted rootfs with working /dev, /proc, /sys, writable /tmp, and VFS-backed open/read/write/exec.
+- The installer still lacks a production block-device writer and persistence verification; Recovery still lacks filesystem/boot repair execution; Aurora still lacks a native compositor/X server session on the freestanding path.
+
+### Comprehensive builder correction
+
+build-chimera-iso.sh previously built the Koronos target-init ELFs through kernel/build-koronos.sh but did not copy them into its own ISO staging tree, even though the GRUB entries referenced /boot/targets/target-init-*.elf. It also did not stage the /boot/ai/knowledge-db.json module referenced by those entries. The builder now:
+
+- copies Live, Installer, and Recovery target-init ELFs to /boot/targets/;
+- generates and stages per-target SHA-256/ELF manifests while retaining payload_kind=ring3-readiness-probe and production_ready=false;
+- builds and validates the knowledge database in the selected build workspace, then stages it and its checksum under /boot/ai/;
+- requires these files during ISO structural verification.
+
+Regression coverage was added to tests/boot/test_iso_target_routing_artwork.py. These changes fix dangling module references in the comprehensive builder's staging path; they do not convert the probe ELFs into production target runtimes or prove a successful BIOS/UEFI boot.
+
+### Remaining acceptance work
+
+1. Implement initramfs unpack/rootfs activation and the minimum VFS/syscall contract needed by the target init.
+2. Replace the synchronous probe launcher with persistent PID 1 process scheduling, timer-safe context switching, exit/wait/reap, and signals.
+3. Make Live start a real shell/session and Aurora compositor; make Installer perform safe, confirmed disk writes and prove reboot persistence; make Recovery perform and verify real repair operations.
+4. Run the unchanged six-case Live/Installer/Recovery × BIOS/UEFI QEMU gate, inspect each trace, and require the same immutable ISO SHA-256 for all cases.
+5. Only then treat the native ISO as a release candidate. Packaging success, an ELF header check, or a probe readiness marker alone is insufficient.

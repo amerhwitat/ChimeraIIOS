@@ -160,9 +160,21 @@
       "label": "Symmetric multiprocessing on physical/logical CPUs",
       "status": "not-verified",
       "scope": "kernel scheduler and CPU bring-up",
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "report",
+          "ref": "docs/reports/runtime-acceptance-gates.md",
+          "claim": "QEMU x86_64 x2APIC and xAPIC MMIO AP-startup runs both passed the 256-round two-CPU overlap gate with distinct APIC IDs"
+        },
+        {
+          "kind": "script",
+          "ref": "tools/runtime/check-koronos-smp.sh",
+          "claim": "Reproducible gate that builds the kernel, boots two CPUs and asserts AP online, 256 overlap samples and TSC advancement"
+        }
+      ],
       "limits": [
-        "sequential simulation, multiple virtual CPU labels or scheduler unit tests do not establish SMP; require parallel execution on two or more CPUs, AP bring-up evidence, synchronization tests and stress/conformance results"
+        "AP startup and the 256-round concurrent overlap gate pass on QEMU, but real-smp promotion still requires a dedicated lock/atomic stress suite and a cross-CPU wakeup/IPI conformance test",
+        "sequential simulation, multiple virtual CPU labels or scheduler unit tests do not establish SMP"
       ]
     },
     {
@@ -179,6 +191,28 @@
       ],
       "limits": [
         "virtual register lanes and simulation are not dedicated 8192-bit silicon"
+      ]
+    },
+    {
+      "id": "native-installer-recovery",
+      "label": "Installer disk install, installed-root handoff, journal rollback and filesystem repair",
+      "status": "conformance-tested",
+      "scope": "x86_64 QEMU virtio-blk, four-phase kernel gate",
+      "evidence": [
+        {
+          "kind": "script",
+          "ref": "tools/runtime/check-koronos-install-recovery.sh",
+          "claim": "Four boots on one persistent disk assert journal write/commit, installed-root handoff, crash simulation, rollback, repair and final verify"
+        },
+        {
+          "kind": "report",
+          "ref": "docs/reports/runtime-acceptance-gates.md",
+          "claim": "All four phases passed and retained debugcon logs and result.txt on the recorded revision"
+        }
+      ],
+      "limits": [
+        "The four-phase gate uses per-phase gate ISOs; the same phases are additionally exercised from one production ISO by tools/runtime/iso-install-stack-chain.py",
+        "Storage is the QEMU virtio-blk model; physical NVMe/SATA installer media is not covered by this record"
       ]
     }
   ],
