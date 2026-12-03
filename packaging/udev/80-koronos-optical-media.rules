@@ -1,0 +1,2 @@
+# Auto-mount only optical drives identified by udev; never auto-mount USB disks.
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_CDROM}=="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="koronos-optical-mount@%k.service"
