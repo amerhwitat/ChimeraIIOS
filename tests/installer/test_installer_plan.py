@@ -41,4 +41,4 @@ if __name__ == "__main__":
     tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog]
     for test in tests:
         test()
-    print(f"PASS: {len(tests)} installer planner tests")
+    print(f"PASS: {len(tests)} installer planner and network-order tests")
