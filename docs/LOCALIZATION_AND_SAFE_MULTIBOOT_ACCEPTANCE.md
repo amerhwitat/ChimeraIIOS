@@ -42,3 +42,14 @@ This contract is shared by the ChimeraIIOS, OctavianOS and LinuxKoronos integrat
 - Confirm executes the reviewed plan; Cancel executes zero writes.
 - Existing Linux/Windows EFI boot entries remain bootable after alongside and multi-boot tests.
 - No production installer claim until VM boot, installation, reboot and rollback evidence is attached.
+
+## Implementation status (2026-12-03)
+
+The following implementation work is now present in the integration branches:
+
+- Aurora and Koronos web-preview runtimes expose English/Arabic switching and RTL direction; technical code, paths, URLs and identifiers are isolated as LTR content. Automated locale/RTL contract tests passed on the tested revisions. A fresh interactive desktop screenshot and Arabic shaping/rendering QA are still required.
+- ChimeraIIOS and OctavianOS live-image build scripts install redistributable Noto, Amiri, Scheherazade and supporting font packages. LinuxKoronos's hosted Debian live-image workflow now declares the same font stack and stages locale/font catalogs; its current ISO still needs to complete payload verification.
+- The hosted Linux storage adapter provides read-only SMART/media recommendations. Installer writes require an exact confirmation tied to a disk serial or WWN; devices without a stable identifier are refused.
+- This does not complete transactional rollback, backup/restore, existing-OS/EFI multi-boot preservation, encryption/RAID, or native Koronos storage support. These remain disabled/unqualified until disposable-disk tests and recovery evidence exist.
+
+Do not interpret catalog presence, source-level tests, or a hosted Linux adapter as native Koronos production acceptance.
