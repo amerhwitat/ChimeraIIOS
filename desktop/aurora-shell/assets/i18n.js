@@ -6,7 +6,7 @@
     "Applications":"التطبيقات","Panels":"اللوحات","Windows":"النوافذ","Launcher":"مشغّل التطبيقات",
     "Start":"ابدأ","Search":"بحث","Network":"الشبكة","Taskbar":"شريط المهام",
     "Search apps, panels and settings…":"ابحث عن التطبيقات واللوحات والإعدادات…",
-    "Files":"الملفات","Terminal":"الطرفية","Settings":"الإعدادات","System Panel":"لوحة النظام",
+    "Files":"الملفات","Browser":"المتصفح","Web Browser":"متصفح الويب","Terminal":"الطرفية","Settings":"الإعدادات","System Panel":"لوحة النظام","System Manager":"مدير النظام","Desktop":"سطح المكتب","Desktop Settings":"إعدادات سطح المكتب",
     "Media Deck":"مركز الوسائط","App Center":"مركز التطبيقات","About":"حول","Documentation":"التوثيق",
     "Network Applications":"تطبيقات الشبكة","VoiceConnect":"الاتصال الصوتي",
     "Right-click the desktop for properties and settings":"انقر بزر الفأرة الأيمن على سطح المكتب للخصائص والإعدادات",
