@@ -55,6 +55,14 @@ def resolve_disk(path: str) -> dict:
 def descendants(node: dict) -> list[dict]:
     return list(_walk(node.get("children", [])))
 
+def require_partition(disk: dict, number: int) -> str:
+    expected = os.path.realpath(partition_path(disk["path"], number))
+    for node in descendants(disk):
+        path = node.get("path") or ""
+        if node.get("type") == "part" and path and os.path.realpath(path) == expected:
+            return path
+    raise ValueError(f"partition {number} does not exist on selected disk")
+
 def assert_unmounted(disk: dict) -> None:
     for node in [disk, *descendants(disk)]:
         mounts = node.get("mountpoints") or []
@@ -78,8 +86,8 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
     assert_unmounted(disk)
     device = disk["path"]
     if operation == "delete":
+        target = require_partition(disk, number)
         command = ["parted", "-s", device, "rm", str(number)]
-        target = partition_path(device, number)
     elif operation == "create":
         if not re.fullmatch(r"[0-9]+(?:MiB|GiB|MB|GB|%)", start) or not re.fullmatch(r"[0-9]+(?:MiB|GiB|MB|GB|%)|100%", end):
             raise ValueError("partition boundaries must use explicit MiB/GiB/MB/GB or 100% units")
@@ -88,15 +96,16 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
     elif operation == "format":
         if filesystem not in FILESYSTEMS:
             raise ValueError("unsupported filesystem")
-        part = partition_path(device, number)
-        command = [FILESYSTEMS[filesystem][0], "-F", part] if filesystem in {"ext4","xfs","btrfs","ntfs"} else [FILESYSTEMS[filesystem][0], part]
+        part = require_partition(disk, number)
+        force_flag = {"ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
+        command = [FILESYSTEMS[filesystem][0], force_flag, part] if force_flag else [FILESYSTEMS[filesystem][0], part]
         if filesystem == "fat16": command = ["mkfs.fat", "-F", "16", part]
         if filesystem == "fat32" or filesystem == "vfat": command = ["mkfs.fat", "-F", "32", part]
         target = part
     elif operation == "lvm":
         if not re.fullmatch(r"[A-Za-z0-9+_.-]{1,64}", vg) or not re.fullmatch(r"[A-Za-z0-9+_.-]{1,64}", lv):
             raise ValueError("LVM volume-group and logical-volume names are required and must be simple identifiers")
-        part = partition_path(device, number)
+        part = require_partition(disk, number)
         command = ["pvcreate", part]
         target = part
     else:
