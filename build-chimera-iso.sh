@@ -1415,6 +1415,14 @@ create_installer(){
     cp -f "$SCRIPT_DIR/tools/chimera-installer-runtime.sh" "$p/bin/chimera-installer-runtime.sh"
     chmod +x "$p/bin/chimera-installer-runtime.sh"
   fi
+  if [[ -f "$SCRIPT_DIR/tools/chimera-udhcpc-script.sh" ]]; then
+    cp -f "$SCRIPT_DIR/tools/chimera-udhcpc-script.sh" "$p/bin/chimera-udhcpc-script.sh"
+    chmod +x "$p/bin/chimera-udhcpc-script.sh"
+  else
+    log_error "Required DHCP lease hook missing: tools/chimera-udhcpc-script.sh"
+    rm -rf "$p"
+    exit 1
+  fi
   if [[ -f "$SCRIPT_DIR/tools/chimera-installer-network.sh" ]]; then
     cp -f "$SCRIPT_DIR/tools/chimera-installer-network.sh" "$p/bin/chimera-installer-network.sh"
     chmod +x "$p/bin/chimera-installer-network.sh"
