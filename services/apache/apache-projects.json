@@ -1,11 +1,167 @@
 {
-  "catalog":"Apache Software Foundation ecosystem integration",
-  "catalog_source":"https://projects.apache.org/json/projects/",
-  "release_source":"https://downloads.apache.org/",
-  "last_catalog_refresh":"2026-09-23",
-  "scope":"all projects listed by the ASF project directory; retired and archived projects tracked separately",
-  "installation_model":{"source":"official signed source release","binary":"official matching convenience binary when published","build":"build verified source when no suitable binary exists","kernel":"never link Apache runtimes into Koronos","userland":"capability-scoped services, libraries and applications"},
-  "verification":{"required":["official ASF release URL","version","SHA-256","PGP signature when published","LICENSE","NOTICE"],"reject":["nightly","snapshot","unapproved build","unknown checksum","unsigned release"]},
-  "families":{"web":["httpd","trafficserver","apisix","tomcat","jetty","httpcomponents"],"data":["arrow","cassandra","couchdb","derby","doris","drill","druid","hadoop","hbase","hive","impala","iceberg","hudi","ignite","kudu","kylin","lucene","solr"],"streaming":["kafka","pulsar","flink","beam","storm","flume"],"messaging":["activemq","artemis","qpid","rocketmq","eventmesh","iggy"],"integration":["camel","nifi","airflow","syncope","servicecomb"],"build":["ant","maven","gump","buildr"],"runtime":["felix","karaf","geronimo","openwebbeans"],"security":["shiro","ranger","directory","santuario"],"observability":["logging","skywalking","hertzbeat"],"ai_ml":["mahout","mxnet","opennlp","singa","submarine"],"cloud":["cloudstack","libcloud","openwhisk","openserverless"],"storage":["ozone","parquet","orc","celeborn"],"ui":["netbeans","superset","echarts","wicket","cordova"],"enterprise":["ofbiz","fineract","causeway","syncope"],"geospatial":["sedona","sis","geode"]},
-  "all_projects_mode":{"enabled":true,"source_of_truth":"ASF generated project catalog","refresh":"daily at package-manager metadata refresh","artifact_policy":"official-releases-only"}
+  "catalog": "Apache Software Foundation ecosystem integration",
+  "catalog_source": "https://projects.apache.org/json/projects/",
+  "release_source": "https://downloads.apache.org/",
+  "last_catalog_refresh": "2026-09-23",
+  "scope": "all projects listed by the ASF project directory; retired and archived projects tracked separately",
+  "installation_model": {
+    "source": "official signed source release",
+    "binary": "official matching convenience binary when published",
+    "build": "build verified source when no suitable binary exists",
+    "kernel": "never link Apache runtimes into Koronos",
+    "userland": "capability-scoped services, libraries and applications"
+  },
+  "verification": {
+    "required": [
+      "official ASF release URL",
+      "version",
+      "SHA-256",
+      "PGP signature when published",
+      "LICENSE",
+      "NOTICE"
+    ],
+    "reject": [
+      "nightly",
+      "snapshot",
+      "unapproved build",
+      "unknown checksum",
+      "unsigned release"
+    ]
+  },
+  "families": {
+    "web": [
+      "httpd",
+      "trafficserver",
+      "apisix",
+      "tomcat",
+      "jetty",
+      "httpcomponents"
+    ],
+    "data": [
+      "arrow",
+      "cassandra",
+      "couchdb",
+      "derby",
+      "doris",
+      "drill",
+      "druid",
+      "hadoop",
+      "hbase",
+      "hive",
+      "impala",
+      "iceberg",
+      "hudi",
+      "ignite",
+      "kudu",
+      "kylin",
+      "lucene",
+      "solr"
+    ],
+    "streaming": [
+      "kafka",
+      "pulsar",
+      "flink",
+      "beam",
+      "storm",
+      "flume"
+    ],
+    "messaging": [
+      "activemq",
+      "artemis",
+      "qpid",
+      "rocketmq",
+      "eventmesh",
+      "iggy"
+    ],
+    "integration": [
+      "camel",
+      "nifi",
+      "airflow",
+      "syncope",
+      "servicecomb"
+    ],
+    "build": [
+      "ant",
+      "maven",
+      "gump",
+      "buildr"
+    ],
+    "runtime": [
+      "felix",
+      "karaf",
+      "geronimo",
+      "openwebbeans"
+    ],
+    "security": [
+      "shiro",
+      "ranger",
+      "directory",
+      "santuario"
+    ],
+    "observability": [
+      "logging",
+      "skywalking",
+      "hertzbeat"
+    ],
+    "ai_ml": [
+      "mahout",
+      "mxnet",
+      "opennlp",
+      "singa",
+      "submarine"
+    ],
+    "cloud": [
+      "cloudstack",
+      "libcloud",
+      "openwhisk",
+      "openserverless"
+    ],
+    "storage": [
+      "ozone",
+      "parquet",
+      "orc",
+      "celeborn"
+    ],
+    "ui": [
+      "netbeans",
+      "superset",
+      "echarts",
+      "wicket",
+      "cordova"
+    ],
+    "enterprise": [
+      "ofbiz",
+      "fineract",
+      "causeway",
+      "syncope"
+    ],
+    "geospatial": [
+      "sedona",
+      "sis",
+      "geode"
+    ]
+  },
+  "all_projects_mode": {
+    "enabled": true,
+    "source_of_truth": "ASF generated project catalog",
+    "refresh": "daily at package-manager metadata refresh",
+    "artifact_policy": "official-releases-only"
+  },
+  "linux_reference_policy": {
+    "source_policy": "Use upstream ASF source releases and Linux distribution package metadata as compatibility/build references; never reuse Linux ELF binaries or kernel modules as native Koronos artifacts.",
+    "host_reference_profiles": [
+      "Debian stable",
+      "Fedora stable",
+      "Arch Linux rolling"
+    ],
+    "version_resolution": "Pin every selected ASF artifact to its official signed release version and separately record the Linux distribution package version used for dependency/build comparison.",
+    "kernel_boundary": "Apache runtimes, services, and libraries remain userland; none are linked into the Koronos kernel.",
+    "selection": "The complete ASF directory is discoverable, but packages are installed individually after dependency, license, signature, checksum, and user-approval checks."
+  },
+  "koronos_status": {
+    "catalog": "discoverable",
+    "all_projects_preinstalled": false,
+    "native_porting": "per-project qualification required",
+    "linux_binary_reuse": false
+  }
 }
