@@ -613,3 +613,25 @@ html[dir="rtl"] input[type="email"] {
 /* Drag an application title to the desktop to create a shortcut. */
 .window .titlebar .title[draggable="true"] { cursor: grab; }
 .window .titlebar .title[draggable="true"]:active { cursor: grabbing; }
+
+/* Movable taskbar: grip supports pointer drag; click flips layout. */
+#taskbar { touch-action: none; }
+#taskbar .tb-move {
+  flex: 0 0 24px; width: 24px; height: 34px; padding: 0; border: 1px solid var(--stroke);
+  border-radius: 7px; background: rgba(255,255,255,.10); color: inherit;
+  cursor: grab; font: 700 18px/1 var(--font-ui); display: grid; place-items: center;
+}
+#taskbar .tb-move:active { cursor: grabbing; background: rgba(255,255,255,.22); }
+#taskbar.taskbar-vertical {
+  left: 0; right: auto; top: 0; bottom: auto; width: var(--taskbar-h); height: auto;
+  min-height: 240px; padding: 10px 6px; flex-direction: column; justify-content: flex-start;
+}
+#taskbar.taskbar-vertical .tb-group { flex-direction: column; width: 100%; }
+#taskbar.taskbar-vertical #tbTasks { flex: 1 1 auto; overflow: auto; }
+#taskbar.taskbar-vertical .tb-task { width: 100%; min-width: 0; max-width: 100%; padding: 0 4px; justify-content: center; }
+#taskbar.taskbar-vertical .tb-task span:last-child { display: none; }
+#taskbar.taskbar-vertical .tb-right { margin-top: auto; }
+#taskbar.taskbar-vertical .clock { writing-mode: vertical-rl; padding: 8px 0; }
+#taskbar.taskbar-vertical .tb-move { width: 36px; height: 24px; }
+#taskbar.taskbar-vertical .tb-left,
+#taskbar.taskbar-vertical .tb-right { position: static; }
