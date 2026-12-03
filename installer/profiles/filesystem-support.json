@@ -170,7 +170,8 @@
       "fat32": "mkfs.fat -F 32",
       "exfat": "mkfs.exfat",
       "ntfs": "mkfs.ntfs",
-      "qfs": "mkfs.qfs (only when separately installed and validated)"
+      "qfs": "mkfs.qfs (only when separately installed and validated)",
+      "fat12": "mkfs.fat -F 12"
     },
     "safety": {
       "dry_run_default": true,
