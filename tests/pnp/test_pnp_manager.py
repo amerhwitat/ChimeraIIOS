@@ -80,6 +80,31 @@ class PnPManagerTests(unittest.TestCase):
         self.assertEqual(devices[0]["recommendation"]["linux_reference_driver"], "igc")
         self.assertTrue(devices[0]["recommendation"]["requires_user_approval"])
 
+    def test_koronos_platform_uses_pci_sysfs_when_exposed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pci = root / "sys/bus/pci/devices/0000:03:00.0"
+            pci.mkdir(parents=True)
+            (pci / "vendor").write_text("0x15ad\\n")
+            (pci / "device").write_text("0x07b0\\n")
+            (pci / "class").write_text("0x020000\\n")
+            catalog = root / "catalog.json"
+            catalog.write_text(json.dumps({"status": "reference-only-not-ported", "families": []}))
+            with patch("pnp_manager.platform.system", return_value="Koronos"):
+                plan = build_plan(root / "sys", catalog)
+            self.assertEqual(plan["host"]["status"], "observed")
+            self.assertEqual(plan["devices"][0]["vendor_id"], "15ad")
+
+    def test_koronos_without_pci_sysfs_reports_unavailable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog = root / "catalog.json"
+            catalog.write_text(json.dumps({"status": "reference-only-not-ported", "families": []}))
+            with patch("pnp_manager.platform.system", return_value="Koronos"):
+                plan = build_plan(root / "missing-sys", catalog)
+            self.assertEqual(plan["host"]["status"], "unavailable")
+            self.assertIn("PCI sysfs", plan["host"]["error"])
+
 
 if __name__ == "__main__":
     unittest.main()
