@@ -1286,6 +1286,77 @@
       "panel": "Documents",
       "web_preview": "https://amerhwitat.github.io/apps/pdf-reader.html",
       "notes": "Browser preview is view-only. Native PDF processing, OCR, extraction, and OS launcher support require separate provider verification."
+    },
+    {
+      "id": "evolution",
+      "name": "GNOME Evolution",
+      "category": "communication",
+      "license": "GPL-2.0-or-later",
+      "upstream": "https://gitlab.gnome.org/GNOME/evolution",
+      "platforms": [
+        "Linux"
+      ],
+      "integration": "distribution-package-manager",
+      "default_installed": false,
+      "launchability": "requires-package-install",
+      "panel": "Mail"
+    },
+    {
+      "id": "geary",
+      "name": "GNOME Geary",
+      "category": "communication",
+      "license": "LGPL-2.1-or-later",
+      "upstream": "https://gitlab.gnome.org/GNOME/geary",
+      "platforms": [
+        "Linux"
+      ],
+      "integration": "distribution-package-manager",
+      "default_installed": false,
+      "launchability": "requires-package-install",
+      "panel": "Mail"
+    },
+    {
+      "id": "claws-mail",
+      "name": "Claws Mail",
+      "category": "communication",
+      "license": "GPL-3.0-or-later",
+      "upstream": "https://www.claws-mail.org/",
+      "platforms": [
+        "Linux"
+      ],
+      "integration": "distribution-package-manager",
+      "default_installed": false,
+      "launchability": "requires-package-install",
+      "panel": "Mail"
+    },
+    {
+      "id": "kmail",
+      "name": "KMail (Kontact)",
+      "category": "communication",
+      "license": "GPL-2.0-or-later",
+      "upstream": "https://kontact.kde.org/components/kmail/",
+      "platforms": [
+        "Linux"
+      ],
+      "integration": "distribution-package-manager",
+      "default_installed": false,
+      "launchability": "requires-package-install",
+      "panel": "Mail"
+    },
+    {
+      "id": "outlook-express-compat",
+      "name": "Outlook Express compatibility profile (Thunderbird)",
+      "category": "communication",
+      "license": "MPL-2.0",
+      "upstream": "https://www.thunderbird.net/",
+      "platforms": [
+        "Linux"
+      ],
+      "integration": "compatibility-launcher",
+      "default_installed": false,
+      "launchability": "requires-thunderbird",
+      "panel": "Mail",
+      "note": "Thunderbird POP3/IMAP/SMTP/NNTP launcher alias; not Microsoft Outlook or Outlook Express."
     }
   ]
 }
