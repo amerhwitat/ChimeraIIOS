@@ -22,7 +22,9 @@
       "mariadb",
       "redis-server",
       "docker",
-      "containerd"
+      "containerd",
+      "postfix",
+      "dovecot"
     ],
     "package_manager": "apt"
   },
@@ -59,7 +61,9 @@
       "seatd",
       "xdg-desktop-portal",
       "libinput",
-      "weston"
+      "weston",
+      "thunderbird",
+      "evolution"
     ],
     "network": [
       "NetworkManager",
@@ -86,7 +90,10 @@
       "bind9",
       "cockpit",
       "prometheus-node-exporter",
-      "frr"
+      "frr",
+      "apache2",
+      "dovecot-imapd",
+      "dovecot-pop3d"
     ],
     "storage": [
       "udisks2",
@@ -640,6 +647,22 @@
       "class": "base",
       "default_enabled": false,
       "dependencies": []
+    },
+    {
+      "id": "thunderbird",
+      "label": "Thunderbird Mail Client",
+      "package": "thunderbird",
+      "unit": null,
+      "class": "desktop",
+      "default_enabled": false
+    },
+    {
+      "id": "evolution",
+      "label": "Evolution Mail Client",
+      "package": "evolution",
+      "unit": null,
+      "class": "desktop",
+      "default_enabled": false
     }
   ]
 }
