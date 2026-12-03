@@ -690,3 +690,50 @@ html[dir="rtl"] .term input { direction: ltr; text-align: left; unicode-bidi: is
 html[dir="rtl"] input,
 html[dir="rtl"] textarea,
 html[dir="rtl"] select { text-align: start; }
+
+/* ---------- CHIMERA scrollbars (vertical + horizontal) ---------- */
+/* Any window body or icon surface that overflows gets a real, visible
+ * scrollbar in both axes instead of clipping content off-screen. */
+#desktopIcons {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-2) rgba(0, 0, 0, .22);
+  padding-right: 4px;
+  padding-bottom: 6px;
+}
+.window .body,
+#startMenu {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-2) rgba(0, 0, 0, .22);
+}
+#desktopIcons::-webkit-scrollbar,
+.window .body::-webkit-scrollbar,
+#startMenu::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+#desktopIcons::-webkit-scrollbar-track,
+.window .body::-webkit-scrollbar-track,
+#startMenu::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, .22);
+  border-radius: 8px;
+}
+#desktopIcons::-webkit-scrollbar-thumb,
+.window .body::-webkit-scrollbar-thumb,
+#startMenu::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+#desktopIcons::-webkit-scrollbar-thumb:hover,
+.window .body::-webkit-scrollbar-thumb:hover,
+#startMenu::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-2);
+  background-clip: padding-box;
+}
+#desktopIcons::-webkit-scrollbar-corner,
+.window .body::-webkit-scrollbar-corner {
+  background: transparent;
+}

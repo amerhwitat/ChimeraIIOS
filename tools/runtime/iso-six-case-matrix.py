@@ -221,6 +221,13 @@ def run_case(iso: Path, iso_hash: str, mode: str, firmware: str, out_dir: Path,
         # marker appears in case the menu redraws.
         saw_grub = reader.wait(b"GNU GRUB", min(60.0, timeout))
         log(f"{case_id}: GRUB seen={saw_grub}")
+        # The SVGA frame intro and artwork staging run before the menu is
+        # drawn. Wait for the explicit readiness marker so the selection
+        # keys are not consumed by the animation phase.
+        menu_ready = reader.wait(b"CHIMERA_MENU_READY", min(90.0, timeout))
+        log(f"{case_id}: menu ready={menu_ready}")
+        if menu_ready:
+            time.sleep(2.0)
         keys = ["down"] * spec["downs"] + ["ret"]
         deadline = time.time() + timeout
         pressed = 0
