@@ -73,7 +73,8 @@
       "create-partition",
       "delete-partition",
       "format",
-      "lvm-pv-vg-lv"
+      "lvm-pv-vg-lv",
+      "read-only-smart-health-recommendations"
     ],
     "filesystems": [
       "ext2",
@@ -97,6 +98,14 @@
     "filesystem_concepts": {
       "vfs": "virtual filesystem layer in the kernel; not a disk formatting target",
       "lvm": "logical-volume manager; can host supported filesystems"
+    },
+    "recommendations": {
+      "mode": "read-only",
+      "signals": [
+        "SMART health when available",
+        "NVMe/SSD/HDD media classification"
+      ],
+      "policy": "failing devices are flagged; unavailable health requires manual review; no automatic target selection"
     }
   }
 }
