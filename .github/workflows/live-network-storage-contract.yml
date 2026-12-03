@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/storage/chimera-live-mounts.sh'
       - 'tools/network/chimera-netctl.sh'
+      - 'tools/network/chimera-udhcpc-script.sh'
       - 'tools/boot/chimera-recovery-console.sh'
       - 'tools/build-live-boot-binaries.sh'
       - 'tests/network/test_live_network_mounts_contract.py'
@@ -34,6 +35,7 @@ jobs:
         run: |
           sh -n tools/storage/chimera-live-mounts.sh
           sh -n tools/network/chimera-netctl.sh
+          sh -n tools/network/chimera-udhcpc-script.sh
           sh -n tools/boot/chimera-recovery-console.sh
           bash -n tools/build-live-boot-binaries.sh
           bash -n tools/storage/chimera-media-mount.sh
