@@ -30,7 +30,7 @@ def run(args: list[str], *, capture: bool = True) -> subprocess.CompletedProcess
 def inventory() -> dict:
     if not shutil.which("lsblk"):
         raise RuntimeError("lsblk is required for disk inventory")
-    result = run(["lsblk", "--json", "-o", "NAME,PATH,TYPE,SIZE,MODEL,SERIAL,PKNAME,PTTYPE,FSTYPE,MOUNTPOINTS"])
+    result = run(["lsblk", "--json", "-o", "NAME,PATH,TYPE,SIZE,MODEL,SERIAL,PKNAME,PTTYPE,FSTYPE,MOUNTPOINTS,TRAN,ROTA"])
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "lsblk inventory failed")
     return json.loads(result.stdout)
@@ -39,6 +39,71 @@ def _walk(nodes):
     for node in nodes:
         yield node
         yield from _walk(node.get("children", []))
+
+def smart_health(path: str) -> dict:
+    """Read SMART health only; never changes device state."""
+    if not shutil.which("smartctl"):
+        return {"status": "unknown", "reason": "smartctl is not installed"}
+    result = run(["smartctl", "-H", "-j", path])
+    payload = None
+    for candidate in (result.stdout, result.stderr):
+        try:
+            payload = json.loads(candidate)
+            break
+        except (TypeError, json.JSONDecodeError):
+            continue
+    if not isinstance(payload, dict):
+        return {"status": "unknown", "reason": "SMART health data unavailable"}
+    passed = payload.get("smart_status", {}).get("passed")
+    nvme = payload.get("nvme_smart_health_information_log", {})
+    if isinstance(nvme, dict) and "critical_warning" in nvme:
+        try:
+            if int(nvme["critical_warning"]) != 0:
+                return {"status": "failing", "reason": "NVMe critical warning is set"}
+            if passed is None:
+                passed = True
+        except (TypeError, ValueError):
+            pass
+    if passed is False:
+        return {"status": "failing", "reason": "SMART reports a failing health state"}
+    if passed is True:
+        return {"status": "passed", "reason": "SMART health check passed"}
+    return {"status": "unknown", "reason": "device did not provide a definitive SMART health result"}
+
+
+def recommend_disks() -> list[dict]:
+    """Return non-destructive disk suitability hints; never select or modify a disk."""
+    recommendations = []
+    for disk in disks():
+        path = disk.get("path") or ""
+        transport = str(disk.get("tran") or "unknown").lower()
+        rota = disk.get("rota")
+        if transport == "nvme":
+            medium = "NVMe SSD"
+        elif str(rota) == "0":
+            medium = "SSD"
+        elif str(rota) == "1":
+            medium = "HDD"
+        else:
+            medium = "unknown"
+        health = smart_health(path) if path else {"status": "unknown", "reason": "missing device path"}
+        if health["status"] == "failing":
+            hint = "avoid for installation; back up data and inspect the device"
+        elif health["status"] != "passed":
+            hint = "manual health inspection required; no suitability recommendation"
+        elif medium in {"NVMe SSD", "SSD"}:
+            hint = "preferred system-disk candidate; verify capacity, firmware and workload"
+        elif medium == "HDD":
+            hint = "suitable bulk-storage candidate; verify performance and health"
+        else:
+            hint = "manual review required; device type is unknown"
+        recommendations.append({
+            "path": path, "model": disk.get("model"), "serial": disk.get("serial"),
+            "transport": transport, "medium": medium, "smart": health,
+            "recommendation": hint,
+        })
+    return recommendations
+
 
 def disks() -> list[dict]:
     data = inventory()
@@ -183,7 +248,7 @@ def execute(args) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["list","delete","create","format","lvm"])
+    parser.add_argument("operation", choices=["list","recommend","delete","create","format","lvm"])
     parser.add_argument("--device", help="exact whole-disk path from inventory")
     parser.add_argument("--number", type=int, default=1)
     parser.add_argument("--start", default="1MiB")
@@ -197,6 +262,8 @@ def main():
     args = parser.parse_args()
     if args.operation == "list":
         print(json.dumps(inventory(), indent=2)); return
+    if args.operation == "recommend":
+        print(json.dumps({"read_only": True, "recommendations": recommend_disks()}, indent=2)); return
     if not args.device:
         parser.error("--device is required for a storage operation")
     print(json.dumps(execute(args), indent=2))
