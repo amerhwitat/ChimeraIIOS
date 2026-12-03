@@ -1,0 +1,24 @@
+name: Driver catalog research tests
+on:
+  push:
+    paths:
+      - 'drivers/python/catalog_research.py'
+      - 'tests/test_driver_catalog_research.py'
+      - '.github/workflows/driver-catalog-research-tests.yml'
+  pull_request:
+    paths:
+      - 'drivers/python/catalog_research.py'
+      - 'tests/test_driver_catalog_research.py'
+      - '.github/workflows/driver-catalog-research-tests.yml'
+jobs:
+  research-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline trust-boundary tests
+        run: python -m unittest discover -s tests -p 'test_driver_catalog_research.py' -v
+      - name: Compile research updater
+        run: python -m py_compile drivers/python/catalog_research.py
