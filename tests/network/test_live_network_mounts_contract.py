@@ -48,3 +48,12 @@ def test_busybox_dhcp_hook_configures_address_route_and_dns():
     assert "nameserver %s" in hook
     builder = (ROOT / "tools/build-live-boot-binaries.sh").read_text(encoding="utf-8")
     assert "udhcpc" in builder and "chimera-udhcpc-script.sh" in builder
+
+def test_live_recovery_hotplug_watcher_rescans_when_block_signatures_change():
+    watcher = (ROOT / "tools/storage/chimera-live-mounts-watch.sh").read_text(encoding="utf-8")
+    assert "blkid" in watcher
+    assert "while :" in watcher
+    assert "sleep 5" in watcher
+    assert '"$MOUNT_TOOL" auto' in watcher
+    builder = (ROOT / "tools/build-live-boot-binaries.sh").read_text(encoding="utf-8")
+    assert "chimera-live-mounts-watch.sh" in builder
