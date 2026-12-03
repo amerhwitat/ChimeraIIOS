@@ -635,3 +635,11 @@ html[dir="rtl"] input[type="email"] {
 #taskbar.taskbar-vertical .tb-move { width: 36px; height: 24px; }
 #taskbar.taskbar-vertical .tb-left,
 #taskbar.taskbar-vertical .tb-right { position: static; }
+
+/* Persistent English/Arabic selector; remains visible in every taskbar orientation. */
+.tb-language { display:flex; align-items:center; }
+.tb-language-select { color:var(--text); background:var(--glass-strong); border:1px solid var(--stroke-strong); border-radius:8px; padding:6px 9px; font:inherit; min-width:92px; cursor:pointer; }
+.tb-language-select option { color:#172338; background:#fff; }
+html[dir="rtl"] #desktop, html[dir="rtl"] #startMenu, html[dir="rtl"] #overview { direction:rtl; }
+html[dir="rtl"] #menubar, html[dir="rtl"] #taskbar { direction:rtl; }
+html[dir="rtl"] .icon, html[dir="rtl"] .sm-app { text-align:center; }
