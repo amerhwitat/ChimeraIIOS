@@ -30,3 +30,23 @@ def test_voiceconnect_p2p_module_is_loaded_by_the_desktop():
         assert "voiceconnect-p2p.js" in html
         assert "VoiceConnectP2P.mount" in shell
         assert "voiceconnect-p2p" in shell
+
+def test_voiceconnect_answerer_does_not_create_a_second_data_channel():
+    source = (ROOT / "desktop/aurora-shell/assets/voiceconnect-p2p.js").read_text(encoding="utf-8")
+    assert "const peer = await ensurePeer(false);" in source
+    assert "pc.ondatachannel = event => attachChannel(event.channel);" in source
+    assert "pc.createDataChannel(\"voiceconnect-chat\"" in source
+
+
+def test_voiceconnect_accepts_explicit_stun_or_turn_configuration():
+    source = (ROOT / "desktop/aurora-shell/assets/voiceconnect-p2p.js").read_text(encoding="utf-8")
+    assert "window.CHIMERA_VOICECONNECT_ICE_SERVERS" in source
+    assert "configuredIceServers()" in source
+    assert "turns?:" in source or "turn|turns" in source
+
+
+def test_call_button_starts_real_p2p_flow_and_session_closes_on_exit():
+    source = (ROOT / "desktop/aurora-shell/assets/apps-voiceconnect.js").read_text(encoding="utf-8")
+    assert "Start peer-to-peer call" in source
+    assert 'state.tab = "p2p"' in source
+    assert "state.p2pController.close()" in source
