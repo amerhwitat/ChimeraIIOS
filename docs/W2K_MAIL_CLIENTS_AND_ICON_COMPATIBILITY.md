@@ -2,7 +2,7 @@
 
 ## Open-source clients
 
-The shared mail-client catalog lists Mozilla Thunderbird, GNOME Evolution, GNOME Geary, Claws Mail and KDE KMail, with Debian/Fedora/Arch package names, SPDX identifiers, upstream URLs and supported protocol notes. Thunderbird is the recommended default. Installation is explicit through `koronos-mail install <id>` or `koronos-mail install all`; `--dry-run` prints the package-manager invocation without executing it.
+The shared mail-client catalog lists Mozilla Thunderbird, GNOME Evolution, GNOME Geary, Claws Mail and KDE KMail, with Debian/Fedora/Arch package names, SPDX identifiers, upstream URLs and supported protocol notes. Thunderbird is the recommended default. Installation is explicit through `koronos-mail install <id>` or `koronos-mail install all`. The manager asks for confirmation before changing the system; `--dry-run` prints the package-manager invocation without executing it, and `--yes` skips the interactive prompt only when explicitly supplied.
 
 `koronos-mail list` lists the catalog and `koronos-mail launch <id>` launches a client only when its executable is installed. The desktop launchers are discoverability entries, not proof of preinstallation.
 
