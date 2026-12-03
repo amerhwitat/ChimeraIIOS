@@ -28,11 +28,10 @@ mkdir -p "$P"/{bin,dev,proc,sys,run,tmp,mnt,target,etc,chimera/installer,var/log
 BB="$(command -v busybox || true)"
 if [[ -z "$BB" ]]; then echo "ERROR: busybox is required to build installation.img" >&2; exit 2; fi
 cp "$BB" "$P/bin/busybox"
-for x in sh mount umount switch_root mkdir cat echo ls cp mv sleep sync ps top tail date clear sed awk head ip udhcpc nslookup gzip tee ping; do ln -sf busybox "$P/bin/$x"; done
+for x in sh mount umount switch_root mkdir cat echo ls cp mv sleep sync ps top tail date clear sed awk head ip udhcpc nslookup gzip tee ping readlink basename dirname; do ln -sf busybox "$P/bin/$x"; done
 if [[ -f "$ROOT/tools/chimera-installer-runtime.sh" ]]; then cp -f "$ROOT/tools/chimera-installer-runtime.sh" "$P/bin/"; chmod +x "$P/bin/chimera-installer-runtime.sh"; fi
 if [[ -f "$ROOT/tools/chimera-installer-network.sh" ]]; then cp -f "$ROOT/tools/chimera-installer-network.sh" "$P/bin/"; chmod +x "$P/bin/chimera-installer-network.sh"; fi
 if [[ -f "$ROOT/tools/chimera-udhcpc-script.sh" ]]; then cp -f "$ROOT/tools/chimera-udhcpc-script.sh" "$P/bin/chimera-udhcpc-script.sh"; chmod +x "$P/bin/chimera-udhcpc-script.sh"; fi
-if [[ -f "$ROOT/tools/chimera-installer-network.sh" ]]; then cp -f "$ROOT/tools/chimera-installer-network.sh" "$P/bin/"; chmod +x "$P/bin/chimera-installer-network.sh"; fi
 for f in "$ROOT/install/installer-contract.json" "$ROOT/installer/installation_phases.json" "$ROOT/installer/installer_profiles.json" "$ROOT/installer/profiles/chimera-installer-features.json" "$ROOT/installer/profiles/filesystem-support.json"; do [[ -f "$f" ]] && cp -f "$f" "$P/chimera/installer/"; done
 cat > "$P/init" <<'EOF'
 #!/bin/sh
