@@ -25,3 +25,19 @@ assert s.count(expected) >= 2, "build_iso and verify_iso must use architecture-s
 assert 'CHIMERA_MEDIA_FS_PROFILE' in s and 'iso9660+squashfs' in s
 print("CPU-aware ISO selection contract: PASS")
 PY
+
+
+# Docker-free ISO mode must import an explicit, validated rootfs and must not
+# inspect/export a Docker image in that path.
+python3 - <<'PY'
+from pathlib import Path
+s = Path("build-chimera-iso.sh").read_text()
+assert "--skip-docker-image" in s
+assert "--rootfs-source" in s
+assert "import_rootfs_source()" in s
+assert 'if [[ "$SKIP_DOCKER_IMAGE" == 1 ]]; then run_stage rootfs import_rootfs_source' in s
+assert 'if [[ "$BUILD_DOCKER" == 1 ]] && ! docker info' in s
+assert "--skip-docker-image requires --rootfs-source PATH" in s
+assert "missing /etc" in s and "missing /bin and /usr/bin" in s
+print("Docker-free imported-rootfs ISO contract: PASS")
+PY
