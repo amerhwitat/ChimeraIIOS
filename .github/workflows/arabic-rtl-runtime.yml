@@ -1,0 +1,28 @@
+name: Arabic RTL runtime contracts
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'config/locales/**'
+      - 'config/fonts/**'
+      - 'tests/i18n/**'
+      - '.github/workflows/arabic-rtl-runtime.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'config/locales/**'
+      - 'config/fonts/**'
+      - 'tests/i18n/**'
+      - '.github/workflows/arabic-rtl-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  rtl-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate locale parity, RTL runtime and redistributable font catalog
+        run: python -m pytest -q tests/i18n/test_rtl_runtime.py
