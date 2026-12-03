@@ -643,3 +643,16 @@ html[dir="rtl"] input[type="email"] {
 html[dir="rtl"] #desktop, html[dir="rtl"] #startMenu, html[dir="rtl"] #overview { direction:rtl; }
 html[dir="rtl"] #menubar, html[dir="rtl"] #taskbar { direction:rtl; }
 html[dir="rtl"] .icon, html[dir="rtl"] .sm-app { text-align:center; }
+
+/* VoiceConnect P2P media and signaling controls */
+.voiceconnect-p2p { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.voiceconnect-p2p input, .voiceconnect-p2p select, .voiceconnect-p2p textarea {
+  width:100%; min-width:0; box-sizing:border-box; color:var(--text); background:var(--glass-strong);
+  border:1px solid var(--stroke-strong); border-radius:8px; padding:8px 10px; font:inherit;
+}
+.voiceconnect-p2p textarea { font-family:ui-monospace,monospace; font-size:12px; resize:vertical; }
+.voiceconnect-p2p video { display:block; width:min(100%,420px); max-height:240px; background:#080d18; border:1px solid var(--stroke); border-radius:10px; object-fit:contain; }
+.voiceconnect-p2p audio { width:100%; }
+.voiceconnect-p2p-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.voiceconnect-p2p-status { padding:8px 10px; border-radius:8px; background:var(--glass); }
+.voiceconnect-chat-log { max-height:180px; overflow:auto; padding:8px; border:1px solid var(--stroke); border-radius:8px; }
