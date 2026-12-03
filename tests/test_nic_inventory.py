@@ -4,7 +4,7 @@ import importlib.util
 import pathlib
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODULE = ROOT / "drivers" / "nic_inventory.py"
 spec = importlib.util.spec_from_file_location("nic_inventory", MODULE)
 mod = importlib.util.module_from_spec(spec)
