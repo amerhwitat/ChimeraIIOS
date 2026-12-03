@@ -144,6 +144,16 @@ def test_network_is_first_interactive_installer_phase() -> None:
         assert applet in stage.split("for x in ", 1)[1].split("; do", 1)[0]
     assert stage.count('cp -f "$ROOT/tools/chimera-installer-network.sh"') == 1
 
+class InstallerPlanRegressionTests(unittest.TestCase):
+    def test_network_first_multiboot_review(self):
+        test_native_plan_network_first_and_multiboot_review()
+
+    def test_single_dual_multi_preserve_modes(self):
+        test_native_plan_supports_single_multi_and_preserve_modes()
+
+    def test_installer_source_compiles(self):
+        test_native_installer_python_syntax()
+
 if __name__ == "__main__":
     tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog, test_native_plan_records_network_and_safe_storage, test_native_plan_rejects_uninventoried_disk, test_native_plan_network_first_and_multiboot_review, test_native_plan_supports_single_multi_and_preserve_modes, test_native_installer_python_syntax, test_native_installer_shell_syntax, test_network_is_first_interactive_installer_phase]
     for test in tests:
