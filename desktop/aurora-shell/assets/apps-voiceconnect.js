@@ -77,6 +77,9 @@
     const results = [];
     results.push(["Microphone API", navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "available" : "unavailable"]);
     results.push(["Audio output", typeof AudioContext !== "undefined" || typeof window.webkitAudioContext !== "undefined" ? "available" : "unavailable"]);
+    results.push(["Camera API", navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "available (permission required)" : "unavailable"]);
+    results.push(["Screen capture API", navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia ? "available (user gesture required)" : "unavailable"]);
+    results.push(["Speech synthesis", window.speechSynthesis ? "available" : "unavailable"]);
     results.push(["WebRTC", typeof RTCPeerConnection !== "undefined" ? "available" : "unavailable"]);
     results.push(["Transport", "local broker + loopback probe"]);
     results.push(["Signalling", "not configured in this image"]);
@@ -221,6 +224,33 @@
       const clear = el("button", "btn", "Clear call log");
       clear.addEventListener("click", () => { state.log = []; render(body, ctx); });
       buttons.append(probe, clear);
+      const camera = el("button", "btn", "Probe camera");
+      camera.addEventListener("click", () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.toast("Camera API unavailable"); return; }
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false }).then((stream) => {
+          const video = document.createElement("video");
+          video.autoplay = true; video.muted = true; video.playsInline = true; video.srcObject = stream;
+          video.style.cssText = "width:100%;max-height:180px;object-fit:cover;border-radius:10px";
+          const stop = el("button", "btn", "Stop camera preview");
+          stop.addEventListener("click", () => { stream.getTracks().forEach((track) => track.stop()); video.remove(); stop.remove(); });
+          main.append(video, stop);
+          A.toast("Camera preview is local only; no remote transmission");
+        }).catch((error) => A.toast("Camera unavailable: " + error.message));
+      });
+      const share = el("button", "btn", "Preview screen share");
+      share.addEventListener("click", () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { A.toast("Screen capture API unavailable"); return; }
+        navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }).then((stream) => {
+          const video = document.createElement("video");
+          video.autoplay = true; video.muted = true; video.playsInline = true; video.srcObject = stream;
+          video.style.cssText = "width:100%;max-height:180px;object-fit:cover;border-radius:10px";
+          const stop = el("button", "btn", "Stop screen preview");
+          stop.addEventListener("click", () => { stream.getTracks().forEach((track) => track.stop()); video.remove(); stop.remove(); });
+          main.append(video, stop);
+          A.toast("Screen preview is local only; no remote transmission");
+        }).catch((error) => A.toast("Screen capture unavailable: " + error.message));
+      });
+      buttons.append(camera, share);
       main.appendChild(buttons);
     }
 

@@ -68,9 +68,13 @@ class UserspaceHandoffVerifierTests(unittest.TestCase):
         trace = KERNEL + ENTRY.format(target="recovery", pid=3) + READY.format(target="recovery", pid=3) + ACTIVE.format(target="recovery", pid=3) + "KORONOS PANIC: page fault\n"
         self.assertEqual(run("recovery", trace).returncode, 1)
 
-    def test_all_target_init_sources_wait_instead_of_exiting(self):
+    def test_all_target_init_sources_remain_resident(self):
         root = Path(__file__).resolve().parents[2]
-        for target in ("live", "installer", "recovery"):
+        live = (root / "kernel/targets/live_init.c").read_text(encoding="utf-8")
+        self.assertIn("for (;;)", live)
+        self.assertIn("init_read(0,", live)
+        self.assertNotIn("init_exit(0);", live)
+        for target in ("installer", "recovery"):
             with self.subTest(target=target):
                 source = (root / "kernel/targets" / (target + "_init.c")).read_text(encoding="utf-8")
                 self.assertIn("init_pid1_wait();", source)

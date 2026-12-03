@@ -10,6 +10,7 @@
 #include "chimera/elf64.h"
 #include "chimera/frame_allocator.h"
 #include "chimera/physmap.h"
+#include "chimera/console_input.h"
 
 namespace {
 constexpr uint64_t USER_STACK_TOP = 0x00007FFFFFFFE000ull; // Loader requires a page-aligned stack ceiling
@@ -178,6 +179,10 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
            The current synchronous entry remains occupied by PID 1; this does
            not yet provide scheduling or child supervision. */
         koronos_user_timeout_disarm();
+        /* Readiness is the point where the target owns the console. Enable
+           COM1 RX (IRQ4) and the tick (IRQ0) so read(0) can block and be
+           woken by the UART instead of spinning. */
+        koronos_console_start();
         log_pid1_active(static_cast<Target>(active_target), active_pid);
         return 1;
     }

@@ -87,18 +87,30 @@ if [[ "$AUTO_INSTALL" == "1" ]]; then
     say DEPS "Non-Debian host: package installation skipped; existing mandatory commands are present."
   else
     apt_prefix=()
+    APT_SKIPPED=0
     if [[ "$(id -u)" -ne 0 ]]; then
       command -v sudo >/dev/null 2>&1 || die "sudo is required for automatic dependency installation."
-      apt_prefix=(sudo)
+      if sudo -n true 2>/dev/null; then
+        apt_prefix=(sudo -n)
+      else
+        say DEPS "sudo requires an interactive password; automatic package installation is skipped."
+        if (( ${#missing[@]} > 0 )); then
+          die "Passwordless sudo (or running as root) is required to install missing packages. Missing: ${missing[*]}"
+        fi
+        say DEPS "All mandatory commands are present; continuing without APT."
+        APT_SKIPPED=1
+      fi
     fi
 
-    say DEPS "Refreshing APT indexes and ensuring the complete build and terminal dependency set."
-    for attempt in $(seq 1 "$APT_RETRY"); do
-      if "${apt_prefix[@]}" apt-get update; then break; fi
-      [[ "$attempt" -lt "$APT_RETRY" ]] || die "apt-get update failed after $APT_RETRY attempts."
-      sleep 2
-    done
-    "${apt_prefix[@]}" apt-get install -y --no-install-recommends "${BUILD_PACKAGES[@]}"
+    if [[ "$APT_SKIPPED" != "1" ]]; then
+      say DEPS "Refreshing APT indexes and ensuring the complete build and terminal dependency set."
+      for attempt in $(seq 1 "$APT_RETRY"); do
+        if "${apt_prefix[@]}" apt-get update; then break; fi
+        [[ "$attempt" -lt "$APT_RETRY" ]] || die "apt-get update failed after $APT_RETRY attempts."
+        sleep 2
+      done
+      "${apt_prefix[@]}" apt-get install -y --no-install-recommends "${BUILD_PACKAGES[@]}"
+    fi
 
     missing=()
     for c in "${REQUIRED_COMMANDS[@]}"; do
@@ -121,7 +133,13 @@ install_optional_toolchains() {
   fi
 
   local apt_prefix=()
-  [[ "$(id -u)" -eq 0 ]] || apt_prefix=(sudo)
+  if [[ "$(id -u)" -ne 0 ]]; then
+    if ! command -v sudo >/dev/null 2>&1 || ! sudo -n true 2>/dev/null; then
+      echo "[WARN] Passwordless sudo unavailable; optional toolchain install skipped." >&2
+      return 0
+    fi
+    apt_prefix=(sudo -n)
+  fi
   "${apt_prefix[@]}" apt-get update -qq || {
     echo "[WARN] Optional toolchain APT refresh failed; continuing." >&2
     return 0
@@ -166,7 +184,13 @@ say DEPS "Mandatory dependency verification passed."
 if [[ "${CHIMERA_INSTALL_OPTIONAL_DEPS:-0}" == "1" ]]; then
   if command -v apt-get >/dev/null 2>&1 && [[ -f /etc/debian_version ]]; then
     apt_prefix=()
-    [[ "$(id -u)" -eq 0 ]] || apt_prefix=(sudo)
+    if [[ "$(id -u)" -ne 0 ]]; then
+      if ! command -v sudo >/dev/null 2>&1 || ! sudo -n true 2>/dev/null; then
+        echo "[WARN] Passwordless sudo unavailable; optional package install skipped." >&2
+        optional_available=()
+      fi
+      apt_prefix=(sudo -n)
+    fi
     optional_available=()
     for p in "${OPTIONAL_PACKAGES[@]}"; do
       if apt-cache show "$p" >/dev/null 2>&1; then

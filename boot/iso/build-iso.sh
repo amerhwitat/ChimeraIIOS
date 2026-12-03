@@ -106,6 +106,17 @@ for target in live installer recovery; do
     echo "ERROR: GRUB menu does not reference the $target user-init module" >&2; exit 2; }
 done
 
+# Stage the four native install-stack phase selectors. Each is a tiny module
+# cmdline, not a filesystem: the kernel runs the real virtio-blk installer,
+# installed-root, recovery or verify phase selected here.
+printf '%s\n' '[3b2/7] Stage native install-stack phase selectors'
+mkdir -p "$DIST/iso/boot/koronos"
+for phase in installer installed recovery verify; do
+  printf 'koronos-install-stack mode=%s\n' "$phase" > "$DIST/iso/boot/koronos/$phase.mode"
+  grep -q "koronos-install-stack mode=$phase" "$ROOT/boot/iso/grub.cfg" || {
+    echo "ERROR: GRUB menu does not reference install-stack phase $phase" >&2; exit 2; }
+done
+
 # Stage the AI knowledge database. The kernel classifies it as
 # CHIMERA_MODULE_AI_KNOWLEDGE_DB and reports its entry count on the boot trace.
 printf '%s\n' '[3c/7] Stage AI knowledge database'
@@ -231,10 +242,10 @@ printf '%s\n' '[6/7] Master BIOS + UEFI hybrid ISO'
 command -v grub-mkrescue >/dev/null || { echo "grub-mkrescue is required." >&2; exit 2; }
 command -v xorriso >/dev/null || { echo "xorriso is required." >&2; exit 2; }
 # grub-mkrescue accepts its own options before the source tree. Do not pass
-# genisoimage/mkisofs flags such as -iso-level directly: grub-mkrescue forwards
-# them to xorriso, where they are rejected as unknown commands. Let xorriso use
-# its native defaults for a hybrid BIOS/UEFI image.
-grub-mkrescue -o "$DIST/output.iso" "$DIST/iso"
+# genisoimage/mkisofs flags such as -R/-J/-iso-level directly: grub-mkrescue
+# forwards them to xorriso, where they are rejected as unknown commands.
+# Enable Rock Ridge and Joliet with xorriso-native switches instead.
+grub-mkrescue -o "$DIST/output.iso" "$DIST/iso" -- -rockridge on -joliet on
 test -s "$DIST/output.iso"
 sha256sum "$DIST/output.iso" | tee "$DIST/output.iso.sha256"
 

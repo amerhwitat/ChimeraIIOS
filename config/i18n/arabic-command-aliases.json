@@ -1,0 +1,72 @@
+{
+  "schema": "CHIMERA-ARABIC-COMMAND-ALIASES-1",
+  "encoding": "UTF-8",
+  "shells": [
+    "bash",
+    "zsh",
+    "dash-compatible profile sourcing"
+  ],
+  "opt_in": "CHIMERA_ARABIC_COMMANDS=1",
+  "aliases": [
+    {
+      "name": "عرض",
+      "command": "ls",
+      "description": "عرض الملفات"
+    },
+    {
+      "name": "ملفات",
+      "command": "find . -type f",
+      "description": "البحث عن الملفات"
+    },
+    {
+      "name": "مجلدات",
+      "command": "find . -type d",
+      "description": "عرض المجلدات"
+    },
+    {
+      "name": "نسخ",
+      "command": "cp -i",
+      "description": "نسخ الملفات مع التأكيد"
+    },
+    {
+      "name": "نقل",
+      "command": "mv -i",
+      "description": "نقل الملفات مع التأكيد"
+    },
+    {
+      "name": "حذف",
+      "command": "rm -i",
+      "description": "حذف الملفات مع التأكيد"
+    },
+    {
+      "name": "إنشاء_مجلد",
+      "command": "mkdir -p",
+      "description": "إنشاء مجلد"
+    },
+    {
+      "name": "مسار",
+      "command": "pwd",
+      "description": "عرض المسار الحالي"
+    },
+    {
+      "name": "بحث",
+      "command": "grep",
+      "description": "البحث داخل النصوص"
+    },
+    {
+      "name": "عمليات",
+      "command": "ps aux",
+      "description": "عرض العمليات"
+    },
+    {
+      "name": "ذاكرة",
+      "command": "free -h",
+      "description": "عرض الذاكرة"
+    },
+    {
+      "name": "شبكة",
+      "command": "ip",
+      "description": "أدوات الشبكة"
+    }
+  ]
+}

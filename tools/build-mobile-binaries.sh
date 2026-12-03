@@ -18,7 +18,7 @@ CHIMERA_HELP
   exit 0
 fi
 set -euo pipefail
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${CHIMERA_MOBILE_BUILD_DIR:-$ROOT/build/mobile}"
 SRC="$ROOT/mobile/runtime/chimera_mobile_init.c"
 mkdir -p "$OUT/bin"

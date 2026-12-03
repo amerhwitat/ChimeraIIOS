@@ -25,6 +25,20 @@ jobs:
       - name: Validate semantic Aurora desktop icon integration
         run: |
           node --check desktop/aurora-shell/assets/shell.js
+          node --check desktop/aurora-shell/assets/apps.js
+          node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          node --check desktop/aurora-shell/assets/apps-gadgets-system.js
+          node --check desktop/aurora-shell/assets/apps-browsers.js
+          node --check desktop/aurora-shell/assets/apps-feature-center.js
+          python3 -m json.tool desktop/system-management/cpu-execution-profiles.json >/dev/null
+          python3 -m json.tool desktop/system-management/gadgets.json >/dev/null
+          python3 -m json.tool desktop/drivers/linux-driver-reference.json >/dev/null
+          python3 -m json.tool desktop/browsers/registry.json >/dev/null
+          python3 -m json.tool desktop/compatibility/feature-parity-catalog.json >/dev/null
+          bash -n tools/chimera-driver-manager.sh
+          bash -n tools/boot/chimera-boot-visual.sh
+          python3 -m json.tool config/network/common-nic.json >/dev/null
+          python3 -m json.tool desktop/aurora/driver_panel.json >/dev/null
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -34,13 +48,39 @@ jobs:
           shell = Path("desktop/aurora-shell/assets/shell.js").read_text(encoding="utf-8")
           css = Path("desktop/aurora-shell/assets/shell.css").read_text(encoding="utf-8")
           ids = {item["id"] for item in manifest["apps"]}
-          required = {"aurora-files", "chromium", "terminal", "settings", "network", "voiceconnect", "system-monitor", "aurora-media-player", "store", "about", "docs"}
+          required = {"aurora-files", "chromium", "terminal", "settings", "network", "voiceconnect", "system-monitor", "aurora-media-player", "store", "about", "docs", "cpu4096"}
           assert required <= ids, f"missing manifest IDs: {sorted(required - ids)}"
           for icon_id in required:
               assert f'id="app-{icon_id}"' in sprite, f"missing SVG symbol app-{icon_id}"
           assert theme["desktops"]["aurora"]["finder"] == "aurora-files"
           assert theme["desktops"]["marine"]["file_explorer"] == "aurora-files"
           assert "appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id])" in shell
+          assert 'isa: "cpu4096"' in shell
+          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"', 'id: "gadgets"', 'id: "processes"', 'id: "cpuprofiles"', 'id: "wallpapers"', 'id: "systemmetrics"', 'id: "shellprefs"', 'id: "browsers"', 'id: "featurecenter"'):
+              assert shortcut in shell, f"missing Aurora shortcut: {shortcut}"
+          for symbol in ('gadgets: "system-monitor"', 'processes: "system-monitor"', 'cpuprofiles: "cpu4096"', 'wallpapers: "photos"', 'systemmetrics: "system-monitor"', 'shellprefs: "terminal"'):
+              assert symbol in shell, f"missing semantic icon binding: {symbol}"
+          wallpaper_index = json.loads(Path("wallpapers/index.json").read_text(encoding="utf-8"))
+          assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
+          assigned_profiles = {profile for item in wallpaper_index for profile in item.get("default_profiles", [])}
+          assert {"win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt", "jasper", "marine", "gates"} <= assigned_profiles
+          for item in wallpaper_index:
+              artwork = (Path("wallpapers") / item["file"]).resolve()
+              assert artwork.is_file(), f"missing wallpaper asset: {item['file']}"
+          gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
+          for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
+              assert feature in gadget_app, f"missing native system UI contract: {feature}"
+          browser_app = Path("desktop/aurora-shell/assets/apps-browsers.js").read_text(encoding="utf-8")
+          feature_app = Path("desktop/aurora-shell/assets/apps-feature-center.js").read_text(encoding="utf-8")
+          assert "launchBrowser" in browser_app and "requireInstalled: true" in browser_app
+          assert "feature-parity-catalog.json" in feature_app
+          browser_catalog = json.loads(Path("desktop/browsers/registry.json").read_text(encoding="utf-8"))
+          assert any(item["id"] == "firefox" for item in browser_catalog["browsers"])
+          assert len(browser_catalog["browsers"]) >= 10
+          profiles = shell[shell.index("const PROFILES"):shell.index("const SHORTCUTS")]
+          for profile in ("win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt"):
+              assert profile + ":" in profiles, f"missing desktop profile: {profile}"
+          assert 'html[data-taskbar="left"] #taskbar' in css and 'html[data-taskbar="right"] #taskbar' in css
           assert "../aurora/icons/catalog.svg#app-" in shell
           assert ".app-symbol" in css
           x11 = json.loads(Path("desktop/x11/xorg-provider.json").read_text(encoding="utf-8"))

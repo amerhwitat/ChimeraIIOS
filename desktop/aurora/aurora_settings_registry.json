@@ -31,7 +31,13 @@
         "about",
         "platform_compatibility",
         "hardware_architecture",
-        "firmware_boot_policy"
+        "firmware_boot_policy",
+        "network_fabric",
+        "environment_variables",
+        "registry_settings",
+        "driver_profiles",
+        "driver_rollback",
+        "hardware_inventory"
       ]
     },
     {
@@ -74,7 +80,10 @@
         "windows_network_browsing",
         "smb_shares",
         "shared_folders",
-        "directory_services"
+        "directory_services",
+        "trusted_nodes",
+        "node_map",
+        "model_exchange"
       ]
     },
     {

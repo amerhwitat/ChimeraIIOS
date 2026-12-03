@@ -227,11 +227,19 @@ extern "C" void koronos_preempt_yield(void) {
     __asm__ volatile("int $0x21" ::: "memory");
 }
 
+extern "C" void koronos_uptime_tick(void);
+
 extern "C" uint64_t koronos_preempt_irq_handler(uint64_t vector) {
+    /* Acknowledge the PIT and advance the wall clock even when the kernel-only
+     * preemption selftest is not running. Otherwise an in-service IRQ0 would
+     * block the lower-priority IRQ4 (COM1 RX) and the console would go deaf. */
+    if (vector == VECTOR_PIT) {
+        out8(0x20, 0x20);
+        koronos_uptime_tick();
+    }
     if (!running) return 0;
 
     if (vector == VECTOR_PIT) {
-        out8(0x20, 0x20);
         ++timer_ticks;
         Task *current = static_cast<Task *>(koronos_preempt_current_task);
         if (current) ++current->ticks;
