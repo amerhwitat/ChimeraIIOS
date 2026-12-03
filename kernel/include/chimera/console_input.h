@@ -23,6 +23,7 @@ void koronos_console_stop(void);
 /* Producer side (interrupt context). Drops bytes when the ring is full. */
 void koronos_console_input_push(uint8_t byte);
 void koronos_console_input_irq(void);
+void koronos_keyboard_input_irq(void);
 
 /* Consumer side. pop() returns -1 when empty; get() blocks with STI/HLT. */
 int koronos_console_input_pop(void);
