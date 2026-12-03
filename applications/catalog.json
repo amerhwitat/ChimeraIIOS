@@ -740,6 +740,81 @@
       "integration": "Aurora Crypto Center",
       "mainnet": true,
       "sandbox": "network-policy"
+    },
+    {
+      "id": "thunderbird",
+      "category": "email-client",
+      "upstream": "https://www.thunderbird.net/",
+      "spdx": "MPL-2.0",
+      "platforms": [
+        "linux"
+      ],
+      "languages": [
+        "C++",
+        "C"
+      ],
+      "integration": "package-provider-reference",
+      "sandbox": "network-policy"
+    },
+    {
+      "id": "evolution",
+      "category": "email-client",
+      "upstream": "https://gitlab.gnome.org/GNOME/evolution",
+      "spdx": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "languages": [
+        "C++",
+        "C"
+      ],
+      "integration": "package-provider-reference",
+      "sandbox": "network-policy"
+    },
+    {
+      "id": "geary",
+      "category": "email-client",
+      "upstream": "https://gitlab.gnome.org/GNOME/geary",
+      "spdx": "LGPL-2.1-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "languages": [
+        "C++",
+        "C"
+      ],
+      "integration": "package-provider-reference",
+      "sandbox": "network-policy"
+    },
+    {
+      "id": "claws-mail",
+      "category": "email-client",
+      "upstream": "https://www.claws-mail.org/",
+      "spdx": "GPL-3.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "languages": [
+        "C++",
+        "C"
+      ],
+      "integration": "package-provider-reference",
+      "sandbox": "network-policy"
+    },
+    {
+      "id": "kmail",
+      "category": "email-client",
+      "upstream": "https://kontact.kde.org/components/kmail/",
+      "spdx": "GPL-2.0-or-later",
+      "platforms": [
+        "linux"
+      ],
+      "languages": [
+        "C++",
+        "C"
+      ],
+      "integration": "package-provider-reference",
+      "sandbox": "network-policy"
     }
   ]
 }
