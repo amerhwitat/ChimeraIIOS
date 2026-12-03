@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="${CHIMERA_SERVER_STACK_ROOT:-/usr/lib/chimera/server-stack}"
+PROFILE="${CHIMERA_SERVER_STACK_PROFILE:-$ROOT/server-profiles.json}"
+ACTION="${1:-status}"; TARGET="${2:-all}"; DRY_RUN=0
+usage(){ cat <<'EOF'
+Optional server profiles:
+  chimera-server-stack list
+  chimera-server-stack status [web|mail|all]
+  chimera-server-stack install [web|mail|all] [--dry-run]
+  chimera-server-stack enable [web|mail]
+  chimera-server-stack disable [web|mail]
+Profiles: web=Apache HTTP Server; mail=Postfix SMTP + Dovecot IMAP/POP3.
+No firewall rules or service enablement are applied during installation.
+EOF
+}
+fail(){ echo "[server-stack] ERROR: $*" >&2; exit 2; }
+[[ -r "$PROFILE" ]] || fail "profile manifest missing: $PROFILE"
+command -v python3 >/dev/null || fail "python3 required"
+[[ "${3:-}" == --dry-run ]] && DRY_RUN=1
+DISTRO_ID=""; [[ ! -r /etc/os-release ]] || . /etc/os-release
+case "${ID:-}" in
+ debian|ubuntu|linuxmint) PKG=apt-get; FAMILY=debian;;
+ fedora|rhel|centos|rocky|almalinux) PKG=dnf; FAMILY=fedora;;
+ arch|manjaro) PKG=pacman; FAMILY=arch;;
+ *) PKG=""; FAMILY="";;
+esac
+packages_for(){ python3 - "$PROFILE" "$1" "$FAMILY" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); role,fam=sys.argv[2:]
+print("\n".join(d["profiles"][role]["packages"].get(fam,[])))
+PY
+}
+services_for(){ case "$1:$FAMILY" in web:debian) echo apache2;; web:*) echo httpd;; mail:*) printf 'postfix\ndovecot\n';; esac; }
+run(){ printf '[server-stack]'; printf ' %q' "$@"; echo; (( DRY_RUN )) || "$@"; }
+case "$ACTION" in
+ -h|--help|help) usage;;
+ list) python3 - "$PROFILE" <<'PY'
+import json,sys
+for k,v in json.load(open(sys.argv[1]))["profiles"].items(): print(f"{k}: {v['description']}")
+PY
+ ;;
+ status)
+  for p in web mail; do [[ "$TARGET" == all || "$TARGET" == "$p" ]] || continue
+   while read -r s; do [[ -n "$s" ]] || continue
+    if command -v systemctl >/dev/null && systemctl is-active --quiet "$s"; then st=active
+    elif command -v systemctl >/dev/null && systemctl is-enabled --quiet "$s"; then st=enabled-inactive
+    else st=inactive-or-unavailable; fi
+    echo "$s $st"
+   done < <(services_for "$p")
+  done;;
+ install)
+  [[ "$TARGET" == web || "$TARGET" == mail || "$TARGET" == all ]] || fail "unknown profile $TARGET"
+  [[ -n "$PKG" ]] || fail "unsupported distribution; no packages changed"
+  command -v "$PKG" >/dev/null || fail "package manager $PKG unavailable"
+  for p in web mail; do [[ "$TARGET" == all || "$TARGET" == "$p" ]] || continue
+   mapfile -t pkgs < <(packages_for "$p"); (("${#pkgs[@]}" > 0)) || fail "no packages for $p on $FAMILY"
+   case "$PKG" in apt-get) run apt-get install -y --no-install-recommends "${pkgs[@]}";; dnf) run dnf install -y "${pkgs[@]}";; pacman) run pacman -S --needed --noconfirm "${pkgs[@]}";; esac
+  done
+  echo "Packages requested. Review TLS, DNS and relay policy before enabling services.";;
+ enable|disable)
+  [[ "$TARGET" == web || "$TARGET" == mail ]] || fail "$ACTION requires web or mail"
+  command -v systemctl >/dev/null || fail "systemctl unavailable"
+  while read -r s; do
+   [[ -n "$s" ]] || continue
+   if [[ "$ACTION" == enable ]]; then run systemctl enable --now "$s"; else run systemctl disable --now "$s"; fi
+  done < <(services_for "$TARGET");;
+ *) usage >&2; fail "unknown action $ACTION";;
+esac
