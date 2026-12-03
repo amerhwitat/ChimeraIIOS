@@ -33,7 +33,7 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('"payload_kind": "ring3-readiness-probe"', manifest_generator)
 
     def test_installer_menu_passes_installer_modules_to_koronos(self):
-        start = GRUB.index('menuentry "Installer (storage acceptance pending)" --id install {')
+        start = GRUB.index('menuentry "Installer (storage acceptance pending)" --id install --hotkey=2 {')
         end = GRUB.index('\n}', start)
         entry = GRUB[start:end]
         self.assertIn("multiboot2 /boot/koronos/koronos.elf", entry)
@@ -66,7 +66,7 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('cp -f "$target_elf" "$STAGE/boot/targets/"', LIVE_BUILDER)
 
     def test_recovery_menu_routes_to_recovery_config(self):
-        start = GRUB.index('menuentry "Recovery terminal (Koronos diagnostics / rollback)" --id recovery {')
+        start = GRUB.index('menuentry "Recovery terminal (Koronos diagnostics / rollback)" --id recovery --hotkey=3 {')
         end = GRUB.index('\n}', start)
         entry = GRUB[start:end]
         self.assertIn("configfile /boot/jasper/recovery.cfg", entry)
