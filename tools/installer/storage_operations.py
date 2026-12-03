@@ -143,7 +143,7 @@ def ensure_tools(names) -> None:
 
 def partition_path(disk_path: str, number: int) -> str:
     base = os.path.basename(disk_path)
-    suffix = str(number) if base[-1:].isdigit() else "p" + str(number)
+    suffix = "p" + str(number) if base[-1:].isdigit() else str(number)
     return str(Path(disk_path).parent / (base + suffix))
 
 def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB",
