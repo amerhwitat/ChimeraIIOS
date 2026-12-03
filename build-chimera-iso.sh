@@ -1200,7 +1200,7 @@ stage_features(){
     log_info "Staged Aurora architecture/ISA discovery worker, profile catalog and optional weekly user timer."
   fi
   [[ -x "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" ]] && bash "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" "$ROOTFS_DIR" "$SCRIPT_DIR"
-  if [[ -x "$SCRIPT_DIR/tools/pnp/install-pnp.sh" ]]; then
+  if [[ -f "$SCRIPT_DIR/tools/pnp/install-pnp.sh" ]]; then
     DESTDIR="$ROOTFS_DIR" bash "$SCRIPT_DIR/tools/pnp/install-pnp.sh"
     python3 -m py_compile "$ROOTFS_DIR/usr/lib/chimera/tools/pnp/pnp_manager.py"
     log_info "Staged read-only PnP hardware scan service and NIC driver recommendation catalog."
