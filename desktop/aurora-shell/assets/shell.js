@@ -810,6 +810,77 @@
     if (next) focusWindow(next.id);
   }
 
+
+  // User-positionable taskbar: drag the grip anywhere; activate the grip to flip
+  // between horizontal and vertical layouts. Position is persisted per browser.
+  function initTaskbarMobility() {
+    const bar = $("#taskbar");
+    const grip = $("#tbMove");
+    if (!bar || !grip) return;
+    let saved = load("taskbarPlacement", { orientation: "horizontal", x: null, y: null });
+    if (!saved || !["horizontal", "vertical"].includes(saved.orientation)) {
+      saved = { orientation: "horizontal", x: null, y: null };
+    }
+    const apply = () => {
+      bar.classList.toggle("taskbar-vertical", saved.orientation === "vertical");
+      bar.dataset.orientation = saved.orientation;
+      if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        const maxX = Math.max(0, window.innerWidth - bar.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - bar.offsetHeight);
+        saved.x = Math.max(0, Math.min(maxX, saved.x));
+        saved.y = Math.max(0, Math.min(maxY, saved.y));
+        bar.style.left = saved.x + "px";
+        bar.style.top = saved.y + "px";
+        bar.style.right = "auto";
+        bar.style.bottom = "auto";
+        bar.style.transform = "none";
+      } else {
+        bar.style.left = "";
+        bar.style.top = "";
+        bar.style.right = "";
+        bar.style.bottom = "";
+        bar.style.transform = "";
+      }
+      save("taskbarPlacement", saved);
+    };
+    apply();
+    let drag = null;
+    let suppressClick = false;
+    grip.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      const rect = bar.getBoundingClientRect();
+      drag = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top, moved: false };
+      grip.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    grip.addEventListener("pointermove", (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      if (Math.abs(event.movementX) + Math.abs(event.movementY) > 1) drag.moved = true;
+      if (!drag.moved) return;
+      saved.x = event.clientX - drag.dx;
+      saved.y = event.clientY - drag.dy;
+      apply();
+    });
+    const finish = (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      suppressClick = drag.moved;
+      drag = null;
+      save("taskbarPlacement", saved);
+    };
+    grip.addEventListener("pointerup", finish);
+    grip.addEventListener("pointercancel", finish);
+    grip.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (suppressClick) { suppressClick = false; return; }
+      saved.orientation = saved.orientation === "horizontal" ? "vertical" : "horizontal";
+      apply();
+      toast("Taskbar flipped to " + saved.orientation + " layout");
+    });
+    window.addEventListener("resize", apply);
+    grip.title = "Drag to move taskbar; click to flip horizontal/vertical";
+    grip.setAttribute("aria-label", "Move taskbar or flip its orientation");
+  }
+
   // ------------------------------------------------------------------ wiring
   function wire() {
     const iconHost = $("#desktopIcons");
@@ -982,6 +1053,7 @@
     applyIconSize(load("iconSize", 56), false);
     applyWallpaper(load("wallpaper", ""), false);
     wire();
+    initTaskbarMobility();
     startClock();
     renderIcons();
     renderDock();
