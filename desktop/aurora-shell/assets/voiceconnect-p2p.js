@@ -4,7 +4,15 @@
  */
 (() => {
   "use strict";
-  const ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
+  const DEFAULT_ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
+  function configuredIceServers() {
+    const supplied = window.CHIMERA_VOICECONNECT_ICE_SERVERS;
+    if (!Array.isArray(supplied)) return DEFAULT_ICE_SERVERS;
+    const valid = supplied.filter(server => server && typeof server === "object" &&
+      (typeof server.urls === "string" || (Array.isArray(server.urls) && server.urls.length > 0)) &&
+      (Array.isArray(server.urls) ? server.urls : [server.urls]).every(url => /^(stun|stuns|turn|turns):/i.test(url)));
+    return valid.length ? valid : DEFAULT_ICE_SERVERS;
+  }
   function mount(root) {
     if (!root || root.dataset.voiceconnectMounted === "1") return root?._voiceconnectController;
     root.dataset.voiceconnectMounted = "1";
@@ -54,9 +62,10 @@
     };
     const ensurePeer = async (caller) => {
       if (pc) return pc;
-      pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      pc = new RTCPeerConnection({ iceServers: configuredIceServers() });
       pc.onconnectionstatechange = () => say("Peer connection: " + pc.connectionState);
       pc.oniceconnectionstatechange = () => { if (pc) say("ICE: " + pc.iceConnectionState); };
+      pc.onicecandidateerror = event => say("ICE candidate error: " + (event.errorText || event.errorCode || "unknown"));
       pc.ontrack = event => { audio.srcObject = event.streams[0]; audio.play().catch(() => {}); };
       pc.ondatachannel = event => attachChannel(event.channel);
       if (caller) attachChannel(pc.createDataChannel("voiceconnect-chat", { ordered: true }));
@@ -85,7 +94,7 @@
       try {
         const description = JSON.parse(remote.value.trim());
         if (!description || !["offer", "answer"].includes(description.type) || typeof description.sdp !== "string") throw new Error("expected an SDP offer/answer JSON object");
-        const peer = await ensurePeer(description.type === "offer");
+        const peer = await ensurePeer(false);
         await peer.setRemoteDescription(description);
         if (description.type === "offer") {
           const answer = await peer.createAnswer();
