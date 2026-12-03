@@ -54,28 +54,58 @@ def pci_info(device: Path) -> dict:
         pass
     return out
 
-def linux_inventory() -> list[dict]:
-    result = []
-    root = Path("/sys/class/net")
-    for iface in sorted(root.iterdir()) if root.exists() else []:
-        if iface.name == "lo":
-            continue
-        item = {"interface": iface.name, "source": "sysfs"}
-        for key, file in (("address", "address"), ("operstate", "operstate"), ("mtu", "mtu")):
-            try:
-                item[key] = (iface / file).read_text().strip()
-            except OSError:
-                pass
-        device = iface / "device"
-        if device.exists():
-            item.update(pci_info(device))
-            try:
-                item["active_driver"] = (device / "driver").resolve().name
-            except OSError:
-                pass
-        result.append(item)
-    return result
+def linux_inventory(sys_class_net: Path = Path("/sys/class/net"),
+                    pci_devices: Path = Path("/sys/bus/pci/devices")) -> list[dict]:
+    """Enumerate bound interfaces AND unbound PCI Ethernet controllers.
 
+    The PCI scan is essential: /sys/class/net alone hides NICs without a
+    bound network driver. This remains read-only and does not bind drivers.
+    """
+    result = []
+    by_bdf = {}
+    if sys_class_net.exists():
+        for iface in sorted(sys_class_net.iterdir()):
+            if iface.name == "lo":
+                continue
+            item = {"interface": iface.name, "source": "sysfs-net"}
+            for key, filename in (("address", "address"), ("operstate", "operstate"), ("mtu", "mtu")):
+                try:
+                    item[key] = (iface / filename).read_text().strip()
+                except OSError:
+                    pass
+            device = iface / "device"
+            if device.exists():
+                item.update(pci_info(device))
+                try:
+                    item["active_driver"] = (device / "driver").resolve().name
+                except OSError:
+                    item["active_driver"] = None
+                if item.get("pci_bdf"):
+                    by_bdf[item["pci_bdf"]] = item
+            result.append(item)
+
+    if pci_devices.exists():
+        for device in sorted(pci_devices.iterdir()):
+            info = pci_info(device)
+            try:
+                class_code = (device / "class").read_text().strip().lower().replace("0x", "")
+            except OSError:
+                continue
+            # PCI base class 02 = network controller; include Ethernet and
+            # other network controllers, not unrelated PCI devices.
+            if not class_code.startswith("02"):
+                continue
+            bdf = info.get("pci_bdf", device.name)
+            if bdf in by_bdf:
+                by_bdf[bdf]["pci_class"] = class_code
+                continue
+            item = {"interface": None, "source": "sysfs-pci", "pci_bdf": bdf,
+                    "pci_class": class_code, **info, "active_driver": None,
+                    "binding_state": "unbound-or-no-netdev"}
+            result.append(item)
+    for item in result:
+        item.setdefault("binding_state", "bound" if item.get("active_driver") else "driver-unknown")
+    return result
 def windows_inventory() -> list[dict]:
     script = "Get-NetAdapter -IncludeHidden | Select-Object Name,InterfaceDescription,Status,DriverInformation,MacAddress,PnPDeviceID | ConvertTo-Json -Compress"
     raw = run(["powershell", "-NoProfile", "-Command", script])
