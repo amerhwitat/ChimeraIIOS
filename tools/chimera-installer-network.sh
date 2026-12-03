@@ -19,7 +19,17 @@ for p in /sys/class/net/*; do
 done
 if [ "$#" -eq 0 ]; then say "[NET] No physical or virtual NIC detected. Offline installation remains available."; exit 0; fi
 i=1
-for n in "$@"; do say "  $i) $n"; i=$((i+1)); done
+for n in "$@"; do
+  mac="$(cat "/sys/class/net/$n/address" 2>/dev/null || echo unknown)"
+  state="$(cat "/sys/class/net/$n/operstate" 2>/dev/null || echo unknown)"
+  speed="$(cat "/sys/class/net/$n/speed" 2>/dev/null || echo unknown)"
+  driver="unknown"; vendor="unknown"; device="unknown"
+  if [ -e "/sys/class/net/$n/device/driver" ]; then driver="$(basename "$(readlink -f "/sys/class/net/$n/device/driver")")"; fi
+  [ ! -r "/sys/class/net/$n/device/vendor" ] || vendor="$(cat "/sys/class/net/$n/device/vendor")"
+  [ ! -r "/sys/class/net/$n/device/device" ] || device="$(cat "/sys/class/net/$n/device/device")"
+  say "  $i) $n  MAC=$mac  link=$state  speed=\${speed}Mb/s  driver=$driver  PCI=$vendor:$device"
+  i=$((i+1))
+done
 ask "Select interface number (Enter = first): "
 choice=${REPLY:-1}
 case "$choice" in ''|*[!0-9]*) choice=1;; esac
@@ -69,7 +79,13 @@ if command -v ip >/dev/null 2>&1; then
   ip -brief address show dev "$selected" 2>/dev/null | tee -a "$LOG" || true
   ip route show 2>/dev/null | tee -a "$LOG" || true
 fi
+if command -v ping >/dev/null 2>&1; then
+  ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1 && say "[NET] IPv4 reachability probe succeeded" || say "[NET] IPv4 reachability probe unavailable or offline"
+fi
 if command -v nslookup >/dev/null 2>&1; then
   nslookup example.com >/dev/null 2>&1 && say "[NET] DNS probe succeeded" || say "[NET] DNS probe unavailable or offline"
+fi
+if [ -r "/sys/class/net/$selected/address" ]; then
+  say "[NET] Final interface identity: $selected $(cat "/sys/class/net/$selected/address")"
 fi
 say "[NET] Network wizard finished. Configuration is recorded for the installer session."
