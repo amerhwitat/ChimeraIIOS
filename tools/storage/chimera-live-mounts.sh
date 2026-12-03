@@ -11,6 +11,8 @@ safe_target(){
   case "$t" in /mnt/*|/media/*) ;; *) die "mountpoint must be below /mnt or /media";; esac
   case "$t" in *"/../"*|*/..|*"/./"*|*/.) die "unsafe mountpoint";; esac
   [ "$t" != /mnt ] && [ "$t" != /media ] || die "cannot mount over the mount root"
+  case "$t" in /mnt/*/*|/media/*/*) die "mountpoint must be a direct child of /mnt or /media";; esac
+  [ ! -L "$t" ] || die "refusing symlink mountpoint: $t"
   printf '%s' "$t"
 }
 fs_type(){ blkid -o value -s TYPE "$1" 2>/dev/null || true; }
