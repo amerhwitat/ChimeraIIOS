@@ -47,7 +47,7 @@ case "$mode" in
   *)
     addr="dhcp"; gw=""; dns=""
     if command -v udhcpc >/dev/null 2>&1; then
-      udhcpc -i "$selected" -q -n -t 5 -T 3 2>&1 | tee -a "$LOG" || say "[NET] DHCP did not obtain a lease; retry or select static/offline."
+      udhcpc -i "$selected" -q -n -t 5 -T 3 -s /bin/chimera-udhcpc-script.sh 2>&1 | tee -a "$LOG" || say "[NET] DHCP did not obtain a lease; retry or select static/offline."
     else
       say "[NET] udhcpc is unavailable; cannot request DHCP in this initramfs."
     fi
@@ -70,6 +70,6 @@ if command -v ip >/dev/null 2>&1; then
   ip route show 2>/dev/null | tee -a "$LOG" || true
 fi
 if command -v nslookup >/dev/null 2>&1; then
-  nslookup download.example.invalid >/dev/null 2>&1 && say "[NET] DNS probe succeeded" || say "[NET] DNS probe unavailable or offline"
+  nslookup example.com >/dev/null 2>&1 && say "[NET] DNS probe succeeded" || say "[NET] DNS probe unavailable or offline"
 fi
 say "[NET] Network wizard finished. Configuration is recorded for the installer session."
