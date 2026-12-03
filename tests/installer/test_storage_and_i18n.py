@@ -1,0 +1,65 @@
+from pathlib import Path
+import importlib.util
+import json
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("storage_operations", ROOT / "tools/installer/storage_operations.py")
+storage = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(storage)
+
+def test_storage_operations_default_to_dry_run_and_require_explicit_confirmation():
+    import argparse
+    args = argparse.Namespace(operation="format", device="/dev/testdisk", number=2,
+        start="1MiB", end="100%", filesystem="ext4", vg="", lv="", size="100%FREE",
+        apply=False, confirm="")
+    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","serial":"TEST-ONLY","type":"disk","children":[]}
+    result = storage.execute(args)
+    assert result["mode"] == "dry-run"
+    assert result["destructive"] is True
+    assert result["confirmation_phrase"] == "FORMAT /dev/testdisk2 AS EXT4"
+    assert result["native_koronos_supported"] is False
+
+def test_storage_adapter_refuses_mounted_disk():
+    storage.assert_unmounted({"path":"/dev/testdisk","mountpoints":["/"] ,"children":[]}) if False else None
+    try:
+        storage.assert_unmounted({"path":"/dev/testdisk","mountpoints":["/"],"children":[]})
+    except ValueError as exc:
+        assert "mounted" in str(exc)
+    else:
+        raise AssertionError("mounted disk was not rejected")
+
+def test_storage_adapter_rejects_unknown_filesystem_and_untrusted_boundary():
+    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","serial":"TEST-ONLY","type":"disk","children":[]}
+    try:
+        storage.plan("format","/dev/testdisk",filesystem="vfs")
+    except ValueError as exc:
+        assert "unsupported filesystem" in str(exc)
+    else:
+        raise AssertionError("unknown filesystem accepted")
+    try:
+        storage.plan("create","/dev/testdisk",start="1; rm -rf /",end="100%")
+    except ValueError as exc:
+        assert "boundaries" in str(exc)
+    else:
+        raise AssertionError("invalid partition boundary accepted")
+
+def test_desktop_and_installer_expose_live_arabic_english_switch():
+    js = (ROOT / "desktop/aurora-shell/assets/i18n.js").read_text(encoding="utf-8")
+    html = (ROOT / "desktop/aurora-shell/index.html").read_text(encoding="utf-8")
+    gui = json.loads((ROOT / "installer/gui/aurora-installer-ui.json").read_text(encoding="utf-8"))
+    assert 'id = "tbLanguage"' in js
+    assert 'localStorage.setItem("aurora.uiLanguage"' in js
+    assert 'Alt+Shift+L' in js
+    assert 'assets/i18n.js' in html
+    assert gui["language_support"]["available"] == ["en","ar"]
+    assert gui["language_support"]["switchable_during_install"] is True
+
+if __name__ == "__main__":
+    tests = [test_storage_operations_default_to_dry_run_and_require_explicit_confirmation,
+             test_storage_adapter_refuses_mounted_disk,
+             test_storage_adapter_rejects_unknown_filesystem_and_untrusted_boundary,
+             test_desktop_and_installer_expose_live_arabic_english_switch]
+    for test in tests: test()
+    print(f"PASS: {len(tests)} storage/i18n tests")
