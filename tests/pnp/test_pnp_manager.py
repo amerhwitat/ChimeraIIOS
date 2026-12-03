@@ -85,9 +85,9 @@ class PnPManagerTests(unittest.TestCase):
             root = Path(temp)
             pci = root / "sys/bus/pci/devices/0000:03:00.0"
             pci.mkdir(parents=True)
-            (pci / "vendor").write_text("0x15ad\\n")
-            (pci / "device").write_text("0x07b0\\n")
-            (pci / "class").write_text("0x020000\\n")
+            (pci / "vendor").write_text("0x15ad\n")
+            (pci / "device").write_text("0x07b0\n")
+            (pci / "class").write_text("0x020000\n")
             catalog = root / "catalog.json"
             catalog.write_text(json.dumps({"status": "reference-only-not-ported", "families": []}))
             with patch("pnp_manager.platform.system", return_value="Koronos"):
