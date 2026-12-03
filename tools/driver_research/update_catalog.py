@@ -28,6 +28,7 @@ ALLOWLIST = {
             "drivers/net/ethernet/intel/igc",
             "drivers/net/ethernet/intel/ixgbe",
             "drivers/net/ethernet/intel/i40e",
+            "drivers/net/vmxnet3",
             "drivers/net/ethernet/broadcom",
             "drivers/net/ethernet/atheros/alx",
             "drivers/net/virtio_net.c",
