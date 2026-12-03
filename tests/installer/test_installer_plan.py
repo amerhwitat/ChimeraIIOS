@@ -104,6 +104,10 @@ def test_network_is_first_interactive_installer_phase() -> None:
     assert contract["network"]["offline_fallback"] is True
     assert (ROOT / "tools" / "chimera-installer-network.sh").is_file()
     assert (ROOT / "tools" / "chimera-udhcpc-script.sh").is_file()
+    stage = (ROOT / "tools" / "chimera-stage-installer-media.sh").read_text()
+    for applet in ("readlink", "basename", "dirname", "ip", "udhcpc", "tee"):
+        assert applet in stage.split("for x in ", 1)[1].split("; do", 1)[0]
+    assert stage.count('cp -f "$ROOT/tools/chimera-installer-network.sh"') == 1
 
 if __name__ == "__main__":
     tests = [test_linux_workstation_plan_is_safe, test_windows_server_plan_and_catalog, test_native_plan_records_network_and_safe_storage, test_native_plan_rejects_uninventoried_disk, test_native_installer_python_syntax, test_native_installer_shell_syntax, test_network_is_first_interactive_installer_phase]
