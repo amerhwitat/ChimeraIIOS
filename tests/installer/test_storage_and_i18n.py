@@ -74,10 +74,13 @@ def test_desktop_and_installer_expose_live_arabic_english_switch():
 def test_ext2_and_ext3_are_supported_and_vfs_is_not_a_format():
     assert storage.FILESYSTEMS["ext2"] == ("mkfs.ext2",)
     assert storage.FILESYSTEMS["ext3"] == ("mkfs.ext3",)
+    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","serial":"TEST-ONLY","type":"disk","children":[]}
     try:
         storage.plan("format", "/dev/testdisk", filesystem="vfs")
-    except (ValueError, AssertionError):
-        pass
+    except ValueError as exc:
+        assert "VFS is a kernel abstraction" in str(exc)
+    else:
+        raise AssertionError("VFS must not be offered as a disk formatter")
 
 def test_qfs_requires_explicit_backend_qualification():
     import os
