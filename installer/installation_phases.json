@@ -118,32 +118,6 @@
       "order": 50
     },
     {
-      "id": "target",
-      "name": "Target Architecture",
-      "actions": [
-        "x86",
-        "x86_64",
-        "aarch64",
-        "arm32",
-        "riscv32",
-        "riscv64",
-        "mips",
-        "powerpc",
-        "sparc",
-        "m68k",
-        "s390x",
-        "loongarch64",
-        "profile_specific"
-      ],
-      "background": {
-        "default": "/usr/share/chimera/aurora/desktop-background.png",
-        "fit": "cover",
-        "overlay": "aurora-glass",
-        "transition": "fade"
-      },
-      "order": 80
-    },
-    {
       "id": "locale",
       "order": 60,
       "name": "Language, Keyboard and Accessibility",
@@ -175,6 +149,32 @@
         "overlay": "aurora-glass",
         "transition": "fade"
       }
+    },
+    {
+      "id": "target",
+      "name": "Target Architecture",
+      "actions": [
+        "x86",
+        "x86_64",
+        "aarch64",
+        "arm32",
+        "riscv32",
+        "riscv64",
+        "mips",
+        "powerpc",
+        "sparc",
+        "m68k",
+        "s390x",
+        "loongarch64",
+        "profile_specific"
+      ],
+      "background": {
+        "default": "/usr/share/chimera/aurora/desktop-background.png",
+        "fit": "cover",
+        "overlay": "aurora-glass",
+        "transition": "fade"
+      },
+      "order": 80
     },
     {
       "id": "storage",
@@ -260,6 +260,26 @@
         "transition": "fade"
       },
       "order": 120
+    },
+    {
+      "id": "identity-security",
+      "order": 125,
+      "name": "Identity and security",
+      "actions": [
+        "initialize /etc/passwd /etc/shadow /etc/group /etc/gshadow",
+        "create UID 0 root account",
+        "prompt for root password",
+        "install filesystem security policy",
+        "optionally stage SSSD/winbind/Kerberos AD configuration"
+      ],
+      "requires_root": true,
+      "reboot": false,
+      "background": {
+        "default": "/boot/jasper/background.png",
+        "fit": "cover",
+        "overlay": "aurora-glass",
+        "transition": "fade"
+      }
     },
     {
       "id": "tools",
@@ -361,26 +381,6 @@
         "transition": "fade"
       },
       "order": 170
-    },
-    {
-      "id": "identity-security",
-      "order": 60,
-      "name": "Identity and security",
-      "actions": [
-        "initialize /etc/passwd /etc/shadow /etc/group /etc/gshadow",
-        "create UID 0 root account",
-        "prompt for root password",
-        "install filesystem security policy",
-        "optionally stage SSSD/winbind/Kerberos AD configuration"
-      ],
-      "requires_root": true,
-      "reboot": false,
-      "background": {
-        "default": "/boot/jasper/background.png",
-        "fit": "cover",
-        "overlay": "aurora-glass",
-        "transition": "fade"
-      }
     }
   ],
   "profiles": [
