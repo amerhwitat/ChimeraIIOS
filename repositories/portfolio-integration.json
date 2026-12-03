@@ -86,6 +86,15 @@
       "url": "https://github.com/amerhwitat/test",
       "default_branch": "main",
       "source_required": true
+    },
+    {
+      "name": "VanG",
+      "role": "private Kotlin mobile communications application",
+      "url": "https://github.com/amerhwitat/VanG",
+      "default_branch": "main",
+      "visibility": "private",
+      "source_required": false,
+      "integration_status": "deferred-until-authorized-private-build-credential"
     }
   ],
   "build": {
