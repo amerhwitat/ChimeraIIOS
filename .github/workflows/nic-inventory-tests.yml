@@ -4,6 +4,12 @@ on:
   push:
     paths:
       - 'drivers/nic_inventory.py'
+      - 'tools/pnp/pnp_manager.py'
+      - 'tests/pnp/test_pnp_manager.py'
+      - 'drivers/catalog/nic-reference-catalog.json'
+      - 'tools/pnp/pnp_manager.py'
+      - 'tests/pnp/test_pnp_manager.py'
+      - 'drivers/catalog/nic-reference-catalog.json'
       - 'hardware/host_scanner.py'
       - 'tools/cognition/chimera_hardware_recommender.py'
       - 'tools/driver_research/update_catalog.py'
@@ -45,6 +51,8 @@ jobs:
         run: python -m pip install pytest
       - name: Test unbound PCI inventory and VMware recommender
         run: python -m pytest -q tests/hardware/test_host_scanner_nics.py tests/cognition/test_hardware_recommender_nic.py
+      - name: Run Plug-and-Play discovery tests
+        run: python -m unittest discover -s tests/pnp -p 'test_*.py' -v
       - name: Validate JSON output and read-only contract
         run: |
           python drivers/nic_inventory.py --json > nic-inventory.json
