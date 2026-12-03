@@ -30,6 +30,7 @@ if [[ -z "$BB" ]]; then echo "ERROR: busybox is required to build installation.i
 cp "$BB" "$P/bin/busybox"
 for x in sh mount umount switch_root mkdir cat echo ls cp mv sleep sync ps top tail date clear sed awk head ip udhcpc nslookup gzip; do ln -sf busybox "$P/bin/$x"; done
 if [[ -f "$ROOT/tools/chimera-installer-runtime.sh" ]]; then cp -f "$ROOT/tools/chimera-installer-runtime.sh" "$P/bin/"; chmod +x "$P/bin/chimera-installer-runtime.sh"; fi
+if [[ -f "$ROOT/tools/chimera-installer-network.sh" ]]; then cp -f "$ROOT/tools/chimera-installer-network.sh" "$P/bin/"; chmod +x "$P/bin/chimera-installer-network.sh"; fi
 for f in "$ROOT/install/installer-contract.json" "$ROOT/installer/installation_phases.json" "$ROOT/installer/installer_profiles.json" "$ROOT/installer/profiles/chimera-installer-features.json" "$ROOT/installer/profiles/filesystem-support.json"; do [[ -f "$f" ]] && cp -f "$f" "$P/chimera/installer/"; done
 cat > "$P/init" <<'EOF'
 #!/bin/sh
@@ -39,6 +40,10 @@ mount -t sysfs sysfs /sys 2>/dev/null || true
 mount -t tmpfs tmpfs /run 2>/dev/null || true
 mount -t tmpfs tmpfs /tmp 2>/dev/null || true
 echo "[INSTALL] Chimera II OS installer environment"
+if [ -x /bin/chimera-installer-network.sh ]; then
+  echo "[INSTALL] Step 1: configure network interfaces before source selection"
+  /bin/chimera-installer-network.sh || echo "[INSTALL] Network setup unavailable; continuing with local media/offline mode"
+fi
 if [ -x /bin/chimera-installer-runtime.sh ]; then /bin/chimera-installer-runtime.sh || echo "[INSTALL] Runtime initialization returned a nonzero status"; fi
 echo "[INSTALL] Interactive recovery shell ready; disk operations remain disabled until an explicit install backend is configured."
 exec /bin/sh
