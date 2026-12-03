@@ -28,3 +28,21 @@ def test_hash_mismatch_never_activates(tmp_path):
     with pytest.raises(DriverRollbackError,match="integrity"):
         manager.rollback("pci:0000:03:00.0",explicit_user_approval=True,verify_package=lambda *_:False,activate_binding=lambda *_:called.append(1))
     assert called==[]
+
+def test_select_older_known_good_snapshot(tmp_path):
+    manager=DriverRollbackManager(tmp_path/"state.json",tmp_path/"snapshots")
+    old_path=tmp_path/"driver-0.1.pkg"
+    old_binding=make_binding(old_path)
+    old_snapshot=manager.record_known_good(old_binding)
+    new_payload=b"new-driver-version"
+    new_path=tmp_path/"driver-0.2.pkg"
+    new_path.write_bytes(new_payload)
+    new_binding=DriverBinding("pci:0000:03:00.0","koronos-r8169","0.2",
+        hashlib.sha256(new_payload).hexdigest(),"E4",str(new_path),"2026-12-02T00:00:00Z")
+    manager.record_known_good(new_binding)
+    assert len(manager.list_snapshots("pci:0000:03:00.0"))==2
+    result=manager.rollback("pci:0000:03:00.0",explicit_user_approval=True,
+        snapshot_id=old_snapshot.name,
+        verify_package=lambda p,h:hashlib.sha256(p.read_bytes()).hexdigest()==h,
+        activate_binding=lambda r:r["version"]=="0.1")
+    assert result["restored_version"]=="0.1"
