@@ -263,6 +263,61 @@
       ],
       "launch": "sqlitebrowser",
       "status": "optional-app-provider"
+    },
+    {
+      "id": "thunderbird",
+      "name": "Mozilla Thunderbird",
+      "category": "internet",
+      "icon": "mail-client",
+      "packages": [
+        "thunderbird"
+      ],
+      "launch": "thunderbird",
+      "status": "optional-app-provider"
+    },
+    {
+      "id": "evolution",
+      "name": "GNOME Evolution",
+      "category": "internet",
+      "icon": "mail-client",
+      "packages": [
+        "evolution"
+      ],
+      "launch": "evolution",
+      "status": "optional-app-provider"
+    },
+    {
+      "id": "geary",
+      "name": "GNOME Geary",
+      "category": "internet",
+      "icon": "mail-client",
+      "packages": [
+        "geary"
+      ],
+      "launch": "geary",
+      "status": "optional-app-provider"
+    },
+    {
+      "id": "claws-mail",
+      "name": "Claws Mail",
+      "category": "internet",
+      "icon": "mail-client",
+      "packages": [
+        "claws-mail"
+      ],
+      "launch": "claws-mail",
+      "status": "optional-app-provider"
+    },
+    {
+      "id": "kmail",
+      "name": "KMail (Kontact)",
+      "category": "internet",
+      "icon": "mail-client",
+      "packages": [
+        "kmail"
+      ],
+      "launch": "kmail",
+      "status": "optional-app-provider"
     }
   ],
   "default_desktop_policy": "User may choose Aurora, Marine Blue, FreeXP or FreeWin11. The first boot default remains Aurora unless a valid user preference is set."
