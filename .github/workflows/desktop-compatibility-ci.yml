@@ -104,6 +104,16 @@ jobs:
           python3 -m json.tool desktop/aurora/i18n/input_sources.json >/dev/null
           python3 -m json.tool desktop/aurora/i18n/language_catalog.json >/dev/null
           python3 -m json.tool desktop/aurora/window_manager_policy.json >/dev/null
+      - name: Validate bilingual desktop and guarded installer storage adapters
+        run: |
+          node --check desktop/aurora-shell/assets/i18n.js
+          bash -n installer/gui/aurora-installer.sh
+          bash -n installer/gui/installer-language.sh
+          python3 -m py_compile tools/installer/storage_operations.py
+          python3 -m py_compile tests/installer/test_storage_and_i18n.py
+          python3 tests/installer/test_storage_and_i18n.py
+          python3 -m json.tool installer/gui/aurora-installer-ui.json >/dev/null
+          python3 -m json.tool installer/profiles/filesystem-support.json >/dev/null
       - name: Validate capability maturity registry
         run: python3 tools/validation/validate_capability_status.py
       - name: Build native userland shell and system utilities
