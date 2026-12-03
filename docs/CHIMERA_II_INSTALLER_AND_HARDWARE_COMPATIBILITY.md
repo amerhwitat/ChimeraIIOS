@@ -31,10 +31,10 @@ Current source references:
 
 ### Current implementation boundary
 
-- `tools/chimera-installer-network.sh` is staged in the installer initramfs and runs before the generic installer runtime. It inventories non-loopback interfaces, enables the selected link, offers DHCP/static/offline selection, configures an optional IPv4 gateway/DNS and hostname, and records the installer-session profile.
+- `tools/chimera-installer-network.sh` and `tools/chimera-udhcpc-script.sh` are staged in the installer initramfs. The network script is a shell-side helper for the hosted Linux installer environment; the freestanding Koronos PID 1 does **not** execute shell scripts, so this staging alone does not make it the native boot-time installer wizard. It inventories non-loopback interfaces, enables the selected link, offers DHCP/static/offline selection, configures an optional IPv4 gateway/DNS and hostname, and records the installer-session profile.
 - The Aurora installer shell UI offers NIC selection, DHCP/static/offline, NetworkManager Wi-Fi association when NetworkManager is present, and local/HTTP(S)/NFS source selection.
 - `installer/installation_phases.json` and `install/installer-contract.json` now encode NIC configuration and source selection before edition/storage planning.
-- The C++ frontend currently prints the ordered setup workflow; it is not yet a native graphical wizard. Repository-source metadata verification, wireless association in the minimal initramfs, partition/filesystem writers, encryption, boot-entry installation, and full transaction rollback remain backend work. No disk-writing capability is claimed by the network wizard.
+- The C++ frontend currently prints the ordered setup workflow; it is not yet a native graphical wizard. The Aurora shell wizard and Python planner run in a hosted Linux session when explicitly launched. The freestanding Koronos Installer PID 1 still emits a dry-run status report and does not launch that hosted wizard. Repository-source metadata verification, wireless association in the minimal initramfs, partition/filesystem writers, encryption, boot-entry installation, and full transaction rollback remain backend work. No disk-writing capability is claimed by the network wizard.
 
 
 ### Step 0 — Firmware and boot validation
