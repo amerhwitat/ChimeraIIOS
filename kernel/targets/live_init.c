@@ -3,8 +3,10 @@
 /* Native Live target: an interactive ring-3 console session (REPL).
  *
  * This is a freestanding PID 1 payload, not a libc program. It never returns
- * to the kernel: `read(0)` blocks in the kernel's console ring until IRQ4
- * delivers a line, so an idle PID 1 consumes no CPU. */
+ * to the kernel: `read(0)` blocks in the kernel console ring until PS/2
+ * keyboard IRQ1 or serial COM1 IRQ4 delivers a line, so idle PID 1 consumes
+ * no CPU. The bootstrap line discipline is ASCII; full UTF-8/RTL input still
+ * depends on the later terminal and compositor stack. */
 
 #define LIVE_LINE_MAX 128
 
