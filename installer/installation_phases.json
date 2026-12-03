@@ -5,10 +5,8 @@
       "id": "welcome",
       "name": "Welcome / Aurora",
       "actions": [
-        "show_license",
-        "select_language",
-        "select_keyboard",
-        "accessibility"
+        "show_welcome",
+        "show_license"
       ],
       "background": {
         "default": "/install/installer-background.png",
@@ -49,7 +47,7 @@
     },
     {
       "id": "network",
-      "order": 20,
+      "order": 30,
       "name": "Network and NIC Setup — first interactive configuration",
       "actions": [
         "enumerate_pci_usb_nics",
@@ -82,7 +80,7 @@
     },
     {
       "id": "source",
-      "order": 30,
+      "order": 40,
       "name": "Installation Source and Repository",
       "actions": [
         "verify_local_iso_checksums",
@@ -143,11 +141,11 @@
         "overlay": "aurora-glass",
         "transition": "fade"
       },
-      "order": 60
+      "order": 80
     },
     {
       "id": "locale",
-      "order": 40,
+      "order": 60,
       "name": "Language, Keyboard and Accessibility",
       "actions": [
         "select_language",
@@ -164,7 +162,7 @@
     },
     {
       "id": "time",
-      "order": 50,
+      "order": 70,
       "name": "Date, Time and Timezone",
       "actions": [
         "select_timezone",
