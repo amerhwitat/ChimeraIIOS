@@ -34,7 +34,7 @@ def test_network_manager_supports_dhcp_and_static_ipv4_ipv6():
         assert token in source
     assert "udhcpc" in source
     assert "dhclient -6" in source
-    assert "attempt -lt 10" in source
+    assert '-lt 10' in source and "attempt=$((attempt+1))" in source
     assert "nmcli connection modify" in source
     assert "connection.autoconnect yes" in source
     assert "chimera-udhcpc-script.sh" in source
