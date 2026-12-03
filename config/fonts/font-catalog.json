@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "policy": "redistributable-only; preserve upstream licenses and notices",
+  "families": [
+    {
+      "family": "Noto Sans Arabic",
+      "packages": [
+        "fonts-noto-core",
+        "fonts-noto-extra"
+      ],
+      "scripts": [
+        "Arabic"
+      ],
+      "license": "SIL-OFL-1.1"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "packages": [
+        "fonts-noto-core"
+      ],
+      "scripts": [
+        "Arabic"
+      ],
+      "license": "SIL-OFL-1.1"
+    },
+    {
+      "family": "Amiri",
+      "packages": [
+        "fonts-hosny-amiri"
+      ],
+      "scripts": [
+        "Arabic"
+      ],
+      "license": "SIL-OFL-1.1"
+    },
+    {
+      "family": "Noto Sans",
+      "packages": [
+        "fonts-noto-core"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "license": "SIL-OFL-1.1"
+    },
+    {
+      "family": "Noto Serif",
+      "packages": [
+        "fonts-noto-core"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "license": "SIL-OFL-1.1"
+    },
+    {
+      "family": "DejaVu Sans",
+      "packages": [
+        "fonts-dejavu-core"
+      ],
+      "scripts": [
+        "Latin",
+        "Arabic fallback"
+      ],
+      "license": "Bitstream Vera/DejaVu license"
+    }
+  ],
+  "runtime_requirements": [
+    "fontconfig",
+    "Unicode coverage check",
+    "HarfBuzz shaping",
+    "FriBidi bidi resolution",
+    "fallback chain Arabic>Noto Sans Arabic>DejaVu Sans"
+  ],
+  "status": "package-catalog-reference; image inclusion and rendered glyph QA required"
+}
