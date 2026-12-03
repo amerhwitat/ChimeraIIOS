@@ -23,56 +23,80 @@ def read_text(path):
         return ""
 
 
-def linux_network_inventory(sys_class_net="/sys/class/net"):
-    """Return structured NIC IDs and currently bound host modules, without MAC addresses."""
+def linux_network_inventory(sys_class_net="/sys/class/net", pci_devices="/sys/bus/pci/devices"):
+    """Return bound interfaces and unbound PCI network controllers, without MAC addresses."""
     root = Path(sys_class_net)
+    pci_root = Path(pci_devices)
     rows = []
-    if not root.is_dir():
-        return rows
-    for iface in sorted(root.iterdir(), key=lambda item: item.name):
-        if iface.name == "lo":
-            continue
-        device_link = iface / "device"
-        if not device_link.exists():
-            # Keep virtual interfaces visible, but do not invent a PCI/USB identity.
-            rows.append({
-                "interface": iface.name,
-                "bus": "virtual",
+    by_bdf = {}
+    if root.is_dir():
+        for iface in sorted(root.iterdir(), key=lambda item: item.name):
+            if iface.name == "lo":
+                continue
+            device_link = iface / "device"
+            if not device_link.exists():
+                rows.append({
+                    "interface": iface.name, "bus": "virtual",
+                    "operstate": read_text(iface / "operstate"),
+                    "mtu": read_text(iface / "mtu"),
+                    "bound_driver": "", "bound_module": "",
+                    "vendor_id": "", "device_id": "", "modalias": "",
+                })
+                continue
+            device = device_link.resolve()
+            vendor = read_text(device / "vendor") or read_text(device / "idVendor")
+            product = read_text(device / "device") or read_text(device / "idProduct")
+            driver_path = device / "driver"
+            module_path = driver_path / "module"
+            driver = driver_path.resolve().name if driver_path.exists() else ""
+            module = module_path.resolve().name if module_path.exists() else driver
+            bus = "pci" if read_text(device / "vendor") else ("usb" if read_text(device / "idVendor") else "unknown")
+            row = {
+                "interface": iface.name, "bus": bus,
+                "pci_address": device.name if bus == "pci" else "",
+                "vendor_id": vendor.lower(), "device_id": product.lower(),
+                "subsystem_vendor_id": read_text(device / "subsystem_vendor").lower(),
+                "subsystem_device_id": read_text(device / "subsystem_device").lower(),
+                "class_code": read_text(device / "class").lower(),
+                "modalias": read_text(device / "modalias"),
+                "bound_driver": driver, "bound_module": module,
                 "operstate": read_text(iface / "operstate"),
-                "mtu": read_text(iface / "mtu"),
-                "bound_driver": "",
-                "bound_module": "",
-                "vendor_id": "",
-                "device_id": "",
-                "modalias": "",
-            })
-            continue
-        device = device_link.resolve()
-        vendor = read_text(device / "vendor") or read_text(device / "idVendor")
-        product = read_text(device / "device") or read_text(device / "idProduct")
-        driver_path = device / "driver"
-        module_path = driver_path / "module"
-        driver = driver_path.resolve().name if driver_path.exists() else ""
-        module = module_path.resolve().name if module_path.exists() else driver
-        bus = "pci" if read_text(device / "vendor") else ("usb" if read_text(device / "idVendor") else "unknown")
-        rows.append({
-            "interface": iface.name,
-            "bus": bus,
-            "pci_address": device.name if bus == "pci" else "",
-            "vendor_id": vendor.lower(),
-            "device_id": product.lower(),
-            "subsystem_vendor_id": read_text(device / "subsystem_vendor").lower(),
-            "subsystem_device_id": read_text(device / "subsystem_device").lower(),
-            "class_code": read_text(device / "class").lower(),
-            "modalias": read_text(device / "modalias"),
-            "bound_driver": driver,
-            "bound_module": module,
-            "operstate": read_text(iface / "operstate"),
-            "mtu": read_text(iface / "mtu"),
-            "ifindex": read_text(iface / "ifindex"),
-        })
-    return rows
+                "mtu": read_text(iface / "mtu"), "ifindex": read_text(iface / "ifindex"),
+                "binding_state": "bound" if driver else "unbound",
+            }
+            if bus == "pci" and row["pci_address"]:
+                by_bdf[row["pci_address"]] = row
+            rows.append(row)
 
+    # Interfaces without a bound netdev are invisible in /sys/class/net.
+    # Scan PCI base class 02 separately so the driver recommender can identify
+    # unbound Ethernet/network controllers rather than incorrectly reporting
+    # that the hardware is absent.
+    if pci_root.is_dir():
+        for device in sorted(pci_root.iterdir(), key=lambda item: item.name):
+            class_code = read_text(device / "class").lower()
+            if not class_code.removeprefix("0x").startswith("02"):
+                continue
+            bdf = device.resolve().name
+            if bdf in by_bdf:
+                by_bdf[bdf]["class_code"] = class_code
+                continue
+            driver_path = device / "driver"
+            driver = driver_path.resolve().name if driver_path.exists() else ""
+            module_path = driver_path / "module"
+            module = module_path.resolve().name if module_path.exists() else driver
+            rows.append({
+                "interface": None, "bus": "pci", "pci_address": bdf,
+                "vendor_id": read_text(device / "vendor").lower(),
+                "device_id": read_text(device / "device").lower(),
+                "subsystem_vendor_id": read_text(device / "subsystem_vendor").lower(),
+                "subsystem_device_id": read_text(device / "subsystem_device").lower(),
+                "class_code": class_code, "modalias": read_text(device / "modalias"),
+                "bound_driver": driver, "bound_module": module,
+                "operstate": "", "mtu": "", "ifindex": "",
+                "binding_state": "bound-no-netdev" if driver else "unbound",
+            })
+    return rows
 
 def linux_block_inventory():
     raw = run(["lsblk", "-J", "-o", "NAME,KNAME,PATH,TYPE,SIZE,PHY-SEC,LOG-SEC,MIN-IO,OPT-IO,ROTA,TRAN,FSTYPE,MOUNTPOINTS,MODEL"])
