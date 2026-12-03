@@ -15,7 +15,8 @@ extern "C" {
 #define KORONOS_CONSOLE_INPUT_CAPACITY 4096u
 
 /* Program UART RX, enable the PS/2 keyboard port, and unmask IRQ0+IRQ1+IRQ4. */
-void koronos_console_start(void);
+/* Returns input-source flags: bit 0 PS/2 ready, bit 1 COM1 ready. */
+int koronos_console_start(void);
 
 /* Mask console IRQs and disable UART RX interrupts. */
 void koronos_console_stop(void);
