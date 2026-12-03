@@ -9,6 +9,7 @@ ExecStart=/usr/bin/koronos-pnp --output /var/lib/koronos/pnp/hardware-plan.json
 User=root
 Group=root
 UMask=0077
+StateDirectory=koronos/pnp
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
