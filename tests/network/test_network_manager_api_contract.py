@@ -34,6 +34,13 @@ def test_network_helper_is_installed_for_web_console():
         assert mode in NETCTL
     assert "GENERAL.CONNECTION" in NETCTL and "GENERAL.TYPE" in NETCTL
     assert "Wi-Fi has no active connection profile" in NETCTL
+    dhcp4 = NETCTL.split("dhcp4(){", 1)[1].split("dhcp6(){", 1)[0]
+    dhcp6 = NETCTL.split("dhcp6(){", 1)[1].split("static(){", 1)[0]
+    static = NETCTL.split("static(){", 1)[1].split('case "${1:-help}"', 1)[0]
+    assert "ipv4.method auto" in dhcp4 and "ipv6.method auto" not in dhcp4
+    assert "ipv6.method auto" in dhcp6 and "ipv4.method disabled" not in dhcp6
+    assert "ipv6.method auto" not in static and "ipv4.method auto" not in static
+    assert 'ipv4.method auto ipv6.method auto' in NETCTL
 
 
 if __name__ == "__main__":
