@@ -84,7 +84,7 @@ FROM ubuntu:${UBUNTU_VERSION} AS runtime
 ENV DEBIAN_FRONTEND=noninteractive CHIMERA_GUI=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash ca-certificates python3 pciutils usbutils dmidecode iproute2 procps \
+    bash ca-certificates python3 nodejs npm pciutils usbutils dmidecode iproute2 procps \
     systemd systemd-sysv dosbox xterm \
     samba smbclient cifs-utils winbind libnss-winbind libpam-winbind \
     krb5-user realmd adcli sssd sssd-ad sssd-ldap sssd-tools ldap-utils \
@@ -114,6 +114,15 @@ RUN set -eux; \
     install -D -m 0644 /app/services/network/chimera-network-discovery.target /usr/lib/systemd/system/chimera-network-discovery.target; \
     install -D -m 0644 /app/services/storage/chimera-fhs-layout.service /usr/lib/systemd/system/chimera-fhs-layout.service; \
     install -D -m 0644 /app/services/network/avahi-smb.service /etc/avahi/services/chimera-smb.service; \
+    getent group chimera >/dev/null 2>&1 || groupadd --system chimera; \
+    id chimera >/dev/null 2>&1 || useradd --system --gid chimera --home-dir /nonexistent --shell /usr/sbin/nologin chimera; \
+    install -d -m 0750 -o root -g chimera /usr/lib/chimera/signaling; \
+    install -m 0640 -o root -g chimera /app/tools/network/signaling-server.mjs /usr/lib/chimera/signaling/signaling-server.mjs; \
+    install -m 0640 -o root -g chimera /app/tools/network/package.json /usr/lib/chimera/signaling/package.json; \
+    npm install --prefix /usr/lib/chimera/signaling --omit=dev --no-audit --no-fund; \
+    chown -R root:chimera /usr/lib/chimera/signaling; chmod -R g+rX,o-rwx /usr/lib/chimera/signaling; \
+    install -D -m 0644 /app/services/network/chimera-signaling.service /usr/lib/systemd/system/chimera-signaling.service; \
+    install -D -m 0644 /app/services/network/signaling.env.example /usr/share/doc/chimera/signaling.env.example; \
     install -D -m 0644 /app/services/network/smb.conf.example /usr/share/chimera/examples/smb.conf.example; \
     install -D -m 0644 /app/desktop/aurora/network-browser.desktop /usr/share/applications/chimera-network-browser.desktop; \
     install -D -m 0644 /app/desktop/aurora/optical-media.desktop /usr/share/applications/chimera-optical-media.desktop; \
@@ -134,5 +143,5 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/chimera_server /usr/local/bin/chimera_kernel; \
     /bin/bash -n /app/docker/entrypoint.sh
 
-EXPOSE 8000 8080
+EXPOSE 8000 8080 8780
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
