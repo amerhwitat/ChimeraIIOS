@@ -4,9 +4,13 @@ CATALOG="${KORONOS_MAIL_CATALOG:-/usr/share/chimera/mail/mail-clients.json}"
 ACTION="${1:-list}"
 TARGET="${2:-}"
 DRY_RUN=0
-[[ "${3:-}" == "--dry-run" || "${2:-}" == "--dry-run" ]] && DRY_RUN=1
+ASSUME_YES=0
+for arg in "$@"; do
+  [[ "$arg" == "--dry-run" ]] && DRY_RUN=1
+  [[ "$arg" == "--yes" ]] && ASSUME_YES=1
+done
 fail(){ echo "[koronos-mail] ERROR: $*" >&2; exit 2; }
-case "$ACTION" in -h|--help|help) echo "Usage: koronos-mail list | install <client|all> [--dry-run] | launch <client|outlook-express>"; exit 0;; esac
+case "$ACTION" in -h|--help|help) echo "Usage: koronos-mail list | install <client|all> [--dry-run] [--yes] | launch <client|outlook-express>"; exit 0;; esac
 [[ -r "$CATALOG" ]] || fail "mail client catalog not found: $CATALOG"
 command -v python3 >/dev/null || fail "python3 is required"
 [[ ! -r /etc/os-release ]] || . /etc/os-release
@@ -48,12 +52,19 @@ PY
   done
   (("${#packages[@]}" > 0)) || fail "no packages selected"
   case "$PKG" in
-   apt-get) cmd=(apt-get install -y --no-install-recommends "${packages[@]}");;
-   dnf) cmd=(dnf install -y "${packages[@]}");;
-   pacman) cmd=(pacman -S --needed --noconfirm "${packages[@]}");;
+   apt-get) cmd=(apt-get install --no-install-recommends "${packages[@]}");;
+   dnf) cmd=(dnf install "${packages[@]}");;
+   pacman) cmd=(pacman -S --needed "${packages[@]}");;
   esac
   printf '[koronos-mail]'; printf ' %q' "${cmd[@]}"; printf '\n'
-  ((DRY_RUN)) || "${cmd[@]}"
+  if ((DRY_RUN)); then
+    exit 0
+  fi
+  if ((!ASSUME_YES)); then
+    read -r -p "Install selected open-source mail client packages? [y/N] " answer
+    [[ "$answer" =~ ^[Yy]$ ]] || { echo "[koronos-mail] Installation cancelled; no packages changed."; exit 0; }
+  fi
+  "${cmd[@]}"
   ;;
  launch)
   [[ -n "$TARGET" ]] || fail "select a client"
