@@ -142,7 +142,7 @@ extern "C" int koronos_console_start(void) {
     const bool keyboard_ready = keyboard_controller_enable_irq();
     // Unmask IRQ0 (tick), IRQ1 only when the controller was configured,
     // and IRQ4 (COM1 RX). Keep all unrelated PIC lines masked.
-    out8(0x21u, static_cast<uint8_t>(0xEEu & (keyboard_ready ? 0xFFu : 0xFDu)));
+    out8(0x21u, static_cast<uint8_t>(keyboard_ready ? 0xECu : 0xEEu));
     out8(0xA1u, 0xFFu);
     return (keyboard_ready ? 1 : 0) | 2; // bit 0=PS/2, bit 1=COM1
 }
