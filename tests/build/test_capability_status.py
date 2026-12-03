@@ -27,5 +27,9 @@ def test_real_smp_remains_unverified_until_evidence_bundle_exists():
     data = json.loads(REGISTRY.read_text(encoding='utf-8'))
     smp = next(cap for cap in data['capabilities'] if cap['id'] == 'real-smp')
     assert smp['status'] == 'not-verified'
-    assert not smp['evidence']
+    # AP startup and overlap evidence exists, but is not the required full
+    # promotion bundle: lock/atomic stress and cross-CPU wakeup/IPI tests remain.
+    assert {item['kind'] for item in smp['evidence']} >= {'report', 'script'}
+    assert any('lock/atomic stress' in limit for limit in smp['limits'])
+    assert any('cross-CPU wakeup/IPI' in limit for limit in smp['limits'])
     assert 'at least two independently running CPUs' in data['promotion_rules']['real-smp']
