@@ -8,6 +8,7 @@ def test_signaling_relay_is_opt_in_and_authenticated_off_loopback():
     assert "CHIMERA_SIGNAL_HOST" in source
     assert "CHIMERA_SIGNAL_TOKEN" in source
     assert "timingSafeEqual" in source
+    assert "ws.readyState === WebSocket.OPEN" in source
     assert "TOKEN is required when binding beyond loopback" in source
     assert "tokenMatches(m.token)" in source
     assert "'offer','answer','candidate'" in source
