@@ -43,7 +43,7 @@ dhcp6(){
   if [ -w "/proc/sys/net/ipv6/conf/$iface/accept_ra" ]; then echo 2 > "/proc/sys/net/ipv6/conf/$iface/accept_ra"; fi
   if command -v nmcli >/dev/null 2>&1; then
     profile=$(nm_profile "$iface") || die "could not create NetworkManager profile"
-    nmcli connection modify "$profile" ipv4.method auto ipv6.method auto connection.autoconnect yes
+    nmcli connection modify "$profile" ipv4.method disabled ipv6.method auto connection.autoconnect yes
     nmcli connection up "$profile" ifname "$iface"
     return $?
   fi
