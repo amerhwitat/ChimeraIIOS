@@ -96,11 +96,53 @@ def windows_inventory(profiles: dict) -> list[dict]:
     return result
 
 
-def mac_inventory(profiles: dict) -> list[dict]:
-    command = ["system_profiler", "SPPCIDataType", "SPNetworkDataType", "SPAudioDataType", "-json"]
-    completed = subprocess.run(command, capture_output=True, text=True, timeout=30, check=True)
-    return [{"system_profiler": json.loads(completed.stdout or "{}")}]
+def _pci_hex(value) -> str:
+    if isinstance(value, int):
+        return f"{value:04x}"
+    raw = str(value or "").strip().lower()
+    if raw.startswith("0x"):
+        raw = raw[2:]
+    if not raw or not re.fullmatch(r"[0-9a-f]{1,8}", raw):
+        return ""
+    return raw[-4:].zfill(4)
 
+
+def _walk_macos_pci(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from _walk_macos_pci(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _walk_macos_pci(value)
+
+
+def mac_inventory(profiles: dict) -> list[dict]:
+    command = ["system_profiler", "SPPCIDataType", "-json"]
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=30, check=True)
+    payload = json.loads(completed.stdout or "{}")
+    result = []
+    seen = set()
+    for item in _walk_macos_pci(payload):
+        vendor = _pci_hex(item.get("vendor-id") or item.get("vendor_id"))
+        device = _pci_hex(item.get("device-id") or item.get("device_id"))
+        if not vendor or not device:
+            continue
+        class_code = str(item.get("class-code") or item.get("class_code") or "").lower().removeprefix("0x")
+        name = str(item.get("_name") or item.get("name") or item.get("device_name") or "PCI device")
+        is_network = class_code.startswith("02") or bool(re.search(r"ethernet|network|wireless|wi-?fi", name, re.I))
+        if not is_network or (vendor, device) in seen:
+            continue
+        seen.add((vendor, device))
+        result.append({
+            "name": name,
+            "vendor_id": vendor,
+            "device_id": device,
+            "class_code": class_code or None,
+            "device_class": "network",
+            "recommendation": recommend(vendor, device, profiles),
+        })
+    return result
 
 def build_plan(sysfs: Path, catalog_path: Path) -> dict:
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
