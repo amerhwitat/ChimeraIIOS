@@ -320,6 +320,17 @@
     if (persist !== false) save("iconSize", size);
   }
 
+  // Named icon views map onto the same 24-112 px clamp used by Ctrl+wheel,
+  // the keyboard shortcuts and the properties dialog.
+  function setIconView(mode) {
+    const sizes = { large: 96, medium: 56, small: 32 };
+    const size = sizes[mode] || sizes.medium;
+    applyIconSize(size);
+    document.documentElement.dataset.iconView = mode;
+    save("iconView", mode);
+    toast("Icon view: " + mode + " (" + size + " px)");
+  }
+
   async function loadWallpapers() {
     const candidates = ["../../repo/wallpapers/index.json", "../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
     for (const url of candidates) {
@@ -477,15 +488,30 @@
     const label = el("div", "label", icon.name);
     node.append(glyph, label);
 
+    // CHIMERA_TRIPLE_CLICK: one click selects (and re-click renames), two
+    // clicks open, three clicks open Properties. A short timer disambiguates
+    // the count so the native dblclick event cannot fire an extra action.
+    let clickTimer = null;
+    let clickCount = 0;
     node.addEventListener("click", (event) => {
       event.stopPropagation();
-      const wasSelected = state.selected === icon.id;
-      select(icon.id);
-      if (wasSelected) startRename(node, icon);
-    });
-    node.addEventListener("dblclick", (event) => {
-      event.stopPropagation();
-      openApp(icon.app, { title: icon.name });
+      clickCount += 1;
+      const count = clickCount;
+      if (clickTimer) clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        clickCount = 0;
+        if (count === 1) {
+          const wasSelected = state.selected === icon.id;
+          select(icon.id);
+          if (wasSelected) startRename(node, icon);
+        } else if (count === 2) {
+          select(icon.id);
+          openApp(icon.app, { title: icon.name });
+        } else {
+          select(icon.id);
+          iconProperties(icon);
+        }
+      }, 280);
     });
     node.addEventListener("contextmenu", (event) => {
       event.preventDefault();
@@ -579,6 +605,9 @@
       { label: "Display Settings…", icon: "🖥", run: () => openApp("settings", { section: "display" }) },
       { label: "Screen Resolution…", icon: "▣", run: () => openApp("settings", { section: "display" }) },
       { label: "Taskbar Position", icon: "▥", run: () => toggleTaskbarPosition() },
+      { label: "Large Icons", icon: "▦", hint: "Ctrl+Shift+1", run: () => setIconView("large") },
+      { label: "Medium Icons", icon: "▤", hint: "Ctrl+Shift+2", run: () => setIconView("medium") },
+      { label: "Small Icons", icon: "▥", hint: "Ctrl+Shift+3", run: () => setIconView("small") },
       { label: "Sort Icons", icon: "⇅", run: () => { setDesktopIcons(desktopIcons().slice().sort((a, b) => a.name.localeCompare(b.name))); toast("Icons sorted"); } },
       "-",
       { label: "Show Shortcuts", icon: "⌘", run: () => shortcutsDialog() },
@@ -658,6 +687,7 @@
       row("Desktop profile", PROFILES[state.profile].name + " (" + PROFILES[state.profile].skin + ")"),
       row("Wallpaper", state.wallpaper ? state.wallpaper.split("/").pop() : "default"),
       row("Icon size", state.iconSize + " px"),
+    row("View", document.documentElement.dataset.iconView || "medium"),
       row("Desktop items", icons.length),
       row("Screen", window.screen.width + " × " + window.screen.height + " @ " + (window.devicePixelRatio || 1) + "x"),
       row("Engine", "Aurora Shell 2.0 (WebKit2GTK kiosk)"),
@@ -1088,6 +1118,11 @@
       toast("Removed from desktop");
       return;
     }
+    if (event.ctrlKey && event.shiftKey && (key === "1" || key === "2" || key === "3")) {
+      event.preventDefault();
+      setIconView(key === "1" ? "large" : key === "2" ? "medium" : "small");
+      return;
+    }
     if (event.ctrlKey && (key === "+" || key === "=" || key === "-" || key === "0")) {
       event.preventDefault();
       const size = key === "0" ? 56 : Math.max(24, Math.min(112, state.iconSize + (key === "-" ? -8 : 8)));
@@ -1261,6 +1296,7 @@
     applyProfile(requested, false);
     applyVisualPreferences();
     applyIconSize(load("iconSize", 56), false);
+    document.documentElement.dataset.iconView = load("iconView", "medium");
     const savedWallpapers = load("wallpaperByProfile", {});
     applyWallpaper(savedWallpapers[requested] || (requested === load("profile", "aurora") ? load("wallpaper", "") : ""), false);
     toggleTaskbarPosition(load("taskbarPosition", "bottom"));

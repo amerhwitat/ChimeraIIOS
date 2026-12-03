@@ -252,6 +252,17 @@ def run_phase(iso: Path, iso_hash: str, phase: dict, firmware: str, disk: Path,
                 saw_grub = True
                 break
         evidence["grub_seen"] = saw_grub
+        # The SVGA artwork/animation phase runs before the menu is drawn.
+        # Wait for the explicit marker so injected keys are not queued behind
+        # the animation and then replayed against the wrong entry.
+        menu_ready = False
+        ready_end = time.time() + min(120.0, timeout)
+        while time.time() < ready_end:
+            pump(0.5)
+            if b"CHIMERA_MENU_READY" in reader_buf:
+                menu_ready = True
+                break
+        evidence["menu_ready"] = menu_ready
         time.sleep(1.0)
         keys = ["down"] * phase["menu_index"] + ["ret"]
         selected = False

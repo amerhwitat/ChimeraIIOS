@@ -85,7 +85,7 @@ def main():
     ap.add_argument("--timeout", type=float, default=420.0)
     ap.add_argument("--monitor-sock", default="/tmp/chimera-shot-mon.sock")
     ap.add_argument("--serial", default="/tmp/chimera-shot-serial.log")
-    ap.add_argument("--boot-wait", type=float, default=8.0)
+    ap.add_argument("--boot-wait", type=float, default=16.0)
     args = ap.parse_args()
 
     iso = Path(args.iso).resolve()
@@ -119,7 +119,7 @@ def main():
         time.sleep(args.boot_wait)
         menu_ppm = out / "01-grub-menu.ppm"
         monitor(args.monitor_sock, f"screendump {menu_ppm}", wait=2.0)
-        if wait_serial(args.serial, ["GRUB", "Chimera II OS", "0%"], 10)[0] is None:
+        if wait_serial(args.serial, ["CHIMERA_MENU_READY", "Chimera II OS"], 25)[0] is None:
             log("note: no early serial menu text yet (graphical GRUB may be active)")
 
         # Select the default Live entry.
