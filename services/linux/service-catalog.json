@@ -647,22 +647,6 @@
       "class": "base",
       "default_enabled": false,
       "dependencies": []
-    },
-    {
-      "id": "thunderbird",
-      "label": "Thunderbird Mail Client",
-      "package": "thunderbird",
-      "unit": null,
-      "class": "desktop",
-      "default_enabled": false
-    },
-    {
-      "id": "evolution",
-      "label": "Evolution Mail Client",
-      "package": "evolution",
-      "unit": null,
-      "class": "desktop",
-      "default_enabled": false
     }
   ]
 }
