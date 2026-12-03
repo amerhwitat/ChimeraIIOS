@@ -25,7 +25,9 @@ def test_linux_nic_inventory_reports_exact_ids_and_bound_driver_without_mac(tmp_
     (iface / "mtu").write_text("1500\n", encoding="utf-8")
     (iface / "ifindex").write_text("2\n", encoding="utf-8")
 
-    rows = linux_network_inventory(sys_class_net)
+    pci_devices = tmp_path / "sys/bus/pci/devices"
+    pci_devices.mkdir(parents=True, exist_ok=True)
+    rows = linux_network_inventory(sys_class_net, pci_devices)
     assert len(rows) == 1
     nic = rows[0]
     assert nic["interface"] == "enp0s31f6"
