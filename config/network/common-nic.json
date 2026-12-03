@@ -1,0 +1,91 @@
+{
+  "schema": "CHM-COMMON-NIC-1",
+  "status": "architecture-defined-runtime-not-certified",
+  "service": "chimera-net",
+  "kernel_interface": "Linux net_device",
+  "ethernet": {
+    "device_classes": [
+      "PCIe Ethernet",
+      "USB Ethernet",
+      "SoC Ethernet"
+    ],
+    "driver_selection": "kernel-bound device driver",
+    "required_evidence": [
+      "vendor_device_id",
+      "bound_driver",
+      "link_state",
+      "dhcp_lease",
+      "dns_probe"
+    ]
+  },
+  "wifi": {
+    "device_classes": [
+      "PCIe Wi-Fi",
+      "USB Wi-Fi",
+      "SoC Wi-Fi"
+    ],
+    "kernel_apis": [
+      "cfg80211",
+      "nl80211",
+      "mac80211-when-softmac"
+    ],
+    "association_service": "wpa_supplicant",
+    "required_evidence": [
+      "vendor_device_id",
+      "bound_driver",
+      "firmware_version",
+      "scan_result",
+      "association_state",
+      "dhcp_lease",
+      "dns_probe"
+    ]
+  },
+  "common_ip": {
+    "manager": "systemd-networkd",
+    "services": [
+      "DHCPv4",
+      "DHCPv6",
+      "IPv6 SLAAC",
+      "routes",
+      "DNS handoff"
+    ],
+    "api": [
+      "list_interfaces",
+      "get_link_state",
+      "get_ip_configuration",
+      "get_routes",
+      "get_dns_state"
+    ]
+  },
+  "bootstrap_order": [
+    "enumerate_pci_usb",
+    "bring_up_bound_ethernet",
+    "attempt_dhcp_dns",
+    "enumerate_wifi_phy",
+    "start_supplicant_when_driver_and_firmware_exist",
+    "present_ssid_picker",
+    "verify_connectivity",
+    "refresh_signed_package_indexes",
+    "search_device_specific_drivers",
+    "verify_and_stage_driver",
+    "rebuild_initramfs_after_approval",
+    "reprobe_device"
+  ],
+  "security": {
+    "https_only": true,
+    "sha256_required": true,
+    "signature_required_for_install": true,
+    "quarantine_unverified": true,
+    "no_vendor_installer_execution": true,
+    "no_credentials_in_logs": true,
+    "offline_boot_supported": true
+  },
+  "acceptance_required": [
+    "qemu_virtio_net_dhcp_dns",
+    "physical_ethernet_functional_test",
+    "wifi_wpa2_wpa3_functional_test",
+    "firmware_missing_and_present",
+    "offline_installer_recovery",
+    "driver_install_rollback_and_reprobe"
+  ]
+}

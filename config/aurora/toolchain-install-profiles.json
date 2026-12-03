@@ -15,35 +15,92 @@
     {
       "id": "c-cpp-asm",
       "label": "C, C++, and Assembly",
-      "tools": ["clang", "llvm", "gcc", "binutils", "nasm", "cmake", "ninja", "make", "gdb", "lldb"]
+      "tools": [
+        "gcc",
+        "g++",
+        "clang",
+        "clang++",
+        "llvm",
+        "lld",
+        "binutils",
+        "nasm",
+        "cmake",
+        "ninja",
+        "make",
+        "gdb",
+        "lldb"
+      ]
     },
     {
       "id": "dotnet",
       "label": ".NET and C#",
-      "tools": ["dotnet-sdk", "dotnet-runtime", "aspnetcore-runtime", "nuget"],
+      "tools": [
+        "dotnet-sdk-8.0",
+        "dotnet-runtime-8.0",
+        "aspnetcore-runtime-8.0",
+        "nuget"
+      ],
       "driver": "tools/chimera-toolchain/chimera-csharp",
       "project": "sdk/csharp/Chimera.Sdk.csproj",
-      "status": "driver-added-runtime-package-required"
+      "status": "hosted-toolchain-package-candidate-native-koronos-runtime-unverified"
     },
     {
       "id": "systems-languages",
       "label": "Rust, Go, Zig, Swift, Fortran",
-      "tools": ["rustc", "cargo", "go", "zig", "swift", "gfortran"]
+      "tools": [
+        "rustc",
+        "cargo",
+        "go",
+        "zig",
+        "swift",
+        "gfortran"
+      ]
     },
     {
       "id": "managed-jvm",
       "label": "Java and Kotlin",
-      "tools": ["openjdk", "javac", "maven", "gradle", "kotlinc"]
+      "tools": [
+        "openjdk-21-jdk",
+        "openjdk-21-jre-headless",
+        "javac",
+        "java",
+        "maven",
+        "gradle",
+        "kotlinc"
+      ]
     },
     {
       "id": "scripting",
       "label": "Scripting and web runtimes",
-      "tools": ["python3", "pypy3", "nodejs", "npm", "corepack", "php", "ruby", "lua", "perl", "tcl", "r", "julia", "powershell"]
+      "tools": [
+        "python3",
+        "python3-dev",
+        "python3-venv",
+        "python3-pip",
+        "pypy3",
+        "perl",
+        "cpanminus",
+        "nodejs",
+        "npm",
+        "corepack",
+        "php",
+        "ruby",
+        "lua",
+        "tcl",
+        "r",
+        "julia",
+        "powershell"
+      ]
     },
     {
       "id": "apple-cross",
       "label": "Intel Mac and Apple Silicon cross targets",
-      "tools": ["llvm", "clang", "lld", "qemu"],
+      "tools": [
+        "llvm",
+        "clang",
+        "lld",
+        "qemu"
+      ],
       "target_registry": "config/compatibility/apple-cpu-targets.json",
       "status": "cross-target-metadata-platform-boot-and-driver-validation-required"
     }
