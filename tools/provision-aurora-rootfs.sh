@@ -95,7 +95,7 @@ done
 # these families are optional so mirror/release differences cannot break boot.
 # Package contents and upstream licensing are recorded in font-packages.json.
 for pkg in \
-  fonts-dejavu-core fonts-liberation2 fonts-freefont-otf fonts-noto-extra \
+  fontconfig fonts-dejavu-core fonts-liberation2 fonts-freefont-otf fonts-noto-extra \
   fonts-noto-ui-core fonts-noto-ui-extra fonts-sil-scheherazade \
   fonts-hosny-amiri fonts-kacst-one; do
   install_if_available "$pkg" || true
