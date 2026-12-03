@@ -59,9 +59,9 @@ done
 BUSYBOX="$(command -v busybox || true)"
 [[ -n "$BUSYBOX" ]] || { echo "ERROR: busybox is required to build the live/recovery initramfs." >&2; exit 2; }
 cp -f "$BUSYBOX" "$INIT/bin/busybox"
-for x in sh mount umount switch_root echo printf ps top tail date clear sed awk head cat ls grep find sleep uname dmesg blkid fsck ip route reboot poweroff gzip mkdir ln id tr udhcpc; do ln -sf busybox "$INIT/bin/$x"; done
-for f in tools/chimera-driver-manager.sh tools/chimera-logrotate.sh tools/boot/chimera-recovery-console.sh tools/boot/chimera-recovery-targets.sh tools/storage/chimera-live-mounts.sh tools/network/chimera-netctl.sh tools/network/chimera-udhcpc-script.sh; do [[ -f "$ROOT/$f" ]] && cp -f "$ROOT/$f" "$INIT/bin/"; done
-chmod +x "$INIT/bin/chimera-live-mounts.sh" "$INIT/bin/chimera-netctl.sh" "$INIT/bin/chimera-udhcpc-script.sh" 2>/dev/null || true
+for x in sh mount umount switch_root echo printf ps top tail date clear sed awk head cat ls grep find sleep uname dmesg blkid fsck ip route reboot poweroff gzip mkdir ln id tr udhcpc sort; do ln -sf busybox "$INIT/bin/$x"; done
+for f in tools/chimera-driver-manager.sh tools/chimera-logrotate.sh tools/boot/chimera-recovery-console.sh tools/boot/chimera-recovery-targets.sh tools/storage/chimera-live-mounts.sh tools/storage/chimera-live-mounts-watch.sh tools/network/chimera-netctl.sh tools/network/chimera-udhcpc-script.sh; do [[ -f "$ROOT/$f" ]] && cp -f "$ROOT/$f" "$INIT/bin/"; done
+chmod +x "$INIT/bin/chimera-live-mounts.sh" "$INIT/bin/chimera-netctl.sh" "$INIT/bin/chimera-udhcpc-script.sh" "$INIT/bin/chimera-live-mounts-watch.sh" 2>/dev/null || true
 [[ -f "$ROOT/config/drivers/driver-repositories.json" ]] && cp -f "$ROOT/config/drivers/driver-repositories.json" "$INIT/etc/chimera/drivers/"
 [[ -f "$ROOT/config/drivers/driver-policy.json" ]] && cp -f "$ROOT/config/drivers/driver-policy.json" "$INIT/etc/chimera/drivers/"
 [[ -f "$ROOT/config/recovery/chimera-recovery-targets.json" ]] && cp -f "$ROOT/config/recovery/chimera-recovery-targets.json" "$INIT/etc/chimera/"
@@ -97,6 +97,7 @@ progress 50 "Media discovery" "detecting block devices, filesystems, USB and opt
 if [ -x /bin/chimera-live-mounts.sh ]; then
   /bin/chimera-live-mounts.sh auto || progress 55 "Media discovery" "some devices were unsupported; manual mounting remains available"
   /bin/chimera-live-mounts.sh list || true
+  /bin/chimera-live-mounts-watch.sh >/var/log/chimera-media-watch.log 2>&1 &
 fi
 if [ -f /media/sr0/boot/live/live-manifest.json ]; then
   echo "Chimera II OS Live Media: /media/sr0"
@@ -153,6 +154,7 @@ if [ -x /bin/chimera-driver-manager.sh ]; then
 fi
 if [ -x /bin/chimera-live-mounts.sh ]; then
   /bin/chimera-live-mounts.sh auto || recovery_progress 60 "Storage" "some devices were unsupported; manual mount remains available"
+  /bin/chimera-live-mounts-watch.sh >/var/log/chimera-media-watch.log 2>&1 &
 fi
 recovery_progress 100 "Recovery shell" "repair console is ready; individual repair actions report their own status"
 # This marker confirms that recovery initramfs reached its userspace handoff.
