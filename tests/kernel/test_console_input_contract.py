@@ -8,6 +8,7 @@ INPUT = (ROOT / "kernel/core/console_input.cpp").read_text()
 HEADER = (ROOT / "kernel/include/chimera/console_input.h").read_text()
 LAUNCH = (ROOT / "kernel/core/target_launch.cpp").read_text()
 LIVE = (ROOT / "kernel/targets/live_init.c").read_text()
+SYSCALL = (ROOT / "kernel/core/syscall.cpp").read_text()
 
 
 class ConsoleInputContractTests(unittest.TestCase):
@@ -29,6 +30,10 @@ class ConsoleInputContractTests(unittest.TestCase):
         self.assertIn("PS/2 controller IRQ1 enabled", LAUNCH)
         self.assertIn("use COM1 serial input", LAUNCH)
         self.assertIn("COM1 RX IRQ4 enabled", LAUNCH)
+
+    def test_stdin_read_dispatches_to_interrupt_driven_console(self):
+        self.assertIn("if (frame->rdi == 0u)", SYSCALL)
+        self.assertIn("koronos_console_read_user(frame->rsi, frame->rdx)", SYSCALL)
 
     def test_live_pid1_runs_interactive_read_eval_loop(self):
         self.assertIn("for (;;)", LIVE)
