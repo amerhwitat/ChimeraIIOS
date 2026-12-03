@@ -1327,6 +1327,14 @@ stage_features(){
     cp -f "$SCRIPT_DIR/installer/gui/aurora-installer.sh" "$ROOTFS_DIR/usr/share/chimera/installer/aurora-installer.sh"
     chmod +x "$ROOTFS_DIR/usr/share/chimera/installer/aurora-installer.sh"
   fi
+  # Keep the hosted Linux storage adapter separate from the freestanding
+  # initramfs; the GUI installer invokes it only after explicit confirmation.
+  mkdir -p "$ROOTFS_DIR/usr/share/chimera/tools/installer"
+  if [[ -f "$SCRIPT_DIR/tools/installer/storage_operations.py" ]]; then
+    install -m 0644 "$SCRIPT_DIR/tools/installer/storage_operations.py" "$ROOTFS_DIR/usr/share/chimera/tools/installer/storage_operations.py"
+  fi
+  [[ -f "$SCRIPT_DIR/installer/gui/aurora-installer-ui.json" ]] && install -m 0644 "$SCRIPT_DIR/installer/gui/aurora-installer-ui.json" "$ROOTFS_DIR/usr/share/chimera/installer/aurora-installer-ui.json"
+  [[ -f "$SCRIPT_DIR/installer/profiles/filesystem-support.json" ]] && install -m 0644 "$SCRIPT_DIR/installer/profiles/filesystem-support.json" "$ROOTFS_DIR/usr/share/chimera/installer/filesystem-support.json"
   [[ -f "$SCRIPT_DIR/system/aurora/chimera-installer.desktop" ]] && cp -f "$SCRIPT_DIR/system/aurora/chimera-installer.desktop" "$ROOTFS_DIR/usr/share/applications/"
 }
 
