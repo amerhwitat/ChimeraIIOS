@@ -1,3 +1,16 @@
+## Installer workflow reference and current implementation boundary
+
+The interactive setup sequence uses established installer conventions as design references, not copied implementation code:
+
+- **RHEL Anaconda pattern:** enumerate real NICs, let the operator enable/select an interface, configure DHCP or static addressing, DNS and routes, set the hostname, then select local or network installation media and verify repository metadata. Optional virtual interfaces include bridge, bond and VLAN. Reference: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/interactively_installing_rhel_from_installation_media/customizing-the-system_rhel-installer
+- **Windows Server Setup pattern:** choose language/keyboard, installation option/edition, review license terms, select the target disk, install, set a strong administrator password, then complete initial server configuration. Server Core and Desktop Experience remain separate profiles. Reference: https://learn.microsoft.com/en-us/windows-server/get-started/install-windows-server and https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience
+
+The current ordered phases are Welcome, Hardware Discovery, NIC/Network Setup, Installation Source, Execution Mode, Locale/Keyboard, Timezone, Architecture, Storage, Bootloader, Software, Security, Identity, Toolchains, Users, Install, Validation and First Boot. Hardware enumeration precedes the first interactive configuration screen; NIC setup is the first operator-configurable stage and precedes repository selection.
+
+The initramfs helper `tools/chimera-installer-network.sh` displays interface name, MAC address, link state/speed, bound driver and PCI vendor/device IDs. It supports DHCP, static IPv4 and offline/local-media continuation and records a session-scoped profile. It does not silently install or replace a driver. The GUI wizard supports NIC selection and DHCP/static/offline setup in a hosted Linux session.
+
+**Not yet production-complete:** the freestanding Koronos Installer PID 1 does not yet launch the hosted GUI/network wizard; the C++ installer frontend remains a setup workflow/plan interface. Native NIC driver binding, Wi-Fi credential UI in the freestanding initramfs, repository signature verification, partition/filesystem/encryption writers, bootloader mutation, install transaction journal/rollback and final installed-system first boot must be implemented and hardware/VM tested before claiming a complete installer. Current target-disk planning is read-only and formatting remains disabled.
+
 # Chimera II OS Installer, Hardware Compatibility, and Optional Services
 
 ## 1. Design target
