@@ -6,6 +6,8 @@ on:
       - 'vendor/chimera-ii-os/source/tools/installer/storage_operations.py'
       - 'tests/installer/test_storage_health_recommendations.py'
       - 'tests/installer/test_storage_and_i18n.py'
+      - 'desktop/**'
+      - 'desktop/**'
       - 'installer/gui/**'
       - 'vendor/chimera-ii-os/source/installer/gui/**'
       - 'vendor/chimera-ii-os/source/tests/installer/**'
