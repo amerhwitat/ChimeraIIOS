@@ -54,6 +54,13 @@ def test_desktop_and_installer_expose_live_arabic_english_switch():
     assert 'assets/i18n.js' in html
     assert gui["language_support"]["available"] == ["en","ar"]
     assert gui["language_support"]["switchable_during_install"] is True
+    builder = (ROOT / "build-chimera-iso.sh").read_text(encoding="utf-8")
+    assert 'storage_operations.py' in builder
+    assert 'aurora-installer-ui.json' in builder
+    installer = (ROOT / "installer/gui/aurora-installer.sh").read_text(encoding="utf-8")
+    assert 'configure_storage_operations()' in installer
+    assert 'storage_operations.py' in installer
+    assert 'CREATE PARTITION ON' in (ROOT / "tools/installer/storage_operations.py").read_text(encoding="utf-8")
 
 if __name__ == "__main__":
     tests = [test_storage_operations_default_to_dry_run_and_require_explicit_confirmation,
