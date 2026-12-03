@@ -71,7 +71,8 @@
       "qpid",
       "rocketmq",
       "eventmesh",
-      "iggy"
+      "iggy",
+      "james"
     ],
     "integration": [
       "camel",
@@ -163,5 +164,25 @@
     "all_projects_preinstalled": false,
     "native_porting": "per-project qualification required",
     "linux_binary_reuse": false
+  },
+  "mail_servers": {
+    "apache_james": {
+      "project": "Apache James",
+      "catalog_id": "james",
+      "purpose": "Java mail server",
+      "installation": "official ASF release resolver",
+      "requires": [
+        "verified release checksum",
+        "PGP signature",
+        "LICENSE",
+        "NOTICE",
+        "Java runtime"
+      ]
+    },
+    "linux_reference": {
+      "smtp": "Postfix",
+      "imap_pop3": "Dovecot",
+      "policy": "Linux distro packages are build/behavior references only; do not copy their binaries into Koronos."
+    }
   }
 }
