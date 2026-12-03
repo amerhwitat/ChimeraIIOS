@@ -18,3 +18,13 @@ def test_aurora_rtl_rules_cover_desktop_panels_and_terminal():
     assert 'html[dir="rtl"]' in css
     assert 'unicode-bidi: plaintext' in css
     assert 'direction: ltr' in css
+
+def test_runtime_language_selector_supports_persistent_english_arabic_switch():
+    js = (ROOT / "desktop/aurora-shell/assets/i18n.js").read_text(encoding="utf-8")
+    html = (ROOT / "desktop/aurora-shell/index.html").read_text(encoding="utf-8")
+    assert 'id = "tbLanguage"' in js
+    assert 'localStorage.setItem("aurora.uiLanguage"' in js
+    assert 'Alt+Shift+L' in js
+    assert 'assets/i18n.js' in html
+    assert 'العربية' in js
+    assert 'html[dir="rtl"] #taskbar' in (ROOT / "desktop/aurora-shell/assets/shell.css").read_text(encoding="utf-8")
