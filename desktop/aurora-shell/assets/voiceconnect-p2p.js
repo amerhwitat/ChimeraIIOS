@@ -19,6 +19,8 @@
     const heading = el("h3", "", "VoiceConnect peer-to-peer");
     const note = el("p", "voiceconnect-p2p-note", "WebRTC encrypts peer media and data. Use a trusted WSS signaling relay for automatic offer/answer exchange, or use manual SDP below. A shared relay token controls room entry but is not a personal identity proof.");
     const status = el("p", "voiceconnect-p2p-status", "Not connected");
+    const iceConfig = el("textarea"); iceConfig.rows = 3; iceConfig.placeholder = '[{"urls":"turn:relay.example:3478","username":"...","credential":"..."}]';
+    const applyIce = el("button", "btn", "Apply STUN/TURN settings");
     const signalTitle = el("h4", "", "Signaling relay (optional)");
     const signalUrl = el("input"); signalUrl.type = "url"; signalUrl.placeholder = "wss://your-host/voiceconnect"; signalUrl.value = window.CHIMERA_VOICECONNECT_SIGNAL_URL || "";
     const room = el("input"); room.value = "voiceconnect-room"; room.placeholder = "Private room name";
@@ -50,7 +52,7 @@
     callRow.append(peers, callPeer);
     const actions = el("div", "voiceconnect-p2p-actions"); actions.append(camera, offer, apply, stop);
     const chat = el("div", "voiceconnect-chat"); chat.append(chatLog, message, send);
-    panel.append(heading, note, status, signalTitle, signalUrl, room, nick, token, relayRow, callRow,
+    panel.append(heading, note, status, el("label", "", "ICE servers (optional JSON; TURN credentials stay in this page memory)"), iceConfig, applyIce, signalTitle, signalUrl, room, nick, token, relayRow, callRow,
       el("h4", "", "Manual SDP fallback"), actions, el("label", "", "Local camera preview (optional)"), localVideo, el("label", "", "Remote camera"), remoteVideo, el("label", "", "Local SDP (share with peer)"), local,
       el("label", "", "Remote SDP (paste peer response)"), remote, audio,
       el("h4", "", "Encrypted peer data channel"), chat);
@@ -149,6 +151,19 @@
         catch (error) { say("Could not apply answer: " + error.message); }
       }
     };
+    applyIce.addEventListener("click", () => {
+      try {
+        if (pc) throw new Error("end the current peer session before changing ICE servers");
+        const parsed = JSON.parse(iceConfig.value.trim());
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("enter a non-empty array of RTCIceServer objects");
+        const valid = parsed.filter(server => server && typeof server === "object" &&
+          (typeof server.urls === "string" || (Array.isArray(server.urls) && server.urls.length > 0)) &&
+          (Array.isArray(server.urls) ? server.urls : [server.urls]).every(url => /^(stun|stuns|turn|turns):/i.test(url)));
+        if (valid.length !== parsed.length) throw new Error("each ICE server must use a stun:, stuns:, turn: or turns: URL");
+        window.CHIMERA_VOICECONNECT_ICE_SERVERS = valid;
+        say("STUN/TURN configuration accepted for the next peer session.");
+      } catch (error) { say("ICE configuration rejected: " + error.message); }
+    });
     connect.addEventListener("click", () => {
       try {
         const endpoint = new URL(signalUrl.value.trim());
