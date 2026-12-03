@@ -32,6 +32,8 @@ def test_network_helper_is_installed_for_web_console():
     assert "Name[ar]=مدير الشبكة" in DESKTOP
     for mode in ("dhcp4", "dhcp6", "static4", "static6", "auto"):
         assert mode in NETCTL
+    assert "GENERAL.CONNECTION" in NETCTL and "GENERAL.TYPE" in NETCTL
+    assert "Wi-Fi has no active connection profile" in NETCTL
 
 
 if __name__ == "__main__":
