@@ -151,16 +151,24 @@ def build_plan(sysfs: Path, catalog_path: Path) -> dict:
     profiles = profile_index(catalog)
     system = platform.system()
     try:
-        if system == "Linux":
-            devices = linux_inventory(sysfs, profiles)
+        if system in {"Linux", "Koronos"}:
+            pci_devices = sysfs / "bus/pci/devices"
+            if not pci_devices.is_dir():
+                devices, status, error = [], "unavailable", "PCI sysfs is not mounted; native PCI enumeration is not exposed to this scanner"
+            else:
+                devices = linux_inventory(sysfs, profiles)
+                status = "observed" if devices else "no-pci-devices-observed"
+                error = None
         elif system == "Windows":
             devices = windows_inventory(profiles)
+            status = "observed"
+            error = None
         elif system == "Darwin":
             devices = mac_inventory(profiles)
+            status = "observed"
+            error = None
         else:
-            devices = []
-        status = "observed"
-        error = None
+            devices, status, error = [], "unsupported-platform", f"unsupported platform: {system}"
     except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         devices, status, error = [], "unavailable", str(exc)[:240]
     recommendations = []
