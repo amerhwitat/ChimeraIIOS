@@ -14,7 +14,7 @@ def test_storage_operations_default_to_dry_run_and_require_explicit_confirmation
     args = argparse.Namespace(operation="format", device="/dev/testdisk", number=2,
         start="1MiB", end="100%", filesystem="ext4", vg="", lv="", size="100%FREE",
         apply=False, confirm="")
-    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","serial":"TEST-ONLY","type":"disk","children":[]}
+    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","serial":"TEST-ONLY","type":"disk","children":[{"path":"/dev/testdisk2","type":"part","mountpoints":[]}]}
     result = storage.execute(args)
     assert result["mode"] == "dry-run"
     assert result["destructive"] is True
@@ -22,7 +22,6 @@ def test_storage_operations_default_to_dry_run_and_require_explicit_confirmation
     assert result["native_koronos_supported"] is False
 
 def test_storage_adapter_refuses_mounted_disk():
-    storage.assert_unmounted({"path":"/dev/testdisk","mountpoints":["/"] ,"children":[]}) if False else None
     try:
         storage.assert_unmounted({"path":"/dev/testdisk","mountpoints":["/"],"children":[]})
     except ValueError as exc:
