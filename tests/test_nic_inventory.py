@@ -3,6 +3,7 @@
 import importlib.util
 import pathlib
 import unittest
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODULE = ROOT / "drivers" / "nic_inventory.py"
@@ -34,6 +35,37 @@ class NicProfileTests(unittest.TestCase):
         r = mod.recommend({"vendor_id": "ffff", "device_id": "eeee"})
         self.assertEqual(r["status"], "unmatched-needs-identification")
         self.assertEqual(r["candidate_driver_families"], [])
+
+    def test_linux_scan_finds_unbound_pci_nic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            net = root / "class-net"
+            pci = root / "pci-devices"
+            net.mkdir()
+            dev = pci / "0000:03:00.0"
+            dev.mkdir(parents=True)
+            (dev / "vendor").write_text("0x15ad")
+            (dev / "device").write_text("0x07b0")
+            (dev / "class").write_text("0x020000")
+            found = mod.linux_inventory(net, pci)
+            self.assertEqual(len(found), 1)
+            self.assertIsNone(found[0]["interface"])
+            self.assertEqual(found[0]["pci_bdf"], "0000:03:00.0")
+            self.assertEqual(found[0]["binding_state"], "unbound-or-no-netdev")
+            self.assertEqual(mod.recommend(found[0])["device_profile"], "vmxnet3")
+
+    def test_linux_scan_ignores_non_network_pci_devices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            net = root / "class-net"
+            pci = root / "pci-devices"
+            net.mkdir()
+            dev = pci / "0000:00:02.0"
+            dev.mkdir(parents=True)
+            (dev / "vendor").write_text("0x8086")
+            (dev / "device").write_text("0x1234")
+            (dev / "class").write_text("0x030000")
+            self.assertEqual(mod.linux_inventory(net, pci), [])
 
     def test_never_claims_native_support(self):
         r = mod.recommend({"vendor_id": "15ad", "device_id": "07b0"})
