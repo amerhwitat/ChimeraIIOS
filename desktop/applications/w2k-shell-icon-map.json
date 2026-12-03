@@ -1,7 +1,7 @@
 {
   "schema": "koronos.w2k.shell-icon-map/v1",
   "source_reference": "W2K-ASM.txt - Notepad.pdf",
-  "source_asset_status": "No embedded bitmap/icon assets were extractable from the PDF; references such as shortcut.bmp are placeholders. This map uses existing freedesktop icon-theme names and does not claim to import Microsoft-owned artwork.",
+  "source_asset_status": "No embedded bitmap/icon assets were extractable from the PDF. It contains textual references and placeholders such as shortcut.bmp, speaker icon, battery meter, Network Neighborhood, Inbox and Start Menu icons. This mapping reuses freedesktop icon-theme names and does not redistribute Microsoft artwork.",
   "theme_fallback_order": [
     "Papirus",
     "Adwaita",
@@ -157,6 +157,136 @@
     {
       "role": "internet-shortcut",
       "icon": "text-html",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "microsoft-network",
+      "icon": "network-workgroup",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "inbox",
+      "icon": "mail-inbox",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "speaker",
+      "icon": "audio-volume-high",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "battery-meter",
+      "icon": "battery-full",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "send-to",
+      "icon": "mail-send",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "startup-folder",
+      "icon": "folder-startup",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "templates-folder",
+      "icon": "folder-templates",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "fonts-folder",
+      "icon": "font-x-generic",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "active-desktop",
+      "icon": "preferences-desktop",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "internet-history",
+      "icon": "web-browser",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "find-files",
+      "icon": "system-search",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "find-computer",
+      "icon": "computer",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "network-connections",
+      "icon": "network-wired",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "map-network-drive",
+      "icon": "folder-remote",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "multimedia-control-panel",
+      "icon": "multimedia-player",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "power-management",
+      "icon": "battery",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "add-remove-programs",
+      "icon": "system-software-install",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "system-properties",
+      "icon": "preferences-system",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "file-types",
+      "icon": "preferences-desktop-filetype-association",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "icon-cache-rebuild",
+      "icon": "view-refresh",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "shortcut-overlay",
+      "icon": "emblem-symbolic-link",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "taskbar",
+      "icon": "view-list-details",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "start-menu",
+      "icon": "start-here",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "desktop",
+      "icon": "user-desktop",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "recycle-bin",
+      "icon": "user-trash",
+      "theme": "freedesktop"
+    },
+    {
+      "role": "control-panel-applet",
+      "icon": "preferences-system",
       "theme": "freedesktop"
     }
   ]
