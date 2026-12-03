@@ -34,3 +34,13 @@ def test_network_manager_supports_dhcp_and_static_ipv4_ipv6():
     assert "dhclient -6" in source
     assert "nmcli connection modify" in source
     assert "connection.autoconnect yes" in source
+    assert "chimera-udhcpc-script.sh" in source
+
+def test_busybox_dhcp_hook_configures_address_route_and_dns():
+    hook = (ROOT / "tools/network/chimera-udhcpc-script.sh").read_text(encoding="utf-8")
+    assert 'case "${1:-}" in' in hook
+    assert "ip -4 addr replace" in hook
+    assert "ip -4 route replace default via" in hook
+    assert "nameserver %s" in hook
+    builder = (ROOT / "tools/build-live-boot-binaries.sh").read_text(encoding="utf-8")
+    assert "udhcpc" in builder and "chimera-udhcpc-script.sh" in builder
