@@ -157,6 +157,17 @@ def verify_pgp(artifact: Path, signature: Path) -> None:
     )
 
 
+def extract_published_digest(text: str, algorithm: str) -> str:
+    """Parse an exact-length SHA digest from ASF checksum sidecar text."""
+    if algorithm not in {"sha256", "sha512"}:
+        raise ValueError(f"unsupported checksum algorithm: {algorithm}")
+    length = hashlib.new(algorithm).digest_size * 2
+    match = re.search(rf"(?i)\\b([0-9a-f]{{{length}}})\\b", text)
+    if not match:
+        raise ValueError(f"no valid {algorithm} digest in published checksum")
+    return match.group(1).lower()
+
+
 def verify_published_digest(artifact: Path, release_dir: str) -> dict:
     result = {"sha256": digest(artifact), "published": {}}
     for suffix, algorithm in ((".sha512", "sha512"), (".sha256", "sha256"), (".sha", "sha256")):
@@ -165,9 +176,7 @@ def verify_published_digest(artifact: Path, release_dir: str) -> dict:
             text = get(url).decode("utf-8", errors="replace")
         except Exception:
             continue
-        match = re.search(r"\b([0-9a-fA-F]{%d})\b" % hashlib.new(algorithm).digest_size * 2, text)
-        if match:
-            expected = match.group(1).lower()
+        expected = extract_published_digest(text, algorithm)
             actual = digest(artifact, algorithm)
             if expected != actual:
                 raise ValueError(f"{algorithm} checksum mismatch for {artifact.name}")
