@@ -15,6 +15,7 @@ No firewall rules or service enablement are applied during installation.
 EOF
 }
 fail(){ echo "[server-stack] ERROR: $*" >&2; exit 2; }
+case "$ACTION" in -h|--help|help) usage; exit 0;; esac
 [[ -r "$PROFILE" ]] || fail "profile manifest missing: $PROFILE"
 command -v python3 >/dev/null || fail "python3 required"
 [[ "${3:-}" == --dry-run ]] && DRY_RUN=1
