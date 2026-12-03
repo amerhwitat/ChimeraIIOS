@@ -930,6 +930,74 @@
       "sandbox": "browser",
       "install": "web",
       "note": "Browser HTML/CSS/JS editor with sandboxed preview; not a native compiler or debugger."
+    },
+    {
+      "id": "evolution",
+      "name": "GNOME Evolution",
+      "version": "latest",
+      "category": "email",
+      "license": "GPL-2.0-or-later",
+      "provider": "package-manager",
+      "architectures": [
+        "x86_64",
+        "aarch64"
+      ],
+      "homepage": "https://gitlab.gnome.org/GNOME/evolution",
+      "sandbox": "desktop-policy",
+      "install": "user-approved-package",
+      "availability": "catalog-only",
+      "note": "Package reference only; verify installed state and native support before claiming launchability."
+    },
+    {
+      "id": "geary",
+      "name": "GNOME Geary",
+      "version": "latest",
+      "category": "email",
+      "license": "LGPL-2.1-or-later",
+      "provider": "package-manager",
+      "architectures": [
+        "x86_64",
+        "aarch64"
+      ],
+      "homepage": "https://gitlab.gnome.org/GNOME/geary",
+      "sandbox": "desktop-policy",
+      "install": "user-approved-package",
+      "availability": "catalog-only",
+      "note": "Package reference only; verify installed state and native support before claiming launchability."
+    },
+    {
+      "id": "claws-mail",
+      "name": "Claws Mail",
+      "version": "latest",
+      "category": "email",
+      "license": "GPL-3.0-or-later",
+      "provider": "package-manager",
+      "architectures": [
+        "x86_64",
+        "aarch64"
+      ],
+      "homepage": "https://www.claws-mail.org/",
+      "sandbox": "desktop-policy",
+      "install": "user-approved-package",
+      "availability": "catalog-only",
+      "note": "Package reference only; verify installed state and native support before claiming launchability."
+    },
+    {
+      "id": "kmail",
+      "name": "KMail (Kontact)",
+      "version": "latest",
+      "category": "email",
+      "license": "GPL-2.0-or-later",
+      "provider": "package-manager",
+      "architectures": [
+        "x86_64",
+        "aarch64"
+      ],
+      "homepage": "https://kontact.kde.org/components/kmail/",
+      "sandbox": "desktop-policy",
+      "install": "user-approved-package",
+      "availability": "catalog-only",
+      "note": "Package reference only; verify installed state and native support before claiming launchability."
     }
   ]
 }
