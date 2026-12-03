@@ -14,7 +14,7 @@
     "Taskbar flipped to horizontal":"تم تحويل شريط المهام إلى أفقي"
   };
   const reverse = Object.fromEntries(Object.entries(strings).map(([en, ar]) => [ar, en]));
-  const map = {en: strings, ar: reverse};
+  const map = {ar: strings, en: reverse};
   function translateTree(root, language) {
     const dict = map[language] || {};
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
