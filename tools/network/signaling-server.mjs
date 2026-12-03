@@ -1,8 +1,19 @@
 import { WebSocketServer } from 'ws';
+import { timingSafeEqual } from 'node:crypto';
 
 const HOST = process.env.CHIMERA_SIGNAL_HOST || '127.0.0.1';
 const PORT = Number(process.env.CHIMERA_SIGNAL_PORT || 8780);
 const MAX = 64 * 1024;
+const TOKEN = process.env.CHIMERA_SIGNAL_TOKEN || '';
+if (!TOKEN && !['127.0.0.1', '::1', 'localhost'].includes(HOST)) {
+  throw new Error('CHIMERA_SIGNAL_TOKEN is required when binding beyond loopback');
+}
+function tokenMatches(candidate) {
+  if (!TOKEN) return ['127.0.0.1', '::1', 'localhost'].includes(HOST);
+  const a = Buffer.from(String(candidate || ''));
+  const b = Buffer.from(TOKEN);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 const rooms = new Map();
 
 function room(name) {
@@ -39,6 +50,7 @@ wss.on('connection',(ws)=>{
     if (m.type==='join') {
       const id=String(m.peer?.id||m.id||'');
       const roomName=String(m.room||'chimera-public').slice(0,96);
+      if(!tokenMatches(m.token)){send(ws,{type:'error',error:'unauthorized'});ws.close(1008,'unauthorized');return;}
       if(!id)return send(ws,{type:'error',error:'peer-id-required'});
       remove(ws);
       const r=room(roomName);
@@ -74,4 +86,5 @@ wss.on('connection',(ws)=>{
 });
 
 console.log('Chimera II signaling relay: ws://'+HOST+':'+PORT);
+console.log('Authentication: '+(TOKEN?'shared join token required':'loopback-only'));
 console.log('Opt-in relay only; it does not scan the network or inspect WebRTC SDP/ICE payloads.');
