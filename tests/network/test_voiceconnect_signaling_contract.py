@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_signaling_relay_is_opt_in_and_authenticated_off_loopback():
+def test_signaling_relay_is_loopback_bound_and_authenticated_off_loopback():
     source = (ROOT / "tools/network/signaling-server.mjs").read_text(encoding="utf-8")
     assert "CHIMERA_SIGNAL_HOST" in source
     assert "CHIMERA_SIGNAL_TOKEN" in source
