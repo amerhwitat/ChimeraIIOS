@@ -1207,6 +1207,8 @@ prepare_server_stack(){
   install -m 0755 "$src/chimera-server-stack" "$ROOTFS_DIR/usr/bin/chimera-server-stack"
   chmod 0644 "$dst/server-profiles.json"
   chmod 0755 "$dst/chimera-server-stack"
+  mkdir -p "$ROOTFS_DIR/usr/share/chimera/server-stack"
+  [[ ! -d "$src/examples" ]] || cp -a "$src/examples" "$ROOTFS_DIR/usr/share/chimera/server-stack/"
   log_info "Staged opt-in Apache HTTP, Postfix and Dovecot server profiles; no services enabled."
 }
 stage_features(){
