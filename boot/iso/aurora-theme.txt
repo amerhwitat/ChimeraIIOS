@@ -15,7 +15,6 @@ desktop-color: "#030914"
   height = 7%
   text = "CHIMERA II OS  |  KORONOS  |  SVGA 1024x768  |  VERBOSE BOOT"
   color = "#D8F8FF"
-  font = "DejaVu Sans Mono 16"
   align = "left"
 }
 
@@ -26,7 +25,6 @@ desktop-color: "#030914"
   height = 5%
   text = "BOOT TARGET"
   color = "#E9FBFF"
-  font = "DejaVu Sans Mono 14"
   align = "left"
 }
 
@@ -37,7 +35,6 @@ desktop-color: "#030914"
   height = 4%
   text = "AUTO-BOOT IN 300s"
   color = "#BDEFFF"
-  font = "DejaVu Sans Mono 8"
   align = "right"
 }
 
@@ -48,7 +45,6 @@ desktop-color: "#030914"
   height = 53%
   item_color = "#D9EDFF"
   selected_item_color = "#FFFFFF"
-  selected_item_pixmap = "boot-menu-selected.png"
   item_height = 68
   item_padding = 10
   item_spacing = 8
@@ -64,7 +60,6 @@ desktop-color: "#030914"
   height = 5%
   text = "↑ ↓ SELECT     ENTER BOOT     1–4 DIRECT TARGETS     R RECOVERY     D DESKTOP     ESC MENU"
   color = "#D5F3FF"
-  font = "DejaVu Sans Mono 9"
   align = "center"
 }
 
