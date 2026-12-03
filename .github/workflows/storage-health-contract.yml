@@ -5,6 +5,10 @@ on:
       - 'tools/installer/storage_operations.py'
       - 'vendor/chimera-ii-os/source/tools/installer/storage_operations.py'
       - 'tests/installer/test_storage_health_recommendations.py'
+      - 'tests/installer/test_storage_and_i18n.py'
+      - 'installer/gui/**'
+      - 'vendor/chimera-ii-os/source/installer/gui/**'
+      - 'vendor/chimera-ii-os/source/tests/installer/**'
       - 'vendor/chimera-ii-os/source/tests/installer/test_storage_health_recommendations.py'
       - '.github/workflows/storage-health-contract.yml'
   pull_request:
@@ -26,5 +30,11 @@ jobs:
           python-version: '3.x'
       - name: Install test runner
         run: python -m pip install pytest
+      - name: Validate installer syntax and destructive-operation identity guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n installer/gui/aurora-installer.sh
+          python -m pytest -q tests/installer/test_storage_and_i18n.py
       - name: Verify health gating and read-only SMART calls
         run: python -m pytest -q ${{ contains(github.repository, 'OctavianOS') && 'vendor/chimera-ii-os/source/tests/installer/test_storage_health_recommendations.py' || 'tests/installer/test_storage_health_recommendations.py' }}
