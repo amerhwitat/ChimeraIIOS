@@ -80,6 +80,7 @@
       "xfs",
       "btrfs",
       "vfat",
+      "fat12",
       "fat16",
       "fat32",
       "exfat",
