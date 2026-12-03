@@ -38,6 +38,11 @@ class MailClientTests(unittest.TestCase):
    approved=subprocess.run(["bash",str(SCRIPT),"install","thunderbird","--yes"],env=env,capture_output=True,text=True)
    self.assertEqual(approved.returncode,0,approved.stderr)
    self.assertTrue(marker.exists())
+ def test_each_client_has_a_tryexec_guarded_desktop_launcher(self):
+  for app in ("thunderbird","evolution","geary","claws-mail","kmail"):
+   entry=(ROOT/"desktop/applications"/(app+".desktop")).read_text()
+   self.assertIn("TryExec="+app,entry)
+   self.assertIn("Exec=koronos-mail launch "+app,entry)
  def test_windows_2000_shell_icon_roles_map_to_open_themes(self):
   d=json.loads(ICON_MAP.read_text())
   roles={x["role"] for x in d["icons"]}
