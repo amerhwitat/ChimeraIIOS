@@ -8,6 +8,8 @@ def test_live_mount_manager_is_read_only_by_default_and_confined():
     assert 'mode=${3:-ro}' in source
     assert 'case "$mode" in ro|rw)' in source
     assert 'case "$t" in /mnt/*|/media/*)' in source
+    assert '[ ! -L "$t" ]' in source
+    assert "direct child of /mnt or /media" in source
     assert 'mount -o loop,ro,nodev,nosuid,noexec' in source
     assert 'mount_device "$dev" "$target" ro' in source
     assert 'crypto_LUKS|LVM2_member|linux_raid_member' in source
