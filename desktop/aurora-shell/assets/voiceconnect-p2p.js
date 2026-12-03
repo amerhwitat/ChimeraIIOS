@@ -107,7 +107,15 @@
       if (caller) attachChannel(pc.createDataChannel("voiceconnect-chat", { ordered: true }));
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("microphone API unavailable");
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: videoEnabled });
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: videoEnabled });
+        } catch (mediaError) {
+          if (!videoEnabled) throw mediaError;
+          videoEnabled = false;
+          camera.textContent = "Enable camera for next call";
+          say("Camera unavailable; retrying audio-only: " + mediaError.message);
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        }
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
         if (videoEnabled) { localVideo.srcObject = stream; localVideo.play().catch(() => {}); }
       } catch (error) { say("Chat-only setup: microphone unavailable (" + error.message + ")"); }
