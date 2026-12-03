@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "purpose": "Optional web and mail service profiles for ChimeraIIOS, OctavianOS and LinuxKoronos",
+  "defaults": {
+    "installed": false,
+    "enabled": false,
+    "exposed_ports": [],
+    "firewall_changes": false,
+    "automatic_start": false
+  },
+  "profiles": {
+    "web": {
+      "description": "Apache HTTP Server",
+      "upstream": "https://httpd.apache.org/",
+      "packages": {
+        "debian": [
+          "apache2"
+        ],
+        "fedora": [
+          "httpd"
+        ],
+        "arch": [
+          "apache"
+        ]
+      },
+      "service": {
+        "debian": "apache2",
+        "fedora": "httpd",
+        "arch": "httpd"
+      },
+      "ports": [
+        "80/tcp",
+        "443/tcp"
+      ],
+      "hardening": [
+        "unprivileged service account",
+        "non-writable document root",
+        "disable directory listing",
+        "TLS for HTTPS"
+      ]
+    },
+    "mail": {
+      "description": "Postfix SMTP plus Dovecot IMAP/POP3",
+      "upstream": [
+        "https://www.postfix.org/",
+        "https://www.dovecot.org/"
+      ],
+      "packages": {
+        "debian": [
+          "postfix",
+          "dovecot-core",
+          "dovecot-imapd",
+          "dovecot-pop3d"
+        ],
+        "fedora": [
+          "postfix",
+          "dovecot"
+        ],
+        "arch": [
+          "postfix",
+          "dovecot"
+        ]
+      },
+      "services": [
+        "postfix",
+        "dovecot"
+      ],
+      "ports": [
+        "25/tcp",
+        "465/tcp",
+        "587/tcp",
+        "143/tcp",
+        "993/tcp",
+        "110/tcp",
+        "995/tcp"
+      ],
+      "hardening": [
+        "no open relay",
+        "authenticated submission",
+        "TLS",
+        "SPF/DKIM/DMARC and reverse DNS before public delivery",
+        "disable POP3 unless required"
+      ]
+    },
+    "apache_james": {
+      "description": "ASF Java mail server, installed through verified ASF release manager",
+      "upstream": "https://james.apache.org/",
+      "catalog_project": "james",
+      "install_mode": "apache-release-manager",
+      "packages": [],
+      "ports": [
+        "25/tcp",
+        "465/tcp",
+        "587/tcp",
+        "143/tcp",
+        "993/tcp"
+      ],
+      "hardening": [
+        "official ASF release only",
+        "signature and checksum verification",
+        "explicit administrator approval"
+      ]
+    }
+  },
+  "distro_reference_policy": {
+    "distributions": [
+      "Debian stable",
+      "Fedora stable",
+      "Arch Linux"
+    ],
+    "binaries": "Never copy Linux distribution binaries or kernel modules as native Koronos artifacts.",
+    "koronos": "Native ports require Koronos ABI, runtime, service supervision, network stack and security qualification."
+  },
+  "operations": {
+    "install": "explicit administrator command",
+    "enable": "explicit command",
+    "network": "no firewall changes",
+    "rollback": "package-manager history; no rollback claim by this tool"
+  }
+}
