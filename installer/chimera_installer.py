@@ -112,7 +112,7 @@ def plan(inv, choice, qfs_block_size=4096):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--edition",choices=EDITIONS); ap.add_argument("--qfs-block-size",type=int,default=4096); ap.add_argument("--output",default="chimera-install-plan.json"); ap.add_argument("--apply",action="store_true"); ap.add_argument("--confirm-destructive",action="store_true")
-    args=ap.parse_args(); inv=inventory(); p=plan(inv,args.edition,args.qfs_block_size)
+    args=ap.parse_args(); inv=inventory(); p=plan(inv,args.edition,args.qfs_block_size,args.target_disk)
     if args.apply and not args.confirm_destructive:
         raise SystemExit("--apply requires --confirm-destructive; this installer never silently erases disks")
     if args.apply:
