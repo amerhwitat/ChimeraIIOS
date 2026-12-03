@@ -16,6 +16,10 @@ command -v python3 >/dev/null 2>&1 || {
 UI_LANG="${CHIMERA_INSTALLER_LANGUAGE:-en}"
 installer_text() {
   local key="$1"
+  if [[ -r /etc/chimera/installer-locale.conf ]]; then
+    UI_LANG="$(sed -n 's/^LANG=//p' /etc/chimera/installer-locale.conf | head -n1)"
+    [[ "$UI_LANG" == "ar" ]] || UI_LANG=en
+  fi
   if [[ "$UI_LANG" != "ar" ]]; then printf '%s' "$key"; return; fi
   case "$key" in
     "Network setup") printf 'إعداد الشبكة';;
