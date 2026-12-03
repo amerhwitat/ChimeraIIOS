@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KMail (Kontact)
+GenericName=Email Client
+Comment=Launch KMail (Kontact) using the Koronos mail client provider
+TryExec=kmail
+Exec=koronos-mail launch kmail
+Icon=kmail
+Terminal=false
+StartupNotify=true
+Categories=Network;Email;
