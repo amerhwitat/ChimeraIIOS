@@ -1407,13 +1407,21 @@ create_installer(){
   local bb="$(command -v busybox || true)"
   [[ -n "$bb" ]] || { log_error "busybox is required to build the native installer initramfs"; rm -rf "$p"; exit 1; }
   cp -f "$bb" "$p/bin/busybox"
-  for x in sh mount umount switch_root mkdir cat echo ls cp mv rm sleep sync ps top tail date clear sed awk head find grep gzip cpio ip udhcpc nslookup; do
+  for x in sh mount umount switch_root mkdir cat echo ls cp mv rm sleep sync ps top tail date clear sed awk head find grep gzip cpio ip udhcpc nslookup tee ping; do
     ln -sf busybox "$p/bin/$x"
   done
 
   if [[ -f "$SCRIPT_DIR/tools/chimera-installer-runtime.sh" ]]; then
     cp -f "$SCRIPT_DIR/tools/chimera-installer-runtime.sh" "$p/bin/chimera-installer-runtime.sh"
     chmod +x "$p/bin/chimera-installer-runtime.sh"
+  fi
+  if [[ -f "$SCRIPT_DIR/tools/chimera-installer-network.sh" ]]; then
+    cp -f "$SCRIPT_DIR/tools/chimera-installer-network.sh" "$p/bin/chimera-installer-network.sh"
+    chmod +x "$p/bin/chimera-installer-network.sh"
+  else
+    log_error "Required network-first installer wizard missing: tools/chimera-installer-network.sh"
+    rm -rf "$p"
+    exit 1
   fi
   for f in tools/chimera-driver-manager.sh tools/chimera-logrotate.sh; do
     if [[ -f "$SCRIPT_DIR/$f" ]]; then
@@ -1453,6 +1461,10 @@ mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
 echo "CHIMERA II OS — NATIVE INSTALLER"
 echo "[INST] Koronos installer environment online"
 echo "[INST] Aurora installation contracts loaded"
+if [ -x /bin/chimera-installer-network.sh ]; then
+  echo "[INST] Step 1: NIC and network configuration before installation-source selection"
+  /bin/chimera-installer-network.sh || echo "[INST] Network setup unavailable; continuing with local-media/offline installation"
+fi
 if [ -x /bin/chimera-installer-runtime.sh ]; then
   /bin/chimera-installer-runtime.sh /
 fi
