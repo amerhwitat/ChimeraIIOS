@@ -59,6 +59,7 @@ static(){
     6) case "$cidr" in */*) ;; *) die "IPv6 address must include prefix, e.g. 2001:db8::10/64";; esac ;;
     *) die "address family must be 4 or 6";;
   esac
+  case "$dns" in *[!0-9A-Fa-f:.,%]*) die "DNS list contains invalid characters";; esac
   dns4=""; dns6=""
   oldifs=$IFS; IFS=,
   for server in $dns; do
@@ -87,7 +88,6 @@ static(){
     fi
   fi
   if [ -n "$dns" ] && ! command -v nmcli >/dev/null 2>&1; then
-    case "$dns" in *[!0-9A-Fa-f:.,%]*) die "DNS list contains invalid characters";; esac
     : > /etc/resolv.conf
     oldifs=$IFS; IFS=,
     for server in $dns; do [ -n "$server" ] && printf 'nameserver %s\n' "$server" >> /etc/resolv.conf; done
