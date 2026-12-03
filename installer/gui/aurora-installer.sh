@@ -129,10 +129,38 @@ choose_edition() {
   printf '%s\n' desktop
 }
 
+choose_storage_target() {
+  local name size model type selected
+  local -a rows=()
+  if ! command -v lsblk >/dev/null 2>&1; then
+    echo "[Storage] lsblk unavailable; plan will include inventory without a selected disk."
+    return 0
+  fi
+  while read -r name size model type; do
+    [[ "$type" == "disk" ]] || continue
+    rows+=(FALSE "$name" "$size" "$model")
+  done < <(lsblk -dn -o NAME,SIZE,MODEL,TYPE 2>/dev/null || true)
+  if (("${#rows[@]}" == 0)); then
+    echo "[Storage] No whole disks detected; continuing with a read-only plan."
+    return 0
+  fi
+  if command -v zenity >/dev/null 2>&1; then
+    selected="$(zenity --list --radiolist --title="Step 5 — Target disk (read-only)" --text="Select the intended target. This only records a plan; it will not partition or format the disk." --column="Use" --column="Device" --column="Size" --column="Model" TRUE "${rows[1]}" "${rows[2]}" "${rows[3]}" "${rows[@]:4}" --width=900 --height=480)" || return 1
+  else
+    printf 'Detected disks (read-only):\n'
+    lsblk -dn -o NAME,SIZE,MODEL,TYPE
+    read -r -p "Target disk name (blank to leave unselected): " selected
+  fi
+  CHIMERA_INSTALLER_TARGET_DISK="$selected"
+  export CHIMERA_INSTALLER_TARGET_DISK
+}
+
 show_plan() {
   local edition="$1"
-  installer_progress 35 "Installer" "Building installation plan"
-  python3 "$INSTALLER" --edition "$edition" --output "$PLAN" >"$PLAN_DIR/inventory.json"
+  local -a args=(--edition "$edition" --output "$PLAN")
+  [[ -z "${CHIMERA_INSTALLER_TARGET_DISK:-}" ]] || args+=(--target-disk "$CHIMERA_INSTALLER_TARGET_DISK")
+  installer_progress 35 "Installer" "Building read-only installation plan"
+  python3 "$INSTALLER" "${args[@]}" >"$PLAN_DIR/inventory.json"
   installer_progress 55 "Installer" "Installation plan ready"
   if command -v zenity >/dev/null 2>&1; then
     zenity --text-info --title="Chimera II OS Installation Plan"       --filename="$PLAN" --width=1000 --height=700
@@ -187,6 +215,11 @@ edition="$(choose_edition)" || {
   exit 0
 }
 [[ -n "$edition" ]] || exit 0
+
+choose_storage_target || {
+  if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Storage selection was cancelled; no disk was changed."; fi
+  exit 1
+}
 
 show_plan "$edition" || {
   if command -v zenity >/dev/null 2>&1; then
