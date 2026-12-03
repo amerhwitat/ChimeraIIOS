@@ -182,6 +182,36 @@
       "wayland_native": true,
       "description_en": "Modern GTK terminal",
       "description_ar": "طرفية GTK حديثة"
+    },
+    {
+      "id": "ghostty",
+      "binary": "ghostty",
+      "package": "ghostty",
+      "license": "MIT",
+      "upstream": "https://github.com/ghostty-org/ghostty",
+      "wayland_native": true,
+      "description_en": "GPU-accelerated terminal",
+      "description_ar": "طرفية مسرعة بواسطة GPU"
+    },
+    {
+      "id": "rxvt-unicode",
+      "binary": "urxvt",
+      "package": "rxvt-unicode",
+      "license": "GPL-3.0-or-later",
+      "upstream": "https://github.com/exg/rxvt-unicode",
+      "wayland_native": false,
+      "description_en": "RXVT Unicode terminal",
+      "description_ar": "طرفية RXVT Unicode"
+    },
+    {
+      "id": "st",
+      "binary": "st",
+      "package": "stterm",
+      "license": "MIT/X11",
+      "upstream": "https://st.suckless.org/",
+      "wayland_native": false,
+      "description_en": "Simple terminal",
+      "description_ar": "طرفية بسيطة"
     }
   ]
 }

@@ -8,3 +8,12 @@
 @media (prefers-reduced-motion: reduce) {
   #aurora-pointer { transition: none; }
 }
+
+
+/* Spiral-disk pointer follower. The native pointer remains available as a fallback. */
+#aurora-pointer{position:fixed;left:-100px;top:-100px;width:28px;height:28px;z-index:40000;pointer-events:none;transform:translate(-50%,-50%);display:grid;place-items:center;opacity:.94}
+#aurora-pointer .spiral-disk{display:block;width:22px;height:22px;border:2px solid rgba(145,224,255,.95);border-right-color:transparent;border-radius:50%;box-shadow:0 0 9px rgba(66,183,255,.65),inset 0 0 5px rgba(66,183,255,.4);animation:aurora-spiral-spin 1.35s linear infinite}
+#aurora-pointer .spiral-disk:before{content:"";position:absolute;width:10px;height:10px;border:2px solid rgba(255,255,255,.92);border-left-color:transparent;border-radius:50%;animation:aurora-spiral-spin .72s linear infinite reverse}
+#aurora-pointer.pressed .spiral-disk{width:17px;height:17px;filter:brightness(1.35)}
+@keyframes aurora-spiral-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#aurora-pointer .spiral-disk,#aurora-pointer .spiral-disk:before{animation:none}}

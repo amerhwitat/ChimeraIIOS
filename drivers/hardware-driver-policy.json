@@ -1,20 +1,102 @@
 {
-  "schema":"CHM-HARDWARE-DRIVER-POLICY-3",
-  "detection":{"pci":"lspci -Dnnk","usb":"lsusb -nn","udev":"udevadm","dmi":"dmidecode","storage":"lsblk -o NAME,MODEL,SERIAL,TRAN,TYPE,FSTYPE,MOUNTPOINT","firmware":"fwupdmgr get-devices"},
-  "priority":["in-tree-kernel-driver","Ubuntu-signed-package","signed-firmware","fwupd-LVFS","vendor-repository-with-signature"],
-  "never_execute":["unsigned-vendor-installer","arbitrary-curl-pipe-shell","unknown-kernel-module"],
-  "families":["display","audio","network","storage","usb","bluetooth","camera","input","printer","serial","thunderbolt","firmware","virtualization"],
-  "automatic_repair":{"enabled":true,"reboot_after_kernel_change":true,"create_restore_point":true},
-  "ai_recommendation":{"enabled":true,"engine":"auditable-recurrent-evidence-scorer","auto_install":false,"requires_explicit_install_policy":true,"output":"/var/lib/chimera/drivers/ai-recommendations.json"},
-  "provenance":{"record":true,"path":"/var/lib/chimera/drivers/state.json"},
+  "schema": "CHM-HARDWARE-DRIVER-POLICY-3",
+  "detection": {
+    "pci": "lspci -Dnnk",
+    "usb": "lsusb -nn",
+    "udev": "udevadm",
+    "dmi": "dmidecode",
+    "storage": "lsblk -o NAME,MODEL,SERIAL,TRAN,TYPE,FSTYPE,MOUNTPOINT",
+    "firmware": "fwupdmgr get-devices"
+  },
+  "priority": [
+    "in-tree-kernel-driver",
+    "Ubuntu-signed-package",
+    "signed-firmware",
+    "fwupd-LVFS",
+    "vendor-repository-with-signature"
+  ],
+  "never_execute": [
+    "unsigned-vendor-installer",
+    "arbitrary-curl-pipe-shell",
+    "unknown-kernel-module"
+  ],
+  "families": [
+    "display",
+    "audio",
+    "network",
+    "storage",
+    "usb",
+    "bluetooth",
+    "camera",
+    "input",
+    "printer",
+    "serial",
+    "thunderbolt",
+    "firmware",
+    "virtualization"
+  ],
+  "automatic_repair": {
+    "enabled": false,
+    "reboot_after_kernel_change": true,
+    "create_restore_point": true,
+    "requires_explicit_per_device_approval": true,
+    "rollback_on_failed_health_check": true
+  },
+  "ai_recommendation": {
+    "enabled": true,
+    "engine": "auditable-recurrent-evidence-scorer",
+    "auto_install": false,
+    "requires_explicit_install_policy": true,
+    "output": "/var/lib/chimera/drivers/ai-recommendations.json"
+  },
+  "provenance": {
+    "record": true,
+    "path": "/var/lib/chimera/drivers/state.json"
+  },
   "installer_recommendation": {
-    "decision_order": ["firmware_and_boot","motherboard_chipset_and_bus","storage","network","display_gpu","compatibility_fallback"],
+    "decision_order": [
+      "firmware_and_boot",
+      "motherboard_chipset_and_bus",
+      "storage",
+      "network",
+      "display_gpu",
+      "compatibility_fallback"
+    ],
     "require_storage_driver_before_install": true,
     "prefer_native_koronos": true,
-    "fallbacks": ["linux-abi","windows-wdm","macos-driverkit","generic-bus"],
+    "fallbacks": [
+      "linux-abi",
+      "windows-wdm",
+      "macos-driverkit",
+      "generic-bus"
+    ],
     "foreign_binary_execution": "adapter-only",
     "show_evidence_and_provenance": true,
     "explicit_confirmation_for_foreign_or_proprietary": true,
     "output": "/var/lib/chimera/drivers/installer-recommendations.json"
+  },
+  "require_signed_metadata": true,
+  "require_signature_for_native_install": true,
+  "rollback": {
+    "enabled": true,
+    "retain_known_good_versions": 2,
+    "require_explicit_per_device_approval": true,
+    "verify_sha256_before_activation": true,
+    "restore_point_before_replace": true,
+    "offline_safe_mode_fallback": true
+  },
+  "driver_replacement": {
+    "prompt_user": true,
+    "show_current_and_candidate": true,
+    "show_hardware_ids": true,
+    "show_source_license_signature_and_hash": true,
+    "show_evidence_grade": true,
+    "show_rollback_target": true,
+    "actions": [
+      "install-for-this-device",
+      "keep-current-driver",
+      "roll-back-to-known-good"
+    ],
+    "require_confirmation": true
   }
 }
