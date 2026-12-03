@@ -18,7 +18,7 @@ Options:
   --full                      Clean state, disable resume, refresh catalogs, and rebuild Docker without cache.
   --iso-only                  Skip Docker image generation and reuse an existing image.
   --skip-native-iso           Skip the additional boot/iso/build-iso.sh native ISO pipeline.
-  --skip-docker-image         Skip Docker entirely; import a prebuilt root filesystem with --rootfs-source.
+  --skip-docker-image, --skip-docker, --no-docker  Skip Docker image generation; import a prebuilt root filesystem with --rootfs-source.
   --rootfs-source PATH        Use an existing root filesystem directory instead of exporting a Docker image.
   --install-build-deps        Opt in to host build-tool installation; tries alternate available package managers if one fails.
 
@@ -235,7 +235,7 @@ while [[ $# -gt 0 ]]; do
     --sync-dos-payloads) DOS_FETCH_ON_BUILD=1; shift;;
     --docker-only) BUILD_ISO=0; shift;;
     --iso-only) BUILD_DOCKER=0; shift;;
-    --skip-docker-image|--no-docker-image) BUILD_DOCKER=0; SKIP_DOCKER_IMAGE=1; shift;;
+    --skip-docker-image|--no-docker-image|--skip-docker|--no-docker) BUILD_DOCKER=0; SKIP_DOCKER_IMAGE=1; shift;;
     --rootfs-source) [[ -n "${2:-}" ]] || { log_error '--rootfs-source requires a directory'; exit 2; }; ROOTFS_SOURCE_DIR="$2"; BUILD_DOCKER=0; SKIP_DOCKER_IMAGE=1; shift 2;;
     --resume) RESUME_BUILD=1; shift;;
     --clean-state) CLEAN_STATE=1; shift;;
