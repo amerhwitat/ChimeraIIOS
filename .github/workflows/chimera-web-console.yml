@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'services/chimera-web/**'
+      - 'tools/network/chimera-netctl.sh'
+      - 'tests/network/test_network_manager_api_contract.py'
       - 'system/security/chimera_web_policy.json'
       - 'platform/systemd/chimera-web.service'
       - 'tools/web/**'
@@ -28,6 +30,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Python web service
         run: python3 -m py_compile services/chimera-web/chimera_web.py
+      - name: Validate network manager API contracts
+        run: python3 tests/network/test_network_manager_api_contract.py
       - name: Validate JSON policy
         run: python3 -m json.tool system/security/chimera_web_policy.json >/dev/null
       - name: Validate shell tools
