@@ -117,6 +117,10 @@ if __name__ == "__main__":
              test_storage_adapter_refuses_mounted_disk,
              test_storage_adapter_rejects_unknown_filesystem_and_untrusted_boundary,
              test_lvm_plan_includes_explicit_logical_volume_filesystem,
-             test_desktop_and_installer_expose_live_arabic_english_switch]
+             test_desktop_and_installer_expose_live_arabic_english_switch,
+             test_ext2_and_ext3_are_supported_and_vfs_is_not_a_format,
+             test_qfs_requires_explicit_backend_qualification,
+             test_installer_language_can_be_reselected_between_setup_stages,
+             test_shared_web_shell_loads_bilingual_switch]
     for test in tests: test()
     print(f"PASS: {len(tests)} storage/i18n tests")
