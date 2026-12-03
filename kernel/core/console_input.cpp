@@ -50,11 +50,36 @@ char keyboard_ascii(uint8_t scan) {
         default: return 0;
     }
 }
-void keyboard_wait_input_empty() {
+bool keyboard_wait_input_empty() {
     for (uint32_t i = 0; i < 100000u; ++i)
-        if ((in8(0x64u) & 0x02u) == 0u) return;
-};
-
+        if ((in8(0x64u) & 0x02u) == 0u) return true;
+    return false;
+}
+bool keyboard_wait_output_full() {
+    for (uint32_t i = 0; i < 100000u; ++i)
+        if ((in8(0x64u) & 0x01u) != 0u) return true;
+    return false;
+}
+bool keyboard_controller_enable_irq() {
+    // Explicitly enable the controller's keyboard IRQ bit. Merely sending
+    // 0xAE enables the clocked port; it does not guarantee IRQ1 is enabled.
+    if (!keyboard_wait_input_empty()) return false;
+    out8(0x64u, 0xADu); // disable first port while changing controller config
+    if (!keyboard_wait_input_empty()) return false;
+    out8(0x64u, 0x20u); // read controller configuration byte
+    if (!keyboard_wait_output_full()) return false;
+    uint8_t config = in8(0x60u);
+    config = static_cast<uint8_t>((config | 0x01u) & ~0x10u); // IRQ1 on, clock enabled
+    if (!keyboard_wait_input_empty()) return false;
+    out8(0x64u, 0x60u);
+    if (!keyboard_wait_input_empty()) return false;
+    out8(0x60u, config);
+    if (!keyboard_wait_input_empty()) return false;
+    out8(0x64u, 0xAEu); // enable first port
+    if (!keyboard_wait_input_empty()) return false;
+    out8(0x60u, 0xF4u); // enable keyboard scanning
+    return true;
+}
 
 } // namespace
 
@@ -106,23 +131,20 @@ extern "C" void koronos_console_input_irq(void) {
     out8(0x20u, 0x20u); // EOI: master PIC
 }
 
-extern "C" void koronos_console_start(void) {
-    /* IER bit 0: received-data-available interrupt. */
+extern "C" int koronos_console_start(void) {
+    // IER bit 0: received-data-available interrupt; MCR OUT2 gates IRQ4.
     out8(0x3F9u, 0x01u);
-    /* Enable the PS/2 keyboard port before unmasking IRQ1. */
-    keyboard_wait_input_empty();
-    out8(0x64u, 0xAEu);
-    keyboard_wait_input_empty();
-    /* MCR: DTR | RTS | OUT2 (OUT2 gates the IRQ line on a 16550). */
     out8(0x3FCu, 0x0Bu);
-    /* Discard any byte that arrived before the ring was live. */
     for (uint32_t guard = 0; guard < 64u; ++guard) {
         if ((in8(0x3FDu) & 0x01u) == 0u) break;
         (void)in8(0x3F8u);
     }
-    /* Unmask IRQ0 (tick), IRQ1 (PS/2 keyboard), and IRQ4 (COM1 RX). */
-    out8(0x21u, 0xECu);
+    const bool keyboard_ready = keyboard_controller_enable_irq();
+    // Unmask IRQ0 (tick), IRQ1 only when the controller was configured,
+    // and IRQ4 (COM1 RX). Keep all unrelated PIC lines masked.
+    out8(0x21u, static_cast<uint8_t>(0xEEu & (keyboard_ready ? 0xFFu : 0xFDu)));
     out8(0xA1u, 0xFFu);
+    return (keyboard_ready ? 1 : 0) | 2; // bit 0=PS/2, bit 1=COM1
 }
 
 extern "C" void koronos_console_stop(void) {
