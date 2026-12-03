@@ -30,7 +30,7 @@ def run(args: list[str], *, capture: bool = True) -> subprocess.CompletedProcess
 def inventory() -> dict:
     if not shutil.which("lsblk"):
         raise RuntimeError("lsblk is required for disk inventory")
-    result = run(["lsblk", "--json", "-o", "NAME,PATH,TYPE,SIZE,MODEL,SERIAL,PKNAME,PTTYPE,FSTYPE,MOUNTPOINTS,TRAN,ROTA"])
+    result = run(["lsblk", "--json", "-o", "NAME,PATH,TYPE,SIZE,MODEL,SERIAL,PKNAME,PTTYPE,FSTYPE,MOUNTPOINTS,TRAN,ROTA,WWN"])
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "lsblk inventory failed")
     return json.loads(result.stdout)
@@ -194,15 +194,19 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
         if filesystem in {"fat32","vfat"}: format_command = ["mkfs.fat", "-F", "32", logical_path]
     else:
         raise ValueError("operation must be list, delete, create, format, or lvm")
+    serial = str(disk.get("serial") or "").strip()
+    wwn = str(disk.get("wwn") or "").strip()
+    identity = ("SERIAL:" + serial) if serial else (("WWN:" + wwn) if wwn else "UNVERIFIED")
     phrases = {
-        "delete": f"DELETE {device} PARTITION {number}",
-        "create": f"CREATE PARTITION ON {device}",
-        "format": f"FORMAT {target} AS {filesystem.upper()}",
-        "lvm": f"INITIALIZE LVM ON {target}",
+        "delete": f"DELETE {device} PARTITION {number} ON DISK {identity}",
+        "create": f"CREATE PARTITION ON {device} DISK {identity}",
+        "format": f"FORMAT {target} AS {filesystem.upper()} ON DISK {identity}",
+        "lvm": f"INITIALIZE LVM ON {target} DISK {identity}",
     }
     result = {"operation": operation, "disk": device, "disk_serial": disk.get("serial"),
+              "disk_wwn": disk.get("wwn"), "disk_identity": identity,
               "target": target, "command": command, "confirmation_phrase": phrases[operation],
-            "destructive": operation != "list", "native_koronos_supported": False,
+              "destructive": operation != "list", "native_koronos_supported": False,
               "host_adapter": "linux-userspace"}
     if operation == "lvm":
         result["logical_volume"] = logical_path
@@ -215,6 +219,8 @@ def execute(args) -> dict:
                 end=args.end, filesystem=args.filesystem, vg=args.vg, lv=args.lv)
     if not args.apply:
         return {"mode":"dry-run", **spec}
+    if spec.get("disk_identity") == "UNVERIFIED":
+        raise PermissionError("refusing destructive operation: disk has no stable serial or WWN identity")
     if os.geteuid() != 0:
         raise PermissionError("applying storage changes requires root")
     if not args.confirm:
