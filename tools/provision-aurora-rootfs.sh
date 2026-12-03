@@ -97,7 +97,7 @@ done
 for pkg in \
   fontconfig fonts-dejavu-core fonts-liberation2 fonts-freefont-otf fonts-noto-extra \
   fonts-noto-ui-core fonts-noto-ui-extra fonts-sil-scheherazade \
-  fonts-hosny-amiri fonts-kacst-one; do
+  fonts-hosny-amiri fonts-kacst-one fonts-unifont fonts-texgyre; do
   install_if_available "$pkg" || true
 done
 if chroot "$DEST" /usr/bin/test -x /usr/bin/fc-cache 2>/dev/null; then
