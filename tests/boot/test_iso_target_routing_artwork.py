@@ -86,8 +86,8 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('Installer handoff withheld: production payload has no supported native init ELF/runtime', source)
 
     def test_mobile_target_fails_closed_on_x86_64_iso(self):
-        start = GRUB.index('--id mobile {')
-        end = GRUB.index('\n}', start)
+        start = GRUB.index('menuentry "Mobile / ARM64 research runtime (not in x86-64 ISO)" --id mobile {')
+        end = GRUB.index('\n  }', start)
         entry = GRUB[start:end]
         self.assertIn("does not include an ARM64 kernel or userspace", entry)
         self.assertNotIn("multiboot2", entry)
