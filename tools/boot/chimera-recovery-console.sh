@@ -82,10 +82,19 @@ Information:
   status               Show recovery, kernel and mount state
   disks                List block devices and filesystems
   mounts               Show current mounts
+  mount-auto           Detect and mount disks, USB filesystems and ISO images
+  mount-list           List block devices and /mnt,/media mounts
+  mount-device <dev> <target> [ro|rw]  Mount a filesystem (read-only by default)
+  mount-iso <file.iso> <target>  Mount an ISO image read-only under /media
+  umount-media <target>          Unmount a /mnt or /media volume
   logs                 Show Chimera early-boot log
   dmesg                Show kernel messages when available
   drivers              Run the Chimera driver inventory
   network              Show network interfaces/routes
+  netctl status        Show IPv4/IPv6 addresses, routes and DNS
+  netctl auto <iface>  Request DHCPv4 and IPv6 SLAAC/DHCPv6
+  netctl dhcp4|dhcp6 <iface>  Request one address family
+  netctl static4|static6 <iface> <CIDR> [gateway] [DNS[,DNS...]]
   targets              Show Linux/Windows/macOS/Chimera runtime targets
   target-detect        Detect filesystems and encrypted/platform volumes
   mount-fs <dev> <fs> [ro|rw]  Explicit filesystem mount
@@ -145,8 +154,11 @@ drivers() {
 }
 
 network() {
-    ip addr 2>/dev/null || true
-    ip route 2>/dev/null || true
+    if [ -x /bin/chimera-netctl.sh ]; then /bin/chimera-netctl.sh status; else ip addr 2>/dev/null || true; ip route 2>/dev/null || true; fi
+}
+
+media() {
+    if [ -x /bin/chimera-live-mounts.sh ]; then /bin/chimera-live-mounts.sh "$@"; else say "[RECOVERY] Media manager unavailable in this initramfs."; return 1; fi
 }
 
 check_root() {
@@ -212,6 +224,12 @@ while :; do
         dmesg) dmesg 2>/dev/null || true ;;
         drivers) drivers ;;
         network|net) network ;;
+        netctl) if [ -x /bin/chimera-netctl.sh ]; then set -f; set -- $rest; /bin/chimera-netctl.sh "$arg1" "$arg2" "$@"; else say "[RECOVERY] Network manager unavailable."; fi ;;
+        mount-auto) media auto ;;
+        mount-list) media list ;;
+        mount-device) set -f; set -- $rest; media mount-device "$arg1" "$arg2" "${1:-ro}" ;;
+        mount-iso) media mount-iso "$arg1" "$arg2" ;;
+        umount-media) media umount "$arg1" ;;
         targets) target_helpers targets ;;
         target-detect) target_helpers detect ;;
         mount-fs) target_helpers mount-fs "$arg1" "$arg2" "${rest:-ro}" ;;
