@@ -6,7 +6,7 @@ extern "C" {
 
 /* Kernel-owned console input path.
  *
- * Bytes arrive from COM1 RX (IRQ4) and are placed in a single bounded ring
+ * Bytes arrive from the PS/2 keyboard (IRQ1) and COM1 RX (IRQ4), then enter a single bounded ring
  * buffer. User mode consumes them through read(0). The ring is the only
  * producer/consumer handoff, so a device driver never copies into user memory
  * directly.
@@ -14,7 +14,7 @@ extern "C" {
 
 #define KORONOS_CONSOLE_INPUT_CAPACITY 4096u
 
-/* Program the UART for RX interrupts and unmask IRQ0+IRQ4 on the master PIC. */
+/* Program UART RX, enable the PS/2 keyboard port, and unmask IRQ0+IRQ1+IRQ4. */
 void koronos_console_start(void);
 
 /* Mask console IRQs and disable UART RX interrupts. */
