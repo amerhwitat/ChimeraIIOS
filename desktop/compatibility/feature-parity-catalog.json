@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "description": "Cross-platform desktop feature parity inventory. Statuses distinguish working preview UI from native OS services; no parity is implied by a visual preset.",
+  "statuses": [
+    "implemented-preview",
+    "visual-preview",
+    "partial",
+    "bridge-required",
+    "planned"
+  ],
+  "features": [
+    {
+      "id": "feature-001",
+      "category": "shell",
+      "name": "Desktop profile switcher",
+      "status": "visual-preview",
+      "notes": "Shared visual shell presets; not separate upstream desktop environments."
+    },
+    {
+      "id": "feature-002",
+      "category": "shell",
+      "name": "Start menu and application search",
+      "status": "implemented-preview",
+      "notes": "Shared launcher and filter."
+    },
+    {
+      "id": "feature-003",
+      "category": "shell",
+      "name": "Taskbar and dock",
+      "status": "implemented-preview",
+      "notes": "Bottom taskbar, dock, optional left/right vertical taskbar."
+    },
+    {
+      "id": "feature-004",
+      "category": "shell",
+      "name": "Window move resize minimize maximize close",
+      "status": "implemented-preview",
+      "notes": "Shared shell window manager; compositor integration remains separate."
+    },
+    {
+      "id": "feature-005",
+      "category": "shell",
+      "name": "Window snapping and overview",
+      "status": "partial",
+      "notes": "Basic snapping and window overview; no full Win11 snap groups or macOS Mission Control parity."
+    },
+    {
+      "id": "feature-006",
+      "category": "shell",
+      "name": "Virtual desktops/workspaces",
+      "status": "bridge-required",
+      "notes": "Needs native compositor workspace API."
+    },
+    {
+      "id": "feature-007",
+      "category": "shell",
+      "name": "Notifications and notification history",
+      "status": "bridge-required",
+      "notes": "Needs native desktop notification daemon and persistent history."
+    },
+    {
+      "id": "feature-008",
+      "category": "shell",
+      "name": "Clipboard history and sync",
+      "status": "bridge-required",
+      "notes": "Needs secure native clipboard service and policy."
+    },
+    {
+      "id": "feature-009",
+      "category": "shell",
+      "name": "Quick settings/action center",
+      "status": "partial",
+      "notes": "Settings panels exist; device-backed controls require native services."
+    },
+    {
+      "id": "feature-010",
+      "category": "shell",
+      "name": "Widgets and desktop gadgets",
+      "status": "partial",
+      "notes": "Clock and opt-in weather/location preview; native sensors and calendar sync need providers."
+    },
+    {
+      "id": "feature-011",
+      "category": "appearance",
+      "name": "Per-profile default wallpapers",
+      "status": "implemented-preview",
+      "notes": "Per-profile defaults from the existing wallpaper library."
+    },
+    {
+      "id": "feature-012",
+      "category": "appearance",
+      "name": "Wallpaper import and persistent library",
+      "status": "bridge-required",
+      "notes": "Native file picker, permissions, and persistent store required."
+    },
+    {
+      "id": "feature-013",
+      "category": "appearance",
+      "name": "Icon scaling and keyboard shortcuts",
+      "status": "implemented-preview",
+      "notes": "Ctrl+wheel and Ctrl +/-/0."
+    },
+    {
+      "id": "feature-014",
+      "category": "appearance",
+      "name": "Light/dark/high contrast themes",
+      "status": "partial",
+      "notes": "Theme tokens and profile skins; complete accessibility audit pending."
+    },
+    {
+      "id": "feature-015",
+      "category": "appearance",
+      "name": "Dynamic colour and accent extraction",
+      "status": "planned",
+      "notes": "Requires image sampling and persistent theme integration."
+    },
+    {
+      "id": "feature-016",
+      "category": "appearance",
+      "name": "Night light and colour temperature",
+      "status": "bridge-required",
+      "notes": "Requires display backend and hardware validation."
+    },
+    {
+      "id": "feature-017",
+      "category": "display",
+      "name": "Display resolution and refresh rate",
+      "status": "bridge-required",
+      "notes": "Native DRM/compositor bridge with rollback."
+    },
+    {
+      "id": "feature-018",
+      "category": "display",
+      "name": "Multiple monitors and arrangement",
+      "status": "bridge-required",
+      "notes": "Native monitor enumeration and transactional layout."
+    },
+    {
+      "id": "feature-019",
+      "category": "display",
+      "name": "HDR and variable refresh rate",
+      "status": "planned",
+      "notes": "Requires GPU/monitor capabilities and compositor support."
+    },
+    {
+      "id": "feature-020",
+      "category": "accessibility",
+      "name": "Screen reader and magnifier",
+      "status": "bridge-required",
+      "notes": "Requires AT-SPI or equivalent native accessibility services."
+    },
+    {
+      "id": "feature-021",
+      "category": "accessibility",
+      "name": "Keyboard navigation and reduced motion",
+      "status": "partial",
+      "notes": "Basic keyboard navigation and reduced-motion handling."
+    },
+    {
+      "id": "feature-022",
+      "category": "accessibility",
+      "name": "Sticky/filter keys and contrast settings",
+      "status": "planned",
+      "notes": "Native input/accessibility service integration."
+    },
+    {
+      "id": "feature-023",
+      "category": "files",
+      "name": "File manager and file associations",
+      "status": "partial",
+      "notes": "Browser shell panels; native VFS and MIME service required."
+    },
+    {
+      "id": "feature-024",
+      "category": "files",
+      "name": "Search indexing and recent files",
+      "status": "bridge-required",
+      "notes": "Needs native indexer, permissions and user data store."
+    },
+    {
+      "id": "feature-025",
+      "category": "files",
+      "name": "Archive management and removable media",
+      "status": "planned",
+      "notes": "Needs verified native utility integration and mount policy."
+    },
+    {
+      "id": "feature-026",
+      "category": "system",
+      "name": "Live CPU memory disk network KPI",
+      "status": "bridge-required",
+      "notes": "Requires trusted kernel/system metrics provider."
+    },
+    {
+      "id": "feature-027",
+      "category": "system",
+      "name": "Process manager and process-tree controls",
+      "status": "bridge-required",
+      "notes": "Requires PID/UID-aware native process service and authorization."
+    },
+    {
+      "id": "feature-028",
+      "category": "system",
+      "name": "Service manager and startup applications",
+      "status": "bridge-required",
+      "notes": "Requires native service manager API."
+    },
+    {
+      "id": "feature-029",
+      "category": "system",
+      "name": "Power profiles, sleep and hibernate",
+      "status": "bridge-required",
+      "notes": "Requires ACPI/firmware and kernel power management."
+    },
+    {
+      "id": "feature-030",
+      "category": "system",
+      "name": "Thermal, fan and battery controls",
+      "status": "bridge-required",
+      "notes": "Requires sensor/EC drivers and safety limits."
+    },
+    {
+      "id": "feature-031",
+      "category": "system",
+      "name": "System updates and rollback",
+      "status": "planned",
+      "notes": "Requires signed repository metadata, atomic updates and verified rollback."
+    },
+    {
+      "id": "feature-032",
+      "category": "system",
+      "name": "Backup and restore snapshots",
+      "status": "planned",
+      "notes": "Requires snapshot-capable storage and tested recovery."
+    },
+    {
+      "id": "feature-033",
+      "category": "network",
+      "name": "Ethernet and Wi-Fi configuration",
+      "status": "partial",
+      "notes": "Common NIC API contract exists; device drivers, firmware and supplicant need validation."
+    },
+    {
+      "id": "feature-034",
+      "category": "network",
+      "name": "VPN, firewall and DNS policy",
+      "status": "planned",
+      "notes": "Requires native network manager and security policy."
+    },
+    {
+      "id": "feature-035",
+      "category": "network",
+      "name": "Bluetooth and nearby sharing",
+      "status": "planned",
+      "notes": "Requires HCI stack, pairing and permission service."
+    },
+    {
+      "id": "feature-036",
+      "category": "network",
+      "name": "Proxy and captive portal",
+      "status": "planned",
+      "notes": "Requires network manager integration."
+    },
+    {
+      "id": "feature-037",
+      "category": "devices",
+      "name": "Printers and scanners",
+      "status": "planned",
+      "notes": "Requires CUPS or native print stack and device support."
+    },
+    {
+      "id": "feature-038",
+      "category": "devices",
+      "name": "Audio mixer and device routing",
+      "status": "planned",
+      "notes": "Requires audio server, codec and device drivers."
+    },
+    {
+      "id": "feature-039",
+      "category": "devices",
+      "name": "Camera and microphone privacy controls",
+      "status": "partial",
+      "notes": "Local preview diagnostics only; native device permission broker required."
+    },
+    {
+      "id": "feature-040",
+      "category": "devices",
+      "name": "USB hotplug and safe removal",
+      "status": "bridge-required",
+      "notes": "Requires native bus and mount manager."
+    },
+    {
+      "id": "feature-041",
+      "category": "security",
+      "name": "User accounts and permissions",
+      "status": "bridge-required",
+      "notes": "Requires native identity, PAM-like policy and filesystem ACLs."
+    },
+    {
+      "id": "feature-042",
+      "category": "security",
+      "name": "Disk encryption and secure boot UI",
+      "status": "planned",
+      "notes": "Requires audited cryptographic boot chain and key management."
+    },
+    {
+      "id": "feature-043",
+      "category": "security",
+      "name": "Firewall and application sandboxing",
+      "status": "planned",
+      "notes": "Requires kernel enforcement and policy manager."
+    },
+    {
+      "id": "feature-044",
+      "category": "security",
+      "name": "Credential/keychain manager",
+      "status": "planned",
+      "notes": "Requires secure storage and desktop portal."
+    },
+    {
+      "id": "feature-045",
+      "category": "internet",
+      "name": "Firefox and open-source browser launcher",
+      "status": "partial",
+      "notes": "Registry and native launch contract; package installation and binary presence unverified."
+    },
+    {
+      "id": "feature-046",
+      "category": "internet",
+      "name": "Browser sandbox and profile management",
+      "status": "planned",
+      "notes": "Needs packaging, sandbox and per-user profile integration."
+    },
+    {
+      "id": "feature-047",
+      "category": "development",
+      "name": "Terminal and shell selection",
+      "status": "partial",
+      "notes": "Registry and selection UI; trusted native launch/default bridge required."
+    },
+    {
+      "id": "feature-048",
+      "category": "development",
+      "name": "Package manager center",
+      "status": "partial",
+      "notes": "Catalogue and existing native bridge; transaction integration needs tests."
+    },
+    {
+      "id": "feature-049",
+      "category": "development",
+      "name": "Driver manager",
+      "status": "partial",
+      "notes": "Inventory and safe staging; signature/ABI checks and device-specific install required."
+    },
+    {
+      "id": "feature-050",
+      "category": "desktop",
+      "name": "Windows 95/98/Vista/7/8/10/11/12 appearances",
+      "status": "visual-preview",
+      "notes": "Shared shell presets; not copies or complete OS implementations. Windows 12 is a concept label."
+    },
+    {
+      "id": "feature-051",
+      "category": "desktop",
+      "name": "macOS-inspired appearance",
+      "status": "visual-preview",
+      "notes": "Shared shell preset; not Apple software or a macOS implementation."
+    },
+    {
+      "id": "feature-052",
+      "category": "desktop",
+      "name": "GNOME/KDE/Xfce/Cinnamon/MATE/LXQt appearances",
+      "status": "visual-preview",
+      "notes": "Shared shell presets; not the corresponding desktop environments."
+    },
+    {
+      "id": "feature-053",
+      "category": "desktop",
+      "name": "W2K-style taskbar and quick-launch behaviour",
+      "status": "partial",
+      "notes": "Classic taskbar styling and vertical position; full shell parity remains."
+    },
+    {
+      "id": "feature-054",
+      "category": "desktop",
+      "name": "Session logout, lock and user switching",
+      "status": "bridge-required",
+      "notes": "Requires native session manager and authentication."
+    },
+    {
+      "id": "feature-055",
+      "category": "desktop",
+      "name": "Remote desktop and screen sharing",
+      "status": "planned",
+      "notes": "Requires secure native capture/transport and permission broker."
+    }
+  ]
+}

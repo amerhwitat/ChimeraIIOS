@@ -12,6 +12,10 @@ Options:
   -h, --help    Show this help and exit successfully.
   --refresh-online-catalogs, --refresh-isa-catalog  Refresh ISA/OS indexes and discover legacy DOS applications/games online.
   --sync-dos-payloads         Download only license-reviewed, hash-pinned, smoke-tested DOS packages for ISO staging.
+  --clean-state              Remove build-owned intermediate state before rebuilding.
+  --storage-auto              Automatically select a writable build-storage location when needed.
+  --storage PATH              Place build intermediates and ISO output under PATH.
+  --full                      Clean state, disable resume, refresh catalogs, and rebuild Docker without cache.
   --skip-native-iso           Skip the additional boot/iso/build-iso.sh native ISO pipeline.
   --install-build-deps        Opt in to host build-tool installation; tries alternate available package managers if one fails.
 
@@ -118,6 +122,8 @@ ISO_DIR="$BUILD_DIR/iso"
 ROOTFS_DIR="${CHIMERA_ROOTFS_DIR:-$ISO_DIR/rootfs}"
 ISO_OUTPUT_DIR="${CHIMERA_ISO_OUTPUT_DIR:-$SCRIPT_DIR}"
 ISO_TMP_DIR="${CHIMERA_ISO_TMPDIR:-$BUILD_DIR/logs/chimera-iso-build}"
+# Compiler/linker scratch files belong on WSL's Linux filesystem, not /mnt/<drive> (DrvFs).
+HOST_TMP_DIR="${CHIMERA_HOST_TMPDIR:-/var/tmp/chimera-host-tmp-${UID:-$(id -u)}}"
 LOG_DIR="$BUILD_DIR/logs"
 LOG_FALLBACK_DIR="${CHIMERA_LOG_FALLBACK_DIR:-${TMPDIR:-/tmp}/chimera-build-logs-${UID:-$(id -u)}}"
 WATCHDOG_PID=""
@@ -125,11 +131,12 @@ STATE_FILE="${CHIMERA_BUILD_STATE_FILE:-$BUILD_DIR/.chimera-build-state}"
 FAILED_FILE="${CHIMERA_FAILED_STAGE_FILE:-$BUILD_DIR/.chimera-failed-stage}"
 RESUME_BUILD=0
 CLEAN_STATE=0
+FULL_BUILD=0
 STORAGE_AUTO="${CHIMERA_STORAGE_AUTO:-0}"
 STORAGE_PROMPT="${CHIMERA_STORAGE_PROMPT:-1}"
 CURRENT_STAGE=""
 BUILD_SUCCEEDED=0
-CHIMERA_PUSH="${CHIMERA_PUSH:-1}"
+CHIMERA_PUSH="${CHIMERA_PUSH:-0}"
 BUILD_DOCKER=1
 BUILD_ISO=1
 
@@ -160,7 +167,11 @@ if [[ "$TARGET_ARCH" != "x86_64" ]]; then
 fi
 export CHIMERA_TARGET_ARCH="$TARGET_ARCH" CHIMERA_HOST_ARCH="$HOST_ARCH" CHIMERA_MEDIA_FS_PROFILE="$MEDIA_FS_PROFILE"
 
-mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR" 2>/dev/null || true
+mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ROOTFS_DIR" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR" "$HOST_TMP_DIR" 2>/dev/null || true
+host_tmp_fstype="$(findmnt -T "$HOST_TMP_DIR" -n -o FSTYPE 2>/dev/null || stat -f -c %T "$HOST_TMP_DIR" 2>/dev/null || true)"
+case "$host_tmp_fstype" in 9p|drvfs|fuseblk|ntfs|ntfs3) log_error "Compiler temporary directory is on a Windows-mounted filesystem ($host_tmp_fstype): $HOST_TMP_DIR"; exit 2;; esac
+host_tmp_probe="$(mktemp "$HOST_TMP_DIR/.chimera-write-test.XXXXXX")" || { log_error "Compiler temporary directory is not writable: $HOST_TMP_DIR"; exit 2; }
+rm -f -- "$host_tmp_probe"
 
 # WSL/DrvFs can expose a drive as read-only even when it reports ample free space.
 # Never let logging/state writes turn the real Docker error into a secondary failure.
@@ -172,7 +183,7 @@ ensure_log_dir(){
   fi
 }
 ensure_log_dir
-export TMPDIR="$ISO_TMP_DIR" MTOOLS_SKIP_CHECK=1
+export TMPDIR="$HOST_TMP_DIR" CHIMERA_HOST_TMPDIR="$HOST_TMP_DIR" MTOOLS_SKIP_CHECK=1
 
 log_info(){ echo -e "${BLUE}[INFO]${NC} $*"; }
 log_success(){ echo -e "${GREEN}[SUCCESS]${NC} $*"; }
@@ -221,6 +232,7 @@ while [[ $# -gt 0 ]]; do
     --iso-only) BUILD_DOCKER=0; shift;;
     --resume) RESUME_BUILD=1; shift;;
     --clean-state) CLEAN_STATE=1; shift;;
+    --full) FULL_BUILD=1; shift;;
     --storage-auto) STORAGE_AUTO=1; shift;;
     --no-storage-prompt) STORAGE_PROMPT=0; shift;;
     --storage) [[ -n "${2:-}" ]] || { log_error '--storage requires a path'; exit 2; }; export CHIMERA_BUILD_STORAGE_ROOT="$2"; shift 2;;
@@ -237,14 +249,36 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# Apply full-build invariants after parsing so option order cannot re-enable resume.
+if [[ "$FULL_BUILD" == 1 ]]; then
+  CLEAN_STATE=1
+  RESUME_BUILD=0
+  REFRESH_ONLINE_CATALOGS=1
+  DOS_FETCH_ON_BUILD=1
+  export CHIMERA_DOCKER_NO_CACHE=1
+  export CHIMERA_STRICT_COMMAND_PROVIDERS=1
+  export CHIMERA_STRICT_ISA_SMOKES=1
+  export CHIMERA_STRICT_DOS_PAYLOADS=1
+fi
+
 if [[ -n "${CHIMERA_BUILD_STORAGE_ROOT:-}" ]]; then
   root="${CHIMERA_BUILD_STORAGE_ROOT%/}"
   BUILD_DIR="$root/chimera-build"; ISO_DIR="$BUILD_DIR/iso"; ROOTFS_DIR="$BUILD_DIR/rootfs"; ISO_OUTPUT_DIR="$root/chimera-output"; ISO_TMP_DIR="$BUILD_DIR/logs/chimera-iso-build"; STATE_FILE="$BUILD_DIR/.chimera-build-state"; FAILED_FILE="$BUILD_DIR/.chimera-failed-stage"
-  mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR"
-  export CHIMERA_BUILD_DIR="$BUILD_DIR" CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_ISO_OUTPUT_DIR="$ISO_OUTPUT_DIR" TMPDIR="$ISO_TMP_DIR"
+  mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ROOTFS_DIR" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR"
+  LOG_DIR="$BUILD_DIR/logs"; ensure_log_dir || true
+  export CHIMERA_BUILD_DIR="$BUILD_DIR" CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_ISO_OUTPUT_DIR="$ISO_OUTPUT_DIR" TMPDIR="$HOST_TMP_DIR"
 fi
 
-free_bytes(){ df -PB1 "$1" 2>/dev/null | awk 'NR==2{print $4}'; }
+free_bytes(){
+  # df fails on a path that does not exist yet (preflight runs before the rootfs
+  # and ISO output directories are created), which reported 0 GiB free and
+  # aborted the build with "Insufficient storage". Measure the nearest existing
+  # ancestor instead.
+  local p="$1"
+  while [[ -n "$p" && ! -e "$p" ]]; do p="$(dirname "$p")"; done
+  [[ -d "$p" ]] || p=/
+  df -PB1 "$p" 2>/dev/null | awk 'NR==2{print $4}'
+}
 free_gib(){ local n="$(free_bytes "$1")"; [[ "$n" =~ ^[0-9]+$ ]] && echo $((n/1024/1024/1024)) || echo 0; }
 docker_image_bytes(){ docker image inspect "$1" --format '{{.Size}}' 2>/dev/null | awk 'NR==1{print $1+0}'; }
 cleanup_generated_build_artifacts(){
@@ -269,7 +303,8 @@ cleanup_generated_build_artifacts(){
     -delete 2>/dev/null || true
   # Remove empty build-owned directories left after the sweep.
   find "$ISO_DIR" -depth -type d -empty -delete 2>/dev/null || true
-  docker container prune -f >/dev/null 2>&1 || true
+  # Do not prune global Docker state: stopped containers may belong to other projects.
+  # Build-owned export containers are removed by their explicit labels/lifecycle.
 }
 cleanup_final_success_artifacts(){
   [[ "$BUILD_SUCCEEDED" == 1 ]] || return 0
@@ -300,6 +335,37 @@ cleanup_generated_docker_image(){
   else
     log_success "Unused generated Docker image removed: $image_id"
   fi
+}
+
+# Docker storage cleanup is intentionally global for stopped containers,
+# unused images, and build cache: these are precisely the objects requested
+# for reclamation. Running containers and images referenced by any container
+# are retained by Docker. Volumes are never pruned.
+docker_cleanup_unused(){
+  local reason="${1:-between build stages}"
+  [[ "${CHIMERA_DOCKER_CLEANUP:-1}" == 1 ]] || {
+    log_info "Docker storage cleanup disabled by CHIMERA_DOCKER_CLEANUP=0 ($reason)"
+    return 0
+  }
+  command -v docker >/dev/null 2>&1 || { log_warning "Docker CLI unavailable; cannot reclaim Docker storage ($reason)"; return 0; }
+  docker info >/dev/null 2>&1 || { log_warning "Docker daemon unavailable; cannot reclaim Docker storage ($reason)"; return 0; }
+  log_info "Reclaiming unused Docker storage ($reason): stopped containers, unused images, and build cache"
+  docker system df 2>&1 | tee -a "$LOG_DIR/docker-cleanup.log" || true
+  docker container prune --force 2>&1 | tee -a "$LOG_DIR/docker-cleanup.log" || true
+  docker image prune --all --force 2>&1 | tee -a "$LOG_DIR/docker-cleanup.log" || true
+  docker builder prune --all --force 2>&1 | tee -a "$LOG_DIR/docker-cleanup.log" || true
+  docker system df 2>&1 | tee -a "$LOG_DIR/docker-cleanup.log" || true
+}
+
+cleanup_docker_after_rootfs(){
+  [[ "${CHIMERA_DOCKER_CLEANUP:-1}" == 1 ]] || return 0
+  # Rootfs has now been exported and the optional registry push has completed;
+  # the local build image is no longer needed by subsequent ISO stages.
+  local ref
+  for ref in "$DOCKER_IMAGE:$DOCKER_TAG" "$DOCKER_IMAGE:latest"; do
+    docker image rm "$ref" >/dev/null 2>&1 || true
+  done
+  docker_cleanup_unused "after rootfs export and Docker publish"
 }
 push_docker_image(){
   [[ "${CHIMERA_PUSH:-0}" == 1 ]] || return 0
@@ -364,10 +430,10 @@ choose_storage(){
   fi
   [[ -n "$best" ]] || return 1
   BUILD_DIR="$best/chimera-build"; ISO_DIR="$BUILD_DIR/iso"; ROOTFS_DIR="$BUILD_DIR/rootfs"; ISO_OUTPUT_DIR="$best/chimera-output"; ISO_TMP_DIR="$BUILD_DIR/logs/chimera-iso-build"; STATE_FILE="$BUILD_DIR/.chimera-build-state"; FAILED_FILE="$BUILD_DIR/.chimera-failed-stage"
-  mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR" || return 1
+  mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ROOTFS_DIR" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR" || return 1
   LOG_DIR="$BUILD_DIR/logs"
   ensure_log_dir || return 1
-  export CHIMERA_BUILD_DIR="$BUILD_DIR" CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_ISO_OUTPUT_DIR="$ISO_OUTPUT_DIR" TMPDIR="$ISO_TMP_DIR"
+  export CHIMERA_BUILD_DIR="$BUILD_DIR" CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_ISO_OUTPUT_DIR="$ISO_OUTPUT_DIR" TMPDIR="$HOST_TMP_DIR"
   log_success "Build storage switched to $best"
 }
 preflight(){
@@ -386,7 +452,7 @@ preflight(){
     elif [[ "$STORAGE_PROMPT" == 1 && -t 0 ]]; then
       read -r -p 'Storage path for large Chimera build: ' p
       [[ -d "$p" ]] || { log_error 'No storage selected'; exit 1; }
-      export CHIMERA_BUILD_STORAGE_ROOT="$p"; root="${p%/}"; BUILD_DIR="$root/chimera-build"; ISO_DIR="$BUILD_DIR/iso"; ROOTFS_DIR="$BUILD_DIR/rootfs"; ISO_OUTPUT_DIR="$root/chimera-output"; ISO_TMP_DIR="$BUILD_DIR/logs/chimera-iso-build"; STATE_FILE="$BUILD_DIR/.chimera-build-state"; FAILED_FILE="$BUILD_DIR/.chimera-failed-stage"; mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR"; export CHIMERA_BUILD_DIR="$BUILD_DIR" CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_ISO_OUTPUT_DIR="$ISO_OUTPUT_DIR" TMPDIR="$ISO_TMP_DIR"
+      export CHIMERA_BUILD_STORAGE_ROOT="$p"; root="${p%/}"; BUILD_DIR="$root/chimera-build"; ISO_DIR="$BUILD_DIR/iso"; ROOTFS_DIR="$BUILD_DIR/rootfs"; ISO_OUTPUT_DIR="$root/chimera-output"; ISO_TMP_DIR="$BUILD_DIR/logs/chimera-iso-build"; STATE_FILE="$BUILD_DIR/.chimera-build-state"; FAILED_FILE="$BUILD_DIR/.chimera-failed-stage"; mkdir -p "$BUILD_DIR" "$ISO_DIR/live" "$ISO_DIR/boot" "$ISO_DIR/boot/live" "$ROOTFS_DIR" "$ISO_OUTPUT_DIR" "$ISO_TMP_DIR"; export CHIMERA_BUILD_DIR="$BUILD_DIR" CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_ISO_OUTPUT_DIR="$ISO_OUTPUT_DIR" TMPDIR="$HOST_TMP_DIR"
     else log_error 'Insufficient storage; use --storage /mnt/d or --storage-auto'; exit 1; fi
   fi
   # Architecture/ISA discovery is metadata-only and defaults to offline mode.
@@ -403,12 +469,18 @@ preflight(){
   fi
   command -v mksquashfs >/dev/null || { log_error 'mksquashfs is required'; exit 2; }
 }
-state_get(){ [[ -f "$STATE_FILE" ]] && sed -n 's/^completed=//p' "$STATE_FILE" | tail -1 || true; }
-state_mark(){ printf 'schema=2\ncompleted=%s\nupdated=%s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE_FILE" 2>/dev/null || log_warning "Build state could not be written to $STATE_FILE; continuing without persistent resume state."; }
+state_get(){
+  [[ -f "$STATE_FILE" ]] || return 0
+  # Stage order changed when Docker publish moved directly after rootfs
+  # export; do not interpret old checkpoints using the new stage sequence.
+  grep -qx 'schema=3' "$STATE_FILE" || return 0
+  sed -n 's/^completed=//p' "$STATE_FILE" | tail -1
+}
+state_mark(){ printf 'schema=3\ncompleted=%s\nupdated=%s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATE_FILE" 2>/dev/null || log_warning "Build state could not be written to $STATE_FILE; continuing without persistent resume state."; }
 state_reset(){ rm -f "$STATE_FILE" "$FAILED_FILE" 2>/dev/null || true; }
 state_done(){
   local c="$1" t="$2"; [[ -n "$c" ]] || return 1
-  local order='docker rootfs commands docker-publish boot installer branding apache features package-managers games squashfs iso verify native-iso report'; local ci ti
+  local order='docker rootfs docker-publish commands terminals-shells boot installer branding apache features package-managers games sdk squashfs iso verify native-iso report'; local ci ti
   ci=$(printf '%s\n' "$order" | awk -v x="$c" '{for(i=1;i<=NF;i++)if($i==x)print i}'); ti=$(printf '%s\n' "$order" | awk -v x="$t" '{for(i=1;i<=NF;i++)if($i==x)print i}')
   [[ -n "$ci" && -n "$ti" && "$ci" -ge "$ti" ]]
 }
@@ -440,7 +512,8 @@ check_deps(){
     log_error 'Docker CLI cannot access the configured Docker Engine.'
     log_error "Docker context: $(docker context show 2>/dev/null || echo unknown)"
     log_error "DOCKER_HOST: ${DOCKER_HOST:-<unset>}"
-    docker_socket="${DOCKER_HOST#unix://}"
+    docker_socket="${DOCKER_HOST:-}"
+    docker_socket="${docker_socket#unix://}"
     [[ -n "$docker_socket" && "$docker_socket" != "$DOCKER_HOST" ]] || docker_socket="/var/run/docker.sock"
     [[ -S "$docker_socket" ]] && log_info "Docker socket exists: $docker_socket" || log_warning "Docker socket not found at $docker_socket"
     [[ -S /run/docker.sock ]] && log_info "Alternative socket exists: /run/docker.sock"
@@ -482,8 +555,13 @@ check_deps(){
 build_docker(){
   header 'STEP 1: BUILD DOCKER IMAGE'
   [[ -f "$SCRIPT_DIR/Dockerfile.comprehensive" ]] || { log_error 'Dockerfile.comprehensive not found'; exit 1; }
+  # Reclaim stale Docker storage before allocating space for a fresh image.
+  docker_cleanup_unused "before Docker image build"
   start_watchdog "Docker BuildKit image build"; set +e
-  BUILDKIT_PROGRESS=plain docker build --progress=plain -f "$SCRIPT_DIR/Dockerfile.comprehensive" -t "$DOCKER_IMAGE:$DOCKER_TAG" -t "$DOCKER_IMAGE:latest" "$SCRIPT_DIR" 2>&1 | tee "$LOG_DIR/docker-build.log"
+  local build_opts=()
+  docker buildx version >/dev/null 2>&1 && build_opts=(--progress=plain)
+  [[ "${CHIMERA_DOCKER_NO_CACHE:-0}" == 1 ]] && build_opts+=(--no-cache)
+  BUILDKIT_PROGRESS=plain docker build "${build_opts[@]}" --build-arg "CHIMERA_STRICT_COMMAND_PROVIDERS=${CHIMERA_STRICT_COMMAND_PROVIDERS:-0}" --build-arg "CHIMERA_STRICT_ISA_SMOKES=${CHIMERA_STRICT_ISA_SMOKES:-0}" -f "$SCRIPT_DIR/Dockerfile.comprehensive" -t "$DOCKER_IMAGE:$DOCKER_TAG" -t "$DOCKER_IMAGE:latest" "$SCRIPT_DIR" 2>&1 | tee "$LOG_DIR/docker-build.log"
   local rc="${PIPESTATUS[0]}"; set -e; stop_watchdog; ((rc==0)) || { log_error "Docker build failed; full log: $LOG_DIR/docker-build.log"; exit "$rc"; }
 }
 
@@ -592,15 +670,48 @@ create_boot_menu(){
   local k="$SCRIPT_DIR/build/koronos/x86_64/koronos.elf"; [[ -s "$k" ]] || { log_error 'Koronos ELF missing'; exit 1; }
   mkdir -p "$ISO_DIR/boot/koronos" "$ISO_DIR/boot/jasper" "$ISO_DIR/boot/spitfire" "$ISO_DIR/boot/grub" "$ISO_DIR/boot/live" "$ISO_DIR/EFI/BOOT"
   chimera_copy_if_distinct "$k" "$ISO_DIR/boot/kernel.bin"; chimera_copy_if_distinct "$k" "$ISO_DIR/boot/koronos/koronos.elf"
+
+  # Stage the exact target-specific ring-3 init ELFs referenced by the GRUB
+  # menus. The kernel build produces these probes, but the comprehensive ISO
+  # path previously copied only Koronos + initramfs, leaving GRUB module2
+  # references dangling and causing Koronos to withhold target handoff.
+  # Manifests explicitly preserve their probe-only scope; this is not a
+  # production Live/Installer/Recovery readiness claim.
+  local target_init_dir="$SCRIPT_DIR/build/koronos/x86_64"
+  mkdir -p "$ISO_DIR/boot/targets"
+  for target in live installer recovery; do
+    local target_elf="$target_init_dir/target-init-$target.elf"
+    [[ -s "$target_elf" ]] || { log_error "Missing $target ring-3 target-init ELF: $target_elf"; exit 1; }
+    readelf -h "$target_elf" | grep -Eq 'Type:[[:space:]]+EXEC' || { log_error "$target_elf is not ET_EXEC"; exit 1; }
+    chimera_copy_if_distinct "$target_elf" "$ISO_DIR/boot/targets/target-init-$target.elf"
+    python3 "$SCRIPT_DIR/tools/boot/generate-target-init-manifest.py" \
+      --target "$target" \
+      --elf "$ISO_DIR/boot/targets/target-init-$target.elf" \
+      --output "$ISO_DIR/boot/targets/target-init-$target.manifest.json"
+    [[ -s "$ISO_DIR/boot/targets/target-init-$target.manifest.json" ]] || { log_error "$target target-init manifest was not generated"; exit 1; }
+  done
+  # GRUB attaches this database to every native boot entry. Build it in the
+  # selected build workspace (not in the source tree), validate it, and stage
+  # it as a named Multiboot2 module so the kernel's AI registry sees real data.
+  local knowledge_db="$BUILD_DIR/knowledge-db.json"
+  python3 "$SCRIPT_DIR/tools/ai/knowledge_db.py" build --out "$knowledge_db"
+  python3 "$SCRIPT_DIR/tools/ai/knowledge_db.py" validate --db "$knowledge_db"
+  mkdir -p "$ISO_DIR/boot/ai"
+  cp -f "$knowledge_db" "$ISO_DIR/boot/ai/knowledge-db.json"
+  sha256sum "$ISO_DIR/boot/ai/knowledge-db.json" > "$ISO_DIR/boot/ai/knowledge-db.json.sha256"
   bash "$SCRIPT_DIR/tools/build-boot-artifacts.sh"
   local b="$BUILD_DIR/boot-artifacts"; [[ -s "$b/jasper/jasper.elf" ]] || { log_error 'Jasper ELF missing'; exit 1; }
   cp "$b/jasper/jasper.elf" "$ISO_DIR/boot/jasper/"
   for f in spitfire-sf0-mbr.bin spitfire-stage2.bin spitfire-sf1-longmode.o spitfire-sf2-loader.o; do [[ -s "$b/spitfire/$f" ]] || { log_error "Missing Spit Fire artifact: $f"; exit 1; }; cp "$b/spitfire/$f" "$ISO_DIR/boot/spitfire/"; done
   bash "$SCRIPT_DIR/tools/build-live-boot-binaries.sh"
   chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/live/chimera-live-initramfs.img" "$ISO_DIR/boot/live/chimera-live-initramfs.img"
+  chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/live/chimera-live-initramfs.cpio" "$ISO_DIR/boot/live/chimera-live-initramfs.cpio"
+  chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/live/chimera-live-initramfs.cpio.sha256" "$ISO_DIR/boot/live/chimera-live-initramfs.cpio.sha256"
   chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/live/live-manifest.json" "$ISO_DIR/boot/live/live-manifest.json"
   mkdir -p "$ISO_DIR/boot/recovery" "$ISO_DIR/recovery"
   chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/recovery/chimera-recovery-initramfs.img" "$ISO_DIR/boot/recovery/chimera-recovery-initramfs.img"
+  chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/recovery/chimera-recovery-initramfs.cpio" "$ISO_DIR/boot/recovery/chimera-recovery-initramfs.cpio"
+  chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/recovery/chimera-recovery-initramfs.cpio.sha256" "$ISO_DIR/boot/recovery/chimera-recovery-initramfs.cpio.sha256"
   chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/recovery/chimera-recovery-initramfs.img.sha256" "$ISO_DIR/boot/recovery/chimera-recovery-initramfs.img.sha256"
   chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/recovery/recovery-manifest.json" "$ISO_DIR/boot/recovery/recovery-manifest.json"
   cp "$SCRIPT_DIR/config/recovery/chimera-recovery-targets.json" "$ISO_DIR/recovery/"
@@ -626,7 +737,9 @@ create_boot_menu(){
   [[ -f "$SCRIPT_DIR/boot/boot-artwork-manifest.json" ]] && cp -f "$SCRIPT_DIR/boot/boot-artwork-manifest.json" "$ISO_DIR/boot/boot-artwork-manifest.json"
   [[ -f "$SCRIPT_DIR/boot/iso/grub.cfg" ]] || { log_error 'GRUB configuration missing'; exit 1; }
   [[ -s "$ISO_DIR/boot/grub/grub.cfg" ]] || { log_error 'Staged GRUB configuration is empty'; exit 1; }
+  [[ -s "$ISO_DIR/boot/recovery/chimera-recovery-initramfs.cpio" ]] || { log_error "Recovery raw initramfs module missing"; exit 1; }
   [[ -s "$ISO_DIR/boot/recovery/chimera-recovery-initramfs.img" ]] || { log_error 'Recovery initramfs missing'; exit 1; }
+  [[ -s "$ISO_DIR/boot/live/chimera-live-initramfs.cpio" ]] || { log_error "Live raw initramfs module missing"; exit 1; }
   [[ -s "$ISO_DIR/boot/live/chimera-live-initramfs.img" ]] || { log_error 'Live initramfs missing'; exit 1; }
 }
 
@@ -935,6 +1048,18 @@ EOF_INIT_VIDEO
       "$ROOTFS_DIR/usr/share/chimera/aurora/assets/"
   fi
 
+  # Package the optional X.Org provider contract and guarded session launcher.
+  # The launcher remains fail-closed until Koronos X11/DRM/VT/Linux-ABI acceptance.
+  if [[ -d "$SCRIPT_DIR/desktop/x11" ]]; then
+    install -d -m 0755 "$ROOTFS_DIR/usr/share/chimera/desktop/x11" "$ISO_DIR/system/desktop/x11" "$ROOTFS_DIR/usr/local/bin"
+    install -m 0644 "$SCRIPT_DIR/desktop/x11/xorg-provider.json" "$ROOTFS_DIR/usr/share/chimera/desktop/x11/xorg-provider.json"
+    install -m 0644 "$SCRIPT_DIR/desktop/x11/README.md" "$ROOTFS_DIR/usr/share/chimera/desktop/x11/README.md"
+    install -m 0644 "$SCRIPT_DIR/desktop/x11/xorg-provider.json" "$ISO_DIR/system/desktop/x11/xorg-provider.json"
+    install -m 0644 "$SCRIPT_DIR/desktop/x11/README.md" "$ISO_DIR/system/desktop/x11/README.md"
+    install -m 0755 "$SCRIPT_DIR/desktop/x11/start-session.sh" "$ROOTFS_DIR/usr/local/bin/chimera-start-x11-session"
+    install -m 0644 "$SCRIPT_DIR/desktop/x11/start-session.sh" "$ISO_DIR/system/desktop/x11/start-session.sh"
+  fi
+
   # Install the same visual aliases used by desktop, installer, recovery and
   # mobile components so there is one deterministic offline artwork contract.
   if [[ -s "$visual/backgrounds/desktop.png" ]]; then
@@ -1221,7 +1346,8 @@ EOF
   (
     cd "$p"
     find . -print0 | cpio --null --format=newc --create --quiet
-  ) | gzip -9 > "$ISO_DIR/install/installer/installation.img"
+  ) > "$ISO_DIR/install/installer/installation.cpio"
+  gzip -9 -c "$ISO_DIR/install/installer/installation.cpio" > "$ISO_DIR/install/installer/installation.img"
 
   cp -f "$SCRIPT_DIR/install/installation-manifest.json" "$ISO_DIR/install/installer/" 2>/dev/null || true
   cp -f "$SCRIPT_DIR/install/installer-contract.json" "$ISO_DIR/install/installer/" 2>/dev/null || true
@@ -1315,9 +1441,11 @@ build_iso(){
     exit 1
   fi
 
+  local xorriso_opts=( -rockridge on -joliet on )
   grub-mkrescue \
       -o "$iso" \
       "$ISO_DIR" \
+      -- "${xorriso_opts[@]}" \
       2>&1 | tee "$LOG_DIR/grub-mkrescue.log"
 
   [[ -s "$iso" ]] || {
@@ -1338,17 +1466,31 @@ verify_iso(){
   grep -qi 'BIOS' "$LOG_DIR/iso-el-torito.log" || { log_error 'ISO has no BIOS El Torito boot entry'; exit 1; }
   grep -qi 'UEFI' "$LOG_DIR/iso-el-torito.log" || { log_error 'ISO has no UEFI El Torito boot entry'; exit 1; }
   grep -q 'multiboot2 /boot/koronos/koronos.elf' "$ISO_DIR/boot/grub/grub.cfg" || { log_error 'GRUB does not load the staged Koronos ELF through Multiboot2'; exit 1; }
-  grep -q 'module2 /boot/live/chimera-live-initramfs.img' "$ISO_DIR/boot/grub/grub.cfg" || { log_error 'GRUB live handoff is missing the live initramfs module'; exit 1; }
+  grep -q 'module2 /boot/live/chimera-live-initramfs.cpio' "$ISO_DIR/boot/grub/grub.cfg" || { log_error 'GRUB live handoff is missing the live initramfs module'; exit 1; }
   xorriso -indev "$iso" -find /boot/grub/grub.cfg -type f | tee "$LOG_DIR/iso-grub-files.log"
   xorriso -indev "$iso" -find /boot/koronos/koronos.elf -type f | tee -a "$LOG_DIR/iso-grub-files.log"
-  xorriso -indev "$iso" -find /boot/recovery/chimera-recovery-initramfs.img -type f | tee -a "$LOG_DIR/iso-grub-files.log"
+  xorriso -indev "$iso" -find /boot/recovery/chimera-recovery-initramfs.cpio -type f | tee -a "$LOG_DIR/iso-grub-files.log"
 
   # Verify the complete graphical boot/installer contract, not only the kernel.
   local required_iso_paths=(
     /boot/grub/grub.cfg
     /boot/koronos/koronos.elf
+    /boot/ai/knowledge-db.json
+    /boot/ai/knowledge-db.json.sha256
+    /boot/targets/target-init-live.elf
+    /boot/targets/target-init-live.manifest.json
+    /boot/targets/target-init-installer.elf
+    /boot/targets/target-init-installer.manifest.json
+    /boot/targets/target-init-recovery.elf
+    /boot/targets/target-init-recovery.manifest.json
+    /boot/live/chimera-live-initramfs.cpio
+    /boot/live/chimera-live-initramfs.cpio.sha256
     /boot/live/chimera-live-initramfs.img
     /boot/live/live-manifest.json
+    /boot/recovery/chimera-recovery-initramfs.cpio
+    /boot/recovery/chimera-recovery-initramfs.cpio.sha256
+    /boot/recovery/chimera-recovery-initramfs.img
+    /boot/recovery/recovery-manifest.json
     /boot/grub/aurora-theme.txt
     /boot/visual/aurora-boot.png
     /boot/visual/aurora-menu.png
@@ -1363,6 +1505,7 @@ verify_iso(){
     /boot/installation/menu.cfg
     /boot/spitfire/spitfire-menu.cfg
     /EFI/BOOT/BOOTX64.EFI
+    /install/installer/installation.cpio
     /install/installer/installation.img
     /install/installer/installation-manifest.json
     /install/installer/installer-contract.json
@@ -1469,10 +1612,31 @@ print(f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} compatibil
 PYCOMMANDS
 }
 build_command_runtime(){
-  log_info "Compiling and staging native command multicall binary and compatibility registry"
+  log_info "Compiling and staging native command multicall binary, compatibility registry, and Arabic UTF-8 launchers"
   CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" bash "$SCRIPT_DIR/tools/build-chimera-command-compat.sh"
   [[ -x "$ROOTFS_DIR/usr/bin/chimera-cmd" ]] || { log_error "Native command binary was not generated"; return 1; }
   log_info "Native command binary staged at $ROOTFS_DIR/usr/bin/chimera-cmd"
+
+  install -D -m 0644 "$SCRIPT_DIR/rootfs/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh"
+  install -D -m 0644 "$SCRIPT_DIR/rootfs/etc/profile.d/chimera-arabic-commands.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh"
+  install -D -m 0644 "$SCRIPT_DIR/config/fonts/free-fonts.json" "$ROOTFS_DIR/usr/share/chimera/fonts/free-fonts.json"
+  install -D -m 0644 "$SCRIPT_DIR/config/i18n/arabic-command-aliases.json" "$ROOTFS_DIR/usr/share/chimera/i18n/arabic-command-aliases.json"
+  python3 "$SCRIPT_DIR/tools/i18n/build_arabic_commands.py" --destdir "$ROOTFS_DIR" || { log_error "Arabic command launcher generation failed"; return 1; }
+  [[ -x "$ROOTFS_DIR/usr/bin/عرض" && -x "$ROOTFS_DIR/usr/bin/حذف" ]] || { log_error "Arabic command launchers were not staged"; return 1; }
+  bash -n "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh" || { log_error "UTF-8/Arabic shell profiles failed bash syntax validation"; return 1; }
+  dash -n "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh" || { log_error "UTF-8/Arabic shell profiles failed POSIX shell syntax validation"; return 1; }
+  python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/fonts/free-fonts.json" >/dev/null
+  python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/i18n/arabic-command-aliases.json" >/dev/null
+  log_info "UTF-8 profiles, free-font catalog, Arabic command launchers and registries staged"
+}
+
+stage_terminal_shell_suite(){
+  log_info "Staging Aurora terminal and shell providers for target architecture ${CHIMERA_TARGET_ARCH:-$(uname -m)}"
+  CHIMERA_ROOTFS_DIR="$ROOTFS_DIR" CHIMERA_TARGET_ARCH="${CHIMERA_TARGET_ARCH:-$(uname -m)}" \
+    bash "$SCRIPT_DIR/scripts/chimera-iso-terminal-shell-hook.sh"
+  [[ -s "$ROOTFS_DIR/usr/share/chimera/aurora/terminals/registry.json" ]] || { log_error "Aurora terminal registry was not staged"; return 1; }
+  [[ -s "$ROOTFS_DIR/usr/share/chimera/aurora/shells/registry.json" ]] || { log_error "Aurora shell registry was not staged"; return 1; }
+  log_info "Terminal/shell catalogues staged; only architecture-verified providers are accepted"
 }
 
 main(){
@@ -1481,6 +1645,7 @@ main(){
     command -v docker >/dev/null 2>&1 || { log_error "Docker CLI is required for --docker-only"; return 2; }
     run_stage docker build_docker
     run_stage docker-publish push_docker_image
+    cleanup_docker_after_rootfs
     BUILD_SUCCEEDED=1
     log_success "Docker-only pipeline completed."
     return 0
@@ -1515,15 +1680,16 @@ main(){
   check_deps
   CURRENT_STAGE=""
   local completed="$(state_get)"
-  for stage in docker rootfs commands docker-publish boot installer branding apache features package-managers games squashfs iso verify native-iso report; do
+  for stage in docker rootfs docker-publish commands terminals-shells boot installer branding apache features package-managers games sdk squashfs iso verify native-iso report; do
     if [[ "$stage" == docker && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker build for --iso-only"; continue; fi
     if [[ "$stage" == docker-publish && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker publish for --iso-only"; continue; fi
     if [[ "$RESUME_BUILD" == 1 && -n "$completed" ]] && state_done "$completed" "$stage"; then log_info "Skipping completed stage: $stage"; continue; fi
     case "$stage" in
       docker) run_stage docker build_docker;;
-      docker-publish) run_stage docker-publish push_docker_image;;
-      rootfs) run_stage rootfs export_rootfs;;
+      rootfs) run_stage rootfs export_rootfs; if [[ "$BUILD_DOCKER" == 0 ]]; then cleanup_docker_after_rootfs; fi;;
+      docker-publish) run_stage docker-publish push_docker_image; cleanup_docker_after_rootfs;;
       commands) run_stage commands build_command_runtime;;
+      terminals-shells) run_stage terminals-shells stage_terminal_shell_suite;;
       boot) run_stage boot create_boot_menu;;
       installer) run_stage installer create_installer;;
       branding) run_stage branding prepare_branding;;
@@ -1536,10 +1702,27 @@ main(){
       verify) run_stage verify verify_iso;;
       native-iso) run_stage native-iso build_native_iso_pipeline;;
       report) run_stage report report_build;;
+      sdk) run_stage sdk stage_sdks;;
     esac
     completed="$stage"
   done
   cleanup_final_success_artifacts
+}
+
+stage_sdks(){
+  header 'STEP: COMPILE ALL REPOSITORY SDKS'
+  # Compiles every build definition the host toolchains support (CMake, Cargo, Swift,
+  # Dart, Maven, Gradle, dotnet, npm, Go, Python) and stages an honest report in the
+  # ISO. Missing toolchains are reported as skipped, never as passed.
+  local report="$ISO_DIR/opt/chimera/reports/sdk-build-report.json"
+  mkdir -p "$(dirname "$report")"
+  if [[ -x "$SCRIPT_DIR/tools/build-sdks.sh" ]]; then
+    bash "$SCRIPT_DIR/tools/build-sdks.sh" --out "$report" --max "${CHIMERA_SDK_MAX:-12}" \
+      --timeout "${CHIMERA_SDK_TIMEOUT:-240}" || log_warning 'SDK compilation reported failures (see sdk-build-report.json)'
+    log_info "SDK report staged at $report"
+  else
+    log_warning 'tools/build-sdks.sh is missing; SDK stage skipped'
+  fi
 }
 
 trap 'rc=$?; stop_watchdog || true; if ((rc!=0)); then log_error "Build stopped during stage: ${CURRENT_STAGE:-unknown}"; printf "%s\n" "${CURRENT_STAGE:-unknown}" > "$FAILED_FILE" 2>/dev/null || log_warning "Could not persist failed-stage marker at $FAILED_FILE"; fi; exit "$rc"' EXIT

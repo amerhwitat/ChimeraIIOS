@@ -1,12 +1,36 @@
 {
-  "schema":"CHM-DRIVER-POLICY-1",
-  "native_install":["chimera-native","chimera-source","firmware"],
-  "compatibility_only":["linux-module","windows-inf","windows-sys","macos-kext","macos-dext"],
-  "require_https":true,"verify_sha256":true,"require_signed_metadata":false,
-  "allow_user_override":true,"quarantine_unverified":true,
-  "quarantine_dir":"/var/lib/chimera/drivers/quarantine",
-  "download_dir":"/var/lib/chimera/drivers/downloads",
-  "installed_dir":"/lib/chimera/drivers","firmware_dir":"/lib/firmware",
-  "build_dir":"/var/lib/chimera/drivers/build","max_download_bytes":2147483648,
-  "never_execute_untrusted":true
+  "schema": "CHM-DRIVER-POLICY-1",
+  "native_install": [
+    "chimera-native",
+    "chimera-source",
+    "firmware"
+  ],
+  "compatibility_only": [
+    "linux-module",
+    "windows-inf",
+    "windows-sys",
+    "macos-kext",
+    "macos-dext"
+  ],
+  "require_https": true,
+  "verify_sha256": true,
+  "require_signed_metadata": true,
+  "allow_user_override": true,
+  "quarantine_unverified": true,
+  "quarantine_dir": "/var/lib/chimera/drivers/quarantine",
+  "download_dir": "/var/lib/chimera/drivers/downloads",
+  "installed_dir": "/lib/chimera/drivers",
+  "firmware_dir": "/lib/firmware",
+  "build_dir": "/var/lib/chimera/drivers/build",
+  "max_download_bytes": 2147483648,
+  "never_execute_untrusted": true,
+  "require_signature_for_native_install": true,
+  "rollback": {
+    "enabled": true,
+    "retain_known_good_versions": 2,
+    "require_explicit_per_device_approval": true,
+    "verify_sha256_before_activation": true,
+    "restore_point_before_replace": true,
+    "offline_safe_mode_fallback": true
+  }
 }
