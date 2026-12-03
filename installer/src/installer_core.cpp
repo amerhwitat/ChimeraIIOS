@@ -40,7 +40,14 @@ Hardware Installer::detect_hardware() const {
   #ifdef _WIN32
   h.network=false; h.nvme=false; h.sata=false; h.graphics=false; h.firmware=Firmware::Unknown;
 #else
-  h.network=fs::exists("/sys/class/net"); h.nvme=fs::exists("/sys/class/nvme");
+  h.network=false;
+  if(fs::exists("/sys/class/net")) {
+    for(const auto& entry:fs::directory_iterator("/sys/class/net")) {
+      const auto name=entry.path().filename().string();
+      if(name!="lo" && fs::exists(entry.path())) { h.network=true; break; }
+    }
+  }
+  h.nvme=fs::exists("/sys/class/nvme");
   h.sata=fs::exists("/sys/class/ata"); h.graphics=fs::exists("/dev/dri");
   h.firmware=fs::exists("/sys/firmware/efi")?Firmware::UEFI:Firmware::BIOS;
   if(fs::exists("/sys/class/drm")) h.graphics=true;
