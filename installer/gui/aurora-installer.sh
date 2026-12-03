@@ -12,6 +12,40 @@ command -v python3 >/dev/null 2>&1 || {
   exit 1
 }
 
+
+UI_LANG="${CHIMERA_INSTALLER_LANGUAGE:-en}"
+installer_text() {
+  local key="$1"
+  if [[ "$UI_LANG" != "ar" ]]; then printf '%s' "$key"; return; fi
+  case "$key" in
+    "Network setup") printf 'إعداد الشبكة';;
+    "Select the NIC to configure before choosing an installation source.") printf 'اختر بطاقة الشبكة واضبطها قبل اختيار مصدر التثبيت.';;
+    "Address configuration") printf 'إعداد عنوان الشبكة';;
+    "Choose how to configure") printf 'اختر طريقة إعداد';;
+    "Installation source") printf 'مصدر التثبيت';;
+    "Select the verified source for installation packages.") printf 'اختر مصدر حزم التثبيت الذي تم التحقق منه.';;
+    "Target disk (read-only)") printf 'القرص الهدف (للقراءة فقط)';;
+    "Select the intended target. This only records a plan; it will not partition or format the disk.") printf 'اختر القرص الهدف. سيتم تسجيل خطة فقط دون تقسيم القرص أو تهيئته.';;
+    "Language") printf 'اللغة';;
+    "English") printf 'الإنجليزية';;
+    "Arabic") printf 'العربية';;
+    *) printf '%s' "$key";;
+  esac
+}
+choose_installer_language() {
+  local selected current="${UI_LANG:-en}"
+  if command -v zenity >/dev/null 2>&1; then
+    selected="$(zenity --list --radiolist --title="Language / اللغة" --text="Choose installer language / اختر لغة برنامج التثبيت" --column="Use" --column="Language" TRUE "${current}" FALSE en "English" FALSE ar "العربية" --width=560 --height=300 2>/dev/null)" || selected="$current"
+    case "$selected" in en|ar) UI_LANG="$selected";; *) UI_LANG="$current";; esac
+  else
+    read -r -p "Installer language [en/ar] (en): " selected || selected="$current"
+    [[ "$selected" == "ar" ]] && UI_LANG=ar || UI_LANG=en
+  fi
+  export CHIMERA_INSTALLER_LANGUAGE="$UI_LANG"
+  mkdir -p /etc/chimera
+  printf 'LANG=%s\n' "$UI_LANG" > /etc/chimera/installer-locale.conf
+}
+
 configure_network() {
   installer_progress 12 "Network" "Detecting network interfaces"
   local -a nics=()
@@ -33,9 +67,9 @@ configure_network() {
   if command -v zenity >/dev/null 2>&1; then
     local rows=()
     for name in "${nics[@]}"; do rows+=("$name" "$name"); done
-    selected="$(zenity --list --radiolist --title="Step 1 — Network setup" --text="Select the NIC to configure before choosing an installation source." --column="Use" --column="Interface" TRUE "${nics[0]}" "${rows[@]:2}" --width=720 --height=420)" || return 1
+    selected="$(zenity --list --radiolist --title="Step 1 — $(installer_text "Network setup")" --text="$(installer_text "Select the NIC to configure before choosing an installation source.")" --column="Use" --column="Interface" TRUE "${nics[0]}" "${rows[@]:2}" --width=720 --height=420)" || return 1
     [[ -n "$selected" ]] || return 1
-    mode="$(zenity --list --radiolist --title="Address configuration" --text="Choose how to configure $selected" --column="Use" --column="Mode" TRUE DHCP FALSE Static FALSE Offline --width=520 --height=300)" || return 1
+    mode="$(zenity --list --radiolist --title="$(installer_text "Address configuration")" --text="$(installer_text "Choose how to configure") $selected" --column="Use" --column="Mode" TRUE DHCP FALSE Static FALSE Offline --width=520 --height=300)" || return 1
   else
     printf 'Detected NICs: %s\n' "${nics[*]}"
     read -r -p "Interface [${nics[0]}]: " selected
@@ -97,7 +131,7 @@ configure_network() {
 choose_install_source() {
   local source uri proxy
   if command -v zenity >/dev/null 2>&1; then
-    source="$(zenity --list --radiolist --title="Step 2 — Installation source" --text="Select the verified source for installation packages." --column="Use" --column="Source" TRUE "Local ISO/media" FALSE "HTTP/HTTPS repository" FALSE "NFS repository" --width=680 --height=320)" || return 1
+    source="$(zenity --list --radiolist --title="Step 2 — $(installer_text "Installation source")" --text="$(installer_text "Select the verified source for installation packages.")" --column="Use" --column="Source" TRUE "Local ISO/media" FALSE "HTTP/HTTPS repository" FALSE "NFS repository" --width=680 --height=320)" || return 1
     if [[ "$source" != "Local ISO/media" ]]; then
       uri="$(zenity --entry --title="Repository URL" --text="Enter the repository address (scheme://host/path or host:/export):")" || return 1
       [[ -n "$uri" ]] || return 1
@@ -145,7 +179,7 @@ choose_storage_target() {
     return 0
   fi
   if command -v zenity >/dev/null 2>&1; then
-    selected="$(zenity --list --radiolist --title="Step 5 — Target disk (read-only)" --text="Select the intended target. This only records a plan; it will not partition or format the disk." --column="Use" --column="Device" --column="Size" --column="Model" TRUE "${rows[1]}" "${rows[2]}" "${rows[3]}" "${rows[@]:4}" --width=900 --height=480)" || return 1
+    selected="$(zenity --list --radiolist --title="Step 5 — $(installer_text "Target disk (read-only)")" --text="$(installer_text "Select the intended target. This only records a plan; it will not partition or format the disk.")" --column="Use" --column="Device" --column="Size" --column="Model" TRUE "${rows[1]}" "${rows[2]}" "${rows[3]}" "${rows[@]:4}" --width=900 --height=480)" || return 1
   else
     printf 'Detected disks (read-only):\n'
     lsblk -dn -o NAME,SIZE,MODEL,TYPE
@@ -201,6 +235,7 @@ installer_progress(){
   printf '%s|%s|%s\n' "$pct" "$phase" "$msg" > "$PROGRESS_FILE"
 }
 
+choose_installer_language
 installer_progress 8 "Installer" "Detecting hardware"
 configure_network || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Network setup was cancelled. You may restart setup or use local media."; fi
