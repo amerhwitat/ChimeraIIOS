@@ -6,7 +6,7 @@
     "enabled": false,
     "exposed_ports": [],
     "firewall_changes": false,
-    "automatic_start": false
+    "automatic_start": "package-manager-postinstall-policy"
   },
   "profiles": {
     "web": {
@@ -112,8 +112,8 @@
     "koronos": "Native ports require Koronos ABI, runtime, service supervision, network stack and security qualification."
   },
   "operations": {
-    "install": "explicit administrator command",
-    "enable": "explicit command",
+    "install": "explicit administrator command; distro package scripts may start services according to host policy",
+    "enable": "explicit administrator command",
     "network": "no firewall changes",
     "rollback": "package-manager history; no rollback claim by this tool"
   }
