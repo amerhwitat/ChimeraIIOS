@@ -52,6 +52,34 @@ class PnPManagerTests(unittest.TestCase):
             self.assertEqual(plan["devices"][0]["device_class"], "pci")
             self.assertIsNone(plan["devices"][0]["recommendation"])
 
+    def test_macos_ethernet_pci_device_gets_reference_recommendation(self):
+        import subprocess
+        payload = {
+            "SPPCIDataType": [{
+                "_name": "Ethernet Controller",
+                "vendor-id": "0x8086",
+                "device-id": "0x15f3",
+                "class-code": "0x020000",
+            }, {
+                "_name": "Display Controller",
+                "vendor-id": "0x8086",
+                "device-id": "0x1234",
+                "class-code": "0x030000",
+            }]
+        }
+        family = {
+            "id": "intel-ethernet", "vendor": "Intel",
+            "linux": "igc", "source": "https://elixir.bootlin.com/linux/v7.2.2/source/drivers/net/ethernet/intel/igc",
+        }
+        with patch("pnp_manager.subprocess.run", return_value=subprocess.CompletedProcess([], 0, json.dumps(payload), "")):
+            from pnp_manager import mac_inventory
+            devices = mac_inventory({"8086:15f3": family})
+        self.assertEqual(len(devices), 1)
+        self.assertEqual(devices[0]["vendor_id"], "8086")
+        self.assertEqual(devices[0]["device_id"], "15f3")
+        self.assertEqual(devices[0]["recommendation"]["linux_reference_driver"], "igc")
+        self.assertTrue(devices[0]["recommendation"]["requires_user_approval"])
+
 
 if __name__ == "__main__":
     unittest.main()
