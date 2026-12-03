@@ -17,7 +17,7 @@ VoiceConnect combines browser-native WebRTC audio and data channels with an opti
 - The default ICE configuration uses a public STUN service for address discovery.
 - An administrator can configure additional STUN/TURN servers before loading the desktop using `window.CHIMERA_VOICECONNECT_ICE_SERVERS`, an array of WebRTC `RTCIceServer` objects. TURN is recommended for restrictive NATs, carrier networks and enterprise firewalls.
 - The browser waits for ICE gathering before sending SDP. If gathering times out or a direct path cannot be established, configure a TURN relay and retry.
-- The client requires microphone permission in a secure browser context (HTTPS or localhost). If capture is unavailable, the encrypted data-channel chat can still work.
+- Microphone audio is requested when a peer session starts. Camera video is optional and can be enabled before starting the next call; both peers must enable camera capture for a two-way video call. If media capture is unavailable, the encrypted data-channel chat can still work.
 
 ## Security boundaries
 
