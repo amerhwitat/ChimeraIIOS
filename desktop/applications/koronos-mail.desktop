@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mail Client Catalog
+Comment=List available open-source mail clients
+Exec=koronos-mail list
+Icon=mail-client
+Terminal=true
+Categories=Network;Email;
