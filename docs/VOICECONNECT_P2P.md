@@ -1,20 +1,30 @@
 # VoiceConnect peer-to-peer mode
 
-VoiceConnect now includes a browser-native WebRTC peer mode in the desktop UI.
+VoiceConnect combines browser-native WebRTC audio and data channels with an optional authenticated WebSocket signaling relay. The relay exchanges connection setup messages only; voice media and chat travel over the peer-to-peer WebRTC connection.
 
-## Start a peer session
-1. Open VoiceConnect and select **P2P**.
-2. On the initiating device, choose **Create offer** and share the generated local SDP JSON with the intended peer over a trusted channel.
-3. The peer pastes that JSON into **Remote SDP** and chooses **Apply peer description**. They share their generated local answer back.
-4. The initiator pastes the answer and applies it. ICE negotiation then attempts a direct peer connection.
-5. When the data channel opens, text messages can be sent. If microphone permission is granted in a secure browser context, audio tracks are added to the peer connection.
+## Automatic signaling
 
-## Security and network limits
-- WebRTC media and data channels use the browser's DTLS-SRTP/DTLS transport encryption.
-- SDP is not an identity proof. Exchange it only with the intended contact over a trusted channel and verify the peer separately.
-- STUN is configured for connectivity discovery. A TURN relay is not bundled; restrictive NATs, enterprise firewalls, and some carrier networks may prevent direct connectivity.
-- Microphone capture requires browser permission and a secure context (HTTPS or localhost). If capture is unavailable, data-channel chat may still work.
-- This implementation does not yet provide a hosted rendezvous directory, account/identity verification, TURN service, group calls, screen sharing, or native audio-device routing.
-- The existing call-history/demo UI is not evidence of a connected call. Only the P2P panel's connected state indicates an established peer transport.
+1. Install Node.js and the `ws` dependency from `tools/network/package.json`.
+2. Install `services/network/chimera-signaling.service` and `services/network/signaling.env.example` using the OS service packaging.
+3. Keep the relay bound to loopback (`127.0.0.1`) by default. Generate a strong shared room token with `openssl rand -hex 32`, place it in `/etc/chimera/signaling.env` as `CHIMERA_SIGNAL_TOKEN`, and protect that file with root-only read access.
+4. If peers connect from other machines, put a TLS/WSS reverse proxy in front of the loopback relay. The proxy must not expose the plain WS listener. The relay validates the shared join token; do not expose it without TLS.
+5. Start the service only after configuration: `systemctl enable --now chimera-signaling.service`.
+6. In VoiceConnect, enter the WSS URL, room name, display name and shared token; connect to the relay, select the intended peer and choose **Call selected peer**. The relay announces presence and forwards SDP offer/answer messages.
+7. If the relay is unavailable, use the manual SDP offer/answer controls.
 
-This is a clean-room WebRTC integration; it does not copy proprietary DirectPlay or Microsoft Voice code.
+## ICE and connectivity
+
+- The default ICE configuration uses a public STUN service for address discovery.
+- An administrator can configure additional STUN/TURN servers before loading the desktop using `window.CHIMERA_VOICECONNECT_ICE_SERVERS`, an array of WebRTC `RTCIceServer` objects. TURN is recommended for restrictive NATs, carrier networks and enterprise firewalls.
+- The browser waits for ICE gathering before sending SDP. If gathering times out or a direct path cannot be established, configure a TURN relay and retry.
+- The client requires microphone permission in a secure browser context (HTTPS or localhost). If capture is unavailable, the encrypted data-channel chat can still work.
+
+## Security boundaries
+
+- WebRTC media uses DTLS-SRTP and the data channel uses DTLS. The signaling relay does not proxy audio/video or read data-channel messages.
+- The shared relay token controls room admission, not individual identity. It is not an end-to-end identity proof. Verify the intended peer out of band before accepting a call.
+- Use WSS for remote signaling. Plain WS is accepted by the UI only for loopback development.
+- No account directory, identity provider, group calling, screen sharing, or native audio-device routing is claimed yet.
+- A successful connection is shown only by the peer connection/data-channel state; a call-history entry or microphone meter is not proof of a connected call.
+
+This is a clean-room WebRTC implementation. It does not copy proprietary DirectPlay or Microsoft Voice code.
