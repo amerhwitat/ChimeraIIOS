@@ -7,7 +7,7 @@ shell execution. Authentication is a bearer token stored outside the web
 tree. Privileged operations require the web service itself to have the
 corresponding OS permission.
 """
-import json, os, secrets, shlex, ssl, subprocess, time
+import ipaddress, json, os, re, secrets, shlex, ssl, subprocess, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -41,7 +41,7 @@ button{cursor:pointer}pre{white-space:pre-wrap;max-height:360px;overflow:auto;fo
 <select id="svc"><option>chimera-web</option><option>chimera-kernel</option><option>docker</option><option>sshd</option></select>
 <button onclick="service('start')">Start</button><button onclick="service('stop')">Stop</button><button onclick="service('restart')">Restart</button></section>
 <section class="card"><h2>Users</h2><button onclick="get('/api/users','users')">Refresh</button><pre id="users"></pre></section>
-<section class="card"><h2>Network</h2><button onclick="get('/api/network','network')">Refresh</button><pre id="network"></pre></section>
+<section class="card"><h2>Network Manager</h2><button onclick="loadNetwork()">Refresh</button><select id="netif"></select><select id="netmode"><option value="auto">DHCPv4 + IPv6 SLAAC</option><option value="dhcp4">DHCP IPv4</option><option value="dhcp6">DHCPv6 / SLAAC</option><option value="static4">Static IPv4</option><option value="static6">Static IPv6</option></select><input id="netaddr" placeholder="Address/prefix (static only)"><input id="netgw" placeholder="Gateway (optional)"><input id="netdns" placeholder="DNS servers, comma-separated"><button onclick="configureNetwork()">Apply network settings</button><pre id="network"></pre></section>
 <section class="card"><h2>Storage</h2><button onclick="get('/api/storage','storage')">Refresh</button><pre id="storage"></pre></section>
 <section class="card"><h2>Logs</h2><button onclick="get('/api/logs?lines=100','logs')">Refresh</button><pre id="logs"></pre></section>
 <section class="card"><h2>Containers</h2><button onclick="get('/api/podman/ps','containers')">Refresh</button><pre id="containers"></pre></section>
@@ -55,6 +55,23 @@ function hdr(){return {'Authorization':'Bearer '+(token.value||localStorage.getI
 async function get(u,id){try{let r=await fetch(u,{headers:hdr()});let j=await r.json();document.getElementById(id).textContent=JSON.stringify(j,null,2);document.getElementById('state').textContent=r.ok?'connected':'error'}catch(e){document.getElementById(id).textContent=String(e)}}
 async function post(u,b,id){let r=await fetch(u,{method:'POST',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(b)});let j=await r.json();document.getElementById(id).textContent=JSON.stringify(j,null,2)}
 function service(action){post('/api/service',{action,service:document.getElementById('svc').value},'services')}
+async function loadNetwork(){
+  try{const r=await fetch('/api/network',{headers:hdr()});const j=await r.json();
+    document.getElementById('network').textContent=JSON.stringify(j,null,2);
+    const select=document.getElementById('netif');select.replaceChildren();
+    (j.interface_names||[]).forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o)});
+    document.getElementById('state').textContent=r.ok?'connected':'error';
+  }catch(e){document.getElementById('network').textContent=String(e)}
+}
+async function configureNetwork(){
+  const body={interface:document.getElementById('netif').value,mode:document.getElementById('netmode').value,
+    address:document.getElementById('netaddr').value.trim(),gateway:document.getElementById('netgw').value.trim(),
+    dns:document.getElementById('netdns').value.trim()};
+  try{const r=await fetch('/api/network/configure',{method:'POST',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();document.getElementById('network').textContent=JSON.stringify(j,null,2);if(r.ok)loadNetwork();
+  }catch(e){document.getElementById('network').textContent=String(e)}
+}
+
 function power(action){if(confirm('Confirm '+action+'?'))post('/api/power',{action},'power')}
 function refresh(){get('/api/overview','overview');get('/api/services','services');get('/api/users','users');get('/api/network','network');get('/api/storage','storage');get('/api/logs?lines=100','logs');get('/api/podman/ps','containers');}
 refresh();
@@ -96,6 +113,19 @@ def podman(argv):
         return {"ok": False, "error": "podman is not installed"}
     if argv == ["ps"]: argv += ["--all"]
     return run(["podman", *argv])
+
+
+def find_netctl():
+    candidates = [
+        os.environ.get("CHIMERA_NETCTL", ""),
+        "/usr/local/sbin/chimera-netctl.sh",
+        "/usr/local/bin/chimera-netctl",
+        str(Path(__file__).resolve().parents[2] / "tools/network/chimera-netctl.sh"),
+    ]
+    for candidate in candidates:
+        if candidate and Path(candidate).is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return "/usr/local/sbin/chimera-netctl.sh"
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "ChimeraWeb/2.0"
@@ -149,9 +179,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/users":
             return self.json(run(["getent", "passwd"]))
         if path == "/api/network":
+            names = sorted(p.name for p in Path("/sys/class/net").iterdir() if p.name != "lo") if Path("/sys/class/net").exists() else []
             return self.json({
+                "interface_names": names,
                 "interfaces": run(["ip", "-brief", "address"]) if command_exists("ip") else {"error":"ip unavailable"},
-                "routes": run(["ip", "route"]) if command_exists("ip") else {"error":"ip unavailable"},
+                "routes_v4": run(["ip", "-4", "route"]) if command_exists("ip") else {"error":"ip unavailable"},
+                "routes_v6": run(["ip", "-6", "route"]) if command_exists("ip") else {"error":"ip unavailable"},
                 "network_manager": run(["nmcli", "-t", "general", "status"]) if command_exists("nmcli") else {"error":"nmcli unavailable"},
             })
         if path == "/api/storage":
@@ -181,6 +214,31 @@ class Handler(BaseHTTPRequestHandler):
         try: b = self.body()
         except Exception as e: return self.json({"ok": False, "error": str(e)}, 400)
 
+        if path == "/api/network/configure":
+            iface = b.get("interface", "")
+            mode = b.get("mode", "")
+            if not isinstance(iface, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,15}", iface) or iface == "lo" or not Path("/sys/class/net", iface).exists():
+                return self.json({"ok": False, "error": "invalid or unavailable interface"}, 400)
+            if mode not in {"auto", "dhcp4", "dhcp6", "static4", "static6"}:
+                return self.json({"ok": False, "error": "unsupported network mode"}, 400)
+            argv = [find_netctl(), mode, iface]
+            if mode.startswith("static"):
+                address, gateway, dns = b.get("address", ""), b.get("gateway", ""), b.get("dns", "")
+                family = 4 if mode == "static4" else 6
+                try:
+                    if ipaddress.ip_interface(address).version != family:
+                        raise ValueError("address family mismatch")
+                    if gateway and ipaddress.ip_address(gateway).version != family:
+                        raise ValueError("gateway family mismatch")
+                    if dns:
+                        for item in dns.split(","):
+                            ipaddress.ip_address(item.strip())
+                except ValueError as e:
+                    return self.json({"ok": False, "error": str(e)}, 400)
+                argv += [address, gateway, dns]
+            result = run(argv, 45)
+            audit("network:" + mode + ":" + iface, result["ok"])
+            return self.json(result, 200 if result["ok"] else 409)
         if path == "/api/service":
             result = service_action(b.get("action", ""), b.get("service", ""))
             audit("service:" + str(b.get("action")) + ":" + str(b.get("service")), result["ok"])
