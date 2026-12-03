@@ -122,9 +122,13 @@
       "order": 60,
       "name": "Language, Keyboard and Accessibility",
       "actions": [
-        "select_language",
+        "select_language_en_or_ar",
+        "switch_language_at_any_step",
+        "persistent_language_toolbar",
+        "alt_shift_l_shortcut",
         "select_keyboard",
         "rtl_and_locale",
+        "arabic_font_fallback",
         "accessibility_options"
       ],
       "background": {
@@ -132,6 +136,16 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
+      },
+      "language_support": {
+        "available": [
+          "en",
+          "ar"
+        ],
+        "default": "en",
+        "runtime_switch": true,
+        "persist_for_installed_system": true,
+        "arabic_direction": "rtl"
       }
     },
     {
