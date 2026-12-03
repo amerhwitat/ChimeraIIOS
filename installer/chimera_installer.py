@@ -159,6 +159,21 @@ def inventory():
                 disks = parsed if isinstance(parsed, list) else ([parsed] if isinstance(parsed, dict) else [])
             except ValueError:
                 disks = []
+    # Firmware boot entries and common boot-manager evidence are read-only.
+    boot_entries = run(["efibootmgr", "-v"]) if shutil.which("efibootmgr") else ""
+    os_probe = run(["os-prober"]) if shutil.which("os-prober") else ""
+    bootloader_evidence = {
+        "efi_boot_entries": boot_entries.splitlines() if boot_entries else [],
+        "os_prober_entries": os_probe.splitlines() if os_probe else [],
+        "grub_cfg_present": any(Path(p).exists() for p in (
+            "/boot/grub/grub.cfg", "/boot/grub2/grub.cfg", "/efi/EFI"),
+        ),
+        "windows_boot_manager_present": any(Path(p).exists() for p in (
+            "/boot/efi/EFI/Microsoft/Boot/bootmgfw.efi",
+            "/efi/EFI/Microsoft/Boot/bootmgfw.efi",
+        )),
+        "note": "Read-only indicators only; absence of evidence is not proof that a disk is empty.",
+    }
     return {
         "schema": "CHIMERA-INSTALL-INVENTORY-1",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -171,6 +186,7 @@ def inventory():
         "cpu_count": os.cpu_count(),
         "memory_bytes": memory,
         "disks": disks,
+        "bootloader_evidence": bootloader_evidence,
         "network_interfaces": network_inventory(),
         "virtualization": run(["systemd-detect-virt"]) if shutil.which("systemd-detect-virt") else "unknown",
         "network_tools": {name: bool(shutil.which(name)) for name in
@@ -212,7 +228,7 @@ def recommend(inv):
     }
 
 
-def plan(inv, choice=None, qfs_block_size=4096, target_disk=None):
+def plan(inv, choice=None, qfs_block_size=4096, target_disk=None, install_mode="preserve"):
     recommendation = recommend(inv)
     edition = choice or recommendation["recommended_edition"]
     if edition not in EDITIONS:
@@ -225,13 +241,49 @@ def plan(inv, choice=None, qfs_block_size=4096, target_disk=None):
         raise SystemExit(f"Target disk is not in the detected inventory: {target_disk}")
     network = read_kv("/etc/chimera/installer-network.conf")
     source = read_kv("/etc/chimera/installer-source.conf")
+    if install_mode not in ("single", "dual", "multi", "preserve"):
+        raise SystemExit(f"Unknown install mode: {install_mode}")
+    if install_mode in ("dual", "multi") and not inv.get("bootloader_evidence"):
+        raise SystemExit("Dual/multi-boot requires boot-manager inventory before planning")
+    network_ready = any(
+        str(item.get("operstate", "")).lower() == "up"
+        for item in inv.get("network_interfaces", [])
+    ) or bool(read_kv("/etc/chimera/installer-network.conf"))
+    workflow = [
+        {"order": 1, "id": "network", "title": "Configure network adapters",
+         "required_before": "repository-selection", "status": "configured" if network_ready else "needs-user-configuration",
+         "details": "Select wired/wireless NIC, driver, DHCP or static IPv4/IPv6, DNS and test connectivity."},
+        {"order": 2, "id": "source", "title": "Select and verify installation source",
+         "status": "pending", "details": "Verify signed repository metadata and edition availability."},
+        {"order": 3, "id": "locale", "title": "Language, keyboard and accessibility",
+         "status": "pending", "details": "Choose Arabic/English locale, RTL/LTR direction, and input switching."},
+        {"order": 4, "id": "software", "title": "Select edition, desktop and optional packages",
+         "status": "pending"},
+        {"order": 5, "id": "storage", "title": "Review disks, partitions, filesystems and boot managers",
+         "status": "pending", "details": "Inventory is read-only; preserve existing boot entries unless the user explicitly changes the plan."},
+        {"order": 6, "id": "identity", "title": "Users, credentials, time and security",
+         "status": "pending"},
+        {"order": 7, "id": "summary", "title": "Review installation summary",
+         "status": "requires-explicit-confirmation", "details": "Confirm starts a separately implemented platform backend; Cancel exits without storage writes."},
+    ]
     return {
         "schema": "CHIMERA-INSTALL-PLAN-1",
         "inventory": inv,
+        "workflow": workflow,
+        "review_transaction": {
+            "state": "awaiting-review",
+            "summary_required": True,
+            "confirm_action": "not-implemented-storage-backend-required",
+            "cancel_action": "discard-plan-no-disk-writes",
+            "destructive_operations_enabled": False,
+            "requires_per_disk_operation_list": True,
+            "requires_bootloader_backup_and_restore_plan": install_mode in ("dual", "multi"),
+        },
         "selection": {
             "edition": edition,
             "architecture": recommendation["target_arch"],
-            "mode": "preserve-existing-os",
+            "install_mode": install_mode,
+            "mode": "preserve-existing-os" if install_mode == "preserve" else install_mode + "-boot-request",
             "boot": "UEFI-first; legacy fallback only when explicitly supported",
             "disk_policy": "never auto-partition or erase in unattended mode",
             "secure_boot_policy": "detect and report; signing/enrollment is an explicit step",
@@ -290,12 +342,13 @@ def main():
     parser.add_argument("--edition", choices=EDITIONS)
     parser.add_argument("--qfs-block-size", type=int, default=4096)
     parser.add_argument("--target-disk")
+    parser.add_argument("--install-mode", choices=("single", "dual", "multi", "preserve"), default="preserve")
     parser.add_argument("--output", default="chimera-install-plan.json")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--confirm-destructive", action="store_true")
     args = parser.parse_args()
     hardware = inventory()
-    install_plan = plan(hardware, args.edition, args.qfs_block_size, args.target_disk)
+    install_plan = plan(hardware, args.edition, args.qfs_block_size, args.target_disk, args.install_mode)
     if args.apply and not args.confirm_destructive:
         raise SystemExit("--apply requires --confirm-destructive; this installer never silently erases disks")
     if args.apply:
