@@ -1,53 +1,80 @@
-# Chimera II OS Aurora GRUB graphical theme
-# The background and menu layout are deliberately self-contained so the ISO
-# remains fully offline and bootable without a Linux userspace.
-
-title-text: "CHIMERA II OS"
+# Chimera II OS — Aurora glass boot theme
+# Uses existing repository artwork only; no new artwork is generated.
+title-text: "CHIMERA II"
 title-color: "#F4FDFF"
-desktop-image: "/boot/visual/aurora-menu.png"
+desktop-image: "/boot/grub/aurora-wayland-glass.png"
 desktop-image-scale-method: "crop"
 desktop-image-h-align: "center"
 desktop-image-v-align: "center"
 desktop-color: "#030914"
 
 + label {
-  top = 6%
-  left = 8%
-  width = 84%
-  height = 6%
-  text = "AURORA BOOT MANAGER"
-  color = "#62E8FF"
-  align = "center"
-}
-
-+ boot_menu {
-  left = 8%
-  top = 17%
-  width = 84%
-  height = 65%
-  item_color = "#E8FBFF"
-  selected_item_color = "#030914"
-  item_height = 42
-  item_padding = 8
-  item_spacing = 5
-}
-
-+ progress_bar {
-  id = "__timeout__"
-  left = 25%
-  top = 88%
-  width = 50%
-  height = 10
-  fg_color = "#62E8FF"
-  bg_color = "#193247"
+  top = 4%
+  left = 4%
+  width = 92%
+  height = 7%
+  text = "CHIMERA II OS  |  KORONOS  |  SVGA 1024x768  |  VERBOSE BOOT"
+  color = "#D8F8FF"
+  font = "DejaVu Sans Mono 16"
+  align = "left"
 }
 
 + label {
-  top = 92%
-  left = 10%
-  width = 80%
+  top = 18%
+  left = 6%
+  width = 88%
+  height = 5%
+  text = "BOOT TARGET"
+  color = "#E9FBFF"
+  font = "DejaVu Sans Mono 14"
+  align = "left"
+}
+
++ label {
+  top = 18%
+  left = 72%
+  width = 22%
   height = 4%
-  text = "↑ ↓ Select   Enter Boot   E Edit   C Command Line"
+  text = "AUTO-BOOT IN 300s"
   color = "#BDEFFF"
+  font = "DejaVu Sans Mono 8"
+  align = "right"
+}
+
++ boot_menu {
+  left = 5.5%
+  top = 24%
+  width = 89%
+  height = 53%
+  item_color = "#D9EDFF"
+  selected_item_color = "#FFFFFF"
+  selected_item_pixmap = "boot-menu-selected.png"
+  item_height = 68
+  item_padding = 10
+  item_spacing = 8
+  scrollbar = true
+  scrollbar_width = 8
+  scrollbar_thumb = "#55DDB8"
+}
+
++ label {
+  top = 81%
+  left = 6%
+  width = 88%
+  height = 5%
+  text = "↑ ↓ SELECT     ENTER BOOT     1–4 DIRECT TARGETS     R RECOVERY     D DESKTOP     ESC MENU"
+  color = "#D5F3FF"
+  font = "DejaVu Sans Mono 9"
+  align = "center"
+}
+
++ label {
+  top = 88%
+  left = 6%
+  width = 88%
+  height = 4%
+  text = "SVGA 1024x768x32  |  VERBOSE LOG  |  BIOS + UEFI"
+  color = "#9CC7DC"
+  font = "DejaVu Sans Mono 8"
   align = "center"
 }
