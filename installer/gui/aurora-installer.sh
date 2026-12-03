@@ -94,6 +94,33 @@ configure_network() {
   installer_progress 20 "Network" "NIC configuration completed; installation-source selection follows"
 }
 
+choose_install_source() {
+  local source uri proxy
+  if command -v zenity >/dev/null 2>&1; then
+    source="$(zenity --list --radiolist --title="Step 2 — Installation source" --text="Select the verified source for installation packages." --column="Use" --column="Source" TRUE "Local ISO/media" FALSE "HTTP/HTTPS repository" FALSE "NFS repository" --width=680 --height=320)" || return 1
+    if [[ "$source" != "Local ISO/media" ]]; then
+      uri="$(zenity --entry --title="Repository URL" --text="Enter the repository address (scheme://host/path or host:/export):")" || return 1
+      [[ -n "$uri" ]] || return 1
+      proxy="$(zenity --entry --title="Optional proxy" --text="Proxy URL (leave blank for none):")" || proxy=""
+    else
+      uri="local-media"; proxy=""
+    fi
+  else
+    read -r -p "Installation source [Local/HTTP/HTTPS/NFS] (Local): " source
+    source="${source:-Local}"
+    if [[ "$source" == "Local" ]]; then uri="local-media"; proxy=""
+    else
+      read -r -p "Repository URL: " uri
+      read -r -p "Proxy URL (optional): " proxy
+      [[ -n "$uri" ]] || return 1
+    fi
+  fi
+  mkdir -p /etc/chimera
+  {
+    printf 'source=%s\nuri=%s\nproxy=%s\n' "$source" "$uri" "$proxy"
+  } > /etc/chimera/installer-source.conf
+  installer_progress 28 "Source" "Installation source selected; repository verification follows"
+}
 choose_edition() {
   if command -v zenity >/dev/null 2>&1; then
     zenity --list --radiolist       --title="Chimera II OS Installer — Aurora"       --text="Choose the Chimera II OS edition"       --column="Select" --column="Edition" --column="Purpose"       TRUE desktop "Aurora Wayland Glass workstation"       FALSE server "Routing, services, storage and compute"       FALSE mobile "Mobile hardware profile"       FALSE edge "Edge / network / AI node"       FALSE iot "Constrained embedded / IoT"       FALSE cvel "Virtualized / experimental edition"       --height=420 --width=780
@@ -149,6 +176,10 @@ installer_progress(){
 installer_progress 8 "Installer" "Detecting hardware"
 configure_network || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Network setup was cancelled. You may restart setup or use local media."; fi
+  exit 1
+}
+choose_install_source || {
+  if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Installation source selection was cancelled."; fi
   exit 1
 }
 edition="$(choose_edition)" || {
