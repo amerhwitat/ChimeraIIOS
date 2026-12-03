@@ -83,6 +83,58 @@ cp -f "$RECOVERY_BOOT/chimera-recovery-initramfs.img.sha256" "$DIST/iso/boot/rec
 cp -f "$RECOVERY_BOOT/recovery-manifest.json" "$DIST/iso/boot/recovery/"
 cp -f "$ROOT/boot/jasper/recovery.cfg" "$DIST/iso/boot/jasper/recovery.cfg"
 
+# Stage the Live/Installer/Recovery ring-3 handshake probes and explicit ELF manifests. Koronos only
+# enters user mode when the selected GRUB entry passes exactly one
+# CHIMERA_MODULE_USER_INIT_ELF module with a matching target= cmdline; staging
+# the ELFs here keeps the ISO and the menu contract in sync.
+printf '%s\n' '[3b/7] Stage ring-3 target inits (live, installer, recovery)'
+TARGETS_OUT="$DIST/iso/boot/targets"
+mkdir -p "$TARGETS_OUT"
+for target in live installer recovery; do
+  target_elf="$ROOT/build/koronos/x86_64/target-init-$target.elf"
+  test -s "$target_elf" || { echo "ERROR: target-init handshake payload missing: $target_elf (run kernel/build-koronos.sh)" >&2; exit 2; }
+  grub-file --is-x86-multiboot2 "$target_elf" >/dev/null 2>&1 && true
+  readelf -h "$target_elf" | grep -Eq 'Type:[[:space:]]+EXEC' || { echo "ERROR: $target_elf is not ET_EXEC" >&2; exit 2; }
+  cp -f "$target_elf" "$TARGETS_OUT/"
+  python3 "$ROOT/tools/boot/generate-target-init-manifest.py" \
+    --target "$target" --elf "$TARGETS_OUT/target-init-$target.elf" \
+    --output "$TARGETS_OUT/target-init-$target.manifest.json"
+  test -s "$TARGETS_OUT/target-init-$target.manifest.json"
+done
+for target in live installer recovery; do
+  grep -q "target-init-$target.elf chimera-user-init-elf target=$target" "$ISO_ROOT/grub.cfg" || {
+    echo "ERROR: GRUB menu does not reference the $target user-init module" >&2; exit 2; }
+done
+
+# Stage the four native install-stack phase selectors. Each is a tiny module
+# cmdline, not a filesystem: the kernel runs the real virtio-blk installer,
+# installed-root, recovery or verify phase selected here.
+printf '%s\n' '[3b2/7] Stage native install-stack phase selectors'
+mkdir -p "$DIST/iso/boot/koronos"
+for phase in installer installed recovery verify; do
+  printf 'koronos-install-stack mode=%s\n' "$phase" > "$DIST/iso/boot/koronos/$phase.mode"
+  grep -q "koronos-install-stack mode=$phase" "$ROOT/boot/iso/grub.cfg" || {
+    echo "ERROR: GRUB menu does not reference install-stack phase $phase" >&2; exit 2; }
+done
+
+# Stage the AI knowledge database. The kernel classifies it as
+# CHIMERA_MODULE_AI_KNOWLEDGE_DB and reports its entry count on the boot trace.
+printf '%s\n' '[3c/7] Stage AI knowledge database'
+KB_SRC="$ROOT/config/ai/knowledge-db.json"
+test -s "$KB_SRC" || { echo "ERROR: knowledge database missing: $KB_SRC (run tools/ai/knowledge_db.py build)" >&2; exit 2; }
+mkdir -p "$DIST/iso/boot/ai"
+cp -f "$KB_SRC" "$DIST/iso/boot/ai/knowledge-db.json"
+python3 "$ROOT/tools/ai/knowledge_db.py" validate --db "$DIST/iso/boot/ai/knowledge-db.json" >/dev/null || {
+  echo "ERROR: staged knowledge database failed validation" >&2; exit 2; }
+sha256sum "$DIST/iso/boot/ai/knowledge-db.json" | awk '{print $1"  knowledge-db.json"}' > "$DIST/iso/boot/ai/knowledge-db.json.sha256"
+
+# Stage the complete media / app-catalogue / documentation / CI-workflow payload
+# under /payload with a manifest and per-file digests.
+printf '%s\n' '[3d/7] Stage media, apps, docs and workflow payload'
+python3 "$ROOT/tools/iso/stage_payload.py" --root "$ROOT" --iso "$DIST/iso" --limit-mb "${CHIMERA_PAYLOAD_LIMIT_MB:-200}"
+test -s "$DIST/iso/payload/MANIFEST.json" || { echo "ERROR: payload manifest missing" >&2; exit 2; }
+test -s "$DIST/iso/payload/SHA256SUMS" || { echo "ERROR: payload checksums missing" >&2; exit 2; }
+
 printf '%s\n' '[4/7] Stage complete Aurora artwork, Init.mp4 and professional progress UI'
 VISUAL_OUT="$DIST/iso/boot/visual"
 mkdir -p "$VISUAL_OUT"
@@ -95,6 +147,11 @@ for f in   backgrounds/boot.png   backgrounds/desktop.png   menus/default.png   
   test -s "$MEDIA/$f" || { echo "ERROR: Aurora asset missing: $MEDIA/$f" >&2; exit 2; }
 done
 cp -f "$MEDIA/backgrounds/boot.png" "$VISUAL_OUT/aurora-boot.png"
+# Optional Octavian branding becomes the canonical boot image when supplied.
+if [[ -s "$VISUAL_OUT/octavian-octopus-aurora.png" ]]; then
+  cp -f "$VISUAL_OUT/octavian-octopus-aurora.png" "$VISUAL_OUT/aurora-boot.png"
+  echo "[INFO] Octavian artwork selected as canonical Aurora boot image"
+fi
 cp -f "$MEDIA/backgrounds/desktop.png" "$VISUAL_OUT/aurora-desktop.png"
 cp -f "$MEDIA/menus/default.png" "$VISUAL_OUT/aurora-menu.png"
 cp -f "$MEDIA/splash/aurora-splash.png" "$VISUAL_OUT/aurora-splash.png"
@@ -112,7 +169,7 @@ cp -f "$MEDIA/Init.mp4" "$VISUAL_OUT/Init.mp4"
 for stage in spitfire jasper grub koronos; do
   mkdir -p "$DIST/iso/boot/$stage"
   cp -f "$MEDIA/Init.mp4" "$DIST/iso/boot/$stage/Init.mp4"
-  cp -f "$MEDIA/backgrounds/boot.png" "$DIST/iso/boot/$stage/aurora-boot.png"
+  cp -f "$VISUAL_OUT/aurora-boot.png" "$DIST/iso/boot/$stage/aurora-boot.png"
 done
 cp -f "$ROOT/boot/splash/spitfire_background.svg" "$DIST/iso/boot/spitfire/"
 cp -f "$ROOT/boot/splash/jasper_background.svg" "$DIST/iso/boot/jasper/"
@@ -155,9 +212,16 @@ test -s "$DIST/iso/boot/live/chimera-live-initramfs.img" || { echo "Live initram
 test -s "$DIST/iso/boot/live/live-manifest.json" || { echo "Live manifest missing from ISO staging tree." >&2; exit 1; }
 test -s "$DIST/iso/boot/recovery/chimera-recovery-initramfs.img" || { echo "Recovery initramfs missing from ISO staging tree." >&2; exit 1; }
 test -s "$DIST/iso/boot/recovery/recovery-manifest.json" || { echo "Recovery manifest missing from ISO staging tree." >&2; exit 1; }
+test -s "$DIST/iso/boot/loader-menu.cfg" || { echo "Universal Gates loader menu missing from ISO staging tree." >&2; exit 1; }
+grep -Fq "target-init-live.elf chimera-user-init-elf target=live" "$DIST/iso/boot/loader-menu.cfg" || {
+  echo "Universal Gates loader menu does not select the native Live init ELF" >&2; exit 1;
+}
+grep -Fq "target-init-recovery.elf chimera-user-init-elf target=recovery" "$DIST/iso/boot/loader-menu.cfg" || {
+  echo "Universal Gates loader menu does not select the native Recovery init ELF" >&2; exit 1;
+}
 grep -q '/boot/live/chimera-live-initramfs.img' "$ROOT/boot/jasper/live.cfg"
 grep -q '/boot/live/live-manifest.json' "$ROOT/boot/jasper/live.cfg"
-grep -q '/boot/recovery/chimera-recovery-initramfs.img' "$ROOT/boot/jasper/recovery.cfg"
+grep -q '/boot/recovery/chimera-recovery-initramfs.cpio' "$ROOT/boot/jasper/recovery.cfg"
 grep -q 'Recovery Terminal' "$ROOT/boot/jasper/recovery.cfg"
 
 for contract in \
@@ -178,10 +242,10 @@ printf '%s\n' '[6/7] Master BIOS + UEFI hybrid ISO'
 command -v grub-mkrescue >/dev/null || { echo "grub-mkrescue is required." >&2; exit 2; }
 command -v xorriso >/dev/null || { echo "xorriso is required." >&2; exit 2; }
 # grub-mkrescue accepts its own options before the source tree. Do not pass
-# genisoimage/mkisofs flags such as -iso-level directly: grub-mkrescue forwards
-# them to xorriso, where they are rejected as unknown commands. Let xorriso use
-# its native defaults for a hybrid BIOS/UEFI image.
-grub-mkrescue -o "$DIST/output.iso" "$DIST/iso"
+# genisoimage/mkisofs flags such as -R/-J/-iso-level directly: grub-mkrescue
+# forwards them to xorriso, where they are rejected as unknown commands.
+# Enable Rock Ridge and Joliet with xorriso-native switches instead.
+grub-mkrescue -o "$DIST/output.iso" "$DIST/iso" -- -rockridge on -joliet on
 test -s "$DIST/output.iso"
 sha256sum "$DIST/output.iso" | tee "$DIST/output.iso.sha256"
 

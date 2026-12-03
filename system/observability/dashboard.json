@@ -1,0 +1,19 @@
+{
+  "schema":"koronos-observability-dashboard/v1",
+  "refresh_seconds":3,
+  "history_endpoint":"/api/system/history",
+  "history_contract":{"timestamp":"RFC3339 or Unix milliseconds","value":"finite number","unit":"explicit SI or percent","source":"native backend identity","confidence":"0..1","max_samples":3600},
+  "panels":[
+    {"id":"cpu","title":"CPU utilization","metrics":["cpu.utilization","load.1m","psi.cpu.some"],"chart":"line"},
+    {"id":"memory","title":"Memory and pressure","metrics":["memory.utilization","memory.available_bytes","psi.memory.some"],"chart":"line"},
+    {"id":"storage","title":"Storage","metrics":["storage.utilization","disk.read_bytes_s","disk.write_bytes_s","psi.io.some"],"chart":"line"},
+    {"id":"network","title":"Network throughput","metrics":["network.rx_rate","network.tx_rate","network.errors","network.dropped"],"chart":"line"},
+    {"id":"processes","title":"Processes","metrics":["process.count","process.cpu.top10","process.memory.top10"],"chart":"table"},
+    {"id":"services","title":"Service health","metrics":["services.active","services.failed"],"chart":"bar"},
+    {"id":"graphics","title":"Graphics and devices","metrics":["gpu.utilization","gpu.memory_bytes","audio.xruns","driver.errors"],"chart":"line"}
+  ],
+  "provenance":{"required":["source","timestamp","confidence"],"unknown_values":"never fabricate","browser_measurements":"must be labeled web-browser, never native"},
+  "privacy":{"local_first":true,"remote_export_opt_in":true},
+  "process_actions":{"enabled_only_with_native_capability":true,"end_process_tree_requires_confirmation":true},
+  "driver_rollback":{"explicit_per_device_approval":true,"hash_verify_before_activation":true,"retain_last_known_good":true,"safe_mode_fallback":true}
+}

@@ -1,0 +1,219 @@
+[
+  {
+    "id": "aurora",
+    "name": "Aurora Wayland Desktop",
+    "file": "../desktop/aurora/assets/library/Aurora Wayland Desktop - boot background.jpg",
+    "default_profiles": [
+      "aurora",
+      "gates"
+    ]
+  },
+  {
+    "id": "wp01",
+    "name": "Chimera II OS Wallpaper 01",
+    "file": "../live-image/artwork/wp01.jpg",
+    "default_profiles": [
+      "aurora"
+    ]
+  },
+  {
+    "id": "wp02",
+    "name": "Chimera II OS Wallpaper 02",
+    "file": "../live-image/artwork/wp02.jpg",
+    "default_profiles": [
+      "win95"
+    ]
+  },
+  {
+    "id": "wp03",
+    "name": "Chimera II OS Wallpaper 03",
+    "file": "../live-image/artwork/wp03.jpg",
+    "default_profiles": [
+      "win98"
+    ]
+  },
+  {
+    "id": "wp04",
+    "name": "Chimera II OS Wallpaper 04",
+    "file": "../live-image/artwork/wp04.jpg",
+    "default_profiles": [
+      "vista"
+    ]
+  },
+  {
+    "id": "wp05",
+    "name": "Chimera II OS Wallpaper 05",
+    "file": "../live-image/artwork/wp05.jpg",
+    "default_profiles": [
+      "win7"
+    ]
+  },
+  {
+    "id": "wp06",
+    "name": "Chimera II OS Wallpaper 06",
+    "file": "../live-image/artwork/wp06.jpg",
+    "default_profiles": [
+      "win8"
+    ]
+  },
+  {
+    "id": "wp07",
+    "name": "Chimera II OS Wallpaper 07",
+    "file": "../live-image/artwork/wp07.jpg",
+    "default_profiles": [
+      "win10"
+    ]
+  },
+  {
+    "id": "wp08",
+    "name": "Chimera II OS Wallpaper 08",
+    "file": "../live-image/artwork/wp08.jpg",
+    "default_profiles": [
+      "win11"
+    ]
+  },
+  {
+    "id": "wp09",
+    "name": "Chimera II OS Wallpaper 09",
+    "file": "../live-image/artwork/wp09.jpg",
+    "default_profiles": [
+      "win12"
+    ]
+  },
+  {
+    "id": "wp10",
+    "name": "Chimera II OS Wallpaper 10",
+    "file": "../live-image/artwork/wp10.jpg",
+    "default_profiles": [
+      "macos"
+    ]
+  },
+  {
+    "id": "wp11",
+    "name": "Chimera II OS Wallpaper 11",
+    "file": "../live-image/artwork/wp11.jpg",
+    "default_profiles": [
+      "gnome"
+    ]
+  },
+  {
+    "id": "wp12",
+    "name": "Chimera II OS Wallpaper 12",
+    "file": "../live-image/artwork/wp12.jpg",
+    "default_profiles": [
+      "kde"
+    ]
+  },
+  {
+    "id": "wp13",
+    "name": "Chimera II OS Wallpaper 13",
+    "file": "../live-image/artwork/wp13.jpg",
+    "default_profiles": [
+      "xfce"
+    ]
+  },
+  {
+    "id": "wp14",
+    "name": "Chimera II OS Wallpaper 14",
+    "file": "../live-image/artwork/wp14.jpg",
+    "default_profiles": [
+      "cinnamon"
+    ]
+  },
+  {
+    "id": "wp15",
+    "name": "Chimera II OS Wallpaper 15",
+    "file": "../live-image/artwork/wp15.jpg",
+    "default_profiles": [
+      "mate"
+    ]
+  },
+  {
+    "id": "wp16",
+    "name": "Chimera II OS Wallpaper 16",
+    "file": "../live-image/artwork/wp16.jpg",
+    "default_profiles": [
+      "lxqt"
+    ]
+  },
+  {
+    "id": "wp17",
+    "name": "Chimera II OS Wallpaper 17",
+    "file": "../live-image/artwork/wp17.jpg",
+    "default_profiles": [
+      "jasper"
+    ]
+  },
+  {
+    "id": "wp18",
+    "name": "Chimera II OS Wallpaper 18",
+    "file": "../live-image/artwork/wp18.jpg",
+    "default_profiles": [
+      "marine"
+    ]
+  },
+  {
+    "id": "wp19",
+    "name": "Chimera II OS Wallpaper 19",
+    "file": "../live-image/artwork/wp19.jpg",
+    "default_profiles": [
+      "gates"
+    ]
+  },
+  {
+    "id": "wp20",
+    "name": "Chimera II OS Wallpaper 20",
+    "file": "../live-image/artwork/wp20.jpg",
+    "default_profiles": [
+      "win2000"
+    ]
+  },
+  {
+    "id": "wp21",
+    "name": "Chimera II OS Wallpaper 21",
+    "file": "../live-image/artwork/wp21.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp22",
+    "name": "Chimera II OS Wallpaper 22",
+    "file": "../live-image/artwork/wp22.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp23",
+    "name": "Chimera II OS Wallpaper 23",
+    "file": "../live-image/artwork/wp23.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp24",
+    "name": "Chimera II OS Wallpaper 24",
+    "file": "../live-image/artwork/wp24.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp25",
+    "name": "Chimera II OS Wallpaper 25",
+    "file": "../live-image/artwork/wp25.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp26",
+    "name": "Chimera II OS Wallpaper 26",
+    "file": "../live-image/artwork/wp26.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp27",
+    "name": "Chimera II OS Wallpaper 27",
+    "file": "../live-image/artwork/wp27.jpg",
+    "default_profiles": []
+  },
+  {
+    "id": "wp28",
+    "name": "Chimera II OS Wallpaper 28",
+    "file": "../live-image/artwork/wp28.jpg",
+    "default_profiles": []
+  }
+]
