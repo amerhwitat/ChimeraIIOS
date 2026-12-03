@@ -52,9 +52,10 @@ discover(){
     if mount_device "$dev" "$target" ro; then count=$((count+1)); fi
   done
   # Mount ISO/UDF image files found on already mounted data partitions.
-  for image in $(find /mnt -type f \( -iname '*.iso' -o -iname '*.udf' \) -print 2>/dev/null); do
+  find /mnt -type f \( -iname '*.iso' -o -iname '*.udf' \) -print 2>/dev/null | while IFS= read -r image; do
+    [ -n "$image" ] || continue
     name=$(safe_name "$image"); name=${name%.*}; target="/media/$name"
-    if ! mounted "$target"; then mount_iso "$image" "$target" || true; count=$((count+1)); fi
+    if ! mounted "$target"; then mount_iso "$image" "$target" || true; fi
   done
   say "[MOUNT] Discovery complete; newly mounted volumes: $count"
 }
