@@ -11,6 +11,7 @@ def test_signaling_relay_is_opt_in_and_authenticated_off_loopback():
     assert "ws.readyState === WebSocket.OPEN" in source
     assert "TOKEN is required when binding beyond loopback" in source
     assert "tokenMatches(m.token)" in source
+    assert "ws://127.0.0.1:8780" in source
     assert "'offer','answer','candidate'" in source
 
 
