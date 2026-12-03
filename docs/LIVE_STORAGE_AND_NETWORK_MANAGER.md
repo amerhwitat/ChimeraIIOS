@@ -34,7 +34,7 @@ chimera-netctl.sh static4 eth0 192.0.2.20/24 192.0.2.1 1.1.1.1,2606:4700:4700::1
 chimera-netctl.sh static6 eth0 2001:db8::20/64 2001:db8::1 2606:4700:4700::1111
 ```
 
-When NetworkManager is installed, profiles are created/updated and persisted through `nmcli`. In the minimal initramfs, DHCPv4 uses BusyBox `udhcpc` or `dhclient`; IPv6 uses DHCPv6 where available or router-advertisement/SLAAC with a global-address check. Static fallback mode uses `iproute2` and writes a Chimera network profile under `/etc/chimera/network`.
+When NetworkManager is installed, profiles are created/updated and persisted through `nmcli`; the desktop package also provides the graphical `nm-connection-editor` launcher for wired and wireless IPv4/IPv6 settings. In the minimal initramfs, DHCPv4 uses BusyBox `udhcpc` or `dhclient`; IPv6 uses DHCPv6 where available or router-advertisement/SLAAC with a global-address check. Static fallback mode uses `iproute2` and writes a Chimera network profile under `/etc/chimera/network`.
 
 The authenticated Chimera Web Console exposes the same modes through `POST /api/network/configure`. It validates interface identity, mode, address family, gateway and DNS values, invokes only the allow-listed helper, and audits each change. It does not provide arbitrary command execution.
 
