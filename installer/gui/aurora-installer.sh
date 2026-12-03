@@ -196,8 +196,14 @@ configure_storage_operations() {
   [[ -n "$disk" && -b "$disk" ]] || { echo "[Storage] No valid target disk selected; leaving storage unchanged."; return 0; }
   [[ -f "$ROOT/tools/installer/storage_operations.py" ]] || { echo "[Storage] Guarded storage adapter is not staged; plan-only mode."; return 0; }
   command -v zenity >/dev/null 2>&1 || { echo "[Storage] GUI storage editor requires Zenity; plan-only mode."; return 0; }
-  action="$(zenity --list --title="Storage layout" --text="Choose a reviewed operation. Writes require an exact confirmation." --column="Operation" "Review only" "Create partition" "Delete partition" "Format partition" "Create LVM volume" --width=680 --height=360)" || return 0
-  [[ "$action" != "Review only" ]] || return 0
+  while true; do
+  action="$(zenity --list --title="Storage layout" --text="Choose a reviewed operation. Writes require an exact confirmation." --column="Operation" "Review only" "Create partition" "Delete partition" "Format partition" "Create LVM volume" "Finish storage setup" --width=680 --height=400)" || return 0
+  [[ "$action" != "Finish storage setup" ]] || return 0
+  if [[ "$action" == "Review only" ]]; then
+    lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,MOUNTPOINTS >"$PLAN_DIR/storage-inventory.txt"
+    zenity --text-info --title="Current storage inventory" --filename="$PLAN_DIR/storage-inventory.txt" --width=900 --height=560
+    continue
+  fi
   number="$(zenity --entry --title="Partition number" --text="Partition number (default 1):" --entry-text="1")" || return 0
   number="${number:-1}"
   [[ "$number" =~ ^[1-9][0-9]*$ ]] || { zenity --error --text="Invalid partition number."; return 1; }
@@ -212,7 +218,7 @@ configure_storage_operations() {
       args=(delete --device "$disk" --number "$number")
       ;;
     "Format partition")
-      filesystem="$(zenity --list --title="Filesystem" --text="Only detected host mkfs tools can perform the selected format." --column="Filesystem" ext4 xfs btrfs vfat fat16 fat32 exfat ntfs qfs)" || return 0
+      filesystem="$(zenity --list --title="Filesystem" --text="Only detected host mkfs tools can perform the selected format." --column="Filesystem" ext4 xfs btrfs vfat fat12 fat16 fat32 exfat ntfs qfs)" || return 0
       args=(format --device "$disk" --number "$number" --filesystem "$filesystem")
       ;;
     "Create LVM volume")
@@ -230,6 +236,10 @@ configure_storage_operations() {
   [[ "$typed" == "$phrase" ]] || { zenity --warning --text="Confirmation did not match. No disk changes were made."; return 0; }
   python3 "$ROOT/tools/installer/storage_operations.py" "${args[@]}" --apply --confirm "$typed" >"$PLAN_DIR/storage-operation.json" || { zenity --error --text="Storage operation failed. Review installer logs; do not reboot until the disk is re-inventoried."; return 1; }
   zenity --text-info --title="Storage operation result" --filename="$PLAN_DIR/storage-operation.json" --width=900 --height=560
+  # Refresh inventory after each write; the operator may now create another
+  # partition, format it, or initialize an LVM stack.
+  lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,MOUNTPOINTS >"$PLAN_DIR/storage-inventory.txt"
+  done
 }
 
 show_plan() {
