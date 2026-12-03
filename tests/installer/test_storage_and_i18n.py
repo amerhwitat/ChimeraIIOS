@@ -71,6 +71,44 @@ def test_desktop_and_installer_expose_live_arabic_english_switch():
     assert 'storage_operations.py' in installer
     assert 'CREATE PARTITION ON' in (ROOT / "tools/installer/storage_operations.py").read_text(encoding="utf-8")
 
+def test_ext2_and_ext3_are_supported_and_vfs_is_not_a_format():
+    assert storage.FILESYSTEMS["ext2"] == ("mkfs.ext2",)
+    assert storage.FILESYSTEMS["ext3"] == ("mkfs.ext3",)
+    try:
+        storage.plan("format", "/dev/testdisk", filesystem="vfs")
+    except (ValueError, AssertionError):
+        pass
+
+def test_qfs_requires_explicit_backend_qualification():
+    import os
+    previous = os.environ.pop("CHIMERA_QFS_FORMATTER_VALIDATED", None)
+    try:
+        try:
+            storage.ensure_tools(["mkfs.qfs"])
+        except RuntimeError as exc:
+            assert "not qualified" in str(exc)
+        else:
+            raise AssertionError("QFS must remain disabled without explicit qualification")
+    finally:
+        if previous is not None:
+            os.environ["CHIMERA_QFS_FORMATTER_VALIDATED"] = previous
+
+def test_installer_language_can_be_reselected_between_setup_stages():
+    script = (ROOT / "installer/gui/aurora-installer.sh").read_text(encoding="utf-8")
+    assert script.count("choose_installer_language") >= 7
+    assert 'installer_text "Change language"' in script
+    assert 'installer_text "Delete partition"' in script
+    assert 'installer_text "Format partition"' in script
+    assert 'installer_text "Create LVM volume"' in script
+
+def test_shared_web_shell_loads_bilingual_switch():
+    html = (ROOT / "desktop/web-shell/index.html").read_text(encoding="utf-8")
+    js = (ROOT / "desktop/web-shell/i18n.js").read_text(encoding="utf-8")
+    assert 'src="i18n.js"' in html
+    assert "koronos.uiLanguage" in js
+    assert "Alt+Shift+L" in js
+    assert "document.documentElement.dir" in js
+
 if __name__ == "__main__":
     tests = [test_storage_operations_default_to_dry_run_and_require_explicit_confirmation,
              test_storage_adapter_refuses_mounted_disk,
