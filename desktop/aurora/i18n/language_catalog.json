@@ -1,8 +1,97 @@
 {
-  "schema":"CHM-AURORA-LANGUAGE-CATALOG-1",
-  "source_model":"BCP-47/Unicode/CLDR compatible",
-  "policy":"Runtime locale discovery is preferred; bundled translations are optional resources.",
-  "directions":{"rtl":["ar","arc","dv","fa","he","khw","nqo","ps","syr","ug","ur","yi"]},
-  "script_families":["Latin","Arabic","Hebrew","Syriac","Thaana","NKo","Cyrillic","Greek","Armenian","Georgian","Devanagari","Bengali","Gurmukhi","Gujarati","Oriya","Tamil","Telugu","Kannada","Malayalam","Sinhala","Thai","Lao","Khmer","Myanmar","Ethiopic","Han","Hiragana","Katakana","Hangul","Mongolian","Tibetan"],
-  "fallback_chain":["user-locale","language","script","region","en-US"]
+  "schema": "CHM-AURORA-LANGUAGE-CATALOG-1",
+  "source_model": "BCP-47/Unicode/CLDR compatible",
+  "policy": "Runtime locale discovery is preferred; bundled translations are optional resources.",
+  "directions": {
+    "rtl": [
+      "ar",
+      "arc",
+      "dv",
+      "fa",
+      "he",
+      "khw",
+      "nqo",
+      "ps",
+      "syr",
+      "ug",
+      "ur",
+      "yi"
+    ]
+  },
+  "script_families": [
+    "Latin",
+    "Arabic",
+    "Hebrew",
+    "Syriac",
+    "Thaana",
+    "NKo",
+    "Cyrillic",
+    "Greek",
+    "Armenian",
+    "Georgian",
+    "Devanagari",
+    "Bengali",
+    "Gurmukhi",
+    "Gujarati",
+    "Oriya",
+    "Tamil",
+    "Telugu",
+    "Kannada",
+    "Malayalam",
+    "Sinhala",
+    "Thai",
+    "Lao",
+    "Khmer",
+    "Myanmar",
+    "Ethiopic",
+    "Han",
+    "Hiragana",
+    "Katakana",
+    "Hangul",
+    "Mongolian",
+    "Tibetan"
+  ],
+  "fallback_chain": [
+    "user-locale",
+    "language",
+    "script",
+    "region",
+    "en-US"
+  ],
+  "available_languages": [
+    {
+      "id": "en",
+      "bcp47": "en-US",
+      "label": "English",
+      "direction": "ltr",
+      "complete_translation": false
+    },
+    {
+      "id": "ar",
+      "bcp47": "ar",
+      "label": "العربية",
+      "direction": "rtl",
+      "complete_translation": false
+    }
+  ],
+  "default_language": "en",
+  "runtime_switch": {
+    "desktop": true,
+    "installer": true,
+    "persist_to_installed_system": true,
+    "keyboard_shortcut": "Alt+Shift+L",
+    "selector": "persistent-toolbar"
+  },
+  "font_fallbacks": {
+    "ar": [
+      "Noto Sans Arabic",
+      "Noto Naskh Arabic",
+      "DejaVu Sans"
+    ],
+    "en": [
+      "Noto Sans",
+      "DejaVu Sans",
+      "Liberation Sans"
+    ]
+  }
 }
