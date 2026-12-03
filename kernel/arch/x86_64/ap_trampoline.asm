@@ -112,20 +112,25 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
     mfence
 
 .wait_go:
+    cmp dword [r12 + 8], 0
+    jne .capture_end
     cmp dword [r12 + 4], 0
     je .wait_go
 
     mov ecx, 1
 .round:
 .wait_bsp:
+    cmp dword [r12 + 8], 0
+    jne .capture_end
     cmp dword [r12 + 12], ecx
-    jb .wait_bsp
+    jne .wait_bsp
     mov dword [r12 + 16], ecx
     mov dword [r12 + 20], ecx
     inc ecx
     cmp ecx, 256
     jbe .round
 
+.capture_end:
     rdtsc
     shl rdx, 32
     or rax, rdx

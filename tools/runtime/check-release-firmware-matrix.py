@@ -168,8 +168,11 @@ def main() -> int:
 
         qemu_args = [
             "qemu-system-x86_64",
+            "-accel", "tcg,thread=multi",
+            "-machine", "pc",
+            "-cpu", "qemu64,+x2apic",
             "-m", "512",
-            "-smp", "1",
+            "-smp", "2",
             "-cdrom", str(iso),
             "-hda", str(disk),
             "-serial", f"file:{serial_trace}",
@@ -204,6 +207,10 @@ def main() -> int:
                     kernel_trace,
                     [
                         "[KRN ] KORONOS READY",
+                        "[SMP ] SELFTEST PASS",
+                        "[SMP ] overlap_samples=256",
+                        "[SMP ] ap_saw_bsp_rounds=256",
+                        "[SMP ] tsc_overlap=1",
                         f"USER INIT SYSCALL: target={target}",
                         f"USERSPACE READY: target={target}",
                     ],
@@ -233,6 +240,16 @@ def main() -> int:
             "init_syscall": f"USER INIT SYSCALL: target={target}" in trace_text,
             "userspace_ready": f"USERSPACE READY: target={target}" in trace_text,
         }
+        smp = {
+            "selftest": "[SMP ] SELFTEST PASS" in trace_text,
+            "ap_online": "[SMP ] ap_online=1" in trace_text,
+            "overlap_samples_256": "[SMP ] overlap_samples=256" in trace_text,
+            "ap_saw_bsp_rounds_256": "[SMP ] ap_saw_bsp_rounds=256" in trace_text,
+            "tsc_overlap": "[SMP ] tsc_overlap=1" in trace_text,
+        }
+        if not all(smp.values()):
+            status = "FAIL"
+            failure = failure or f"AP/SMP overlap evidence incomplete: {smp}"
         if verify.returncode != 0:
             status = "FAIL"
             failure = failure or f"handoff verifier failed: {verify.stderr.strip() or verify.stdout.strip()}"
@@ -258,6 +275,7 @@ def main() -> int:
             "qemu_command": command_line,
             "qemu_exit_code": exit_code,
             "handoff": handoff,
+            "smp": smp,
             "handoff_verifier": {
                 "returncode": verify.returncode,
                 "stdout": verify.stdout.strip(),
