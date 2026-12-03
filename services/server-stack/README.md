@@ -1,8 +1,9 @@
 # Optional HTTP and mail server profiles
 
-Provides opt-in Apache HTTP Server, Postfix SMTP and Dovecot IMAP/POP3 roles. Apache James is catalogued as the ASF Java mail-server option.
+This package provides Apache HTTP Server, Postfix SMTP, Dovecot IMAP/POP3 and Apache James as an ASF Java mail-server option.
 
-Commands:
+## Commands
+
 ```sh
 chimera-server-stack list
 chimera-server-stack status
@@ -13,6 +14,8 @@ sudo chimera-server-stack enable web
 sudo chimera-server-stack disable mail
 ```
 
-Install does not enable services or alter firewall rules. Package post-install scripts may have distro-specific behavior. Configure TLS, DNS, authenticated submission, anti-relay, SPF, DKIM, DMARC and reverse DNS before public mail delivery.
+Installation is explicit. The manager itself does not enable services or alter firewall rules. **Distribution package post-install scripts can have their own service-start policy**, so inspect the target distro behavior during installation. Do not expose SMTP/IMAP publicly until TLS, authenticated submission, anti-relay policy, SPF, DKIM, DMARC and reverse DNS are configured.
 
-Debian, Fedora and Arch package names are references only. Their binaries are not copied into Koronos. A native Koronos port requires its own ABI/runtime, service supervision, privilege separation, networking and security qualification.
+The shipped Apache, Postfix and Dovecot examples bind to loopback only and are examples, not automatically installed configurations. Apache James is discoverable in the ASF catalog and must be installed from an individually verified official release.
+
+Debian, Fedora and Arch package names are reference metadata. Their ELF binaries and kernel modules are not Koronos-native. Native Koronos ports require the native ABI/runtime, service supervision, privilege separation, networking, and security qualification.
