@@ -22,7 +22,7 @@
     const iceConfig = el("textarea"); iceConfig.rows = 3; iceConfig.placeholder = '[{"urls":"turn:relay.example:3478","username":"...","credential":"..."}]';
     const applyIce = el("button", "btn", "Apply STUN/TURN settings");
     const signalTitle = el("h4", "", "Signaling relay (optional)");
-    const signalUrl = el("input"); signalUrl.type = "url"; signalUrl.placeholder = "wss://your-host/voiceconnect"; signalUrl.value = window.CHIMERA_VOICECONNECT_SIGNAL_URL || "";
+    const signalUrl = el("input"); signalUrl.type = "url"; signalUrl.placeholder = "ws://127.0.0.1:8780 (local) or wss://your-host/voiceconnect"; signalUrl.value = window.CHIMERA_VOICECONNECT_SIGNAL_URL || (window.location.protocol === "http:" && ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? "ws://127.0.0.1:8780" : "");
     const room = el("input"); room.value = "voiceconnect-room"; room.placeholder = "Private room name";
     const nick = el("input"); nick.value = "Koronos peer"; nick.placeholder = "Display name";
     const token = el("input"); token.type = "password"; token.placeholder = "Shared relay token (if configured)"; token.autocomplete = "off";
