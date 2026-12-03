@@ -15,7 +15,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 10
     },
     {
       "id": "hardware",
@@ -43,6 +44,59 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
+      },
+      "order": 20
+    },
+    {
+      "id": "network",
+      "order": 20,
+      "name": "Network and NIC Setup — first interactive configuration",
+      "actions": [
+        "enumerate_pci_usb_nics",
+        "show_vendor_device_subsystem_ids",
+        "select_physical_or_virtual_nic",
+        "enable_link",
+        "dhcp_ipv4",
+        "static_ipv4",
+        "ipv6_slaac_dhcpv6_static",
+        "dns_servers",
+        "default_route",
+        "proxy_optional",
+        "hostname",
+        "wifi_scan_and_association_when_supported",
+        "link_dhcp_dns_connectivity_test",
+        "offline_local_media_fallback",
+        "persist_installer_network_profile"
+      ],
+      "safety": {
+        "no_driver_replacement_without_confirmation": true,
+        "unavailable_nic_does_not_block_offline_install": true,
+        "network_profile_scoped_to_installer_until_install_commit": true
+      },
+      "background": {
+        "default": "/install/installer-background.png",
+        "fit": "cover",
+        "overlay": "aurora-glass",
+        "transition": "fade"
+      }
+    },
+    {
+      "id": "source",
+      "order": 30,
+      "name": "Installation Source and Repository",
+      "actions": [
+        "verify_local_iso_checksums",
+        "select_local_media",
+        "select_http_https_nfs_mirror",
+        "configure_proxy",
+        "verify_repository_metadata",
+        "select_enabled_repositories"
+      ],
+      "background": {
+        "default": "/install/installer-background.png",
+        "fit": "cover",
+        "overlay": "aurora-glass",
+        "transition": "fade"
       }
     },
     {
@@ -62,7 +116,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 50
     },
     {
       "id": "target",
@@ -81,6 +136,40 @@
         "s390x",
         "loongarch64",
         "profile_specific"
+      ],
+      "background": {
+        "default": "/usr/share/chimera/aurora/desktop-background.png",
+        "fit": "cover",
+        "overlay": "aurora-glass",
+        "transition": "fade"
+      },
+      "order": 60
+    },
+    {
+      "id": "locale",
+      "order": 40,
+      "name": "Language, Keyboard and Accessibility",
+      "actions": [
+        "select_language",
+        "select_keyboard",
+        "rtl_and_locale",
+        "accessibility_options"
+      ],
+      "background": {
+        "default": "/usr/share/chimera/aurora/desktop-background.png",
+        "fit": "cover",
+        "overlay": "aurora-glass",
+        "transition": "fade"
+      }
+    },
+    {
+      "id": "time",
+      "order": 50,
+      "name": "Date, Time and Timezone",
+      "actions": [
+        "select_timezone",
+        "configure_rtc_policy",
+        "optional_time_sync_after_network"
       ],
       "background": {
         "default": "/usr/share/chimera/aurora/desktop-background.png",
@@ -107,7 +196,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 90
     },
     {
       "id": "boot",
@@ -126,7 +216,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 100
     },
     {
       "id": "software",
@@ -149,7 +240,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 110
     },
     {
       "id": "security",
@@ -168,7 +260,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 120
     },
     {
       "id": "tools",
@@ -187,7 +280,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 130
     },
     {
       "id": "users",
@@ -205,7 +299,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 140
     },
     {
       "id": "install",
@@ -224,7 +319,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 150
     },
     {
       "id": "validate",
@@ -246,7 +342,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 160
     },
     {
       "id": "reboot",
@@ -264,7 +361,8 @@
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "order": 170
     },
     {
       "id": "identity-security",
@@ -313,5 +411,16 @@
     "default": "/install/installer-background.png",
     "source": "desktop/aurora/assets and boot/splash",
     "fallback": "/install/installer-background.png"
+  },
+  "workflow": {
+    "invariants": [
+      "NIC configuration is the first interactive configuration after hardware discovery",
+      "network source selection follows successful NIC setup or explicit offline selection",
+      "storage discovery and partition planning precede any write",
+      "disk changes require explicit per-disk confirmation",
+      "install and post-install validation are separate transaction phases"
+    ],
+    "network_first": true,
+    "offline_install_supported": true
   }
 }
