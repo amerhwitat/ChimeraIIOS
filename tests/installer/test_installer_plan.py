@@ -82,8 +82,10 @@ def test_native_installer_shell_syntax() -> None:
 def test_network_is_first_interactive_installer_phase() -> None:
     phases = json.loads((ROOT / "installer" / "installation_phases.json").read_text())
     by_id = {phase["id"]: phase for phase in phases["phases"]}
+    assert by_id["hardware"]["order"] < by_id["network"]["order"]
     assert by_id["network"]["order"] < by_id["source"]["order"]
     assert by_id["source"]["order"] < by_id["locale"]["order"]
+    assert by_id["welcome"]["actions"] == ["show_welcome", "show_license"]
     assert by_id["network"]["actions"][0] == "enumerate_pci_usb_nics"
     contract = json.loads((ROOT / "install" / "installer-contract.json").read_text())
     tx = contract["transaction"]
