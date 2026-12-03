@@ -53,8 +53,11 @@ static int request_action(uint32_t cpu, uint8_t action) {
         unlock();return -2;
     }
     Task &t=tasks[(uint32_t)i];
-    /* A terminal/block request must not be overwritten by a later yield. */
-    if(t.pending_action==ACTION_EXIT || t.pending_action==ACTION_BLOCK) {unlock();return -3;}
+    /* EXIT is terminal and may supersede an earlier cooperative BLOCK or
+       YIELD request. Once EXIT is pending, no later action may undo it.
+       BLOCK must not be undone by a later YIELD. */
+    if(t.pending_action==ACTION_EXIT) {unlock();return -3;}
+    if(t.pending_action==ACTION_BLOCK && action==ACTION_YIELD) {unlock();return -3;}
     if(action==ACTION_EXIT || action==ACTION_BLOCK || t.pending_action==ACTION_NONE)
         t.pending_action=action;
     unlock();return 0;
@@ -84,6 +87,10 @@ extern "C" int chimera_sched_submit(chimera_task_fn fn,void* arg,uint32_t priori
 extern "C" int chimera_sched_set_affinity(uint32_t task_id,uint64_t mask){
     if(mask==0)return -1;
     lock();
+    /* Affinity bits name logical CPUs. Reject masks that cannot match any
+       configured CPU instead of accepting a task that can never be dispatched. */
+    const uint64_t online_mask = cpus >= 64u ? UINT64_MAX : ((1ull << cpus) - 1ull);
+    if ((mask & ~online_mask) != 0) { unlock(); return -3; }
     for(uint32_t i=0;i<count;i++) if(tasks[i].info.id==task_id&&tasks[i].info.state!=CHIMERA_TASK_EXITED){
         tasks[i].info.affinity_mask=mask;unlock();return 0;
     }
@@ -119,11 +126,12 @@ extern "C" uint32_t chimera_sched_run_serial_range(uint32_t first_cpu,uint32_t n
     lock();uint32_t total=cpus;unlock();
     if(first_cpu>=total||n==0)return 0;
     uint32_t end=first_cpu+n;if(end<first_cpu||end>total)end=total;
-    uint32_t ran=0;for(uint32_t cpu=first_cpu;cpu<end;cpu++)ran+=chimera_sched_run_once(cpu);
+    uint32_t ran=0;
+    for(uint32_t cpu=first_cpu;cpu<end;cpu++) ran+=chimera_sched_run_once(cpu);
     return ran;
 }
-/* No AP workers currently enter this scheduler from independent CPUs.
- * Never report serial callback invocations as parallel execution. */
+/* AP startup and independent per-CPU workers are not implemented.
+ * Never label serial callback execution as parallel SMP work. */
 extern "C" uint32_t chimera_sched_run_parallel(uint32_t first_cpu,uint32_t n){
     (void)first_cpu;(void)n;
     return 0;
@@ -140,6 +148,16 @@ extern "C" void chimera_sched_exit(void){legacy_action(ACTION_EXIT);}
 extern "C" uint32_t chimera_sched_runnable_count(void){
     lock();uint32_t n=0;for(uint32_t i=0;i<count;i++)if(tasks[i].info.state==CHIMERA_TASK_READY)++n;unlock();return n;
 }
-extern "C" uint32_t chimera_sched_snapshot(chimera_task_info*out,uint32_t cap){
-    if(!out)return 0;lock();uint32_t n=count<cap?count:cap;for(uint32_t i=0;i<n;i++)out[i]=tasks[i].info;unlock();return n;
+extern "C" uint32_t chimera_sched_snapshot(chimera_task_info *out, uint32_t cap) {
+    if (out == nullptr) {
+        return 0;
+    }
+
+    lock();
+    const uint32_t n = count < cap ? count : cap;
+    for (uint32_t i = 0; i < n; ++i) {
+        out[i] = tasks[i].info;
+    }
+    unlock();
+    return n;
 }

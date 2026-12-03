@@ -1,11 +1,47 @@
 {
-  "schema":"CHM-AURORA-DRIVERS-PANEL-2",
-  "title":"Drivers & Hardware / التعريفات والأجهزة",
-  "pages":["Hardware scan","Drivers","Audio","Firmware","Compatibility","Devices"],
-  "audio_manifest":"/usr/share/chimera/drivers/audio-driver-manifest.json",
-  "hardware_policy":"/usr/share/chimera/drivers/hardware-driver-policy.json",
-  "automatic_detection":true,
-  "automatic_repair":"signed-packages-and-in-tree-modules",
-  "firmware":"fwupd",
-  "binary_policy":"kernel modules and firmware are supplied by Ubuntu/Linux packages; proprietary vendor binaries are not redistributed in the Chimera source tree"
+  "schema": "CHM-AURORA-DRIVERS-PANEL-2",
+  "title": "Drivers & Hardware / التعريفات والأجهزة",
+  "pages": [
+    "Hardware scan",
+    "Drivers",
+    "Audio",
+    "Firmware",
+    "Compatibility",
+    "Devices"
+  ],
+  "audio_manifest": "/usr/share/chimera/drivers/audio-driver-manifest.json",
+  "hardware_policy": "/usr/share/chimera/drivers/hardware-driver-policy.json",
+  "automatic_detection": true,
+  "automatic_repair": "signed-packages-and-in-tree-modules",
+  "firmware": "fwupd",
+  "binary_policy": "kernel modules and firmware are supplied by Ubuntu/Linux packages; proprietary vendor binaries are not redistributed in the Chimera source tree",
+  "network_bootstrap_config": "/opt/aurora/repo/config/network/common-nic.json",
+  "driver_acceptance_policy": "detected-is-not-supported; require-bound-driver-firmware-and-functional-probe",
+  "hardware_scan_command": "/usr/bin/chimera-driver-manager inventory",
+  "actions": [
+    "scan",
+    "inspect",
+    "compare-candidates",
+    "install-for-this-device",
+    "keep-current-driver",
+    "roll-back-to-known-good",
+    "view-provenance",
+    "export-diagnostics"
+  ],
+  "rollback": {
+    "enabled": true,
+    "requires_native_backend_capability": "driver_rollback",
+    "requires_explicit_per_device_confirmation": true,
+    "verify_package_sha256": true,
+    "retain_known_good_versions": 2
+  },
+  "replacement_prompt": {
+    "show_current_driver": true,
+    "show_candidate_driver": true,
+    "show_device_hardware_id": true,
+    "show_source_and_license": true,
+    "show_signature_and_hash": true,
+    "show_evidence_grade": true,
+    "show_reboot_impact": true
+  }
 }
