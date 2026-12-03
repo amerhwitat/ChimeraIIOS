@@ -24,3 +24,14 @@ jobs:
         run: python -m pip install pytest
       - name: Validate WebRTC P2P integration
         run: python -m pytest -q tests/desktop/test_voiceconnect_p2p_runtime.py
+      - name: Syntax-check VoiceConnect browser modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f desktop/aurora-shell/assets/voiceconnect-p2p.js ]]; then
+            node --check desktop/aurora-shell/assets/voiceconnect-p2p.js
+            node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          else
+            node --check desktop/web-shell/voiceconnect-p2p.js
+            node --check desktop/web-shell/shell.js
+          fi
