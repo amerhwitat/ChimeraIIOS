@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=GNOME Geary
+GenericName=Email Client
+Comment=Launch GNOME Geary using the Koronos mail client provider
+TryExec=geary
+Exec=koronos-mail launch geary
+Icon=geary
+Terminal=false
+StartupNotify=true
+Categories=Network;Email;
