@@ -18,7 +18,7 @@ The installer is a GUI-first application with full keyboard navigation and mouse
 
 ## Adaptive inventory engine
 
-`chimera_installer.py` provides an inventory-first planner used by the graphical or automation front ends. It detects firmware mode, architecture, CPU/core count, memory, storage, networking tools, virtualization, Secure Boot state when available, and evidence of existing operating systems. It produces a reviewable JSON installation plan and selects a compatible Chimera II OS edition using explicit heuristics.
+`chimera_installer.py` provides an inventory-first planner used by the graphical or automation front ends. It detects firmware mode, architecture, CPU/core count, memory, storage, networking tools, virtualization, Secure Boot state when available, and evidence of existing operating systems. It produces a reviewable JSON installation plan and selects a compatible Chimera II OS edition using explicit heuristics. The current planner also records read-only EFI boot entries and common Windows/Linux boot-manager evidence, exposes explicit single/dual/multi/preserve installation intent, and emits an ordered network-first workflow plus a final review transaction. The planner remains non-destructive: it does not partition, format, write boot sectors, or install bootloaders. A separate signed platform backend and disposable-disk acceptance suite are required before storage writes can be enabled.
 
 Supported editions: Desktop, Server, Mobile, Edge, IoT and CVEL.
 
