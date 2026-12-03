@@ -16,6 +16,8 @@ on:
       - 'mobile/**'
       - 'toolchains/**'
       - 'drivers/**'
+      - 'drivers/driver_rollback.py'
+      - 'tests/driver_rollback/**'
       - 'filesystems/**'
       - 'packages/**'
       - 'compat/**'
@@ -110,6 +112,7 @@ jobs:
           python3 -m unittest discover -s tests/pnp -p 'test_*.py' -v
           python3 -m unittest discover -s tests/apache -p 'test_*.py' -v
           python3 -m unittest discover -s tests/server-stack -p 'test_*.py' -v
+          python3 -m unittest discover -s tests/driver_rollback -p 'test_*.py' -v
           bash -n services/server-stack/chimera-server-stack services/server-stack/install-server-stack.sh
           python3 -m json.tool services/server-stack/server-profiles.json >/dev/null
           python3 -m py_compile services/apache/apache-sync.py
