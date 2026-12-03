@@ -84,7 +84,7 @@ FROM ubuntu:${UBUNTU_VERSION} AS runtime
 ENV DEBIAN_FRONTEND=noninteractive CHIMERA_GUI=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash ca-certificates python3 nodejs npm pciutils usbutils dmidecode iproute2 procps \
+    bash ca-certificates python3 nodejs npm network-manager network-manager-gnome pciutils usbutils dmidecode iproute2 procps \
     systemd systemd-sysv dosbox xterm \
     samba smbclient cifs-utils winbind libnss-winbind libpam-winbind \
     krb5-user realmd adcli sssd sssd-ad sssd-ldap sssd-tools ldap-utils \
@@ -125,6 +125,7 @@ RUN set -eux; \
     install -D -m 0644 /app/services/network/signaling.env.example /usr/share/doc/chimera/signaling.env.example; \
     install -D -m 0644 /app/services/network/smb.conf.example /usr/share/chimera/examples/smb.conf.example; \
     install -D -m 0644 /app/desktop/aurora/network-browser.desktop /usr/share/applications/chimera-network-browser.desktop; \
+    install -D -m 0644 /app/desktop/aurora/network-manager.desktop /usr/share/applications/chimera-network-manager.desktop; \
     install -D -m 0644 /app/desktop/aurora/optical-media.desktop /usr/share/applications/chimera-optical-media.desktop; \
     getent group wsdd >/dev/null 2>&1 || groupadd --system wsdd; \
     id wsdd >/dev/null 2>&1 || useradd --system --gid wsdd --home-dir /nonexistent --shell /usr/sbin/nologin wsdd; \
