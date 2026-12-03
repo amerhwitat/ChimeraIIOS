@@ -41,12 +41,12 @@ char keyboard_ascii(uint8_t scan) {
     if (scan >= 0x1Eu && scan <= 0x26u) return row2[scan - 0x1Eu];
     if (scan >= 0x2Cu && scan <= 0x32u) return row3[scan - 0x2Cu];
     switch (scan) {
-        case 0x0E: return '\\b'; case 0x0F: return '\\t'; case 0x1C: return '\\n';
-        case 0x1A: return keyboard_shift ? '{' : '['; case 0x1B: return keyboard_shift ? '}' : ']';
-        case 0x27: return keyboard_shift ? ':' : ';'; case 0x28: return keyboard_shift ? '\"' : '\\'';
-        case 0x29: return keyboard_shift ? '~' : '`'; case 0x2B: return keyboard_shift ? '|' : '\\\\';
-        case 0x33: return keyboard_shift ? '<' : ','; case 0x34: return keyboard_shift ? '>' : '.';
-        case 0x35: return keyboard_shift ? '?' : '/'; case 0x39: return ' ';
+        case 0x0E: return 8; case 0x0F: return 9; case 0x1C: return 10;
+        case 0x1A: return keyboard_shift ? 123 : 91; case 0x1B: return keyboard_shift ? 125 : 93;
+        case 0x27: return keyboard_shift ? 58 : 59; case 0x28: return keyboard_shift ? 34 : 39;
+        case 0x29: return keyboard_shift ? 126 : 96; case 0x2B: return keyboard_shift ? 124 : 92;
+        case 0x33: return keyboard_shift ? 60 : 44; case 0x34: return keyboard_shift ? 62 : 46;
+        case 0x35: return keyboard_shift ? 63 : 47; case 0x39: return 32;
         default: return 0;
     }
 }
