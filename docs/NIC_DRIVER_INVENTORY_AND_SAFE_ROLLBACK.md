@@ -38,6 +38,8 @@ The list is a prioritization set, not a statistical ranking of market share. The
 7. Activate only through the OS driver manager. Health-check link, DHCP/static networking, packet TX/RX and error counters.
 8. If health checks fail, restore the previous binding automatically where safe; keep offline/recovery networking available.
 
+The current `drivers/driver_rollback.py` library now stores multiple timestamped known-good snapshots per device, lists their history, and can select an older snapshot by ID. Rollback requires explicit per-device approval, a matching SHA-256 check, and an adapter callback that confirms activation. The callback is intentionally not fabricated: until a native Koronos driver-binding adapter is connected and hardware-tested, this is rollback orchestration infrastructure, not proof that a physical driver can be switched live.
+
 The RNN/LLM may rank and explain signed catalog entries, summarize upstream release notes and propose tests. It must not authoritatively declare compatibility, execute downloads, sign drivers, or silently install/update/rollback them.
 
 ## Related observability and toolchain integration
