@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=GNOME Evolution
+GenericName=Email Client
+Comment=Launch GNOME Evolution using the Koronos mail client provider
+TryExec=evolution
+Exec=koronos-mail launch evolution
+Icon=evolution
+Terminal=false
+StartupNotify=true
+Categories=Network;Email;
