@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+CATALOG="${KORONOS_MAIL_CATALOG:-/usr/share/chimera/mail/mail-clients.json}"
+ACTION="${1:-list}"
+TARGET="${2:-}"
+DRY_RUN=0
+[[ "${3:-}" == "--dry-run" || "${2:-}" == "--dry-run" ]] && DRY_RUN=1
+fail(){ echo "[koronos-mail] ERROR: $*" >&2; exit 2; }
+case "$ACTION" in -h|--help|help) echo "Usage: koronos-mail list | install <client|all> [--dry-run] | launch <client|outlook-express>"; exit 0;; esac
+[[ -r "$CATALOG" ]] || fail "mail client catalog not found: $CATALOG"
+command -v python3 >/dev/null || fail "python3 is required"
+[[ ! -r /etc/os-release ]] || . /etc/os-release
+case "${ID:-}" in debian|ubuntu|linuxmint) FAMILY=debian; PKG=apt-get;; fedora|rhel|centos|rocky|almalinux) FAMILY=fedora; PKG=dnf;; arch|manjaro) FAMILY=arch; PKG=pacman;; *) FAMILY=; PKG=;; esac
+resolve_id(){ case "$1" in outlook-express|outlook-express-compat) echo thunderbird;; *) echo "$1";; esac; }
+get_packages(){ python3 - "$CATALOG" "$1" "$FAMILY" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1],encoding="utf-8"))
+for c in d["clients"]:
+ if c["id"]==sys.argv[2]:
+  print("\n".join(c["packages"].get(sys.argv[3],[]))); break
+else: raise SystemExit("unknown mail client: "+sys.argv[2])
+PY
+}
+case "$ACTION" in
+ list)
+  python3 - "$CATALOG" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1],encoding="utf-8"))
+for c in d["clients"]: print(f'{c["id"]}\t{c["name"]}\t{c["license"]}')
+print("outlook-express\tOutlook Express compatibility profile (Thunderbird)\tcompatibility-profile")
+PY
+  ;;
+ install)
+  [[ -n "$TARGET" ]] || fail "select a client or all"
+  [[ -n "$PKG" ]] || fail "unsupported distribution; no packages changed"
+  command -v "$PKG" >/dev/null || fail "package manager unavailable"
+  if [[ "$TARGET" == all ]]; then
+    ids="$(python3 - "$CATALOG" <<'PY'
+import json,sys
+print("\n".join(c["id"] for c in json.load(open(sys.argv[1]))["clients"]))
+PY
+)"
+  else ids="$(resolve_id "$TARGET")"; fi
+  mapfile -t selected <<< "$ids"
+  packages=()
+  for id in "${selected[@]}"; do
+    while IFS= read -r p; do [[ -n "$p" ]] && packages+=("$p"); done < <(get_packages "$id")
+  done
+  (("${#packages[@]}" > 0)) || fail "no packages selected"
+  case "$PKG" in
+   apt-get) cmd=(apt-get install -y --no-install-recommends "${packages[@]}");;
+   dnf) cmd=(dnf install -y "${packages[@]}");;
+   pacman) cmd=(pacman -S --needed --noconfirm "${packages[@]}");;
+  esac
+  printf '[koronos-mail]'; printf ' %q' "${cmd[@]}"; printf '\n'
+  ((DRY_RUN)) || "${cmd[@]}"
+  ;;
+ launch)
+  [[ -n "$TARGET" ]] || fail "select a client"
+  id="$(resolve_id "$TARGET")"
+  launch="$(python3 - "$CATALOG" "$id" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1],encoding="utf-8"))
+for c in d["clients"]:
+ if c["id"]==sys.argv[2]: print(c["launch"]); break
+else: raise SystemExit("unknown mail client")
+PY
+)"
+  command -v "$launch" >/dev/null || fail "$launch is not installed; run: koronos-mail install $id"
+  if [[ "$TARGET" == outlook-express || "$TARGET" == outlook-express-compat ]]; then
+    echo "[koronos-mail] Starting Thunderbird as the Outlook Express-compatible POP3/IMAP/NNTP profile; this is not Microsoft Outlook."
+  fi
+  exec "$launch" "${@:3}"
+  ;;
+ *) fail "unknown action: $ACTION";;
+esac
