@@ -33,6 +33,26 @@ installer_text() {
     "Language") printf 'اللغة';;
     "English") printf 'الإنجليزية';;
     "Arabic") printf 'العربية';;
+    "No Ethernet or Wi-Fi interface was detected. You can continue with local installation media.") printf 'لم يتم اكتشاف بطاقة إيثرنت أو واي فاي. يمكنك المتابعة باستخدام وسيط تثبيت محلي.';;
+    "Select the NIC to configure before choosing an installation source.") printf 'اختر بطاقة الشبكة واضبطها قبل اختيار مصدر التثبيت.';;
+    "Choose how to configure") printf 'اختر طريقة إعداد';;
+    "Address/prefix for") printf 'العنوان والبادئة للواجهة';;
+    "Default gateway (optional):") printf 'البوابة الافتراضية (اختياري):';;
+    "DNS server (optional):") printf 'خادم DNS (اختياري):';;
+    "Wi-Fi SSID (leave blank to skip):") printf 'اسم شبكة واي فاي (اتركه فارغاً للتخطي):';;
+    "Wi-Fi credentials") printf 'بيانات اعتماد واي فاي';;
+    "Select the verified source for installation packages.") printf 'اختر مصدر حزم التثبيت الذي تم التحقق منه.';;
+    "Enter the repository address (scheme://host/path or host:/export):") printf 'أدخل عنوان المستودع (scheme://host/path أو host:/export):';;
+    "Proxy URL (leave blank for none):") printf 'عنوان الوكيل (اتركه فارغاً لعدم استخدام وكيل):';;
+    "Choose the Chimera II OS edition") printf 'اختر إصدار نظام Chimera II OS';;
+    "Select the intended target. This only records a plan; it will not partition or format the disk.") printf 'اختر القرص الهدف. سيتم تسجيل خطة فقط دون تقسيم القرص أو تهيئته.';;
+    "Create partition") printf 'إنشاء قسم';;
+    "Delete partition") printf 'حذف قسم';;
+    "Format partition") printf 'تهيئة قسم';;
+    "Create LVM volume") printf 'إنشاء وحدة تخزين LVM';;
+    "Finish storage setup") printf 'إنهاء إعداد التخزين';;
+    "Review only") printf 'مراجعة فقط';;
+    "No disk is erased by this step. The reviewed plan is ready for the signed platform installer backend.") printf 'لن يتم مسح أي قرص في هذه الخطوة. الخطة جاهزة لمكوّن التثبيت الموثوق.';;
     *) printf '%s' "$key";;
   esac
 }
