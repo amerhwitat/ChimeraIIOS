@@ -128,7 +128,7 @@ RUN set -eux; \
     getent group wsdd >/dev/null 2>&1 || groupadd --system wsdd; \
     id wsdd >/dev/null 2>&1 || useradd --system --gid wsdd --home-dir /nonexistent --shell /usr/sbin/nologin wsdd; \
     install -d -m 0755 /etc/systemd/system/multi-user.target.wants; \
-    ln -sfn /usr/lib/systemd/system/chimera-fhs-layout.service /etc/systemd/system/multi-user.target.wants/chimera-fhs-layout.service; \\
+    ln -sfn /usr/lib/systemd/system/chimera-fhs-layout.service /etc/systemd/system/multi-user.target.wants/chimera-fhs-layout.service; \
     ln -sfn /usr/lib/systemd/system/chimera-signaling.service /etc/systemd/system/multi-user.target.wants/chimera-signaling.service
 
 # Final runtime safety pass for scripts copied from the source tree.
