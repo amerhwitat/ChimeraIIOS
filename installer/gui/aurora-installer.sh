@@ -253,7 +253,8 @@ configure_storage_operations() {
       vg="$(zenity --entry --title="LVM" --text="Volume group name:")" || return 0
       lv="$(zenity --entry --title="LVM" --text="Logical volume name:")" || return 0
       size="$(zenity --entry --title="LVM" --text="Logical volume size (e.g. 100%FREE):" --entry-text="100%FREE")" || return 0
-      args=(lvm --device "$disk" --number "$number" --vg "$vg" --lv "$lv" --size "$size")
+      filesystem="$(zenity --list --title="LVM filesystem" --text="Choose the filesystem to create on the new logical volume." --column="Filesystem" ext4 xfs btrfs vfat fat12 fat16 fat32 exfat ntfs qfs)" || return 0
+      args=(lvm --device "$disk" --number "$number" --vg "$vg" --lv "$lv" --size "$size" --filesystem "$filesystem")
       ;;
     *) return 0;;
   esac
