@@ -1,28 +1,38 @@
 #!/usr/bin/env python3
-"""Read-only NIC inventory and Koronos driver-family recommender.
+"""Read-only NIC inventory with PCI-ID-aware Koronos driver recommendations.
 
-This tool discovers host-visible adapters. It never downloads, installs, unloads,
-or activates a driver. Native Koronos support must be implemented and tested
-against the HAL before a recommendation can be promoted to a native driver.
+Supports host inventory on Linux, Windows and macOS. Recommendations are
+candidate references only; this tool never downloads, installs or activates
+drivers. Native Koronos support requires a HAL driver and hardware testing.
 """
 from __future__ import annotations
 import argparse
 import json
 import platform
-import re
 import subprocess
 from pathlib import Path
 
-FAMILIES = [
-    {"vendor": "8086", "name": "Intel", "match": ["e1000e", "igb", "igc", "ixgbe", "i40e", "ice", "iwlwifi"]},
-    {"vendor": "10ec", "name": "Realtek", "match": ["r8169", "r8125", "rtw88", "rtw89"]},
-    {"vendor": "14e4", "name": "Broadcom", "match": ["tg3", "bnxt_en", "brcmfmac", "brcmsmac"]},
-    {"vendor": "15b3", "name": "NVIDIA/Mellanox", "match": ["mlx5_core", "mlx4_en"]},
-    {"vendor": "1af4", "name": "VirtIO", "match": ["virtio_net"]},
-    {"vendor": "1d0f", "name": "Amazon ENA", "match": ["ena"]},
-    {"vendor": "1ae0", "name": "Google", "match": ["gve"]},
-    {"vendor": "8086", "name": "Intel Wi-Fi", "match": ["iwlwifi"]},
-]
+# PCI IDs are deliberately explicit. VMware's virtual devices can be exposed
+# as vmxnet3, legacy vmxnet, or emulated Intel E1000/E1000E depending on the
+# virtual-machine hardware configuration.
+PCI_DEVICES = {
+    ("15ad", "07b0"): ("VMware", "vmxnet3", ["vmxnet3"]),
+    ("15ad", "0720"): ("VMware", "vmxnet", ["vmxnet"]),
+    ("8086", "100f"): ("Intel-compatible emulated NIC", "e1000", ["e1000"]),
+    ("8086", "10d3"): ("Intel-compatible emulated NIC", "e1000e", ["e1000e"]),
+    ("1af4", "1000"): ("VirtIO", "virtio-net legacy", ["virtio_net"]),
+    ("1af4", "1041"): ("VirtIO", "virtio-net modern", ["virtio_net"]),
+    ("1022", "2000"): ("AMD PCnet-compatible emulation", "pcnet32", ["pcnet32"]),
+}
+VENDOR_FAMILIES = {
+    "8086": ("Intel", ["e1000e", "igb", "igc", "ixgbe", "i40e", "ice"]),
+    "10ec": ("Realtek", ["r8169", "r8125"]),
+    "14e4": ("Broadcom", ["tg3", "bnxt_en"]),
+    "15b3": ("NVIDIA/Mellanox", ["mlx4_en", "mlx5_core"]),
+    "1af4": ("VirtIO", ["virtio_net"]),
+    "1d0f": ("Amazon", ["ena"]),
+    "1ae0": ("Google", ["gve"]),
+}
 
 def run(args: list[str]) -> str:
     try:
@@ -30,6 +40,19 @@ def run(args: list[str]) -> str:
         return p.stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return ""
+
+def pci_info(device: Path) -> dict:
+    out = {}
+    for key, name in (("vendor_id", "vendor"), ("device_id", "device"), ("subsystem_vendor_id", "subsystem_vendor"), ("subsystem_device_id", "subsystem_device")):
+        try:
+            out[key] = (device / name).read_text().strip().lower().replace("0x", "")
+        except OSError:
+            pass
+    try:
+        out["pci_bdf"] = device.resolve().name
+    except OSError:
+        pass
+    return out
 
 def linux_inventory() -> list[dict]:
     result = []
@@ -39,54 +62,77 @@ def linux_inventory() -> list[dict]:
             continue
         item = {"interface": iface.name, "source": "sysfs"}
         for key, file in (("address", "address"), ("operstate", "operstate"), ("mtu", "mtu")):
-            try: item[key] = (iface / file).read_text().strip()
-            except OSError: pass
+            try:
+                item[key] = (iface / file).read_text().strip()
+            except OSError:
+                pass
         device = iface / "device"
-        try:
-            item["pci_bdf"] = device.resolve().name
-            for key, file in (("vendor_id", "vendor"), ("device_id", "device")):
-                item[key] = (device / file).read_text().strip().replace("0x", "")
-            driver = device / "driver"
-            if driver.exists(): item["active_driver"] = driver.resolve().name
-        except OSError:
-            pass
+        if device.exists():
+            item.update(pci_info(device))
+            try:
+                item["active_driver"] = (device / "driver").resolve().name
+            except OSError:
+                pass
         result.append(item)
     return result
 
 def windows_inventory() -> list[dict]:
-    raw = run(["powershell", "-NoProfile", "-Command",
-      "Get-NetAdapter -IncludeHidden | Select-Object Name,InterfaceDescription,Status,DriverInformation,MacAddress | ConvertTo-Json -Compress"])
-    if not raw: return []
+    script = "Get-NetAdapter -IncludeHidden | Select-Object Name,InterfaceDescription,Status,DriverInformation,MacAddress,PnPDeviceID | ConvertTo-Json -Compress"
+    raw = run(["powershell", "-NoProfile", "-Command", script])
+    if not raw:
+        return []
     try:
         data = json.loads(raw)
-        if isinstance(data, dict): data = [data]
-        return [{"interface": x.get("Name"), "description": x.get("InterfaceDescription"),
-                 "status": x.get("Status"), "driver": x.get("DriverInformation"),
-                 "address": x.get("MacAddress"), "source": "Get-NetAdapter"} for x in data]
-    except (ValueError, AttributeError): return []
+        if isinstance(data, dict):
+            data = [data]
+        result = []
+        for x in data:
+            item = {"interface": x.get("Name"), "description": x.get("InterfaceDescription"),
+                    "status": x.get("Status"), "driver": x.get("DriverInformation"),
+                    "address": x.get("MacAddress"), "pnp_device_id": x.get("PnPDeviceID"),
+                    "source": "Get-NetAdapter"}
+            # PCI\\VEN_xxxx&DEV_yyyy identifiers are parsed without assuming
+            # that every adapter is a PCI device.
+            pnp = str(item.get("pnp_device_id") or "").upper()
+            import re
+            ven = re.search(r"VEN_([0-9A-F]{4})", pnp)
+            dev = re.search(r"DEV_([0-9A-F]{4})", pnp)
+            if ven: item["vendor_id"] = ven.group(1).lower()
+            if dev: item["device_id"] = dev.group(1).lower()
+            result.append(item)
+        return result
+    except (ValueError, AttributeError):
+        return []
 
 def darwin_inventory() -> list[dict]:
     raw = run(["system_profiler", "SPNetworkDataType", "-json"])
-    if not raw: return []
+    if not raw:
+        return []
     try:
         data = json.loads(raw)
         return [{"interface": x.get("_name"), "source": "system_profiler",
                  "details": x} for x in data.get("SPNetworkDataType", [])]
-    except (ValueError, AttributeError): return []
+    except (ValueError, AttributeError):
+        return []
 
 def recommend(item: dict) -> dict:
     vendor = str(item.get("vendor_id", "")).lower().replace("0x", "")
-    driver = str(item.get("active_driver", ""))
-    matches = [x for x in FAMILIES if x["vendor"] == vendor]
-    candidates = sorted({m for x in matches for m in x["match"]})
-    if driver and driver in candidates:
-        status = "host-driver-observed"
-    elif candidates:
-        status = "candidate-family-only"
+    device = str(item.get("device_id", "")).lower().replace("0x", "")
+    active = str(item.get("active_driver", item.get("driver", "")))
+    exact = PCI_DEVICES.get((vendor, device))
+    if exact:
+        maker, model, candidates = exact
+        status = "exact-pci-reference"
     else:
-        status = "unmatched-needs-identification"
-    return {"status": status, "candidate_driver_families": candidates,
-            "warning": "Candidate names are references, not proof of Koronos ABI compatibility."}
+        family = VENDOR_FAMILIES.get(vendor)
+        maker, candidates = family if family else ("Unknown", [])
+        model = "vendor-family" if family else "unidentified"
+        status = "vendor-family-only" if family else "unmatched-needs-identification"
+    return {"vendor": maker, "device_profile": model,
+            "candidate_driver_families": candidates, "active_driver_observed": active or None,
+            "status": status,
+            "koronos_native_status": "not-implemented-until-hal-and-hardware-tests-pass",
+            "warning": "Reference match is not proof of Koronos ABI compatibility."}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -97,15 +143,18 @@ def main() -> int:
     elif system == "Windows": devices = windows_inventory()
     elif system == "Darwin": devices = darwin_inventory()
     else: devices = []
-    for item in devices: item["recommendation"] = recommend(item)
-    report = {"schema": "KORONOS-NIC-INVENTORY-1", "platform": system,
+    for item in devices:
+        item["recommendation"] = recommend(item)
+    report = {"schema": "KORONOS-NIC-INVENTORY-2", "platform": system,
               "read_only": True, "adapter_count": len(devices), "adapters": devices}
-    if args.json: print(json.dumps(report, indent=2, sort_keys=True))
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
     else:
         print(f"NIC inventory: {system} ({len(devices)} adapters)")
         for item in devices:
+            rec = item["recommendation"]
             print(f"- {item.get('interface')}: {item.get('active_driver', item.get('driver', 'driver unknown'))}")
-            print(f"  {item['recommendation']['status']}: {', '.join(item['recommendation']['candidate_driver_families']) or 'no safe match'}")
+            print(f"  {rec['status']} / {rec['device_profile']}: {', '.join(rec['candidate_driver_families']) or 'no safe match'}")
     return 0
 
 if __name__ == "__main__":
