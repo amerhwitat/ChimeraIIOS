@@ -1198,6 +1198,17 @@ prepare_apache_ecosystem(){
   chmod +x "$dst/apache-sync.py" "$dst/install-apache-ecosystem.sh" "$dst/verify-apache-package.sh" 2>/dev/null || true
 }
 prepare_apache(){ prepare_apache_ecosystem; }
+prepare_server_stack(){
+  local src="$SCRIPT_DIR/services/server-stack" dst="$ROOTFS_DIR/usr/lib/chimera/server-stack"
+  [[ -d "$src" ]] || return 0
+  mkdir -p "$dst" "$ROOTFS_DIR/usr/bin"
+  cp -f "$src/server-profiles.json" "$dst/server-profiles.json"
+  cp -f "$src/chimera-server-stack" "$dst/chimera-server-stack"
+  install -m 0755 "$src/chimera-server-stack" "$ROOTFS_DIR/usr/bin/chimera-server-stack"
+  chmod 0644 "$dst/server-profiles.json"
+  chmod 0755 "$dst/chimera-server-stack"
+  log_info "Staged opt-in Apache HTTP, Postfix and Dovecot server profiles; no services enabled."
+}
 stage_features(){
   # Install the bounded discovery worker and its data/configuration into the
   # rootfs so Aurora can run it from a user-level systemd timer at runtime.
@@ -1219,6 +1230,7 @@ stage_features(){
     log_info "Staged Aurora architecture/ISA discovery worker, profile catalog and optional weekly user timer."
   fi
   [[ -x "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" ]] && bash "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" "$ROOTFS_DIR" "$SCRIPT_DIR"
+  prepare_server_stack
   if [[ -f "$SCRIPT_DIR/tools/pnp/install-pnp.sh" ]]; then
     DESTDIR="$ROOTFS_DIR" bash "$SCRIPT_DIR/tools/pnp/install-pnp.sh"
     python3 -m py_compile "$ROOTFS_DIR/usr/lib/chimera/tools/pnp/pnp_manager.py"
