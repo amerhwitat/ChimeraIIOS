@@ -47,13 +47,10 @@
     "rtl": [
       "ar"
     ],
-    "keyboard_shortcut": "Alt+Shift+L",
+    "keyboard_shortcut": null,
     "selector": {
-      "placement": "persistent-installer-toolbar",
-      "label": {
-        "en": "Language",
-        "ar": "اللغة"
-      },
+      "placement": "installer-application-menu",
+      "control": "Installer Language / لغة المثبّت",
       "options": [
         {
           "id": "en",
@@ -63,7 +60,8 @@
           "id": "ar",
           "label": "العربية"
         }
-      ]
+      ],
+      "applies": "subsequent-installer-dialogs"
     }
   },
   "storage_backend": {
