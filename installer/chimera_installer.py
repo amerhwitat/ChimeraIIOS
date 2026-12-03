@@ -101,18 +101,62 @@ def inventory():
                 break
     disks = []
     if sysname == "linux":
-        raw = run(["lsblk", "-J", "-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL"]) or "{}"
+        # Ask lsblk for a broad inventory, but intersect with the columns
+        # supported by this util-linux version so one optional field cannot
+        # make the entire disk scan fail on older rescue images.
+        available = set()
+        columns_raw = run(["lsblk", "--list-columns", "--json"])
+        try:
+            available = {str(row.get("name", "")).upper()
+                         for row in json.loads(columns_raw).get("columns", [])}
+        except (ValueError, AttributeError, TypeError):
+            pass
+        requested = [
+            "NAME", "PATH", "SIZE", "TYPE", "FSTYPE", "FSVER", "MOUNTPOINTS",
+            "MODEL", "VENDOR", "TRAN", "ROTA", "RO", "RM", "PTTYPE",
+            "PARTTYPE", "PARTLABEL", "PARTUUID", "UUID", "LABEL", "WWN",
+            "SERIAL", "PKNAME", "LOG-SEC", "PHY-SEC",
+        ]
+        columns = [name for name in requested if not available or name in available]
+        raw = run(["lsblk", "-J", "-b", "-o", ",".join(columns)]) or "{}"
         try:
             disks = json.loads(raw).get("blockdevices", [])
         except (ValueError, AttributeError):
             disks = []
+        # Retain a clear top-level inventory of whole disks while preserving
+        # lsblk's nested partition tree and all discovered filesystem facts.
+        for disk in disks:
+            if isinstance(disk, dict):
+                disk.setdefault("device_class", "disk" if disk.get("type") == "disk" else "block-device")
+                disk.setdefault("media_hint", (
+                    "ssd-or-nvme" if str(disk.get("tran", "")).lower() == "nvme"
+                    or disk.get("rota") in (False, 0, "0") else
+                    "rotational" if disk.get("rota") in (True, 1, "1") else "unknown"
+                ))
     elif sysname == "windows":
         powershell = shutil.which("powershell") or shutil.which("pwsh")
         if powershell:
-            raw = run([powershell, "-NoProfile", "-Command",
-                       "Get-CimInstance Win32_DiskDrive | Select DeviceID,Model,Size,InterfaceType | ConvertTo-Json -Compress"])
+            # Read-only inventory: never call Clear-Disk, Initialize-Disk,
+            # Set-Partition, Format-Volume, or Set-Disk from discovery.
+            script = (
+                "$ErrorActionPreference='Stop'; "
+                "$rows=@(Get-Disk | ForEach-Object { "
+                "$d=$_; $parts=@(Get-Partition -DiskNumber $d.Number -ErrorAction SilentlyContinue | "
+                "ForEach-Object { $p=$_; $v=Get-Volume -Partition $p -ErrorAction SilentlyContinue; "
+                "[pscustomobject]@{Number=$p.PartitionNumber;Size=$p.Size;Type=$p.Type;"
+                "DriveLetter=$p.DriveLetter;IsBoot=$p.IsBoot;IsSystem=$p.IsSystem;"
+                "FileSystem=if($v){$v.FileSystem}else{$null};FileSystemLabel=if($v){$v.FileSystemLabel}else{$null};"
+                "HealthStatus=if($v){$v.HealthStatus}else{$null}} }); "
+                "[pscustomobject]@{Number=$d.Number;FriendlyName=$d.FriendlyName;SerialNumber=$d.SerialNumber;"
+                "UniqueId=$d.UniqueId;BusType=[string]$d.BusType;PartitionStyle=[string]$d.PartitionStyle;"
+                "OperationalStatus=($d.OperationalStatus -join ',');HealthStatus=[string]$d.HealthStatus;"
+                "IsBoot=$d.IsBoot;IsSystem=$d.IsSystem;IsReadOnly=$d.IsReadOnly;Size=$d.Size;Partitions=$parts} "
+                "}) | ConvertTo-Json -Depth 8 -Compress; $rows"
+            )
+            raw = run([powershell, "-NoProfile", "-NonInteractive", "-Command", script])
             try:
-                disks = json.loads(raw) if raw else []
+                parsed = json.loads(raw) if raw else []
+                disks = parsed if isinstance(parsed, list) else ([parsed] if isinstance(parsed, dict) else [])
             except ValueError:
                 disks = []
     return {
