@@ -1,0 +1,6 @@
+# Safe local-only Dovecot example. Add certificates and a real auth backend before deployment.
+protocols = imap
+listen = 127.0.0.1, ::1
+ssl = required
+disable_plaintext_auth = yes
+auth_mechanisms = plain login
