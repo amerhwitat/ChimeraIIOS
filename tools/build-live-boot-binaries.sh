@@ -42,7 +42,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 # CHIMERA_LIVE_BOOT_DIR remains an explicit override for standalone builds.
 BUILD_DIR="${CHIMERA_BUILD_DIR:-$ROOT/build}"
 OUT="${CHIMERA_LIVE_BOOT_DIR:-$BUILD_DIR/live-boot}"
-mkdir -p "$OUT/boot/koronos" "$OUT/boot/live" "$OUT/boot/recovery" "$OUT/initramfs/root"/{bin,sbin,dev,proc,sys,run,tmp,mnt/chimera,etc,var/log/mesgs/archive,var/lib/chimera/drivers,etc/chimera/drivers,lib/chimera/drivers,lib/firmware} "$OUT/mobile"/{arm64,armv7,x86_64} "$OUT/manifests"
+mkdir -p "$OUT/boot/koronos" "$OUT/boot/live" "$OUT/boot/recovery" "$OUT/initramfs/root"/{bin,sbin,dev,proc,sys,run,tmp,mnt/chimera,mnt,media,etc,var/log/mesgs/archive,var/lib/chimera/drivers,etc/chimera/drivers,etc/chimera/network,lib/chimera/drivers,lib/firmware} "$OUT/mobile"/{arm64,armv7,x86_64} "$OUT/manifests"
 # This ISO boots the native Koronos Multiboot2 ELF; it must not scrape the
 # build host's protected /boot/vmlinuz into the guest media. The live manifest
 # explicitly declares linux_vmlinuz_required=false.
@@ -186,7 +186,7 @@ cat > "$OUT/boot/live/live-manifest.json" <<EOF
 {"schema":"CHM-LIVE-KORONOS-1","loader":"Jasper","native_bootloader":"Spit Fire","fallback":"GRUB2","kernel":"/boot/koronos/koronos.elf","kernel_protocol":"Multiboot2","initramfs":"/boot/live/chimera-live-initramfs.cpio","compressed_image":"/boot/live/chimera-live-initramfs.img","sha256":"/boot/live/chimera-live-initramfs.cpio.sha256","linux_vmlinuz_required":false,"architectures":["x86_64"]}
 EOF
 cat > "$OUT/boot/recovery/recovery-manifest.json" <<EOF
-{"schema":"CHM-RECOVERY-BOOT-2","loader":"Jasper","kernel":"/boot/koronos/koronos.elf","kernel_protocol":"Multiboot2","initramfs":"/boot/recovery/chimera-recovery-initramfs.cpio","compressed_image":"/boot/recovery/chimera-recovery-initramfs.img","sha256":"/boot/recovery/chimera-recovery-initramfs.cpio.sha256","console":"/bin/chimera-recovery-console.sh","operations":["status","disks","mounts","mount-root","umount-root","targets","target-detect","mount-target","mount-fs","check-root","repair-root","verify","rollback","boot-normal","network","drivers","logs"],"runtime_levels":["L0-firmware","L1-koronos","L2-linux","L2-windows","L2-macos","L3-hosted"],"targets":["linux","windows","macos","chimera"]}
+{"schema":"CHM-RECOVERY-BOOT-2","loader":"Jasper","kernel":"/boot/koronos/koronos.elf","kernel_protocol":"Multiboot2","initramfs":"/boot/recovery/chimera-recovery-initramfs.cpio","compressed_image":"/boot/recovery/chimera-recovery-initramfs.img","sha256":"/boot/recovery/chimera-recovery-initramfs.cpio.sha256","console":"/bin/chimera-recovery-console.sh","operations":["status","disks","mounts","mount-auto","mount-list","mount-device","mount-iso","umount-media","mount-root","umount-root","targets","target-detect","mount-target","mount-fs","check-root","repair-root","verify","rollback","boot-normal","network","netctl","drivers","logs"],"runtime_levels":["L0-firmware","L1-koronos","L2-linux","L2-windows","L2-macos","L3-hosted"],"targets":["linux","windows","macos","chimera"]}
 EOF
 cp "$OUT/boot/live/live-manifest.json" "$OUT/manifests/live-boot.json"
 cp "$OUT/boot/recovery/recovery-manifest.json" "$OUT/manifests/recovery-boot.json"
