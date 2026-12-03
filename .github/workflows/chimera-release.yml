@@ -22,13 +22,7 @@ jobs:
           git config core.autocrlf false
           find boot tools scripts .github -type f \( -name '*.sh' -o -name 'Dockerfile*' -o -name '*.bash' \) -print0 2>/dev/null |
             while IFS= read -r -d '' f; do
-              python3 - "$f" <<'PY'
-import pathlib, sys
-p = pathlib.Path(sys.argv[1])
-b = p.read_bytes()
-if b'\x00' not in b:
-    p.write_bytes(b.replace(b'\r\n', b'\n').replace(b'\r', b'\n'))
-PY
+              python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); b=p.read_bytes(); p.write_bytes(b.replace(bytes([13,10]),bytes([10])).replace(bytes([13]),bytes([10]))) if bytes([0]) not in b else None' "$f"
             done
           find boot tools scripts -type f -name '*.sh' -print0 2>/dev/null |
             while IFS= read -r -d '' f; do chmod +x "$f"; done
@@ -74,6 +68,23 @@ PY
           test -d boot/iso/dist/iso/opt
           test -f boot/iso/dist/iso/checksums/SHA256SUMS
           xorriso -indev boot/iso/dist/chimera2os-bootstrap.iso -report_el_torito plain -report_system_area plain -print ''
+      - name: Verify six-case production release evidence
+        id: production_acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=.github/release/production-acceptance.json
+          if [[ ! -s "$manifest" ]]; then
+            echo "Production certification evidence is absent; tag release will remain an artifact-only candidate."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if python3 tools/boot/verify-production-release.py "$manifest" --iso boot/iso/dist/chimera2os-bootstrap.iso; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Production certification evidence is invalid; tag release will not be published."
+          fi
       - name: Generate release metadata
         run: |
           mkdir -p release
@@ -88,6 +99,7 @@ PY
           path: release/
           retention-days: 30
       - name: Publish GitHub Release
+        if: steps.production_acceptance.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" release/* --title "Chimera II OS $GITHUB_REF_NAME" --generate-notes

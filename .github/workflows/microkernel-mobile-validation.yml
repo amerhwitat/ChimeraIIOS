@@ -12,6 +12,10 @@ on:
       - 'mobile/**'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   source-validation:
     runs-on: ubuntu-latest
@@ -42,6 +46,6 @@ jobs:
       - name: Validate mobile safety contract
         run: |
           set -euo pipefail
-          grep -q 'generic_partition_flash.*false' mobile/build-mobile-edition.sh
-          grep -q 'exact_device' mobile/flash/mobile-flash-tool.sh
+          grep -Fq '"generic_partition_flash": false' mobile/build-mobile-edition.sh
+          grep -q 'exact_match_required' mobile/flash/mobile-flash-tool.sh
           grep -q 'sha256' mobile/flash/mobile-flash-tool.sh

@@ -26,6 +26,7 @@ extern __kernel_end
 global _start
 
 global __koronos_multiboot2_entry
+global koronos_bootstrap_gdt_ptr
 __koronos_multiboot2_entry:
 _start:
     cli
@@ -36,6 +37,10 @@ _start:
     mov [multiboot_magic], eax
     mov dword [multiboot_info], ebx
     mov dword [multiboot_info + 4], 0
+    ; Preserve Multiboot EAX/EBX before emitting the CI-visible entry marker.
+    mov dx, 0x00E9
+    mov al, 'E'
+    out dx, al
 
     ; Build the minimal identity paging structures needed to enter long mode.
     mov edi, page_table_base
@@ -47,9 +52,20 @@ _start:
     lea eax, [pdpt_table]
     or eax, 0x003
     mov [pml4_table], eax
+    ; One PDPT entry addresses one 512-entry page directory. Link all four
+    ; contiguous directory pages so the 2048 large leaves really cover 4 GiB.
     lea eax, [pd_table]
     or eax, 0x003
-    mov [pdpt_table], eax
+    mov [pdpt_table + 0], eax
+    lea eax, [pd_table + 4096]
+    or eax, 0x003
+    mov [pdpt_table + 8], eax
+    lea eax, [pd_table + 8192]
+    or eax, 0x003
+    mov [pdpt_table + 16], eax
+    lea eax, [pd_table + 12288]
+    or eax, 0x003
+    mov [pdpt_table + 24], eax
     ; Populate 2048 2 MiB PDEs at runtime.  The page-table storage is BSS,
     ; so it must not contain assembler-time initializers.
     lea edi, [pd_table]
@@ -84,6 +100,9 @@ _start:
 
 BITS 64
 long_mode_entry:
+    mov dx, 0x00E9
+    mov al, 'L'
+    out dx, al
     mov ax, 0x10
     mov ds, ax
     mov es, ax
@@ -110,8 +129,14 @@ long_mode_entry:
     mov dword [rel boot_context + 68], 0
     mov [rel boot_context + 72], rax
     mov [rel boot_context + 80], rax
+    mov dx, 0x00E9
+    mov al, 'B'
+    out dx, al
     lea rdi, [rel boot_context]
     call koronos_boot
+    mov dx, 0x00E9
+    mov al, 'C'
+    out dx, al
     ; Keep the bootstrap vCPU executing after kernel initialization.  The old
     ; CLI/HLT loop made VMware report the vCPU as inactive/disabled.
     call koronos_idle_loop
@@ -126,6 +151,7 @@ gdt64:
     dq 0x00AF9A000000FFFF
     dq 0x00AF92000000FFFF
 gdt_ptr:
+koronos_bootstrap_gdt_ptr:
     dw gdt64_end - gdt64 - 1
     dq gdt64
 gdt64_end:
@@ -133,7 +159,9 @@ gdt64_end:
 section .bss
 alignb 4096
 page_table_base:
-pml4_table: resb 4096
+global koronos_bootstrap_pml4
+pml4_table:
+koronos_bootstrap_pml4: resb 4096
 pdpt_table: resb 4096
 pd_table: resb 16384
 alignb 16

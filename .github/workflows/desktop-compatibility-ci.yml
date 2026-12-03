@@ -1,18 +1,132 @@
 name: Desktop Compatibility CI
 on:
   push:
-    paths: ['desktop/**','userland/**','man/**','docs/CHIMERA_UNICODE.md','.github/workflows/desktop-compatibility-ci.yml','tools/build-desktop-binaries.sh']
   pull_request:
-    paths: ['desktop/**','docs/DESKTOP_COMPATIBILITY.md','.github/workflows/desktop-compatibility-ci.yml','tools/build-desktop-binaries.sh']
+  workflow_dispatch:
 jobs:
   portable:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install OpenGL and OpenCV development runtimes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libglfw3-dev libopencv-dev xvfb mesa-utils pkg-config
+      - name: Test explicit VSCodium installer plans
+        run: |
+          python3 -m unittest discover -s tests/ide -p test_install_vscodium.py -v
+          python3 -m py_compile tools/ide/install-vscodium.py
+      - name: Validate interactive Aurora web terminal
+        run: |
+          node --check web/aurora_terminal.js
+          node --test web/tests/aurora_terminal_static.test.mjs
+      - name: Test ELF, PE/COFF, Mach-O and WASM header inspection
+        run: python3 -m unittest discover -s tests/compat -p test_binary_headers.py -v
+      - name: Validate semantic Aurora desktop icon integration
+        run: |
+          node --check desktop/aurora-shell/assets/shell.js
+          node --check desktop/aurora-shell/assets/apps.js
+          node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          node --check desktop/aurora-shell/assets/apps-gadgets-system.js
+          node --check desktop/aurora-shell/assets/apps-browsers.js
+          node --check desktop/aurora-shell/assets/apps-feature-center.js
+          python3 -m json.tool desktop/system-management/cpu-execution-profiles.json >/dev/null
+          python3 -m json.tool desktop/system-management/gadgets.json >/dev/null
+          python3 -m json.tool desktop/drivers/linux-driver-reference.json >/dev/null
+          python3 -m json.tool desktop/browsers/registry.json >/dev/null
+          python3 -m json.tool desktop/compatibility/feature-parity-catalog.json >/dev/null
+          bash -n tools/chimera-driver-manager.sh
+          bash -n tools/boot/chimera-boot-visual.sh
+          python3 -m json.tool config/network/common-nic.json >/dev/null
+          python3 -m json.tool desktop/aurora/driver_panel.json >/dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("desktop/aurora/icons/manifest.json").read_text(encoding="utf-8"))
+          theme = json.loads(Path("desktop/aurora/icons/icon_theme.json").read_text(encoding="utf-8"))
+          sprite = Path("desktop/aurora/icons/catalog.svg").read_text(encoding="utf-8")
+          shell = Path("desktop/aurora-shell/assets/shell.js").read_text(encoding="utf-8")
+          css = Path("desktop/aurora-shell/assets/shell.css").read_text(encoding="utf-8")
+          ids = {item["id"] for item in manifest["apps"]}
+          required = {"aurora-files", "chromium", "terminal", "settings", "network", "voiceconnect", "system-monitor", "aurora-media-player", "store", "about", "docs", "cpu4096"}
+          assert required <= ids, f"missing manifest IDs: {sorted(required - ids)}"
+          for icon_id in required:
+              assert f'id="app-{icon_id}"' in sprite, f"missing SVG symbol app-{icon_id}"
+          assert theme["desktops"]["aurora"]["finder"] == "aurora-files"
+          assert theme["desktops"]["marine"]["file_explorer"] == "aurora-files"
+          assert "appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id])" in shell
+          assert 'isa: "cpu4096"' in shell
+          for shortcut in ('id: "packages"', 'id: "drivers"', 'id: "isa"', 'id: "terminals"', 'id: "commands"', 'id: "nic"', 'id: "gadgets"', 'id: "processes"', 'id: "cpuprofiles"', 'id: "wallpapers"', 'id: "systemmetrics"', 'id: "shellprefs"', 'id: "browsers"', 'id: "featurecenter"'):
+              assert shortcut in shell, f"missing Aurora shortcut: {shortcut}"
+          for symbol in ('gadgets: "system-monitor"', 'processes: "system-monitor"', 'cpuprofiles: "cpu4096"', 'wallpapers: "photos"', 'systemmetrics: "system-monitor"', 'shellprefs: "terminal"'):
+              assert symbol in shell, f"missing semantic icon binding: {symbol}"
+          wallpaper_index = json.loads(Path("wallpapers/index.json").read_text(encoding="utf-8"))
+          assert len(wallpaper_index) >= 29, "existing desktop wallpaper catalogue incomplete"
+          assigned_profiles = {profile for item in wallpaper_index for profile in item.get("default_profiles", [])}
+          assert {"win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt", "jasper", "marine", "gates"} <= assigned_profiles
+          for item in wallpaper_index:
+              artwork = (Path("wallpapers") / item["file"]).resolve()
+              assert artwork.is_file(), f"missing wallpaper asset: {item['file']}"
+          gadget_app = Path("desktop/aurora-shell/assets/apps-gadgets-system.js").read_text(encoding="utf-8")
+          for feature in ("listProcesses", "signalProcessTree", "launchTerminalCommand", "systemMetrics", "selectExecutionProfile", "selectVectorProfile", "setTerminalAndShell"):
+              assert feature in gadget_app, f"missing native system UI contract: {feature}"
+          browser_app = Path("desktop/aurora-shell/assets/apps-browsers.js").read_text(encoding="utf-8")
+          feature_app = Path("desktop/aurora-shell/assets/apps-feature-center.js").read_text(encoding="utf-8")
+          assert "launchBrowser" in browser_app and "requireInstalled: true" in browser_app
+          assert "feature-parity-catalog.json" in feature_app
+          browser_catalog = json.loads(Path("desktop/browsers/registry.json").read_text(encoding="utf-8"))
+          assert any(item["id"] == "firefox" for item in browser_catalog["browsers"])
+          assert len(browser_catalog["browsers"]) >= 10
+          profiles = shell[shell.index("const PROFILES"):shell.index("const SHORTCUTS")]
+          for profile in ("win95", "win98", "win2000", "vista", "win7", "win8", "win10", "win11", "win12", "macos", "gnome", "kde", "xfce", "cinnamon", "mate", "lxqt"):
+              assert profile + ":" in profiles, f"missing desktop profile: {profile}"
+          assert 'html[data-taskbar="left"] #taskbar' in css and 'html[data-taskbar="right"] #taskbar' in css
+          assert "../aurora/icons/catalog.svg#app-" in shell
+          assert ".app-symbol" in css
+          x11 = json.loads(Path("desktop/x11/xorg-provider.json").read_text(encoding="utf-8"))
+          launcher = Path("desktop/x11/start-session.sh").read_text(encoding="utf-8")
+          providers = Path("tools/commands/install-command-providers.sh").read_text(encoding="utf-8")
+          assert "xserver-xorg" in x11["packages"] and "xwayland" in x11["packages"]
+          assert "freexp" in x11["desktop_sessions"]
+          assert "freexp" in launcher
+          assert "CHIMERA_X11_RUNTIME_VERIFIED" in launcher
+          assert "CHIMERA_X11_FORCE_UNVERIFIED" in launcher
+          assert "xserver-xorg" in providers
+          desktop_profiles = json.loads(Path("desktop/desktop_profiles.json").read_text(encoding="utf-8"))
+          assert any(item["id"] == "freexp" for item in desktop_profiles["profiles"]["chimera"])
+          package_profiles = json.loads(Path("desktop/profiles/desktop-profiles.json").read_text(encoding="utf-8"))
+          assert any(item["id"] == "freexp" for item in package_profiles["profiles"])
+          print("Aurora semantic icons, guarded X.Org provider and FreeXP profile contracts: PASS")
+          PY
+      - name: Validate desktop gallery artwork, controls and Linux service registry
+        run: |
+          python3 tests/web/test_desktop_gallery_artwork.py
+          node --check web/desktop_switcher.js
+          node --check web/aurora_webgl_desktops.js
+          python3 -m json.tool web/desktop_profiles.json >/dev/null
+          python3 -m json.tool services/linux/service-catalog.json >/dev/null
+          python3 -m json.tool services/service_registry.json >/dev/null
+      - name: Validate X11 provider script and manifest syntax
+        run: |
+          bash -n desktop/x11/start-session.sh
+          bash -n tools/commands/install-command-providers.sh
+          python3 -m json.tool desktop/x11/xorg-provider.json >/dev/null
+      - name: Build and runtime-test OpenGL and OpenCV tools
+        run: |
+          cmake -S . -B /tmp/chimera-graphics-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/chimera-graphics-build --target chm-opengl-smoke chm-image-inspect -j2
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a /tmp/chimera-graphics-build/desktop/native/chm-opengl-smoke --self-test
+          /tmp/chimera-graphics-build/desktop/native/chm-image-inspect --self-test
+          test -s man/chm-opengl-smoke.1
+          test -s man/chm-image-inspect.1
       - name: Compile C++ desktop header
-        run: printf '#include "desktop/cpp/chm_desktop.hpp"\nint main(){auto p=chimera::desktop::profile(chimera::desktop::Platform::WindowsWin32); return p.menu_bar ? 0 : 1;}' | c++ -std=c++17 -I. -x c++ - -o /tmp/chm-desktop
+        run: |
+          printf '#include "desktop/cpp/chm_desktop.hpp"\nint main(){auto p=chimera::desktop::profile(chimera::desktop::Platform::WindowsWin32); return p.menu_bar ? 0 : 1;}' | c++ -std=c++17 -I. -x c++ - -o /tmp/chm-desktop
+          /tmp/chm-desktop
       - name: Compile C ABI header
-        run: printf '#include "desktop/c/desktop_event.h"\nint main(){return CHM_QUIT==23 ? 0 : 1;}' | cc -std=c11 -I. -x c - -o /tmp/chm-desktop-c
+        run: |
+          printf '#include "desktop/c/desktop_event.h"\nint main(){return CHM_QUIT==23 ? 0 : 1;}' | cc -std=c11 -I. -x c - -o /tmp/chm-desktop-c
+          /tmp/chm-desktop-c
       - name: Build Aurora input and locale runtime
         run: |
           chmod +x tools/build-desktop-binaries.sh
@@ -30,6 +144,8 @@ jobs:
           python3 -m json.tool desktop/aurora/i18n/input_sources.json >/dev/null
           python3 -m json.tool desktop/aurora/i18n/language_catalog.json >/dev/null
           python3 -m json.tool desktop/aurora/window_manager_policy.json >/dev/null
+      - name: Validate capability maturity registry
+        run: python3 tools/validation/validate_capability_status.py
       - name: Build native userland shell and system utilities
         run: |
           cmake -S . -B /tmp/chimera-build -DCMAKE_BUILD_TYPE=Release
@@ -45,6 +161,6 @@ jobs:
           test -s man/chm-utf8.1
           test -s man/aurora-terminal.1
       - name: Python syntax
-        run: python -m py_compile desktop/python/chimera_desktop.py
+        run: python -m py_compile desktop/python/chimera_desktop.py desktop/aurora/repository_application_center.py appcenter/cli/chimera-appctl.py tools/validation/validate_capability_status.py
       - name: Java syntax/build
         run: javac java/chimera/desktop/*.java

@@ -41,10 +41,44 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${CHIMERA_BOOT_ARTIFACT_DIR:-${CHIMERA_BUILD_DIR:-$ROOT/build}/boot-artifacts}"
 rm -rf "$OUT"
 mkdir -p "$OUT/spitfire" "$OUT/jasper" "$OUT/koronos" "$OUT/grub" "$OUT/uefi" "$OUT/all-elf" "$OUT/all-bin" "$OUT/runtime" "$OUT/manifests"
+
+# Keep the visual boot contract inside the boot-artifact bundle itself. These
+# files are data consumed by the native/GRUB/Jasper stages; GRUB never decodes
+# MP4, but Jasper/Aurora can hand the same deterministic media forward.
+BOOT_VIDEO=""
+for candidate in \
+  "$ROOT/desktop/aurora/assets/Init.mp4" \
+  "$ROOT/desktop/aurora/assets/library/Init.mp4" \
+  "$ROOT/build/aurora-media/Init.mp4" \
+  "$ROOT/Init.mp4"; do
+  if [[ -s "$candidate" ]]; then BOOT_VIDEO="$candidate"; break; fi
+done
+[[ -n "$BOOT_VIDEO" ]] || {
+  echo "ERROR: required Aurora Init.mp4 is missing from the repository." >&2
+  exit 1
+}
+for stage in spitfire jasper grub koronos; do
+  cp -f "$BOOT_VIDEO" "$OUT/$stage/Init.mp4"
+done
+for asset in \
+  "$ROOT/boot/splash/spitfire_background.svg" \
+  "$ROOT/boot/splash/jasper_background.svg" \
+  "$ROOT/boot/splash/aurora_boot_splash.svg" \
+  "$ROOT/boot/boot-artwork-manifest.json"; do
+  [[ -s "$asset" ]] || { echo "ERROR: required boot artwork is missing: $asset" >&2; exit 1; }
+done
+cp -f "$ROOT/boot/splash/spitfire_background.svg" "$OUT/spitfire/"
+cp -f "$ROOT/boot/splash/jasper_background.svg" "$OUT/jasper/"
+cp -f "$ROOT/boot/splash/aurora_boot_splash.svg" "$OUT/koronos/"
+cp -f "$ROOT/boot/splash/aurora_boot_splash.svg" "$OUT/grub/"
+cp -f "$ROOT/boot/boot-artwork-manifest.json" "$OUT/spitfire/"
+cp -f "$ROOT/boot/boot-artwork-manifest.json" "$OUT/jasper/"
+cp -f "$ROOT/boot/boot-artwork-manifest.json" "$OUT/koronos/"
+cp -f "$ROOT/boot/boot-artwork-manifest.json" "$OUT/grub/"
 KORONOS="$ROOT/build/koronos/x86_64/koronos.elf"
-test -s "$KORONOS" || "$ROOT/kernel/build-koronos.sh"
+test -s "$KORONOS" || bash "$ROOT/kernel/build-koronos.sh"
 test -s "$KORONOS"
-"$ROOT/boot/spitfire/build-spitfire.sh" "$OUT/spitfire" "$KORONOS"
+bash "$ROOT/boot/spitfire/build-spitfire.sh" "$OUT/spitfire" "$KORONOS"
 command -v nasm >/dev/null || { echo "nasm required" >&2; exit 2; }
 command -v g++ >/dev/null || { echo "g++ required" >&2; exit 2; }
 command -v ld >/dev/null || { echo "ld required" >&2; exit 2; }
@@ -91,12 +125,39 @@ if command -v grub-mkstandalone >/dev/null 2>&1; then
         exit 2
       }
     done
-    grub-mkstandalone \
+    # grub-mkstandalone creates intermediate files through TMPDIR. The ISO
+    # builder may point TMPDIR at a removed, unwritable, or DrvFs-backed path;
+    # provision a fresh writable Linux temp directory for this invocation.
+    GRUB_TMP_BASE="${TMPDIR:-/tmp}"
+    if ! mkdir -p "$GRUB_TMP_BASE" 2>/dev/null || [[ ! -d "$GRUB_TMP_BASE" || ! -w "$GRUB_TMP_BASE" ]]; then
+      GRUB_TMP_BASE="/tmp"
+    fi
+    GRUB_TMP_DIR="$(mktemp -d "$GRUB_TMP_BASE/chimera-grub.XXXXXX" 2>/dev/null || true)"
+    if [[ -z "$GRUB_TMP_DIR" || ! -d "$GRUB_TMP_DIR" || ! -w "$GRUB_TMP_DIR" ]]; then
+      GRUB_TMP_BASE="/tmp"
+      mkdir -p "$GRUB_TMP_BASE"
+      GRUB_TMP_DIR="$(mktemp -d "$GRUB_TMP_BASE/chimera-grub.XXXXXX")"
+    fi
+    HAD_TMPDIR=0
+    [[ "${TMPDIR+x}" == x ]] && HAD_TMPDIR=1
+    OLD_TMPDIR="${TMPDIR-}"
+    export TMPDIR="$GRUB_TMP_DIR"
+    if grub-mkstandalone \
       -O x86_64-efi \
       -d "$EFIMODDIR" \
       -o "$OUT/uefi/BOOTX64.EFI" \
       --modules="$(IFS=' '; echo "${UEFI_MODULES[*]}")" \
-      "boot/grub/grub.cfg=$ROOT/boot/iso/grub.cfg"
+      "boot/grub/grub.cfg=$ROOT/boot/iso/grub.cfg"; then
+      grub_rc=0
+    else
+      grub_rc=$?
+    fi
+    if [[ "$HAD_TMPDIR" == 1 ]]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
+    rm -rf -- "$GRUB_TMP_DIR"
+    if (( grub_rc != 0 )); then
+      echo "ERROR: grub-mkstandalone failed (exit $grub_rc); temporary directory was: $GRUB_TMP_DIR" >&2
+      exit "$grub_rc"
+    fi
     test -s "$OUT/uefi/BOOTX64.EFI"
     ISO_STAGE="${CHIMERA_BUILD_DIR:-$ROOT/build}/iso"
     if [[ -d "$ISO_STAGE" ]]; then

@@ -1,0 +1,304 @@
+name: ISA and Native Command Runtime CI
+on:
+  push:
+    paths:
+      - 'isa/**'
+      - 'build-chimera-iso.sh'
+      - 'kernel/core/isa_registry.cpp'
+      - 'kernel/include/chimera/isa_registry.h'
+      - 'kernel/generated/chimera_isa_encoding_samples.generated.h'
+      - 'tools/isa/generate_encoding_artifacts.py'
+      - 'tools/isa/riscv_codec.py'
+      - 'tools/isa/test_riscv_codec.py'
+      - 'tools/isa/rv32_machine.py'
+      - 'tools/isa/test_rv32_machine.py'
+      - 'tools/isa/test_rv32i_execution_vectors.py'
+      - 'tools/binary/**'
+      - 'tools/memory/chimera_swap.py'
+      - 'tools/memory/test_chimera_swap.py'
+      - 'tools/binary/**'
+      - 'tools/memory/chimera_swap.py'
+      - 'tools/memory/test_chimera_swap.py'
+      - 'tools/isa/rv32i-coverage.json'
+      - 'tools/isa/validate_rv32i_coverage.py'
+      - 'tools/isa/cisc-coverage.json'
+      - 'tools/isa/validate_isa_coverage.py'
+      - 'tools/isa/cisc-coverage.json'
+      - 'tools/isa/validate_isa_coverage.py'
+      - 'tools/validate_isa_catalog.py'
+      - 'tools/commands/generate_runtime_manifest.py'
+      - 'tools/commands/chimera-run'
+      - 'tools/commands/install-command-providers.sh'
+      - 'tools/commands/os-command-runtime.json'
+      - 'tools/commands/test-cross-os-runtime.py'
+      - 'tools/commands/README-cross-os-runtime.md'
+      - 'tools/commands/chimera-dos-adapter.py'
+      - 'tools/commands/test-chimera-dos-adapter.py'
+      - 'tools/commands/DOS-COMPATIBILITY.md'
+      - 'tools/commands/dos-legacy-payload-manifest.json'
+      - 'tools/commands/dos-payload-builder.py'
+      - 'tools/commands/test-dos-payload-builder.py'
+      - 'tools/commands/DOS-ONLINE-PAYLOADS.md'
+      - 'boot/iso/prepare-layout.sh'
+      - 'build-chimera-iso.sh'
+      - 'tools/commands/chimera-run'
+      - 'tools/commands/chimera-cpu-mode.py'
+      - 'tools/commands/chimera-cpu-mode'
+      - 'tools/commands/test-chimera-cpu-mode.py'
+      - 'tools/commands/CPU-MODES-AND-TOPOLOGY.md'
+      - 'tools/commands/os-command-runtime.json'
+      - 'tools/commands/test-cross-os-runtime.py'
+      - 'tools/commands/README-cross-os-runtime.md'
+      - 'build-chimera-iso.sh'
+      - 'system/commands/chimera-command-list.json'
+      - 'system/commands/ss64-command-catalog.ar.json'
+      - 'system/commands/ss64-command-catalog.json'
+      - 'system/commands/command-runtime-capabilities.json'
+      - 'src/chimera-command-compat/**'
+      - 'tools/build-chimera-command-compat.sh'
+      - 'system/commands/compatibility-binary-policy.json'
+      - 'system/commands/native-command-candidates.json'
+      - 'tools/commands/import_command_candidates.py'
+      - 'tools/commands/command_candidate_router.py'
+      - 'tools/commands/test_import_command_candidates.py'
+      - 'tools/commands/test_command_candidate_router.py'
+      - 'tools/isa/run_import_pipeline.py'
+      - 'tools/isa/isa_candidate_router.py'
+      - 'tools/isa/test_isa_candidate_router.py'
+      - 'tools/isa/import_riscv_opcodes.py'
+      - 'tests/isa/test_import_riscv_opcodes.py'
+      - 'tools/cognition/**'
+      - '.github/workflows/isa-command-runtime-ci.yml'
+  pull_request:
+    paths:
+      - 'isa/**'
+      - 'kernel/core/isa_registry.cpp'
+      - 'kernel/include/chimera/isa_registry.h'
+      - 'kernel/generated/chimera_isa_encoding_samples.generated.h'
+      - 'tools/isa/generate_encoding_artifacts.py'
+      - 'tools/isa/riscv_codec.py'
+      - 'tools/isa/test_riscv_codec.py'
+      - 'tools/isa/rv32_machine.py'
+      - 'tools/isa/test_rv32_machine.py'
+      - 'tools/isa/test_rv32i_execution_vectors.py'
+      - 'tools/isa/rv32i-coverage.json'
+      - 'tools/isa/validate_rv32i_coverage.py'
+      - 'tools/isa/cisc-coverage.json'
+      - 'tools/isa/validate_isa_coverage.py'
+      - 'tools/validate_isa_catalog.py'
+      - 'tools/commands/generate_runtime_manifest.py'
+      - 'tools/commands/chimera-run'
+      - 'tools/commands/chimera-cpu-mode.py'
+      - 'tools/commands/chimera-cpu-mode'
+      - 'tools/commands/test-chimera-cpu-mode.py'
+      - 'tools/commands/CPU-MODES-AND-TOPOLOGY.md'
+      - 'tools/commands/os-command-runtime.json'
+      - 'tools/commands/test-cross-os-runtime.py'
+      - 'tools/commands/chimera-dos-adapter.py'
+      - 'tools/commands/test-chimera-dos-adapter.py'
+      - 'tools/commands/DOS-COMPATIBILITY.md'
+      - 'tools/commands/dos-legacy-payload-manifest.json'
+      - 'tools/commands/dos-payload-builder.py'
+      - 'tools/commands/test-dos-payload-builder.py'
+      - 'tools/commands/DOS-ONLINE-PAYLOADS.md'
+      - 'boot/iso/prepare-layout.sh'
+      - 'system/commands/chimera-command-list.json'
+      - 'system/commands/ss64-command-catalog.ar.json'
+      - 'system/commands/ss64-command-catalog.json'
+      - 'system/commands/command-runtime-capabilities.json'
+      - 'src/chimera-command-compat/**'
+      - 'tools/build-chimera-command-compat.sh'
+      - 'system/commands/compatibility-binary-policy.json'
+      - '.github/workflows/isa-command-runtime-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate-and-compile:
+    if: ${{ !contains(github.event.head_commit.message, '[catalog-bot]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate build script syntax
+        run: |
+          bash -n build-chimera-iso.sh
+          bash -n tools/build-chimera-command-compat.sh
+          bash -n tools/commands/install-command-providers.sh
+      - name: Test RV32I encoder, decoder, and interpreter subset
+        run: |
+          python3 -m unittest tools/isa/test_riscv_codec.py -v
+          python3 tools/isa/riscv_codec.py encode "ADD x1, x2, x3" | grep -qx '0x003100B3'
+          python3 tools/isa/riscv_codec.py decode 0x003100B3 | grep -qx 'ADD x1, x2, x3'
+      - name: Test RV32 machine memory, traps, ORI, and FENCE constraints
+        run: |
+          python3 -m unittest tools/isa/test_rv32_machine.py -v
+          python3 -m unittest tools/isa/test_rv32i_execution_vectors.py -v
+          python3 tools/isa/validate_rv32_machine_tested_subset.py
+      - name: Test swap and NCB binary tooling
+        run: |
+          python3 -m unittest tools/memory/test_chimera_swap.py -v
+          python3 -m unittest tools/binary/test_build_ncb.py -v
+          python3 tools/memory/chimera_swap.py create /tmp/chimera-ci.swap --slots 16
+          python3 tools/memory/chimera_swap.py info /tmp/chimera-ci.swap
+          python3 tools/binary/build_ncb.py tools/binary/manifest.example.json /tmp/chimera-ci.ncb
+          python3 tools/binary/chimera_binary.py --json /tmp/chimera-ci.ncb
+      - name: Validate explicit ISA coverage and conformance claims
+        run: |
+          python3 tools/isa/validate_rv32i_coverage.py
+          python3 tools/isa/validate_isa_coverage.py
+      - name: Validate exact binary and hexadecimal samples
+        run: |
+          python3 tools/validate_isa_catalog.py
+          python3 tools/isa/generate_encoding_artifacts.py
+          git diff --exit-code -- isa/generated/isa-encoding-samples.json isa/generated/isa-encoding-registry.json kernel/generated/chimera_isa_encoding_samples.generated.h
+      - name: Validate cross-OS command registry and runtime dispatcher
+        run: |
+          python3 -m json.tool tools/commands/os-command-runtime.json >/dev/null
+          python3 -m py_compile tools/commands/chimera-run tools/commands/chimera-dos-adapter.py tools/commands/test-chimera-dos-adapter.py tools/commands/generate_runtime_manifest.py tools/commands/test-cross-os-runtime.py
+          python3 tools/commands/test-cross-os-runtime.py -v
+          python3 tools/commands/test-chimera-dos-adapter.py -v
+          python3 -m py_compile tools/commands/chimera-cpu-mode.py tools/commands/test-chimera-cpu-mode.py
+          python3 tools/commands/test-chimera-cpu-mode.py -v
+          cmp -s tools/commands/chimera-cpu-mode.py rootfs/usr/share/chimera/commands/chimera-cpu-mode.py
+          bash -n rootfs/usr/sbin/chimera-cpu-mode
+          python3 -m json.tool tools/commands/dos-legacy-payload-manifest.json >/dev/null
+          python3 -m py_compile tools/commands/dos-payload-builder.py tools/commands/test-dos-payload-builder.py
+          python3 tools/commands/test-dos-payload-builder.py -v
+          bash -n boot/iso/prepare-layout.sh
+      - name: Validate generated command capability manifest
+        run: |
+          python3 tools/commands/generate_runtime_manifest.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("system/commands/command-runtime-capabilities.json").read_text(encoding="utf-8"))
+          assert d["command_count"] == len(d["commands"]) and d["command_count"] >= 800
+          # The 15 C-native built-ins remain present; the new native dispatcher adds its own registered entry.
+          assert d["mode_counts"].get("native", 0) >= 15
+          assert all(c.get("provider") and c.get("mode") for c in d["commands"])
+          print("Command capability inventory valid:", d["command_count"], d["mode_counts"])
+          PY
+      - name: Import sourced ISA forms and cross-OS command candidates
+        run: |
+          python3 tools/isa/import_riscv_opcodes.py --max-files 500 --allow-cached
+          python3 -m unittest tests/isa/test_import_riscv_opcodes.py -v
+          python3 tools/isa/build_universal_catalog.py --input isa/sources/imports/riscv-opcodes.json
+          python3 -m py_compile tools/cognition/local_llm.py tools/cognition/test_local_llm.py tools/isa/isa_candidate_router.py tools/isa/test_isa_candidate_router.py tools/commands/command_candidate_router.py
+          python3 -m py_compile tools/cognition/trainable_rnn_lm.py tools/cognition/train_command_isa_rnn.py tools/cognition/test_train_command_isa_rnn.py
+          python3 -m unittest tools.cognition.test_local_llm -v
+          python3 -m unittest tools.cognition.test_trainable_rnn_lm -v
+          python3 -m unittest tools.cognition.test_train_command_isa_rnn -v
+          python3 -m unittest tools.isa.test_isa_candidate_router -v
+          python3 tools/isa/isa_candidate_router.py "riscv add" --limit 10
+          python3 tools/commands/import_command_candidates.py
+          python3 -m py_compile tools/commands/import_command_candidates.py tools/commands/command_candidate_router.py tools/commands/test_import_command_candidates.py tools/commands/test_command_candidate_router.py
+          python3 -m unittest tools.commands.test_import_command_candidates tools.commands.test_command_candidate_router -v
+          python3 tools/commands/command_candidate_router.py "list files" --limit 10
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("system/commands/native-command-candidates.json").read_text(encoding="utf-8"))
+          assert p["counts"]["total"] == len(p["commands"])
+          assert p["counts"]["native_implemented"] == 15
+          assert p["counts"]["candidate_only"] > 1000
+          assert all((c["execution_allowed"] is False and c["learning"]["state"] == "unresolved") for c in p["commands"] if c["status"] == "candidate-only")
+          print("Imported native/candidate command inventory:", p["counts"])
+          PY
+      - name: Compile kernel ISA lookup registry
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -I kernel/include -c kernel/core/isa_registry.cpp -o /tmp/chimera-isa-registry.o
+          cat > /tmp/chimera-isa-registry-test.cpp <<'CPP'
+          #include <cstdint>
+          #include "chimera/isa_registry.h"
+          int main() {
+            if (chimera_isa_sample_count() == 0) return 1;
+            if (chimera_isa_encoding_template_count() < 100) return 3;
+            if (!chimera_isa_find_encoding_template("riscv64", "ADD")) return 4;
+            if (!chimera_isa_find_sample("riscv", "ADD")) return 2;
+            return 0;
+          }
+          CPP
+          c++ -std=c++17 -Wall -Wextra -Werror -I kernel/include /tmp/chimera-isa-registry-test.cpp kernel/core/isa_registry.cpp -o /tmp/chimera-isa-registry-test
+          /tmp/chimera-isa-registry-test
+      - name: Compile and smoke-test native command multicall binary
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror src/chimera-command-compat/chimera-cmd.c -o /tmp/chimera-cmd
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          ln -s /tmp/chimera-cmd "$tmp/echo"
+          test "$("$tmp/echo" Chimera-native-ok)" = "Chimera-native-ok"
+          ln -s /tmp/chimera-cmd "$tmp/pwd"
+          ln -s /tmp/chimera-cmd "$tmp/true"
+          ln -s /tmp/chimera-cmd "$tmp/false"
+          ln -s /tmp/chimera-cmd "$tmp/mv"
+          ln -s /tmp/chimera-cmd "$tmp/cp"
+          ln -s /tmp/chimera-cmd "$tmp/cat"
+          "$tmp/true"
+          if "$tmp/false"; then echo 'false command returned success' >&2; exit 1; fi
+          printf 'move-test\n' > "$tmp/from"
+          "$tmp/mv" "$tmp/from" "$tmp/to"
+          test ! -e "$tmp/from"
+          test "$("$tmp/cat" "$tmp/to")" = "move-test"
+          "$tmp/cp" "$tmp/to" "$tmp/copy"
+          test "$("$tmp/cat" "$tmp/copy")" = "move-test"
+      - name: Exercise full native command compatibility builder
+        run: |
+          CHIMERA_ROOTFS_DIR=/tmp/chimera-command-rootfs CC=cc bash tools/build-chimera-command-compat.sh
+          test -x /tmp/chimera-command-rootfs/usr/bin/chimera-cmd
+          test -L /tmp/chimera-command-rootfs/usr/bin/mv
+          test -s /tmp/chimera-command-rootfs/etc/chimera/commands/registry.tsv
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/commands/native-command-candidates.json
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/commands/command_candidate_router.py
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/commands/chimera_rnn.py
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/commands/local_llm.py
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/commands/trainable_rnn_lm.py
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/cognition/trained-command-isa-rnn.json
+          grep -q -- "--rnn-model" /tmp/chimera-command-rootfs/usr/bin/chimera-learn-command
+          grep -q -- "--rnn-model" /tmp/chimera-command-rootfs/usr/bin/chimera-learn-isa
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/isa/local_llm.py
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/isa/trainable_rnn_lm.py
+          test -x /tmp/chimera-command-rootfs/usr/bin/chimera-learn-command
+          CHIMERA_ROOT_PREFIX=/tmp/chimera-command-rootfs /tmp/chimera-command-rootfs/usr/bin/chimera-learn-command "list files" --limit 5 --queue /tmp/chimera-command-pending.jsonl > /tmp/chimera-command-rnn.json
+          cat /tmp/chimera-command-rnn.json
+          grep -q '"mode": "trained-character-rnn"' /tmp/chimera-command-rnn.json
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/isa/universal-instruction-catalog.json
+          test -s /tmp/chimera-command-rootfs/usr/share/chimera/isa/isa_candidate_router.py
+          test -x /tmp/chimera-command-rootfs/usr/bin/chimera-learn-isa
+          CHIMERA_ROOT_PREFIX=/tmp/chimera-command-rootfs /tmp/chimera-command-rootfs/usr/bin/chimera-learn-isa "riscv add" --limit 5 --queue /tmp/chimera-isa-pending.jsonl > /tmp/chimera-isa-rnn.json
+          cat /tmp/chimera-isa-rnn.json
+          grep -q '"mode": "trained-character-rnn"' /tmp/chimera-isa-rnn.json
+          mkdir -p build/runtime
+          cp /tmp/chimera-command-rootfs/usr/share/chimera/cognition/trained-command-isa-rnn.json build/runtime/trained-command-isa-rnn.json
+
+      - name: Persist regenerated source-backed catalogs
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add isa/sources/imports/riscv-opcodes.json isa/generated/universal-instruction-catalog.json system/commands/native-command-candidates.json system/commands/command-runtime-capabilities.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(isa): persist sourced ISA and command imports [catalog-bot]"
+            if [[ "${GITHUB_REF:-}" == refs/heads/* ]]; then
+              git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+            else
+              echo "Skipping catalog persistence for non-branch ref: ${GITHUB_REF:-unknown}"
+            fi
+          else
+            echo "Generated catalogs already match the committed sources."
+          fi
+      - name: Upload imported ISA and command catalogs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chimera-ISA-Command-Import-${{ github.sha }}
+          path: |
+            isa/sources/imports/riscv-opcodes.json
+            isa/generated/universal-instruction-catalog.json
+            system/commands/native-command-candidates.json
+            system/commands/command-runtime-capabilities.json
+            build/runtime/trained-command-isa-rnn.json
+          if-no-files-found: error
+          retention-days: 30

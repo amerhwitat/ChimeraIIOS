@@ -11,11 +11,51 @@
     "service_manage": false,
     "settings_read": true,
     "settings_write": false,
-    "session_power_control": false
+    "session_power_control": false,
+    "driver_read": false,
+    "driver_manage": false,
+    "driver_rollback": false
   },
-  "process_fields": ["pid","name","user","cpu_percent","memory_percent","memory_bytes","state","start_time","priority","command","source","health"],
-  "service_fields": ["id","name","description","state","startup","pid","source","health","can_start","can_stop","can_restart","can_enable","can_disable"],
-  "kpi_fields": ["id","label","value","unit","status","source","timestamp","confidence","detail"],
+  "process_fields": [
+    "pid",
+    "name",
+    "user",
+    "cpu_percent",
+    "memory_percent",
+    "memory_bytes",
+    "state",
+    "start_time",
+    "priority",
+    "command",
+    "source",
+    "health"
+  ],
+  "service_fields": [
+    "id",
+    "name",
+    "description",
+    "state",
+    "startup",
+    "pid",
+    "source",
+    "health",
+    "can_start",
+    "can_stop",
+    "can_restart",
+    "can_enable",
+    "can_disable"
+  ],
+  "kpi_fields": [
+    "id",
+    "label",
+    "value",
+    "unit",
+    "status",
+    "source",
+    "timestamp",
+    "confidence",
+    "detail"
+  ],
   "settings": {
     "desktop_profile": "chimera.desktop.profile",
     "theme": "chimera.control.theme",
@@ -28,15 +68,58 @@
     "security_mode": "chimera.control.security_mode"
   },
   "actions": [
-    {"id":"process.stop-request","destructive":true,"requires":"process_manage"},
-    {"id":"process.terminate-request","destructive":true,"requires":"process_manage"},
-    {"id":"service.start-request","destructive":false,"requires":"service_manage"},
-    {"id":"service.stop-request","destructive":true,"requires":"service_manage"},
-    {"id":"service.restart-request","destructive":true,"requires":"service_manage"},
-    {"id":"service.enable-request","destructive":false,"requires":"service_manage"},
-    {"id":"service.disable-request","destructive":true,"requires":"service_manage"},
-    {"id":"session.shutdown-request","destructive":true,"requires":"session_power_control"},
-    {"id":"session.reboot-request","destructive":true,"requires":"session_power_control"}
+    {
+      "id": "process.stop-request",
+      "destructive": true,
+      "requires": "process_manage"
+    },
+    {
+      "id": "process.terminate-request",
+      "destructive": true,
+      "requires": "process_manage"
+    },
+    {
+      "id": "service.start-request",
+      "destructive": false,
+      "requires": "service_manage"
+    },
+    {
+      "id": "service.stop-request",
+      "destructive": true,
+      "requires": "service_manage"
+    },
+    {
+      "id": "service.restart-request",
+      "destructive": true,
+      "requires": "service_manage"
+    },
+    {
+      "id": "service.enable-request",
+      "destructive": false,
+      "requires": "service_manage"
+    },
+    {
+      "id": "service.disable-request",
+      "destructive": true,
+      "requires": "service_manage"
+    },
+    {
+      "id": "session.shutdown-request",
+      "destructive": true,
+      "requires": "session_power_control"
+    },
+    {
+      "id": "session.reboot-request",
+      "destructive": true,
+      "requires": "session_power_control"
+    },
+    {
+      "id": "driver.rollback-request",
+      "destructive": true,
+      "requires": "driver_rollback",
+      "explicit_per_device_approval": true,
+      "requires_package_hash_verification": true
+    }
   ],
   "endpoints": {
     "overview": "/api/system/overview",
@@ -44,10 +127,26 @@
     "services": "/api/system/services",
     "kpis": "/api/system/kpis",
     "settings": "/api/system/settings",
-    "action": "/api/system/action"
+    "action": "/api/system/action",
+    "history": "/api/system/history",
+    "drivers": "/api/system/drivers"
   },
-  "sources": ["native-linux","native-unix","native-windows","simulated","web-browser","unavailable"],
-  "statuses": ["healthy","degraded","warning","failed","unknown","unavailable"],
+  "sources": [
+    "native-linux",
+    "native-unix",
+    "native-windows",
+    "simulated",
+    "web-browser",
+    "unavailable"
+  ],
+  "statuses": [
+    "healthy",
+    "degraded",
+    "warning",
+    "failed",
+    "unknown",
+    "unavailable"
+  ],
   "settings_defaults": {
     "theme": "aurora-auto",
     "taskbar_behavior": "show-control-center",
@@ -57,5 +156,16 @@
     "terminal_default": "aurora-terminal",
     "network_preferences": "auto",
     "security_mode": "safe-lab"
-  }
+  },
+  "driver_fields": [
+    "device_id",
+    "name",
+    "hardware_id",
+    "driver_id",
+    "version",
+    "evidence",
+    "source",
+    "rollback_available",
+    "last_known_good_version"
+  ]
 }
