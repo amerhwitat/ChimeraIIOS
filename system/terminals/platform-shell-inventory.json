@@ -1,0 +1,669 @@
+{
+  "schema": "CHM-PLATFORM-SHELL-TERMINAL-INVENTORY-1",
+  "product": "Chimera II OS",
+  "purpose": "Single-source inventory of interactive shells and terminal emulators known to Chimera II OS from Linux, Windows and macOS, together with the licence boundary and the real Chimera II OS support path for each entry.",
+  "policy": {
+    "native_path": "A shell or terminal is only marked native when Chimera II OS ships an implementation of that behaviour. Catalogue entries, adapters and compatibility providers are never promoted to native by inference.",
+    "licence_boundary": "GPL, LGPL, AGPL and proprietary implementation text must not be copied into Chimera II OS production code or media. Third-party programs are referenced by name, licence and upstream URL only, or installed as separate unmodified packages when the distribution policy allows it.",
+    "support_levels": [
+      "native-dispatch: Chimera shell owns the command line, builtins and external command resolution for this profile",
+      "native-terminal-engine: Chimera II OS ships the terminal engine (Aurora terminal) used for this profile",
+      "compatibility-provider: a named provider is selected; upstream implementation text is not copied",
+      "catalogue-only: name resolves, no runtime claim yet"
+    ]
+  },
+  "shells": [
+    {
+      "id": "sh",
+      "platform": "Linux",
+      "family": "POSIX",
+      "binary": "sh",
+      "syntax": "POSIX",
+      "licence": "per-implementation",
+      "upstream": "https://pubs.opengroup.org/onlinepubs/9699919799/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "bash",
+      "platform": "Linux",
+      "family": "GNU",
+      "binary": "bash",
+      "syntax": "Bash",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://www.gnu.org/software/bash/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "zsh",
+      "platform": "Linux",
+      "family": "Zsh",
+      "binary": "zsh",
+      "syntax": "Zsh",
+      "licence": "MIT-like (zsh licence)",
+      "upstream": "https://www.zsh.org/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "dash",
+      "platform": "Linux",
+      "family": "POSIX",
+      "binary": "dash",
+      "syntax": "POSIX",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://git.kernel.org/pub/scm/utils/dash/dash.git",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "ash",
+      "platform": "Linux",
+      "family": "POSIX",
+      "binary": "ash",
+      "syntax": "POSIX",
+      "licence": "BSD",
+      "upstream": "https://github.com/ibara/oksh",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "ksh",
+      "platform": "Linux",
+      "family": "Korn",
+      "binary": "ksh",
+      "syntax": "KornShell",
+      "licence": "EPL-2.0",
+      "upstream": "https://github.com/ksh93/ksh",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "mksh",
+      "platform": "Linux",
+      "family": "MirBSD Korn",
+      "binary": "mksh",
+      "syntax": "KornShell",
+      "licence": "MirOS licence",
+      "upstream": "https://github.com/MirBSD/mksh",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "pdksh",
+      "platform": "Linux",
+      "family": "Public-domain Korn",
+      "binary": "pdksh",
+      "syntax": "KornShell",
+      "licence": "Public domain",
+      "upstream": "https://github.com/ibara/oksh",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "csh",
+      "platform": "Linux",
+      "family": "BSD C shell",
+      "binary": "csh",
+      "syntax": "C shell",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://github.com/freebsd/freebsd-src/tree/main/bin/csh",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "tcsh",
+      "platform": "Linux",
+      "family": "BSD C shell",
+      "binary": "tcsh",
+      "syntax": "C shell",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://www.tcsh.org/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "fish",
+      "platform": "Linux",
+      "family": "Friendly Interactive",
+      "binary": "fish",
+      "syntax": "Fish",
+      "licence": "GPL-2.0-only",
+      "upstream": "https://fishshell.com/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "nu",
+      "platform": "Linux",
+      "family": "Structured",
+      "binary": "nu",
+      "syntax": "Nu",
+      "licence": "MIT",
+      "upstream": "https://www.nushell.sh/",
+      "chimera_support": "native-dispatch",
+      "adapter": "powershell"
+    },
+    {
+      "id": "elvish",
+      "platform": "Linux",
+      "family": "Structured",
+      "binary": "elvish",
+      "syntax": "Elvish",
+      "licence": "BSD-2-Clause",
+      "upstream": "https://elv.sh/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "xonsh",
+      "platform": "Linux",
+      "family": "Python hybrid",
+      "binary": "xonsh",
+      "syntax": "Python+shell",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://xon.sh/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "yash",
+      "platform": "Linux",
+      "family": "POSIX",
+      "binary": "yash",
+      "syntax": "POSIX",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://magicant.github.io/yash/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "rc",
+      "platform": "Plan 9 / Unix port",
+      "family": "Plan 9",
+      "binary": "rc",
+      "syntax": "rc",
+      "licence": "MIT (plan9port)",
+      "upstream": "https://github.com/9fans/plan9port",
+      "chimera_support": "compatibility-provider",
+      "adapter": "posix"
+    },
+    {
+      "id": "oil",
+      "platform": "Linux",
+      "family": "POSIX-compatible",
+      "binary": "osh",
+      "syntax": "Bash-compatible",
+      "licence": "Apache-2.0",
+      "upstream": "https://oils.pub/",
+      "chimera_support": "compatibility-provider",
+      "adapter": "posix"
+    },
+    {
+      "id": "es",
+      "platform": "Unix port",
+      "family": "Extensible",
+      "binary": "es",
+      "syntax": "es",
+      "licence": "Public domain",
+      "upstream": "https://wryun.github.io/es-shell/",
+      "chimera_support": "catalogue-only",
+      "adapter": "posix"
+    },
+    {
+      "id": "powershell",
+      "platform": "Windows",
+      "family": "Microsoft",
+      "binary": "pwsh",
+      "syntax": "PowerShell",
+      "licence": "MIT",
+      "upstream": "https://github.com/PowerShell/PowerShell",
+      "chimera_support": "native-dispatch",
+      "adapter": "powershell"
+    },
+    {
+      "id": "windows-powershell",
+      "platform": "Windows",
+      "family": "Microsoft",
+      "binary": "powershell",
+      "syntax": "Windows PowerShell",
+      "licence": "Proprietary",
+      "upstream": "https://learn.microsoft.com/powershell/",
+      "chimera_support": "compatibility-provider",
+      "adapter": "powershell"
+    },
+    {
+      "id": "cmd",
+      "platform": "Windows",
+      "family": "Microsoft",
+      "binary": "cmd",
+      "syntax": "Batch/CMD",
+      "licence": "Proprietary",
+      "upstream": "https://learn.microsoft.com/windows-server/administration/windows-commands/windows-commands",
+      "chimera_support": "native-dispatch",
+      "adapter": "windows"
+    },
+    {
+      "id": "git-bash",
+      "platform": "Windows",
+      "family": "MSYS2 Bash",
+      "binary": "bash",
+      "syntax": "Bash",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://gitforwindows.org/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "cygwin-bash",
+      "platform": "Windows",
+      "family": "Cygwin Bash",
+      "binary": "bash",
+      "syntax": "Bash",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://cygwin.com/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "wsl",
+      "platform": "Windows",
+      "family": "Linux subsystem",
+      "binary": "wsl",
+      "syntax": "delegated",
+      "licence": "Proprietary",
+      "upstream": "https://learn.microsoft.com/windows/wsl/",
+      "chimera_support": "compatibility-provider",
+      "adapter": "posix"
+    },
+    {
+      "id": "macos-zsh",
+      "platform": "macOS",
+      "family": "Zsh",
+      "binary": "zsh",
+      "syntax": "Zsh",
+      "licence": "MIT-like (zsh licence)",
+      "upstream": "https://www.zsh.org/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "macos-bash",
+      "platform": "macOS",
+      "family": "GNU",
+      "binary": "bash",
+      "syntax": "Bash",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://www.gnu.org/software/bash/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "macos-sh",
+      "platform": "macOS",
+      "family": "POSIX",
+      "binary": "sh",
+      "syntax": "POSIX",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://opensource.apple.com/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "macos-tcsh",
+      "platform": "macOS",
+      "family": "BSD C shell",
+      "binary": "tcsh",
+      "syntax": "C shell",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://www.tcsh.org/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "macos-fish",
+      "platform": "macOS",
+      "family": "Friendly Interactive",
+      "binary": "fish",
+      "syntax": "Fish",
+      "licence": "GPL-2.0-only",
+      "upstream": "https://fishshell.com/",
+      "chimera_support": "native-dispatch",
+      "adapter": "posix"
+    },
+    {
+      "id": "macos-nu",
+      "platform": "macOS",
+      "family": "Structured",
+      "binary": "nu",
+      "syntax": "Nu",
+      "licence": "MIT",
+      "upstream": "https://www.nushell.sh/",
+      "chimera_support": "native-dispatch",
+      "adapter": "powershell"
+    }
+  ],
+  "terminals": [
+    {
+      "id": "foot",
+      "platform": "Linux",
+      "binary": "foot",
+      "licence": "MIT",
+      "upstream": "https://codeberg.org/dnkl/foot",
+      "protocol": "Wayland",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "alacritty",
+      "platform": "Linux",
+      "binary": "alacritty",
+      "licence": "Apache-2.0",
+      "upstream": "https://github.com/alacritty/alacritty",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "kitty",
+      "platform": "Linux",
+      "binary": "kitty",
+      "licence": "GPL-3.0-only",
+      "upstream": "https://github.com/kovidgoyal/kitty",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "wezterm",
+      "platform": "Linux",
+      "binary": "wezterm",
+      "licence": "MIT",
+      "upstream": "https://github.com/wez/wezterm",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "ptyxis",
+      "platform": "Linux",
+      "binary": "ptyxis",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://gitlab.gnome.org/chergert/ptyxis",
+      "protocol": "Wayland",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "gnome-terminal",
+      "platform": "Linux",
+      "binary": "gnome-terminal",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://gitlab.gnome.org/GNOME/gnome-terminal",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "konsole",
+      "platform": "Linux",
+      "binary": "konsole",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://invent.kde.org/utilities/konsole",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "xfce4-terminal",
+      "platform": "Linux",
+      "binary": "xfce4-terminal",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://gitlab.xfce.org/apps/xfce4-terminal",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "terminator",
+      "platform": "Linux",
+      "binary": "terminator",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://github.com/gnome-terminator/terminator",
+      "protocol": "X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "xterm",
+      "platform": "Linux",
+      "binary": "xterm",
+      "licence": "MIT/X11",
+      "upstream": "https://invisible-island.net/xterm/",
+      "protocol": "X11",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "gnome-console",
+      "platform": "Linux",
+      "binary": "kgx",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://gitlab.gnome.org/GNOME/gnome-console",
+      "protocol": "Wayland",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "tilix",
+      "platform": "Linux",
+      "binary": "tilix",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://github.com/gnunn1/tilix",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "mate-terminal",
+      "platform": "Linux",
+      "binary": "mate-terminal",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://github.com/mate-desktop/mate-terminal",
+      "protocol": "X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "qterminal",
+      "platform": "Linux",
+      "binary": "qterminal",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://github.com/lxqt/qterminal",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "sakura",
+      "platform": "Linux",
+      "binary": "sakura",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://github.com/doncram/sakura",
+      "protocol": "X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "terminology",
+      "platform": "Linux",
+      "binary": "terminology",
+      "licence": "BSD-2-Clause",
+      "upstream": "https://git.enlightenment.org/enlightenment/terminology",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "lxterminal",
+      "platform": "Linux",
+      "binary": "lxterminal",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://github.com/lxde/lxterminal",
+      "protocol": "X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "blackbox-terminal",
+      "platform": "Linux",
+      "binary": "blackbox",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://gitlab.gnome.org/haecker-felix/blackbox",
+      "protocol": "Wayland",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "ghostty",
+      "platform": "Linux",
+      "binary": "ghostty",
+      "licence": "MIT",
+      "upstream": "https://github.com/ghostty-org/ghostty",
+      "protocol": "Wayland/X11",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "rxvt-unicode",
+      "platform": "Linux",
+      "binary": "urxvt",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://github.com/exg/rxvt-unicode",
+      "protocol": "X11",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "st",
+      "platform": "Linux",
+      "binary": "st",
+      "licence": "MIT/X11",
+      "upstream": "https://st.suckless.org/",
+      "protocol": "X11",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "windows-terminal",
+      "platform": "Windows",
+      "binary": "wt",
+      "licence": "MIT",
+      "upstream": "https://github.com/microsoft/terminal",
+      "protocol": "Win32/ConPTY",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "windows-console-host",
+      "platform": "Windows",
+      "binary": "conhost",
+      "licence": "Proprietary",
+      "upstream": "https://learn.microsoft.com/windows/console/",
+      "protocol": "Win32",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "conemu",
+      "platform": "Windows",
+      "binary": "ConEmu64",
+      "licence": "BSD-3-Clause",
+      "upstream": "https://github.com/Maximus5/ConEmu",
+      "protocol": "Win32",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "mintty",
+      "platform": "Windows",
+      "binary": "mintty",
+      "licence": "GPL-3.0-or-later",
+      "upstream": "https://github.com/mintty/mintty",
+      "protocol": "MSYS2/Cygwin",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "terminal-app",
+      "platform": "macOS",
+      "binary": "Terminal",
+      "licence": "Proprietary",
+      "upstream": "https://support.apple.com/guide/terminal/",
+      "protocol": "AppKit",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "iterm2",
+      "platform": "macOS",
+      "binary": "iTerm2",
+      "licence": "GPL-2.0-or-later",
+      "upstream": "https://iterm2.com/",
+      "protocol": "AppKit",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "alacritty-macos",
+      "platform": "macOS",
+      "binary": "alacritty",
+      "licence": "Apache-2.0",
+      "upstream": "https://github.com/alacritty/alacritty",
+      "protocol": "AppKit",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "kitty-macos",
+      "platform": "macOS",
+      "binary": "kitty",
+      "licence": "GPL-3.0-only",
+      "upstream": "https://github.com/kovidgoyal/kitty",
+      "protocol": "AppKit",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    },
+    {
+      "id": "wezterm-macos",
+      "platform": "macOS",
+      "binary": "wezterm",
+      "licence": "MIT",
+      "upstream": "https://github.com/wez/wezterm",
+      "protocol": "AppKit",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "ghostty-macos",
+      "platform": "macOS",
+      "binary": "ghostty",
+      "licence": "MIT",
+      "upstream": "https://github.com/ghostty-org/ghostty",
+      "protocol": "AppKit",
+      "chimera_engine": "aurora-terminal-engine",
+      "support": "native-terminal-engine"
+    },
+    {
+      "id": "hyper",
+      "platform": "macOS",
+      "binary": "Hyper",
+      "licence": "MIT",
+      "upstream": "https://hyper.is/",
+      "protocol": "AppKit",
+      "chimera_engine": "compatibility-provider",
+      "support": "compatibility-provider"
+    }
+  ]
+}

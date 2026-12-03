@@ -1,0 +1,33 @@
+[Unit]
+Description=Chimera Trusted Node Fabric (mutual TLS)
+Documentation=file:/usr/share/chimera/docs/CHIMERA_NODE_FABRIC_OPERATIONS.md
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/chimera/node-fabric.env
+
+[Service]
+Type=simple
+User=chimera
+Group=chimera
+StateDirectory=chimera
+StateDirectoryMode=0755
+UMask=0077
+EnvironmentFile=/etc/chimera/node-fabric.env
+ExecStart=/usr/bin/python3 /opt/aurora/repo/p2p/python/node_fabric_service.py --local-node-id ${CHIMERA_NODE_ID} --client-cert ${CHIMERA_NODE_CERT} --client-key ${CHIMERA_NODE_KEY} serve --listen ${CHIMERA_NODE_LISTEN} --port ${CHIMERA_NODE_PORT} --server-cert ${CHIMERA_NODE_SERVER_CERT} --server-key ${CHIMERA_NODE_SERVER_KEY} --client-ca ${CHIMERA_NODE_CA} --admin-cert-sha256 ${CHIMERA_NODE_ADMIN_CERT_SHA256}
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/chimera
+
+[Install]
+WantedBy=multi-user.target

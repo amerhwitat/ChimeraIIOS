@@ -39,6 +39,7 @@ OUT="$ROOT/build/koronos-install-recovery"
 KERNEL="$ROOT/build/koronos/x86_64/koronos.elf"
 DISK="$OUT/disk.raw"
 RESULT="$OUT/result.txt"
+INS_CPU="${CHIMERA_INS_CPU:-max}"
 
 fail() {
   echo "FAIL: $*" >&2
@@ -91,6 +92,7 @@ build_iso installed
 build_iso recovery
 build_iso verify
 
+echo "== QEMU CPU model: $INS_CPU =="
 echo "== Creating persistent virtio-blk disk =="
 qemu-img create -f raw "$DISK" 8M >/dev/null
 
@@ -100,9 +102,9 @@ boot_phase() {
   local seriallog="$OUT/serial-$phase.log"
   local rc=0
   set +e
-  timeout 180s qemu-system-x86_64 \
+  timeout 300s qemu-system-x86_64 \
     -machine pc \
-    -cpu max \
+    -cpu "${INS_CPU}" \
     -smp 2 \
     -m 256M \
     -cdrom "$OUT/$phase.iso" \

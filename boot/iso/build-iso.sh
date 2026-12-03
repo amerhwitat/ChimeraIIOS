@@ -106,6 +106,17 @@ for target in live installer recovery; do
     echo "ERROR: GRUB menu does not reference the $target user-init module" >&2; exit 2; }
 done
 
+# Stage the four native install-stack phase selectors. Each is a tiny module
+# cmdline, not a filesystem: the kernel runs the real virtio-blk installer,
+# installed-root, recovery or verify phase selected here.
+printf '%s\n' '[3b2/7] Stage native install-stack phase selectors'
+mkdir -p "$DIST/iso/boot/koronos"
+for phase in installer installed recovery verify; do
+  printf 'koronos-install-stack mode=%s\n' "$phase" > "$DIST/iso/boot/koronos/$phase.mode"
+  grep -q "koronos-install-stack mode=$phase" "$ROOT/boot/iso/grub.cfg" || {
+    echo "ERROR: GRUB menu does not reference install-stack phase $phase" >&2; exit 2; }
+done
+
 # Stage the AI knowledge database. The kernel classifies it as
 # CHIMERA_MODULE_AI_KNOWLEDGE_DB and reports its entry count on the boot trace.
 printf '%s\n' '[3c/7] Stage AI knowledge database'

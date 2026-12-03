@@ -165,11 +165,19 @@ def main():
         saw_grub = False
         deadline = time.time() + BOOT_TIMEOUT
         next_key = 0.0
+        # The SVGA artwork/intro phase runs before the menu is drawn. Only press
+        # Enter once the explicit marker appears, with a bounded fallback for a
+        # firmware that never emits it.
+        menu_deadline = None
         while time.time() < deadline and PROMPT not in r.buf:
             if not saw_grub and b"GNU GRUB" in r.buf:
                 saw_grub = True
-                log("GRUB menu seen; pressing Enter")
-            if time.time() >= next_key:
+                menu_deadline = time.time() + 25.0
+                log("GRUB menu seen; waiting for menu-ready marker")
+            menu_ready = b"CHIMERA_MENU_READY" in r.buf
+            if menu_deadline and time.time() >= menu_deadline:
+                menu_ready = True
+            if menu_ready and time.time() >= next_key:
                 send_ret(monitor)
                 next_key = time.time() + 2.0
             r._recv(0.5)
