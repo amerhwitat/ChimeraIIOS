@@ -58,6 +58,10 @@ installer_text() {
 }
 choose_installer_language() {
   local selected current="${UI_LANG:-en}"
+  if [[ -r /etc/chimera/installer-locale.conf ]]; then
+    current="$(sed -n 's/^LANG=//p' /etc/chimera/installer-locale.conf | head -n1)"
+    [[ "$current" == "ar" ]] || current=en
+  fi
   if command -v zenity >/dev/null 2>&1; then
     selected="$(zenity --list --title="Language / اللغة" --text="Choose installer language / اختر لغة برنامج التثبيت" --column="Locale" --column="Language" en "English" ar "العربية" --width=560 --height=300 2>/dev/null)" || selected="$current"
     case "$selected" in en|ar) UI_LANG="$selected";; *) UI_LANG="$current";; esac
