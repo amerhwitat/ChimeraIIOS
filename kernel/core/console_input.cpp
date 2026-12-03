@@ -30,14 +30,32 @@ void echo_byte(uint8_t byte) {
 volatile uint8_t keyboard_shift = 0;
 volatile uint8_t keyboard_caps = 0;
 volatile uint8_t keyboard_extended = 0;
-constexpr char keymap[128] = {
-    0, 27, '1','2','3','4','5','6','7','8','9','0','-','=','\b','\t',
-    'q','w','e','r','t','y','u','i','o','p','[',']','\n',0,'a','s',
-    'd','f','g','h','j','k','l',';','\'',' ',0,'\\','z','x','c','v',
-    'b','n','m',',','.','/',0,'*',0,' '
+char keyboard_ascii(uint8_t scan) {
+    static const char digits[] = "1234567890-=";
+    static const char shifted_digits[] = "!@#$%^&*()_+";
+    static const char row1[] = "qwertyuiop";
+    static const char row2[] = "asdfghjkl";
+    static const char row3[] = "zxcvbnm";
+    if (scan >= 0x02u && scan <= 0x0Du) return (keyboard_shift ? shifted_digits : digits)[scan - 0x02u];
+    if (scan >= 0x10u && scan <= 0x19u) return row1[scan - 0x10u];
+    if (scan >= 0x1Eu && scan <= 0x26u) return row2[scan - 0x1Eu];
+    if (scan >= 0x2Cu && scan <= 0x32u) return row3[scan - 0x2Cu];
+    switch (scan) {
+        case 0x0E: return '\\b'; case 0x0F: return '\\t'; case 0x1C: return '\\n';
+        case 0x1A: return keyboard_shift ? '{' : '['; case 0x1B: return keyboard_shift ? '}' : ']';
+        case 0x27: return keyboard_shift ? ':' : ';'; case 0x28: return keyboard_shift ? '\"' : '\\'';
+        case 0x29: return keyboard_shift ? '~' : '`'; case 0x2B: return keyboard_shift ? '|' : '\\\\';
+        case 0x33: return keyboard_shift ? '<' : ','; case 0x34: return keyboard_shift ? '>' : '.';
+        case 0x35: return keyboard_shift ? '?' : '/'; case 0x39: return ' ';
+        default: return 0;
+    }
+}
+void keyboard_wait_input_empty() {
+    for (uint32_t i = 0; i < 100000u; ++i)
+        if ((in8(0x64u) & 0x02u) == 0u) return;
 };
-constexpr char shifted_keymap[128] = {
-    0, 27, '!','@','#','
+
+
 } // namespace
 
 extern "C" void koronos_console_input_push(uint8_t byte) {
@@ -77,25 +95,6 @@ extern "C" int koronos_console_input_get(void) {
     }
 }
 
-extern "C" void koronos_keyboard_input_irq(void) {
-    const uint8_t scan = in8(0x60u);
-    if (scan == 0xE0u || scan == 0xE1u) keyboard_extended = 1;
-    else if (keyboard_extended) keyboard_extended = 0;
-    else if (scan == 0x2Au || scan == 0x36u) keyboard_shift = 1;
-    else if (scan == 0xAAu || scan == 0xB6u) keyboard_shift = 0;
-    else if (scan == 0x3Au) keyboard_caps ^= 1u;
-    else if (!(scan & 0x80u) && scan < 128u) {
-        const char base = keymap[scan];
-        if (base) {
-            const bool letter = base >= 'a' && base <= 'z';
-            const bool upper = letter ? ((keyboard_shift != 0u) != (keyboard_caps != 0u)) : (keyboard_shift != 0u);
-            const char value = upper ? shifted_keymap[scan] : base;
-            if (value) koronos_console_input_push(static_cast<uint8_t>(value));
-        }
-    }
-    out8(0x20u, 0x20u);
-}
-
 extern "C" void koronos_console_input_irq(void) {
     /* Drain the UART FIFO. The loop is bounded so a stuck line-status bit
      * cannot livelock the interrupt path. */
@@ -117,13 +116,8 @@ extern "C" void koronos_console_start(void) {
         if ((in8(0x3FDu) & 0x01u) == 0u) break;
         (void)in8(0x3F8u);
     }
-    /* Enable PS/2 port 1 and keyboard scanning; bounded waits tolerate absent controllers. */
-    keyboard_wait_input_empty();
-    out8(0x64u, 0xAEu);
-    keyboard_wait_input_empty();
-    out8(0x60u, 0xF4u);
-    /* Unmask IRQ0 (tick), IRQ1 (keyboard), and IRQ4 (COM1 RX). */
-    out8(0x21u, 0xECu);
+    /* Unmask IRQ0 (tick) and IRQ4 (COM1 RX); keep every other line masked. */
+    out8(0x21u, 0xEEu);
     out8(0xA1u, 0xFFu);
 }
 
@@ -168,55 +162,20 @@ extern "C" int64_t koronos_console_read_user(uint64_t address, uint64_t length) 
         echo_byte(byte);
     }
     return static_cast<int64_t>(used);
-}
-,'%','^','&','*','(',')','_','+','\b','\t',
-    'Q','W','E','R','T','Y','U','I','O','P','{','}','\n',0,'A','S',
-    'D','F','G','H','J','K','L',':','"',' ',0,'|','Z','X','C','V',
-    'B','N','M','<','>','?',0,'*',0,' '
-};
-void keyboard_wait_input_empty() {
-    for (uint32_t i = 0; i < 100000u; ++i)
-        if ((in8(0x64u) & 0x02u) == 0u) return;
-};
-
-
-} // namespace
-
-extern "C" void koronos_console_input_push(uint8_t byte) {
-    const uint32_t h = head;
-    const uint32_t next = (h + 1u) % CAP;
-    if (next == tail) {
-        ++dropped;
-        return;
+}extern "C" void koronos_keyboard_input_irq(void) {
+    const uint8_t scan = in8(0x60u);
+    if (scan == 0xE0u || scan == 0xE1u) keyboard_extended = 1;
+    else if (keyboard_extended) keyboard_extended = 0;
+    else if (scan == 0x2Au || scan == 0x36u) keyboard_shift = 1;
+    else if (scan == 0xAAu || scan == 0xB6u) keyboard_shift = 0;
+    else if (scan == 0x3Au) keyboard_caps ^= 1u;
+    else if (!(scan & 0x80u) && scan < 128u) {
+        char value = keyboard_ascii(scan);
+        if (value >= 'a' && value <= 'z' && ((keyboard_shift != 0u) != (keyboard_caps != 0u)))
+            value = static_cast<char>(value - 'a' + 'A');
+        if (value) koronos_console_input_push(static_cast<uint8_t>(value));
     }
-    ring[h] = byte;
-    head = next;
-}
-
-extern "C" int koronos_console_input_pop(void) {
-    const uint32_t t = tail;
-    if (t == head) return -1;
-    const uint8_t value = ring[t];
-    tail = (t + 1u) % CAP;
-    return static_cast<int>(value);
-}
-
-extern "C" uint32_t koronos_console_input_available(void) {
-    return (head + CAP - tail) % CAP;
-}
-
-extern "C" uint32_t koronos_console_input_dropped(void) {
-    return dropped;
-}
-
-extern "C" int koronos_console_input_get(void) {
-    for (;;) {
-        const int value = koronos_console_input_pop();
-        if (value >= 0) return value;
-        /* Blocking wait: a halted CPU consumes no host time, and IRQ4 wakes
-         * it. IF is restored to the user's flags by the IRETQ epilogue. */
-        __asm__ volatile("sti; hlt; cli" ::: "memory");
-    }
+    out8(0x20u, 0x20u);
 }
 
 extern "C" void koronos_console_input_irq(void) {
