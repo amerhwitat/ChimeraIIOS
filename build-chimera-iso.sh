@@ -16,6 +16,7 @@ Options:
   --storage-auto              Automatically select a writable build-storage location when needed.
   --storage PATH              Place build intermediates and ISO output under PATH.
   --full                      Clean state, disable resume, refresh catalogs, and rebuild Docker without cache.
+  --iso-only                  Skip Docker image generation and reuse an existing image.
   --skip-native-iso           Skip the additional boot/iso/build-iso.sh native ISO pipeline.
   --skip-docker-image         Skip Docker entirely; import a prebuilt root filesystem with --rootfs-source.
   --rootfs-source PATH        Use an existing root filesystem directory instead of exporting a Docker image.
@@ -666,7 +667,7 @@ import_rootfs_source(){
   header 'STEP 2: IMPORT PREBUILT ROOTFS (DOCKER SKIPPED)'
   [[ -n "$ROOTFS_SOURCE_DIR" ]] || { log_error '--skip-docker-image requires --rootfs-source PATH'; return 2; }
   [[ -d "$ROOTFS_SOURCE_DIR" ]] || { log_error "Rootfs source directory does not exist: $ROOTFS_SOURCE_DIR"; return 2; }
-  local source_real target_real
+  local source_real target_real build_real
   source_real="$(realpath -e "$ROOTFS_SOURCE_DIR")"
   target_real="$(realpath -m "$ROOTFS_DIR")"
   build_real="$(realpath -m "$BUILD_DIR")"
@@ -1199,6 +1200,11 @@ stage_features(){
     log_info "Staged Aurora architecture/ISA discovery worker, profile catalog and optional weekly user timer."
   fi
   [[ -x "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" ]] && bash "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" "$ROOTFS_DIR" "$SCRIPT_DIR"
+  if [[ -x "$SCRIPT_DIR/tools/pnp/install-pnp.sh" ]]; then
+    DESTDIR="$ROOTFS_DIR" bash "$SCRIPT_DIR/tools/pnp/install-pnp.sh"
+    python3 -m py_compile "$ROOTFS_DIR/usr/lib/chimera/tools/pnp/pnp_manager.py"
+    log_info "Staged read-only PnP hardware scan service and NIC driver recommendation catalog."
+  fi
   if [[ "${CHIMERA_BUILD_EMULATORS:-0}" == 1 && -x "$SCRIPT_DIR/tools/build-emulator-stack.sh" ]]; then bash "$SCRIPT_DIR/tools/build-emulator-stack.sh" >> "$LOG_DIR/emulator-build.log" 2>&1 || printf "[WARN] Emulator build staging failed; continuing ISO build.\n" | tee -a "$LOG_DIR/chimera-build.log"; fi
   if [[ -d "$BUILD_DIR/emulators/payloads" ]]; then mkdir -p "$ROOTFS_DIR/usr/lib/chimera/emulators/payloads"; cp -a "$BUILD_DIR/emulators/payloads/." "$ROOTFS_DIR/usr/lib/chimera/emulators/payloads/"; fi
   mkdir -p "$ISO_DIR/system" "$ISO_DIR/desktop" "$ISO_DIR/network" "$ISO_DIR/drivers" "$ISO_DIR/install"
