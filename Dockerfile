@@ -102,6 +102,7 @@ COPY --from=builder /build/chimera_kernel /usr/local/bin/chimera_kernel
 # Network browsing, directory integration and optical-media utilities.
 RUN set -eux; \
     install -D -m 0755 /app/tools/network/chimera-network-browser.sh /usr/local/sbin/chimera-network-browser.sh; \
+    install -D -m 0755 /app/tools/network/chimera-netctl.sh /usr/local/sbin/chimera-netctl.sh; \
     install -D -m 0755 /app/tools/service-manager.sh /usr/local/sbin/chimera-services; \
     install -D -m 0755 /app/tools/hosted/chimera-host-services.py /usr/local/bin/chimera-host-services; \
     install -D -m 0755 /app/tools/network/chimera_router_cli.py /usr/local/sbin/chimera-router-cli; \
