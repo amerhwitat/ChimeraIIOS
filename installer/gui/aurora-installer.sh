@@ -79,7 +79,7 @@ choose_installer_language() {
     [[ "$current" == "ar" ]] || current=en
   fi
   if command -v zenity >/dev/null 2>&1; then
-    selected="$(zenity --list --title="Language / اللغة" --text="Choose installer language / اختر لغة برنامج التثبيت" --column="Locale" --column="Language" en "English" ar "العربية" --width=560 --height=300 2>/dev/null)" || selected="$current"
+    selected="$(zenity --list --radiolist --title="Language / اللغة" --text="Choose installer language / اختر لغة برنامج التثبيت" --column="Use" --column="Locale" --column="Language" "$([[ "$current" == "en" ]] && echo TRUE || echo FALSE)" en "English" "$([[ "$current" == "ar" ]] && echo TRUE || echo FALSE)" ar "العربية" --width=560 --height=300 2>/dev/null)" || selected="$current"
     case "$selected" in en|ar) UI_LANG="$selected";; *) UI_LANG="$current";; esac
   else
     read -r -p "Installer language [en/ar] (en): " selected || selected="$current"
@@ -350,34 +350,34 @@ installer_progress(){
 
 choose_installer_language
 installer_progress 8 "Installer" "Detecting hardware"
-configure_network || {
+choose_installer_language\nconfigure_network || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Network setup was cancelled. You may restart setup or use local media."; fi
   exit 1
 }
-choose_install_source || {
+choose_installer_language\nchoose_install_source || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Installation source selection was cancelled."; fi
   exit 1
 }
-edition="$(choose_edition)" || {
+choose_installer_language\nedition="$(choose_edition)" || {
   [[ -n "${SPLASH_PID:-}" ]] && kill "$SPLASH_PID" 2>/dev/null || true
   exit 0
 }
 [[ -n "$edition" ]] || exit 0
 
-choose_storage_target || {
+choose_installer_language\nchoose_storage_target || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Storage selection was cancelled; no disk was changed."; fi
   exit 1
 }
 configure_storage_operations || exit 1
 
-show_plan "$edition" || {
+choose_installer_language\nshow_plan "$edition" || {
   if command -v zenity >/dev/null 2>&1; then
     zenity --error --text="Unable to generate the Chimera installation plan."
   fi
   exit 1
 }
 
-if confirm_apply; then
+choose_installer_language\nif confirm_apply; then
   installer_progress 82 "Installer" "Reviewed plan confirmed"
   if command -v zenity >/dev/null 2>&1; then
     zenity --info --title="Chimera II OS Installer"       --text="Installation plan saved to:\n$PLAN\n\nNo disk is erased by this step. The reviewed plan is ready for the signed platform installer backend."
