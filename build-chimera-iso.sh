@@ -1242,6 +1242,7 @@ stage_features(){
   install -m 0755 "$SCRIPT_DIR/tools/mail/koronos-mail" "$ROOTFS_DIR/usr/bin/koronos-mail"
   install -m 0644 "$SCRIPT_DIR/desktop/applications/koronos-mail.desktop" "$ROOTFS_DIR/usr/share/applications/koronos-mail.desktop"
   install -m 0644 "$SCRIPT_DIR/desktop/applications/outlook-express-compat.desktop" "$ROOTFS_DIR/usr/share/applications/outlook-express-compat.desktop"
+  for app in thunderbird evolution geary claws-mail kmail; do install -m 0644 "$SCRIPT_DIR/desktop/applications/$app.desktop" "$ROOTFS_DIR/usr/share/applications/$app.desktop"; done
   python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/mail/mail-clients.json" >/dev/null
   python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/desktop/w2k-shell-icon-map.json" >/dev/null
   bash -n "$ROOTFS_DIR/usr/bin/koronos-mail"
