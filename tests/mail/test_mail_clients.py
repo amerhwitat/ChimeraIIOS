@@ -48,4 +48,6 @@ class MailClientTests(unittest.TestCase):
   roles={x["role"] for x in d["icons"]}
   self.assertTrue({"my-computer","my-documents","network-neighborhood","recycle-bin-empty","outlook-express","control-panel","notepad","shortcut"}<=roles)
   self.assertTrue(d["theme_fallback_order"])
+  self.assertGreaterEqual(len(roles),50)
+  self.assertTrue({"speaker","battery-meter","inbox","start-menu","network-neighborhood"}<=roles)
 if __name__=="__main__": unittest.main()
