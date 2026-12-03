@@ -7,7 +7,6 @@ on:
       - 'tests/installer/test_storage_health_recommendations.py'
       - 'tests/installer/test_storage_and_i18n.py'
       - 'desktop/**'
-      - 'desktop/**'
       - 'installer/gui/**'
       - 'vendor/chimera-ii-os/source/installer/gui/**'
       - 'vendor/chimera-ii-os/source/tests/installer/**'
@@ -20,6 +19,9 @@ on:
       - 'tests/installer/test_storage_health_recommendations.py'
       - 'vendor/chimera-ii-os/source/tests/installer/test_storage_health_recommendations.py'
       - '.github/workflows/storage-health-contract.yml'
+      - 'desktop/**'
+      - 'tests/installer/test_storage_and_i18n.py'
+      - 'installer/gui/**'
 permissions:
   contents: read
 jobs:
