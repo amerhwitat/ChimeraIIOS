@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Network Manager
+Name[ar]=مدير الشبكة
+Comment=Configure wired and wireless IPv4 and IPv6 connections
+Comment[ar]=إعداد اتصالات الشبكة السلكية واللاسلكية ببروتوكولي IPv4 وIPv6
+Exec=nm-connection-editor
+TryExec=nm-connection-editor
+Icon=network-wired
+Terminal=false
+Categories=Settings;Network;
