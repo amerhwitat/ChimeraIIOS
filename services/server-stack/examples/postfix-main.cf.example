@@ -1,0 +1,10 @@
+# Safe local-only Postfix example. Do not use as an Internet mail configuration.
+myhostname = localhost.localdomain
+myorigin = $myhostname
+inet_interfaces = loopback-only
+inet_protocols = all
+mynetworks = 127.0.0.0/8 [::1]/128
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+smtpd_tls_security_level = may
+smtpd_tls_auth_only = yes
+disable_vrfy_command = yes
