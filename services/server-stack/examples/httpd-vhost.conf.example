@@ -1,0 +1,14 @@
+# Example only; install manually after reviewing the target distribution's Apache layout.
+# Loopback-only prevents accidental public exposure.
+Listen 127.0.0.1:8080
+<VirtualHost 127.0.0.1:8080>
+    ServerName localhost
+    DocumentRoot "/srv/www/localhost"
+    <Directory "/srv/www/localhost">
+        Options -Indexes -FollowSymLinks
+        AllowOverride None
+        Require local
+    </Directory>
+    ErrorLog ${APACHE_LOG_DIR}/chimera-error.log
+    CustomLog ${APACHE_LOG_DIR}/chimera-access.log combined
+</VirtualHost>
