@@ -73,7 +73,7 @@ async function configureNetwork(){
 }
 
 function power(action){if(confirm('Confirm '+action+'?'))post('/api/power',{action},'power')}
-function refresh(){get('/api/overview','overview');get('/api/services','services');get('/api/users','users');get('/api/network','network');get('/api/storage','storage');get('/api/logs?lines=100','logs');get('/api/podman/ps','containers');}
+function refresh(){get('/api/overview','overview');get('/api/services','services');get('/api/users','users');loadNetwork();get('/api/storage','storage');get('/api/logs?lines=100','logs');get('/api/podman/ps','containers');}
 refresh();
 </script></body></html>"""
 
@@ -224,6 +224,8 @@ class Handler(BaseHTTPRequestHandler):
             argv = [find_netctl(), mode, iface]
             if mode.startswith("static"):
                 address, gateway, dns = b.get("address", ""), b.get("gateway", ""), b.get("dns", "")
+                if not all(isinstance(value, str) for value in (address, gateway, dns)):
+                    return self.json({"ok": False, "error": "address, gateway and DNS must be strings"}, 400)
                 family = 4 if mode == "static4" else 6
                 try:
                     if ipaddress.ip_interface(address).version != family:
