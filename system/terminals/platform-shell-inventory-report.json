@@ -1,0 +1,64 @@
+{
+  "schema": "CHM-PLATFORM-SHELL-TERMINAL-REPORT-1",
+  "inventory_schema": "CHM-PLATFORM-SHELL-TERMINAL-INVENTORY-1",
+  "shells": 30,
+  "terminals": 32,
+  "platforms": [
+    "Linux",
+    "Plan 9 / Unix port",
+    "Unix port",
+    "Windows",
+    "macOS"
+  ],
+  "native_shells": [
+    "ash",
+    "bash",
+    "cmd",
+    "csh",
+    "cygwin-bash",
+    "dash",
+    "elvish",
+    "fish",
+    "git-bash",
+    "ksh",
+    "macos-bash",
+    "macos-fish",
+    "macos-nu",
+    "macos-sh",
+    "macos-tcsh",
+    "macos-zsh",
+    "mksh",
+    "nu",
+    "pdksh",
+    "powershell",
+    "sh",
+    "tcsh",
+    "xonsh",
+    "yash",
+    "zsh"
+  ],
+  "compatibility_shells": [
+    "oil",
+    "rc",
+    "windows-powershell",
+    "wsl"
+  ],
+  "catalogue_only_shells": [
+    "es"
+  ],
+  "native_terminals": [
+    "alacritty",
+    "alacritty-macos",
+    "foot",
+    "ghostty",
+    "ghostty-macos",
+    "st",
+    "terminal-app",
+    "wezterm",
+    "wezterm-macos",
+    "windows-terminal",
+    "xterm"
+  ],
+  "errors": [],
+  "result": "PASS"
+}

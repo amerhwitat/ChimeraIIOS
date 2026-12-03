@@ -58,7 +58,7 @@ if [[ -f "$VIDEO" ]]; then
     progress 12 "Spit Fire" "Init.mp4 boot animation started"
     log "[ OK ] Aurora MP4 boot video"
   elif command -v mpv >/dev/null 2>&1; then
-    mpv --fs --no-terminal --loop-file=inf "$VIDEO" >/tmp/chimera-boot-video.log 2>&1 &
+    mpv --fs --no-terminal --loop-file=no --keep-open=no "$VIDEO" >/tmp/chimera-boot-video.log 2>&1 &
     echo $! > "$RUN_DIR/boot-video.pid"
     log "[ OK ] Aurora MP4 boot video (mpv)"
   else

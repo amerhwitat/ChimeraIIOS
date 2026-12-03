@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "reference_kernel": "Linux v7.2.2",
+  "reference_commit": "52c36105f76e96b638152a42e735f2e7767ed946",
+  "policy": "Architecture and protocol reference only. Do not transplant Linux implementation code into Koronos. Driver ports require source licence review, compatible ABI, firmware licence review and device-specific validation.",
+  "subsystems": [
+    {
+      "name": "Ethernet",
+      "interfaces": [
+        "PCI",
+        "PCIe",
+        "USB"
+      ],
+      "drivers": [
+        "e1000e",
+        "igb",
+        "ixgbe",
+        "i40e",
+        "ice",
+        "r8169",
+        "atlantic",
+        "igc",
+        "virtio_net"
+      ],
+      "koronos_work": [
+        "PCI enumeration",
+        "DMA/IOMMU-safe rings",
+        "interrupt moderation",
+        "NAPI-like polling budget",
+        "link negotiation",
+        "checksum/offload capability negotiation"
+      ]
+    },
+    {
+      "name": "Wi-Fi",
+      "interfaces": [
+        "PCIe",
+        "USB",
+        "SDIO"
+      ],
+      "drivers": [
+        "iwlwifi",
+        "ath9k",
+        "ath10k_pci",
+        "ath11k_pci",
+        "ath12k",
+        "mt76",
+        "rtw88",
+        "rtw89",
+        "brcmfmac"
+      ],
+      "frameworks": [
+        "cfg80211",
+        "mac80211",
+        "nl80211"
+      ],
+      "koronos_work": [
+        "802.11 management/data plane",
+        "regulatory domain",
+        "firmware loader",
+        "supplicant interface",
+        "roaming and power-save tests"
+      ]
+    },
+    {
+      "name": "Display/GPU",
+      "interfaces": [
+        "PCIe",
+        "integrated"
+      ],
+      "drivers": [
+        "i915",
+        "xe",
+        "amdgpu",
+        "nouveau",
+        "virtio_gpu",
+        "simpledrm"
+      ],
+      "frameworks": [
+        "DRM",
+        "KMS",
+        "GEM",
+        "DMA-BUF"
+      ],
+      "koronos_work": [
+        "EDID discovery",
+        "atomic modeset",
+        "framebuffer allocation",
+        "fence/synchronization",
+        "GPU reset and fallback"
+      ]
+    },
+    {
+      "name": "Audio",
+      "interfaces": [
+        "HDA",
+        "USB",
+        "I2S"
+      ],
+      "drivers": [
+        "snd_hda_intel",
+        "snd_usb_audio",
+        "snd_sof",
+        "snd_hda_codec_realtek",
+        "snd_hda_codec_hdmi"
+      ],
+      "frameworks": [
+        "ALSA PCM",
+        "ALSA control"
+      ],
+      "koronos_work": [
+        "device enumeration",
+        "PCM ring buffers",
+        "clock negotiation",
+        "mixer routing",
+        "suspend/resume and hotplug"
+      ]
+    },
+    {
+      "name": "Storage",
+      "interfaces": [
+        "NVMe",
+        "AHCI/SATA",
+        "USB mass storage"
+      ],
+      "drivers": [
+        "nvme",
+        "ahci",
+        "uas",
+        "usb-storage"
+      ],
+      "koronos_work": [
+        "queue management",
+        "DMA mapping",
+        "timeout recovery",
+        "flush/barrier correctness",
+        "hotplug"
+      ]
+    },
+    {
+      "name": "Input",
+      "interfaces": [
+        "USB HID",
+        "I2C HID",
+        "PS/2"
+      ],
+      "drivers": [
+        "usbhid",
+        "i2c_hid",
+        "atkbd",
+        "psmouse"
+      ],
+      "koronos_work": [
+        "HID report descriptors",
+        "keyboard layouts",
+        "pointer acceleration",
+        "hotplug"
+      ]
+    },
+    {
+      "name": "Bluetooth",
+      "interfaces": [
+        "USB",
+        "UART"
+      ],
+      "drivers": [
+        "btusb",
+        "btintel",
+        "btbcm",
+        "btrtl"
+      ],
+      "frameworks": [
+        "HCI"
+      ],
+      "koronos_work": [
+        "HCI transport",
+        "pairing/security",
+        "coexistence tests"
+      ]
+    },
+    {
+      "name": "Camera",
+      "interfaces": [
+        "USB UVC",
+        "MIPI CSI"
+      ],
+      "drivers": [
+        "uvcvideo",
+        "videobuf2"
+      ],
+      "koronos_work": [
+        "UVC descriptors",
+        "buffer queueing",
+        "format negotiation",
+        "permission mediation"
+      ]
+    }
+  ],
+  "minimum_evidence": [
+    "PCI/USB vendor-device ID match",
+    "documented firmware and licence",
+    "driver ABI compatibility",
+    "probe/remove tests",
+    "DMA and interrupt safety",
+    "suspend/resume",
+    "stress and fault injection",
+    "per-device functional test",
+    "signed immutable manifest"
+  ]
+}
