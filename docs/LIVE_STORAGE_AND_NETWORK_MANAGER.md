@@ -19,7 +19,7 @@ mount-iso /mnt/data/rescue.iso /media/rescue
 umount-media /mnt/data
 ```
 
-Automatic discovery never formats, repairs, decrypts or activates LVM/RAID members. Unsupported and encrypted containers are reported but left untouched. Read-write mounting is an explicit operator choice. Re-run `mount-auto` after inserting media; the boot scan is a one-time discovery pass, not a continuous hotplug daemon.
+Automatic discovery never formats, repairs, decrypts or activates LVM/RAID members. Unsupported and encrypted containers are reported but left untouched. Read-write mounting is an explicit operator choice. Live and Recovery start a small watcher that polls block-device filesystem signatures every five seconds and rescans when USB or optical media changes; the hosted LinuxKoronos image enables the same watcher with systemd. `mount-auto` remains available for an immediate manual rescan.
 
 ## Network manager
 
