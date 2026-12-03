@@ -33,7 +33,8 @@ desktop-color: "#030914"
   left = 72%
   width = 22%
   height = 4%
-  text = "AUTO-BOOT IN 300s"
+  id = "__timeout__"
+  text = "AUTO-BOOT IN %d SECONDS"
   color = "#BDEFFF"
   align = "right"
 }
