@@ -52,21 +52,55 @@ class DriverRollbackManager:
         if binding.evidence not in {"E4-lab-hardware-test", "E5-release-deployment", "E4", "E5"} or not binding.package_path:
             raise DriverRollbackError("only E4/E5 evidence and a package path can be marked known-good")
         record={**asdict(binding),"recorded_at":datetime.now(timezone.utc).isoformat(),"known_good":True}
-        target=self.snapshot_dir/(binding.device_id.replace("/","_")+".json")
+        device_dir=self.snapshot_dir/binding.device_id.replace("/","_")
+        device_dir.mkdir(parents=True,exist_ok=True)
+        stamp=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        target=device_dir/f"{stamp}-{binding.package_sha256[:12]}.json"
         _atomic_json(target,record)
         state=self._state()
-        state["devices"][binding.device_id]={"current":asdict(binding),"known_good_snapshot":str(target),"updated_at":record["recorded_at"]}
+        previous=state["devices"].get(binding.device_id,{})
+        history=list(previous.get("history",[]))
+        legacy=previous.get("known_good_snapshot")
+        if legacy and legacy not in history:
+            history.append(legacy)
+        history.append(str(target))
+        state["devices"][binding.device_id]={"current":asdict(binding),"known_good_snapshot":str(target),"history":history,"updated_at":record["recorded_at"]}
         _atomic_json(self.state_path,state)
         return target
 
+    def list_snapshots(self, device_id: str) -> list[dict]:
+        device=self._state()["devices"].get(device_id)
+        if not device:
+            return []
+        paths=list(device.get("history",[]))
+        legacy=device.get("known_good_snapshot")
+        if legacy and legacy not in paths:
+            paths.append(legacy)
+        snapshots=[]
+        for raw in paths:
+            path=Path(raw)
+            if path.is_file():
+                snapshots.append(json.loads(path.read_text(encoding="utf-8")))
+        return snapshots
+
     def rollback(self, device_id: str, *, explicit_user_approval: bool,
                  verify_package: Callable[[Path,str],bool],
-                 activate_binding: Callable[[dict],bool]) -> dict:
+                 activate_binding: Callable[[dict],bool],
+                 snapshot_id: str | None = None) -> dict:
         if explicit_user_approval is not True:
             raise DriverRollbackError("explicit per-device user approval is required")
         state=self._state(); device=state["devices"].get(device_id)
         if not device: raise DriverRollbackError("no saved binding exists for this device")
-        snapshot_path=Path(device["known_good_snapshot"])
+        candidates=list(device.get("history",[]))
+        if not candidates and device.get("known_good_snapshot"):
+            candidates=[device["known_good_snapshot"]]
+        if snapshot_id:
+            matches=[p for p in candidates if Path(p).name==snapshot_id or Path(p).stem==snapshot_id]
+            if len(matches)!=1:
+                raise DriverRollbackError("requested historical snapshot not found or ambiguous")
+            snapshot_path=Path(matches[0])
+        else:
+            snapshot_path=Path(device.get("known_good_snapshot") or (candidates[-1] if candidates else ""))
         if not snapshot_path.is_file(): raise DriverRollbackError("known-good snapshot missing")
         snapshot=json.loads(snapshot_path.read_text(encoding="utf-8"))
         package=Path(snapshot["package_path"])
