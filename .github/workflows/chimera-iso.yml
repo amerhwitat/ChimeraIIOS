@@ -30,9 +30,17 @@ on:
       - 'tools/commands/**'
       - 'tools/build-boot-artifacts.sh'
       - 'tools/build-live-boot-binaries.sh'
+      - 'build-chimera-iso.sh'
+      - 'services/apache/**'
+      - 'tools/pnp/**'
+      - 'packaging/systemd/koronos-pnp-scan.service'
       - 'tools/aurora/**'
       - 'tools/generate-aurora-media.sh'
       - 'tools/build-live-boot-binaries.sh'
+      - 'build-chimera-iso.sh'
+      - 'services/apache/**'
+      - 'tools/pnp/**'
+      - 'packaging/systemd/koronos-pnp-scan.service'
       - 'iso/chimera-live-iso.sh'
       - 'system/**'
       - 'assets/boot/**'
@@ -65,6 +73,10 @@ on:
       - 'tools/commands/**'
       - 'tools/build-boot-artifacts.sh'
       - 'tools/build-live-boot-binaries.sh'
+      - 'build-chimera-iso.sh'
+      - 'services/apache/**'
+      - 'tools/pnp/**'
+      - 'packaging/systemd/koronos-pnp-scan.service'
       - 'tools/aurora/**'
       - 'tools/generate-aurora-media.sh'
       - 'system/**'
@@ -89,6 +101,12 @@ jobs:
       - name: Validate platform registries
         run: |
           python3 -m json.tool repositories/platform-manifest.json >/dev/null
+          python3 -m json.tool services/apache/apache-projects.json >/dev/null
+          python3 -m py_compile tools/pnp/pnp_manager.py
+          bash -n tools/pnp/install-pnp.sh build-chimera-iso.sh
+          python3 -m unittest discover -s tests/pnp -p 'test_*.py' -v
+          systemd-analyze verify packaging/systemd/koronos-pnp-scan.service
+          bash tests/build/test_cpu_aware_iso.sh
           python3 tools/validation/validate_capability_status.py
           python3 -m pytest -q tests/build/test_portfolio_build_status.py
           python3 -m json.tool repositories/portfolio-integration.json >/dev/null
