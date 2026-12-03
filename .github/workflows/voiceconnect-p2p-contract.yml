@@ -4,6 +4,8 @@ on:
     paths:
       - 'desktop/**'
       - 'tests/desktop/test_voiceconnect_p2p_runtime.py'
+      - 'tests/network/test_voiceconnect_signaling_contract.py'
+      - 'tools/network/signaling-server.mjs'
       - '.github/workflows/voiceconnect-p2p-contract.yml'
   pull_request:
     paths:
@@ -23,7 +25,7 @@ jobs:
       - name: Install test runner
         run: python -m pip install pytest
       - name: Validate WebRTC P2P integration
-        run: python -m pytest -q tests/desktop/test_voiceconnect_p2p_runtime.py
+        run: python -m pytest -q tests/desktop/test_voiceconnect_p2p_runtime.py tests/network/test_voiceconnect_signaling_contract.py
       - name: Syntax-check VoiceConnect browser modules
         shell: bash
         run: |
@@ -31,6 +33,7 @@ jobs:
           if [[ -f desktop/aurora-shell/assets/voiceconnect-p2p.js ]]; then
             node --check desktop/aurora-shell/assets/voiceconnect-p2p.js
             node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          node --check tools/network/signaling-server.mjs
           else
             node --check desktop/web-shell/voiceconnect-p2p.js
             node --check desktop/web-shell/shell.js
