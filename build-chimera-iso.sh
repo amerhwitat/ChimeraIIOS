@@ -677,15 +677,34 @@ import_rootfs_source(){
   [[ -d "$source_real/etc" ]] || { log_error "Invalid rootfs source (missing /etc): $source_real"; return 2; }
   [[ -d "$source_real/bin" || -d "$source_real/usr/bin" ]] || { log_error "Invalid rootfs source (missing /bin and /usr/bin): $source_real"; return 2; }
   cleanup_generated_build_artifacts
-  mkdir -p "$ROOTFS_DIR"
-  cp -a -- "$source_real/." "$ROOTFS_DIR/"
-  [[ -d "$ROOTFS_DIR/etc" && ( -d "$ROOTFS_DIR/bin" || -d "$ROOTFS_DIR/usr/bin" ) ]] || {
-    log_error 'Imported rootfs validation failed after copy'
+  local stage="${ROOTFS_DIR}.import.$" backup="${ROOTFS_DIR}.previous.$"
+  rm -rf -- "$stage" "$backup"
+  mkdir -p "$stage"
+  if ! cp -a -- "$source_real/." "$stage/"; then
+    rm -rf -- "$stage"
+    log_error "Rootfs copy failed; previous build rootfs was preserved."
+    return 1
+  fi
+  [[ -d "$stage/etc" && ( -d "$stage/bin" || -d "$stage/usr/bin" ) ]] || {
+    rm -rf -- "$stage"
+    log_error 'Imported rootfs validation failed before activation; previous rootfs was preserved.'
     return 1
   }
-  mkdir -p "$ROOTFS_DIR/run" "$ROOTFS_DIR/tmp" "$ROOTFS_DIR/var/log" "$ROOTFS_DIR/var/cache" "$ROOTFS_DIR/var/tmp" "$ROOTFS_DIR/var/spool"
-  chmod 1777 "$ROOTFS_DIR/tmp" "$ROOTFS_DIR/var/tmp" 2>/dev/null || true
-  log_success "Imported prebuilt rootfs from $source_real"
+  mkdir -p "$stage/run" "$stage/tmp" "$stage/var/log" "$stage/var/cache" "$stage/var/tmp" "$stage/var/spool"
+  chmod 1777 "$stage/tmp" "$stage/var/tmp" 2>/dev/null || true
+  if [[ -e "$ROOTFS_DIR" ]]; then mv -- "$ROOTFS_DIR" "$backup"; fi
+  if ! mv -- "$stage" "$ROOTFS_DIR"; then
+    [[ ! -e "$backup" ]] || mv -- "$backup" "$ROOTFS_DIR"
+    rm -rf -- "$stage"
+    log_error "Could not activate imported rootfs; previous rootfs restored."
+    return 1
+  fi
+  rm -rf -- "$backup"
+  [[ -d "$ROOTFS_DIR/etc" && ( -d "$ROOTFS_DIR/bin" || -d "$ROOTFS_DIR/usr/bin" ) ]] || {
+    log_error 'Atomic rootfs activation postcondition failed'
+    return 1
+  }
+  log_success "Imported prebuilt rootfs atomically from $source_real"
 }
 
 create_boot_menu(){
