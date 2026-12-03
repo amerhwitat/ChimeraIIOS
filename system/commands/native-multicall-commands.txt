@@ -1,0 +1,54 @@
+# Native multicall command set implemented by src/chimera-command-compat/chimera-cmd.c
+# One command name per line. This file is the single source of truth for the
+# /usr/bin symlink farm and for the converted-command report.
+# Only names whose behaviour is implemented in the native C source belong here.
+[
+arch
+basename
+cat
+clear
+cp
+cut
+date
+dirname
+echo
+env
+expr
+false
+head
+hostname
+id
+ln
+logname
+ls
+mkdir
+mktemp
+mv
+nl
+nproc
+printenv
+printf
+pwd
+readlink
+realpath
+rm
+rmdir
+seq
+sleep
+sort
+stat
+sync
+tail
+tee
+test
+touch
+tr
+true
+tty
+uname
+uniq
+unlink
+uptime
+wc
+whoami
+yes

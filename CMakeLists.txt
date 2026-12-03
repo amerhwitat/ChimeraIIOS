@@ -16,6 +16,7 @@ add_subdirectory(installer)
 add_subdirectory(sdk)
 add_subdirectory(tools/chimera-asm)
 add_subdirectory(compat/windows)
+add_subdirectory(desktop/native)
 
 add_library(chimera_registern STATIC
   arch/registern/RegisterN.cpp
@@ -37,11 +38,14 @@ install(DIRECTORY services/apache DESTINATION share/chimera/services)
 install(DIRECTORY web/runtime DESTINATION share/chimera/web)
 install(PROGRAMS services/chimera-web/chimera_web.py DESTINATION share/chimera/web)
 install(FILES system/security/chimera_web_policy.json system/containers/podman_profile.json DESTINATION share/chimera/config)
+install(FILES compat/api-abi-registry.json DESTINATION share/chimera/compat)
 install(FILES system/containers/quadlet/chimera-web.container DESTINATION share/chimera/quadlet)
 
 # Apache ecosystem package ingestion and verification tools
 install(FILES platform/systemd/chimera-web.service DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/system)
 install(PROGRAMS tools/web/init-chimera-web-token.sh DESTINATION bin)
+install(PROGRAMS tools/inspect-binary-headers.py DESTINATION bin RENAME chm-binary-headers)
+install(FILES man/chm-binary-headers.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 install(FILES services/chimera-web/README.md DESTINATION share/chimera/web)
 install(PROGRAMS tools/build-boot-artifacts.sh DESTINATION bin)
 install(FILES boot/jasper/jasper_entry.asm boot/jasper/jasper_main.cpp boot/jasper/jasper.ld DESTINATION share/chimera/boot/jasper)
@@ -112,4 +116,68 @@ install(DIRECTORY mobile DESTINATION share/chimera/mobile)
 install(PROGRAMS tools/flash/chimera-flash mobile/android/build-mobile.sh mobile/ios/build-mobile.sh DESTINATION bin)
 install(FILES tools/flash/flash-manifest.example.json tools/flash/README.md DESTINATION share/chimera/flash)
 
+# Cross-platform Hosted Edition bridge (64-bit Windows, Linux/Unix and macOS).
+install(FILES system/aurora/chimera-hosted-bridge.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(PROGRAMS tools/runtime/chimera-hosted.py DESTINATION bin RENAME chimera-hosted)
+install(FILES system/hosted/compatibility-matrix.json DESTINATION share/chimera/hosted)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_hosted_runtime
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/unit/test_hosted_runtime.py)
+endif()
+
+# ISA candidate inventory and reference execution harness.
+install(PROGRAMS tools/isa/chimera_isa_candidate.py DESTINATION bin RENAME chimera-isa-candidate)
+install(FILES isa/isa_database.json DESTINATION share/chimera/isa)
+install(FILES docs/research/ISA_CANDIDATE_EXECUTION.md DESTINATION share/chimera/isa/docs)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_isa_candidate_runtime
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/unit/test_isa_candidate_runtime.py)
+endif()
+
 add_subdirectory(tests/kernel)
+
+
+# Cross-platform routing command adapter and protocol capability catalogs.
+install(PROGRAMS tools/network/chimera_router_cli.py DESTINATION bin RENAME chimera-router-cli)
+install(FILES
+  network/vendor-cli-compatibility.json
+  network/routing-protocols.json
+  network/routing_capabilities.json
+  network/protocols/routing_protocols.json
+  network/protocols/edition_network_profiles.json
+  DESTINATION share/chimera/network
+)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_router_vendor_cli
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/network/test_router_cli.py)
+endif()
+
+install(FILES system/platform/compatibility-contract.json system/baremetal/compatibility-matrix.json DESTINATION share/chimera/platform)
+install(FILES docs/PLATFORM_COMPATIBILITY_MATRIX.md docs/CISCO_JUNIPER_ROUTING_CLI.md DESTINATION share/chimera/docs)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_platform_compatibility
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/platform/test_platform_compatibility.py)
+endif()
+
+install(PROGRAMS tools/hosted/chimera-host-services.py DESTINATION bin RENAME chimera-host-services)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_host_service_adapters
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/platform/test_host_services.py)
+endif()
+
+install(FILES services/platform_service_adapters.json DESTINATION share/chimera/services)
+install(FILES platform/linux/README.md platform/freebsd/README.md platform/windows/README.md platform/macos/README.md DESTINATION share/chimera/platform/docs)
+
+# Safe cross-platform executable header inspection (ELF, PE/COFF, Mach-O, WASM).
+install(PROGRAMS tools/binary/inspect_binary.py DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME chm-binary-inspect)
+install(PROGRAMS tools/ide/install-vscodium.py DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME install-vscodium)
+install(FILES man/install-vscodium.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+install(FILES man/chm-binary-inspect.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_binary_header_inspection
+    COMMAND ${Python3_EXECUTABLE} -m unittest discover
+      -s ${CMAKE_CURRENT_SOURCE_DIR}/tests/compat -p test_binary_headers.py -v)
+  add_test(NAME chimera_vscodium_install_plan
+    COMMAND ${Python3_EXECUTABLE} -m unittest discover
+      -s ${CMAKE_CURRENT_SOURCE_DIR}/tests/ide -p test_install_vscodium.py -v)
+endif()

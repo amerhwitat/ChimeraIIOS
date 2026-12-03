@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "policy": "Launch only installed, verified native browser binaries through the trusted native bridge. The browser preview may open upstream project pages but does not pretend to launch host applications.",
+  "browsers": [
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "binary": "firefox",
+      "license": "MPL-2.0",
+      "status": "recommended",
+      "url": "https://www.mozilla.org/firefox/"
+    },
+    {
+      "id": "chromium",
+      "name": "Chromium",
+      "binary": "chromium",
+      "license": "BSD-3-Clause",
+      "status": "recommended",
+      "url": "https://www.chromium.org/"
+    },
+    {
+      "id": "librewolf",
+      "name": "LibreWolf",
+      "binary": "librewolf",
+      "license": "MPL-2.0",
+      "status": "community-build",
+      "url": "https://librewolf.net/"
+    },
+    {
+      "id": "ungoogled-chromium",
+      "name": "ungoogled-chromium",
+      "binary": "ungoogled-chromium",
+      "license": "BSD-3-Clause plus component licences",
+      "status": "community-build",
+      "url": "https://github.com/ungoogled-software/ungoogled-chromium"
+    },
+    {
+      "id": "epiphany",
+      "name": "GNOME Web (Epiphany)",
+      "binary": "epiphany",
+      "license": "GPL-3.0-or-later",
+      "status": "community-build",
+      "url": "https://apps.gnome.org/Web/"
+    },
+    {
+      "id": "falkon",
+      "name": "Falkon",
+      "binary": "falkon",
+      "license": "GPL-3.0-or-later",
+      "status": "community-build",
+      "url": "https://www.falkon.org/"
+    },
+    {
+      "id": "konqueror",
+      "name": "Konqueror",
+      "binary": "konqueror",
+      "license": "GPL-2.0-or-later",
+      "status": "community-build",
+      "url": "https://konqueror.org/"
+    },
+    {
+      "id": "qutebrowser",
+      "name": "qutebrowser",
+      "binary": "qutebrowser",
+      "license": "GPL-3.0-or-later",
+      "status": "community-build",
+      "url": "https://qutebrowser.org/"
+    },
+    {
+      "id": "midori",
+      "name": "Midori",
+      "binary": "midori",
+      "license": "GPL-3.0-or-later",
+      "status": "community-build",
+      "url": "https://astian.org/midori-browser/"
+    },
+    {
+      "id": "ladybird",
+      "name": "Ladybird (experimental)",
+      "binary": "ladybird",
+      "license": "BSD-2-Clause",
+      "status": "experimental",
+      "url": "https://ladybird.org/"
+    },
+    {
+      "id": "tor-browser",
+      "name": "Tor Browser",
+      "binary": "tor-browser",
+      "license": "MPL-2.0 and bundled component licences",
+      "status": "community-build",
+      "url": "https://www.torproject.org/download/"
+    },
+    {
+      "id": "brave",
+      "name": "Brave (open-source core; branded distribution)",
+      "binary": "brave-browser",
+      "license": "MPL-2.0 and component licences; branding has separate terms",
+      "status": "community-build",
+      "url": "https://brave.com/download/"
+    }
+  ]
+}

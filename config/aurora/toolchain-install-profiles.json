@@ -1,0 +1,108 @@
+{
+  "schema": "CHM-AURORA-TOOLCHAIN-INSTALL-1",
+  "title": "Aurora Developer Toolchains",
+  "policy": {
+    "installation": "explicit-user-request",
+    "network_installs_during_iso_build": false,
+    "require_signature_or_hash_validation": true,
+    "show_license_before_install": true,
+    "show_disk_and_download_size_when_known": true,
+    "prefer_configured_native_package_provider": true,
+    "fallback": "offer-only-after-architecture-and-dependency-check",
+    "unknown_package_sources": "block-by-default"
+  },
+  "profiles": [
+    {
+      "id": "c-cpp-asm",
+      "label": "C, C++, and Assembly",
+      "tools": [
+        "gcc",
+        "g++",
+        "clang",
+        "clang++",
+        "llvm",
+        "lld",
+        "binutils",
+        "nasm",
+        "cmake",
+        "ninja",
+        "make",
+        "gdb",
+        "lldb"
+      ]
+    },
+    {
+      "id": "dotnet",
+      "label": ".NET and C#",
+      "tools": [
+        "dotnet-sdk-8.0",
+        "dotnet-runtime-8.0",
+        "aspnetcore-runtime-8.0",
+        "nuget"
+      ],
+      "driver": "tools/chimera-toolchain/chimera-csharp",
+      "project": "sdk/csharp/Chimera.Sdk.csproj",
+      "status": "hosted-toolchain-package-candidate-native-koronos-runtime-unverified"
+    },
+    {
+      "id": "systems-languages",
+      "label": "Rust, Go, Zig, Swift, Fortran",
+      "tools": [
+        "rustc",
+        "cargo",
+        "go",
+        "zig",
+        "swift",
+        "gfortran"
+      ]
+    },
+    {
+      "id": "managed-jvm",
+      "label": "Java and Kotlin",
+      "tools": [
+        "openjdk-21-jdk",
+        "openjdk-21-jre-headless",
+        "javac",
+        "java",
+        "maven",
+        "gradle",
+        "kotlinc"
+      ]
+    },
+    {
+      "id": "scripting",
+      "label": "Scripting and web runtimes",
+      "tools": [
+        "python3",
+        "python3-dev",
+        "python3-venv",
+        "python3-pip",
+        "pypy3",
+        "perl",
+        "cpanminus",
+        "nodejs",
+        "npm",
+        "corepack",
+        "php",
+        "ruby",
+        "lua",
+        "tcl",
+        "r",
+        "julia",
+        "powershell"
+      ]
+    },
+    {
+      "id": "apple-cross",
+      "label": "Intel Mac and Apple Silicon cross targets",
+      "tools": [
+        "llvm",
+        "clang",
+        "lld",
+        "qemu"
+      ],
+      "target_registry": "config/compatibility/apple-cpu-targets.json",
+      "status": "cross-target-metadata-platform-boot-and-driver-validation-required"
+    }
+  ]
+}
