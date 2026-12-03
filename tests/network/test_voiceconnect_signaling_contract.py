@@ -22,6 +22,8 @@ def test_voiceconnect_browser_client_supports_authenticated_signaling():
 
 
 def test_signaling_service_is_loopback_bound_and_privilege_restricted():
+    docker = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "multi-user.target.wants/chimera-signaling.service" in docker
     unit = (ROOT / "services/network/chimera-signaling.service").read_text(encoding="utf-8")
     assert "CHIMERA_SIGNAL_HOST=127.0.0.1" in unit
     assert "User=nobody" in unit
