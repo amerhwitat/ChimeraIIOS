@@ -39,5 +39,18 @@ assert 'if [[ "$SKIP_DOCKER_IMAGE" == 1 ]]; then run_stage rootfs import_rootfs_
 assert 'if [[ "$BUILD_DOCKER" == 1 ]] && ! docker info' in s
 assert "--skip-docker-image requires --rootfs-source PATH" in s
 assert "missing /etc" in s and "missing /bin and /usr/bin" in s
+assert 'local stage="${ROOTFS_DIR}.import.$" backup="${ROOTFS_DIR}.previous.$"' in s
+assert 'previous build rootfs was preserved' in s
+assert 'previous rootfs restored' in s
 print("Docker-free imported-rootfs ISO contract: PASS")
 PY
+
+# The skip-Docker flag without a source must fail with an actionable error
+# before trying to invoke Docker or mutate the rootfs.
+set +e
+CHIMERA_BUILD_DIR="$tmp/no-source-build" CHIMERA_ISO_OUTPUT_DIR="$tmp/no-source-out" bash "$script" --skip-docker-image --no-push >"$tmp/no-source.log" 2>&1
+no_source_rc=$?
+set -e
+[[ "$no_source_rc" -eq 2 ]] || { cat "$tmp/no-source.log"; echo "Expected missing rootfs source to fail with status 2; got $no_source_rc" >&2; exit 1; }
+grep -q -- '--skip-docker-image requires --rootfs-source PATH' "$tmp/no-source.log"
+echo "Docker-free missing-source fail-closed contract: PASS"
