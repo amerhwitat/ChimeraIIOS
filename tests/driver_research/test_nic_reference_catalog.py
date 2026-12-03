@@ -24,3 +24,11 @@ def test_nic_reference_catalog_is_pinned_to_linux_v7_2_2():
     linux_driver_sources = [value for value in sources if "elixir.bootlin.com/linux/v7.2.2/source/" in value]
     assert len(linux_driver_sources) >= 10
     assert not any("github.com/torvalds/linux/tree/master" in value for value in sources)
+
+def test_vmware_vmxnet_profiles_are_reference_only():
+    catalog = json.loads((ROOT / "drivers/catalog/nic-reference-catalog.json").read_text())
+    profiles = {item["id"]: item for item in catalog["families"]}
+    assert profiles["vmware-vmxnet3"]["pci"] == ["15ad:07b0"]
+    assert profiles["vmware-vmxnet3"]["linux"] == "vmxnet3"
+    assert profiles["vmware-legacy-vmxnet"]["pci"] == ["15ad:0720"]
+    assert catalog["status"] == "reference-only-not-ported"
