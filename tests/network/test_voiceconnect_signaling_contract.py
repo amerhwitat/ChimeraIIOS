@@ -10,7 +10,7 @@ def test_signaling_relay_is_opt_in_and_authenticated_off_loopback():
     assert "timingSafeEqual" in source
     assert "TOKEN is required when binding beyond loopback" in source
     assert "tokenMatches(m.token)" in source
-    assert "['offer', 'answer', 'candidate']" in source
+    assert "'offer','answer','candidate'" in source
 
 
 def test_voiceconnect_browser_client_supports_authenticated_signaling():
