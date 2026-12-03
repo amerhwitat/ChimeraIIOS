@@ -40,6 +40,45 @@ def test_windows_server_plan_and_catalog() -> None:
 
 
 
+
+def test_native_plan_records_network_and_safe_storage() -> None:
+    inventory = {
+        "architecture": "x86_64", "virtualization": "none",
+        "memory_bytes": 8 * 1024**3, "disks": [{"name": "sda", "type": "disk"}],
+        "network_interfaces": [{"name": "ens33", "pci_vendor": "0x15ad", "pci_device": "0x07b0"}]
+    }
+    plan = native_installer.plan(inventory, "desktop", 4096, "sda")
+    assert plan["network"]["interfaces"][0]["name"] == "ens33"
+    assert plan["network"]["offline_allowed"] is True
+    assert plan["storage"]["selected_target"] == "sda"
+    assert plan["storage"]["formatting_enabled"] is False
+    assert plan["storage"]["destructive_actions"] == []
+    assert plan["driver_policy"]["auto_replace"] is False
+    assert plan["source"]["metadata_verified"] is False
+
+
+def test_native_plan_rejects_uninventoried_disk() -> None:
+    inventory = {"architecture": "x86_64", "virtualization": "none",
+                 "memory_bytes": 8 * 1024**3, "disks": [{"name": "sda"}],
+                 "network_interfaces": []}
+    try:
+        native_installer.plan(inventory, "desktop", 4096, "sdb")
+    except SystemExit as exc:
+        assert "not in the detected inventory" in str(exc)
+    else:
+        raise AssertionError("un-inventoried target disk was accepted")
+
+
+def test_native_installer_python_syntax() -> None:
+    import py_compile
+    py_compile.compile(str(ROOT / "installer" / "chimera_installer.py"), doraise=True)
+
+
+def test_native_installer_shell_syntax() -> None:
+    import subprocess
+    subprocess.run(["bash", "-n", str(ROOT / "installer" / "gui" / "aurora-installer.sh")], check=True)
+
+
 def test_network_is_first_interactive_installer_phase() -> None:
     phases = json.loads((ROOT / "installer" / "installation_phases.json").read_text())
     by_id = {phase["id"]: phase for phase in phases["phases"]}
