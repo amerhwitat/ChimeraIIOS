@@ -1,0 +1,113 @@
+{
+  "schema": "koronos-developer-tools-profiles/v1",
+  "profiles": [
+    {
+      "id": "asm-disassembly",
+      "title": "Assembly & Binary Tools",
+      "packages": [
+        "binutils",
+        "nasm",
+        "yasm",
+        "fasm",
+        "llvm",
+        "llvm-mc",
+        "llvm-objdump",
+        "gdb",
+        "lldb",
+        "capstone",
+        "ghidra",
+        "radare2",
+        "rizin",
+        "cutter"
+      ],
+      "status": "linux-hosted-reference-candidates"
+    },
+    {
+      "id": "c-cpp",
+      "title": "C / C++",
+      "packages": [
+        "gcc",
+        "g++",
+        "clang",
+        "clang++",
+        "llvm",
+        "lld",
+        "cmake",
+        "ninja-build",
+        "make",
+        "gdb",
+        "lldb",
+        "clangd",
+        "bear"
+      ],
+      "ides": [
+        "vscodium",
+        "code-oss",
+        "qtcreator",
+        "codeblocks",
+        "eclipse-cdt"
+      ],
+      "status": "linux-hosted-reference-candidates"
+    },
+    {
+      "id": "java",
+      "title": "Java / JVM",
+      "packages": [
+        "openjdk-21-jdk",
+        "openjdk-21-jre",
+        "maven",
+        "gradle"
+      ],
+      "ides": [
+        "eclipse",
+        "netbeans",
+        "intellij-idea-community"
+      ],
+      "status": "hosted-runtime-candidates"
+    },
+    {
+      "id": "python-perl",
+      "title": "Python / Perl",
+      "packages": [
+        "python3",
+        "python3-dev",
+        "python3-venv",
+        "python3-pip",
+        "pypy3",
+        "perl",
+        "cpanminus",
+        "pytest",
+        "ruff"
+      ],
+      "ides": [
+        "vscodium",
+        "pycharm-community",
+        "spyder",
+        "geany"
+      ],
+      "status": "hosted-runtime-candidates"
+    },
+    {
+      "id": "dotnet",
+      "title": ".NET",
+      "packages": [
+        "dotnet-sdk-8.0",
+        "dotnet-runtime-8.0",
+        "aspnetcore-runtime-8.0",
+        "nuget"
+      ],
+      "ides": [
+        "vscodium",
+        "rider"
+      ],
+      "status": "hosted-runtime-candidates"
+    }
+  ],
+  "safety": {
+    "download_sources_allowlisted": true,
+    "verify_signatures_and_hashes": true,
+    "package_license_review": true,
+    "untrusted_extensions_sandboxed": true,
+    "native_koronos_status_requires_target_execution": true
+  }
+}

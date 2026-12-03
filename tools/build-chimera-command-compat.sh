@@ -204,6 +204,13 @@ NATIVE_COMMANDS=(
     false
 )
 
+# Prefer the manifest so the symlink farm cannot drift from the implemented
+# dispatch table in chimera-cmd.c.
+NATIVE_MANIFEST="$ROOT/system/commands/native-multicall-commands.txt"
+if [[ -f "$NATIVE_MANIFEST" ]]; then
+    mapfile -t NATIVE_COMMANDS < <(sed -e 's/#.*$//' -e 's/[[:space:]]*$//' "$NATIVE_MANIFEST" | grep -v '^$')
+fi
+
 for command in "${NATIVE_COMMANDS[@]}"; do
     target="$BIN/$command"
 

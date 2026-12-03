@@ -1,0 +1,43 @@
+{
+  "schema": "CHIMERA-FREE-FONTS-1",
+  "purpose": "Free/open font recommendations for Arabic and multilingual UI; package only from verified upstream releases.",
+  "visual_reference": "VoiceConnect P2P reference: compact technical panels, legible labels, mixed Latin/Arabic content, dark UI.",
+  "policy": {
+    "redistribute_only_with_license_review": true,
+    "verify_sha256": true,
+    "prefer_variable_fonts": true,
+    "include_fallbacks": true
+  },
+  "fonts": [
+    {
+      "family": "Noto Sans Arabic",
+      "role": "UI sans-serif",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosansarabic"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "role": "Arabic text and long-form UI",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
+    },
+    {
+      "family": "Amiri",
+      "role": "Arabic editorial and traditional UI",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/amiri"
+    },
+    {
+      "family": "Scheherazade New",
+      "role": "Arabic shaping and extended Arabic script coverage",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/scheherazadenew"
+    },
+    {
+      "family": "Noto Sans",
+      "role": "Latin and multilingual fallback",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosans"
+    }
+  ]
+}
