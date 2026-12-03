@@ -412,3 +412,12 @@ The repository currently contains the safe planning layer:
 - `tests/installer/test_installer_plan.py`
 
 The privileged storage/driver adapters remain deliberately separated so the installer can be tested without risking the developer's disks or firmware.
+
+
+## Bilingual installer and guarded storage operations
+
+The Aurora desktop provides an English/Arabic selector in the taskbar, persists the selection, switches layout direction for Arabic, and supports Alt+Shift+L. The installer presents English/Arabic selection before NIC configuration and stores the choice in `/etc/chimera/installer-locale.conf`. The Installer Language launcher can reopen the selector during setup; subsequent wizard prompts reload the saved language. An already-open Zenity dialog is not hot-swapped. Translation coverage is currently partial: the primary shell chrome, common app labels, and core network/source/storage prompts have Arabic strings, but the complete application catalog and every dialog are not yet fully translated.
+
+The GUI storage flow invokes `tools/installer/storage_operations.py` only from the hosted Linux rootfs. It inventories whole disks with `lsblk`, refuses mounted devices, and supports reviewed partition create/delete, formatting (ext4, XFS, Btrfs, VFAT/FAT12/FAT16/FAT32, exFAT, NTFS) and LVM PV/VG/LV operations when their host utilities exist. QFS is gated on a separately installed and explicitly qualified `mkfs.qfs`. The string “VFS” is not an on-disk filesystem identifier; VFAT is the FAT filesystem family name used here.
+
+Every write requires root, an explicit selected whole disk, a dry-run review, and an exact operation/device confirmation phrase. No operation automatically wipes a partition table. Creating a partition requires an existing partition table; the operator can then refresh inventory and select that partition for formatting or LVM. This is a Linux userspace adapter, not native Koronos filesystem, partition-table, or LVM driver support. The native filesystem capability registry remains unqualified and does not list any native installable filesystem. A full transaction journal, rollback after partial LVM failure, native GUI widget integration, and VM/hardware install acceptance remain open.
