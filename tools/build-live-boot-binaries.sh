@@ -59,8 +59,9 @@ done
 BUSYBOX="$(command -v busybox || true)"
 [[ -n "$BUSYBOX" ]] || { echo "ERROR: busybox is required to build the live/recovery initramfs." >&2; exit 2; }
 cp -f "$BUSYBOX" "$INIT/bin/busybox"
-for x in sh mount umount switch_root echo printf ps top tail date clear sed awk head cat ls grep find sleep uname dmesg blkid fsck ip route reboot poweroff gzip mkdir ln; do ln -sf busybox "$INIT/bin/$x"; done
-for f in tools/chimera-driver-manager.sh tools/chimera-logrotate.sh tools/boot/chimera-recovery-console.sh tools/boot/chimera-recovery-targets.sh; do [[ -f "$ROOT/$f" ]] && cp -f "$ROOT/$f" "$INIT/bin/"; done
+for x in sh mount umount switch_root echo printf ps top tail date clear sed awk head cat ls grep find sleep uname dmesg blkid fsck ip route reboot poweroff gzip mkdir ln id tr; do ln -sf busybox "$INIT/bin/$x"; done
+for f in tools/chimera-driver-manager.sh tools/chimera-logrotate.sh tools/boot/chimera-recovery-console.sh tools/boot/chimera-recovery-targets.sh tools/storage/chimera-live-mounts.sh tools/network/chimera-netctl.sh; do [[ -f "$ROOT/$f" ]] && cp -f "$ROOT/$f" "$INIT/bin/"; done
+chmod +x "$INIT/bin/chimera-live-mounts.sh" "$INIT/bin/chimera-netctl.sh" 2>/dev/null || true
 [[ -f "$ROOT/config/drivers/driver-repositories.json" ]] && cp -f "$ROOT/config/drivers/driver-repositories.json" "$INIT/etc/chimera/drivers/"
 [[ -f "$ROOT/config/drivers/driver-policy.json" ]] && cp -f "$ROOT/config/drivers/driver-policy.json" "$INIT/etc/chimera/drivers/"
 [[ -f "$ROOT/config/recovery/chimera-recovery-targets.json" ]] && cp -f "$ROOT/config/recovery/chimera-recovery-targets.json" "$INIT/etc/chimera/"
@@ -71,7 +72,7 @@ mount -t proc proc /proc 2>/dev/null || true
 mount -t sysfs sysfs /sys 2>/dev/null || true
 mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
 mount -t tmpfs tmpfs /run 2>/dev/null || true
-mkdir -p /mnt/chimera /var/log/mesgs/archive /var/lib/chimera/drivers /run/chimera
+mkdir -p /mnt/chimera /mnt /media /var/log/mesgs/archive /var/lib/chimera/drivers /run/chimera
 ln -sfn /var/log/mesgs /var/log/messages 2>/dev/null || true
 progress() {
   pct="$1"; phase="$2"; message="$3"; width=24; filled=$((pct * width / 100)); bar=""; n=0
@@ -92,29 +93,18 @@ progress 35 "Runtime" "temporary runtime filesystem mount attempt complete"
 if [ -x /bin/chimera-driver-manager.sh ]; then
   /bin/chimera-driver-manager.sh inventory || progress 45 "Drivers" "inventory command returned an error; continuing in recovery mode"
 fi
-progress 50 "Media discovery" "probing available boot media"
-mounted=0
-i=0
-while [ "$i" -lt 30 ]; do
-  for dev in /dev/sr0 /dev/cdrom /dev/vda /dev/sda /dev/sdb /dev/mmcblk0; do
-    [ -b "$dev" ] || continue
-    if mount -t iso9660 -o ro "$dev" /mnt/chimera 2>/dev/null; then mounted=1; progress 80 "Media" "mounted $dev read-only"; break 2; fi
-    if mount -o ro "$dev" /mnt/chimera 2>/dev/null; then mounted=1; progress 80 "Media" "mounted $dev read-only"; break 2; fi
-  done
-  i=$((i + 1)); sleep 1
-done
-if [ "$mounted" -eq 1 ] && [ -f /mnt/chimera/boot/live/live-manifest.json ]; then
-  echo "Chimera II OS Live Media"
-  echo "Koronos kernel selected by Jasper/GRUB Multiboot2."
-  echo "Koronos kernel: /mnt/chimera/boot/koronos/koronos.elf"
-  echo "Live manifest: /mnt/chimera/boot/live/live-manifest.json"
-  echo "Live initramfs: /mnt/chimera/boot/live/chimera-live-initramfs.img"
-  progress 100 "Live shell" "initramfs is ready; desktop readiness is reported separately"
+progress 50 "Media discovery" "detecting block devices, filesystems, USB and optical media"
+if [ -x /bin/chimera-live-mounts.sh ]; then
+  /bin/chimera-live-mounts.sh auto || progress 55 "Media discovery" "some devices were unsupported; manual mounting remains available"
+  /bin/chimera-live-mounts.sh list || true
+fi
+if [ -f /media/sr0/boot/live/live-manifest.json ]; then
+  echo "Chimera II OS Live Media: /media/sr0"
+  echo "Koronos kernel: /media/sr0/boot/koronos/koronos.elf"
+  progress 100 "Live shell" "media discovery complete; mounts are available under /mnt and /media"
 else
-  progress 50 "Media discovery" "FAILED: media or live manifest not found; entering diagnostic shell"
-  echo "Chimera II OS: live media not found after 30 seconds."
-  echo "Available block devices:"
-  ls -l /dev/sr* /dev/vd* /dev/sd* /dev/mmcblk* 2>/dev/null || true
+  progress 70 "Media discovery" "no standard live manifest found; diagnostic shell remains available"
+  echo "Chimera II OS: storage discovery complete; use mount list to inspect mounted media."
 fi
 # This marker is emitted by the initramfs userspace process, not by Koronos.
 # It proves the diagnostic shell handoff only; Aurora desktop readiness is separate.
@@ -160,6 +150,9 @@ recovery_progress 40 "Runtime" "recovery directories and logs ready"
 export CHIMERA_RECOVERY_INITRAMFS=1
 if [ -x /bin/chimera-driver-manager.sh ]; then
   /bin/chimera-driver-manager.sh inventory || recovery_progress 50 "Drivers" "inventory returned an error; repair shell remains available"
+fi
+if [ -x /bin/chimera-live-mounts.sh ]; then
+  /bin/chimera-live-mounts.sh auto || recovery_progress 60 "Storage" "some devices were unsupported; manual mount remains available"
 fi
 recovery_progress 100 "Recovery shell" "repair console is ready; individual repair actions report their own status"
 # This marker confirms that recovery initramfs reached its userspace handoff.
