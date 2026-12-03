@@ -5,8 +5,8 @@ Wants=network.target
 
 [Service]
 Type=simple
-User=chimera
-Group=chimera
+User=nobody
+Group=nogroup
 WorkingDirectory=/usr/lib/chimera/signaling
 Environment=CHIMERA_SIGNAL_HOST=127.0.0.1
 Environment=CHIMERA_SIGNAL_PORT=8780
