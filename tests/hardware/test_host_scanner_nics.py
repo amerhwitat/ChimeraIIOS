@@ -47,10 +47,10 @@ def test_linux_nic_inventory_detects_unbound_vmware_pci_controller(tmp_path):
     device = pci_devices / "0000:03:00.0"
     sys_class_net.mkdir(parents=True)
     device.mkdir(parents=True)
-    (device / "vendor").write_text("0x15ad\\n", encoding="utf-8")
-    (device / "device").write_text("0x07b0\\n", encoding="utf-8")
-    (device / "class").write_text("0x020000\\n", encoding="utf-8")
-    (device / "modalias").write_text("pci:v000015ADd000007B0\\n", encoding="utf-8")
+    (device / "vendor").write_text("0x15ad\n", encoding="utf-8")
+    (device / "device").write_text("0x07b0\n", encoding="utf-8")
+    (device / "class").write_text("0x020000\n", encoding="utf-8")
+    (device / "modalias").write_text("pci:v000015ADd000007B0\n", encoding="utf-8")
 
     rows = linux_network_inventory(sys_class_net, pci_devices)
     assert len(rows) == 1
