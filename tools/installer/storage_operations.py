@@ -17,7 +17,7 @@ from pathlib import Path
 FILESYSTEMS = {
     "ext4": ("mkfs.ext4",), "xfs": ("mkfs.xfs",),
     "btrfs": ("mkfs.btrfs",), "vfat": ("mkfs.fat",),
-    "fat16": ("mkfs.fat",), "fat32": ("mkfs.fat",),
+    "fat12": ("mkfs.fat",), "fat16": ("mkfs.fat",), "fat32": ("mkfs.fat",),
     "exfat": ("mkfs.exfat",), "ntfs": ("mkfs.ntfs",),
     "qfs": ("mkfs.qfs",),
 }
@@ -70,6 +70,8 @@ def assert_unmounted(disk: dict) -> None:
             raise ValueError(f"refusing operation: {node.get('path')} is mounted at {mounts}")
 
 def ensure_tools(names) -> None:
+    if "mkfs.qfs" in names and os.environ.get("CHIMERA_QFS_FORMATTER_VALIDATED") != "1":
+        raise RuntimeError("QFS formatter is not qualified; set CHIMERA_QFS_FORMATTER_VALIDATED=1 only after backend validation")
     missing = [name for name in names if not shutil.which(name)]
     if missing:
         raise RuntimeError("missing required tools: " + ", ".join(missing))
@@ -99,12 +101,15 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
         part = require_partition(disk, number)
         force_flag = {"ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
         command = [FILESYSTEMS[filesystem][0], force_flag, part] if force_flag else [FILESYSTEMS[filesystem][0], part]
+        if filesystem == "fat12": command = ["mkfs.fat", "-F", "12", part]
         if filesystem == "fat16": command = ["mkfs.fat", "-F", "16", part]
         if filesystem == "fat32" or filesystem == "vfat": command = ["mkfs.fat", "-F", "32", part]
         target = part
     elif operation == "lvm":
         if not re.fullmatch(r"[A-Za-z0-9+_.-]{1,64}", vg) or not re.fullmatch(r"[A-Za-z0-9+_.-]{1,64}", lv):
             raise ValueError("LVM volume-group and logical-volume names are required and must be simple identifiers")
+        if not re.fullmatch(r"[1-9][0-9]*(?:%FREE|%VG|[bBsSkKmMgGtTpPeE]?)", size):
+            raise ValueError("LVM size must be a positive extent count, percentage, or size suffix")
         part = require_partition(disk, number)
         command = ["pvcreate", part]
         target = part
