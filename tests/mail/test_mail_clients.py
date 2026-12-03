@@ -32,7 +32,7 @@ class MailClientTests(unittest.TestCase):
    self.assertEqual(dry.returncode,0,dry.stderr)
    self.assertIn("apt-get install",dry.stdout)
    self.assertFalse(marker.exists())
-   cancelled=subprocess.run(["bash",str(SCRIPT),"install","thunderbird"],env=env,input="n\\n",capture_output=True,text=True)
+   cancelled=subprocess.run(["bash",str(SCRIPT),"install","thunderbird"],env=env,input="n\n",capture_output=True,text=True)
    self.assertEqual(cancelled.returncode,0,cancelled.stderr)
    self.assertFalse(marker.exists())
    approved=subprocess.run(["bash",str(SCRIPT),"install","thunderbird","--yes"],env=env,capture_output=True,text=True)
