@@ -14,7 +14,9 @@ def test_voiceconnect_exposes_real_webrtc_peer_negotiation_and_chat():
                   "setRemoteDescription", "setLocalDescription",
                   "createDataChannel", "getUserMedia", "iceGatheringState"):
         assert token in source
-    assert "TURN relay is not bundled" in source
+    assert "WebSocket" in source and "type: \"join\"" in source
+    assert "type: \"offer\"" in source and "type: \"answer\"" in source
+    assert "WSS for remote signaling" in source
     assert "Peer" in source and "channel.send" in source
 
 def test_voiceconnect_p2p_module_is_loaded_by_the_desktop():
@@ -50,3 +52,17 @@ def test_call_button_starts_real_p2p_flow_and_session_closes_on_exit():
     assert "Start peer-to-peer call" in source
     assert 'state.tab = "p2p"' in source
     assert "state.p2pController.close()" in source
+
+def test_voiceconnect_uses_answerer_without_duplicate_data_channel():
+    source = (ROOT / "desktop/aurora-shell/assets/voiceconnect-p2p.js").read_text(encoding="utf-8")
+    assert "const peer = await ensurePeer(false);" in source
+    assert "pc.ondatachannel = event => attachChannel(event.channel);" in source
+    assert "pc.createDataChannel(\"voiceconnect-chat\"" in source
+
+
+def test_voiceconnect_signaling_server_requires_token_off_loopback():
+    server = (ROOT / "tools/network/signaling-server.mjs").read_text(encoding="utf-8")
+    assert "CHIMERA_SIGNAL_TOKEN" in server
+    assert "timingSafeEqual" in server
+    assert "TOKEN is required when binding beyond loopback" in server
+    assert "tokenMatches(m.token)" in server
