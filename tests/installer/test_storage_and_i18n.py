@@ -44,6 +44,15 @@ def test_storage_adapter_rejects_unknown_filesystem_and_untrusted_boundary():
     else:
         raise AssertionError("invalid partition boundary accepted")
 
+
+def test_lvm_plan_includes_explicit_logical_volume_filesystem():
+    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","serial":"TEST-ONLY","type":"disk","children":[{"path":"/dev/testdisk2","type":"part","mountpoints":[]}]}
+    result = storage.plan("lvm","/dev/testdisk",number=2,vg="chimera_vg",lv="root",filesystem="ext4")
+    assert result["command"] == ["pvcreate","/dev/testdisk2"]
+    assert result["logical_volume"] == "/dev/chimera_vg/root"
+    assert result["format_command"] == ["mkfs.ext4","-F","/dev/chimera_vg/root"]
+    assert result["confirmation_phrase"] == "INITIALIZE LVM ON /dev/testdisk2"
+
 def test_desktop_and_installer_expose_live_arabic_english_switch():
     js = (ROOT / "desktop/aurora-shell/assets/i18n.js").read_text(encoding="utf-8")
     html = (ROOT / "desktop/aurora-shell/index.html").read_text(encoding="utf-8")
@@ -66,6 +75,7 @@ if __name__ == "__main__":
     tests = [test_storage_operations_default_to_dry_run_and_require_explicit_confirmation,
              test_storage_adapter_refuses_mounted_disk,
              test_storage_adapter_rejects_unknown_filesystem_and_untrusted_boundary,
+             test_lvm_plan_includes_explicit_logical_volume_filesystem,
              test_desktop_and_installer_expose_live_arabic_english_switch]
     for test in tests: test()
     print(f"PASS: {len(tests)} storage/i18n tests")
