@@ -22,6 +22,11 @@
     held: false,
     startedAt: 0,
     meterTimer: null,
+    meterPending: false,
+    meterGeneration: 0,
+    meterBar: null,
+    meterLabel: null,
+    audioContext: null,
     stream: null,
     tab: "calls",
     log: []
@@ -37,40 +42,75 @@
   }
 
   function startMeter(bar, label) {
-    const paint = (value) => { bar.style.width = Math.round(value * 100) + "%"; };
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-        state.stream = stream;
-        const context = new (window.AudioContext || window.webkitAudioContext)();
-        const source = context.createMediaStreamSource(stream);
-        const analyser = context.createAnalyser();
-        analyser.fftSize = 512;
-        source.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        label.textContent = "microphone live";
-        state.meterTimer = setInterval(() => {
-          analyser.getByteTimeDomainData(data);
-          let peak = 0;
-          for (const sample of data) peak = Math.max(peak, Math.abs(sample - 128) / 128);
-          paint(state.muted ? 0 : Math.min(1, peak * 2.2));
-        }, 90);
-      }).catch(() => simulate());
-    } else {
-      simulate();
-    }
+    // Rendering can happen repeatedly while a call is active. Keep one capture
+    // stream/timer and retarget the meter to the newest DOM nodes.
+    state.meterBar = bar;
+    state.meterLabel = label;
+    if (state.meterTimer || state.meterPending) return;
+    const generation = ++state.meterGeneration;
+    const paint = (value) => {
+      if (state.meterBar && state.meterBar.isConnected) {
+        state.meterBar.style.width = Math.round(value * 100) + "%";
+      }
+    };
     function simulate() {
-      label.textContent = "simulated meter (no capture device)";
+      if (generation !== state.meterGeneration) return;
+      if (state.meterLabel) state.meterLabel.textContent = "simulated meter (no capture device)";
       state.meterTimer = setInterval(() => {
         const value = state.muted ? 0 : 0.12 + Math.abs(Math.sin(Date.now() / 420)) * 0.5;
         paint(value);
       }, 120);
     }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      simulate();
+      return;
+    }
+    state.meterPending = true;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      state.meterPending = false;
+      if (generation !== state.meterGeneration) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      state.stream = stream;
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) { simulate(); return; }
+      const context = new AudioContextCtor();
+      state.audioContext = context;
+      const source = context.createMediaStreamSource(stream);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      if (state.meterLabel) state.meterLabel.textContent = "microphone live";
+      state.meterTimer = setInterval(() => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (const sample of data) peak = Math.max(peak, Math.abs(sample - 128) / 128);
+        paint(state.muted ? 0 : Math.min(1, peak * 2.2));
+      }, 90);
+    }).catch(() => {
+      state.meterPending = false;
+      simulate();
+    });
   }
 
   function stopMeter() {
+    state.meterGeneration += 1;
+    state.meterPending = false;
     clearInterval(state.meterTimer);
     state.meterTimer = null;
-    if (state.stream) { state.stream.getTracks().forEach((track) => track.stop()); state.stream = null; }
+    if (state.stream) {
+      state.stream.getTracks().forEach((track) => track.stop());
+      state.stream = null;
+    }
+    if (state.audioContext) {
+      const context = state.audioContext;
+      state.audioContext = null;
+      if (context.state !== "closed") context.close().catch(() => {});
+    }
+    state.meterBar = null;
+    state.meterLabel = null;
   }
 
   function selfTest() {
@@ -216,10 +256,14 @@
       buttons.style.gap = "8px";
       const probe = el("button", "btn", "Probe microphone");
       probe.addEventListener("click", () => {
-        startMeter(el("i"), el("span", "sub", "probing"));
-        navigator.mediaDevices && navigator.mediaDevices.getUserMedia({ audio: true })
-          .then(() => A.toast("Microphone permission granted"))
-          .catch(() => A.toast("No microphone available — simulated meter in use"));
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          A.toast("Microphone API unavailable");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+          stream.getTracks().forEach((track) => track.stop());
+          A.toast("Microphone permission granted; probe stream stopped");
+        }).catch(() => A.toast("No microphone available or permission denied"));
       });
       const clear = el("button", "btn", "Clear call log");
       clear.addEventListener("click", () => { state.log = []; render(body, ctx); });
