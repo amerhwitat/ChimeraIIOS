@@ -4,12 +4,16 @@ on:
   push:
     paths:
       - 'drivers/nic_inventory.py'
+      - 'drivers/python/catalog_research.py'
+      - 'tests/test_driver_catalog_research.py'
       - 'tests/test_nic_inventory.py'
       - '.github/workflows/nic-inventory-tests.yml'
   pull_request:
     paths:
       - 'drivers/nic_inventory.py'
+      - 'drivers/python/catalog_research.py'
       - 'tests/test_nic_inventory.py'
+      - 'tests/test_driver_catalog_research.py'
       - '.github/workflows/nic-inventory-tests.yml'
   workflow_dispatch:
 
@@ -26,6 +30,10 @@ jobs:
           python-version: '3.x'
       - name: Run PCI profile regression tests
         run: python -m unittest discover -s tests -p 'test_nic_inventory.py' -v
+      - name: Run driver catalog research trust-boundary tests
+        run: python -m unittest discover -s tests -p 'test_driver_catalog_research.py' -v
+      - name: Compile driver research updater
+        run: python -m py_compile drivers/python/catalog_research.py
       - name: Validate JSON output and read-only contract
         run: |
           python drivers/nic_inventory.py --json > nic-inventory.json
