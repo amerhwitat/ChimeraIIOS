@@ -318,6 +318,18 @@
       ],
       "launch": "kmail",
       "status": "optional-app-provider"
+    },
+    {
+      "id": "outlook-express-compat",
+      "name": "Outlook Express Compatibility (Thunderbird)",
+      "category": "internet",
+      "icon": "mail-message-new",
+      "packages": [
+        "thunderbird"
+      ],
+      "launch": "koronos-mail launch outlook-express",
+      "status": "compatibility-profile",
+      "note": "Clean-room launcher alias for POP3/IMAP/SMTP/NNTP; not Microsoft Outlook or Outlook Express."
     }
   ],
   "default_desktop_policy": "User may choose Aurora, Marine Blue, FreeXP or FreeWin11. The first boot default remains Aurora unless a valid user preference is set."
