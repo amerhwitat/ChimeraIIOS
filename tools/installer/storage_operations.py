@@ -15,11 +15,10 @@ import subprocess
 from pathlib import Path
 
 FILESYSTEMS = {
-    "ext4": ("mkfs.ext4",), "xfs": ("mkfs.xfs",),
+    "ext2": ("mkfs.ext2",), "ext3": ("mkfs.ext3",), "ext4": ("mkfs.ext4",), "xfs": ("mkfs.xfs",),
     "btrfs": ("mkfs.btrfs",), "vfat": ("mkfs.fat",),
     "fat12": ("mkfs.fat",), "fat16": ("mkfs.fat",), "fat32": ("mkfs.fat",),
     "exfat": ("mkfs.exfat",), "ntfs": ("mkfs.ntfs",),
-    "qfs": ("mkfs.qfs",),
 }
 PARTITION_TOOLS = ("lsblk", "parted")
 LVM_TOOLS = ("pvcreate", "vgcreate", "lvcreate")
@@ -88,6 +87,8 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
     assert_unmounted(disk)
     device = disk["path"]
     if operation == "delete":
+        if number < 1:
+            raise ValueError("partition number must be positive")
         target = require_partition(disk, number)
         command = ["parted", "-s", device, "rm", str(number)]
     elif operation == "create":
@@ -96,27 +97,31 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
         command = ["parted", "-s", device, "mkpart", "primary", start, end]
         target = "new partition after kernel reread"
     elif operation == "format":
+        if number < 1:
+            raise ValueError("partition number must be positive")
         if filesystem not in FILESYSTEMS:
-            raise ValueError("unsupported filesystem")
+            raise ValueError("unsupported filesystem; VFS is a kernel abstraction, not a disk format")
         part = require_partition(disk, number)
-        force_flag = {"ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
+        force_flag = {"ext2":"-F","ext3":"-F","ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
         command = [FILESYSTEMS[filesystem][0], force_flag, part] if force_flag else [FILESYSTEMS[filesystem][0], part]
         if filesystem == "fat12": command = ["mkfs.fat", "-F", "12", part]
         if filesystem == "fat16": command = ["mkfs.fat", "-F", "16", part]
         if filesystem == "fat32" or filesystem == "vfat": command = ["mkfs.fat", "-F", "32", part]
         target = part
     elif operation == "lvm":
+        if number < 1:
+            raise ValueError("partition number must be positive")
         if not re.fullmatch(r"[A-Za-z0-9+_.-]{1,64}", vg) or not re.fullmatch(r"[A-Za-z0-9+_.-]{1,64}", lv):
             raise ValueError("LVM volume-group and logical-volume names are required and must be simple identifiers")
         if not re.fullmatch(r"[1-9][0-9]*(?:%FREE|%VG|[bBsSkKmMgGtTpPeE]?)", size):
             raise ValueError("LVM size must be a positive extent count, percentage, or size suffix")
         part = require_partition(disk, number)
         if filesystem not in FILESYSTEMS:
-            raise ValueError("unsupported LVM filesystem")
+            raise ValueError("unsupported LVM filesystem; VFS is a kernel abstraction, not a disk format")
         command = ["pvcreate", part]
         target = part
         logical_path = f"/dev/{vg}/{lv}"
-        force_flag = {"ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
+        force_flag = {"ext2":"-F","ext3":"-F","ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
         format_command = [FILESYSTEMS[filesystem][0], force_flag, logical_path] if force_flag else [FILESYSTEMS[filesystem][0], logical_path]
         if filesystem == "fat12": format_command = ["mkfs.fat", "-F", "12", logical_path]
         if filesystem == "fat16": format_command = ["mkfs.fat", "-F", "16", logical_path]
@@ -163,6 +168,9 @@ def execute(args) -> dict:
     if completed.returncode:
         raise RuntimeError(completed.stderr.strip() or "storage operation failed")
     if args.operation == "lvm":
+        if shutil.which("udevadm"):
+            settle = run(["udevadm", "settle"])
+            if settle.returncode: raise RuntimeError(settle.stderr.strip() or "udev did not settle after PV creation")
         vg_cmd = run(["vgcreate", args.vg, spec["target"]])
         if vg_cmd.returncode: raise RuntimeError(vg_cmd.stderr.strip() or "vgcreate failed")
         lv_cmd = run(["lvcreate", "-l", args.size, "-n", args.lv, args.vg])
