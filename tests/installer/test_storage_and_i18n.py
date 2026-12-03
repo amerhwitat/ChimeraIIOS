@@ -103,6 +103,8 @@ def test_installer_language_can_be_reselected_between_setup_stages():
     assert 'installer_text "Delete partition"' in script
     assert 'installer_text "Format partition"' in script
     assert 'installer_text "Create LVM volume"' in script
+    assert '--column="Model" FALSE "${rows[1]}"' in script
+    assert 'if [[ "$action" == "$(installer_text "Create partition")" ]]; then' in script
 
 def test_shared_web_shell_loads_bilingual_switch():
     html = (ROOT / "desktop/web-shell/index.html").read_text(encoding="utf-8")
