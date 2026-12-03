@@ -19,6 +19,7 @@ FILESYSTEMS = {
     "btrfs": ("mkfs.btrfs",), "vfat": ("mkfs.fat",),
     "fat12": ("mkfs.fat",), "fat16": ("mkfs.fat",), "fat32": ("mkfs.fat",),
     "exfat": ("mkfs.exfat",), "ntfs": ("mkfs.ntfs",),
+    "qfs": ("mkfs.qfs",),
 }
 PARTITION_TOOLS = ("lsblk", "parted")
 LVM_TOOLS = ("pvcreate", "vgcreate", "lvcreate")
