@@ -47,9 +47,9 @@
     "rtl": [
       "ar"
     ],
-    "keyboard_shortcut": null,
+    "keyboard_shortcut": "Alt+Shift+L",
     "selector": {
-      "placement": "installer-application-menu",
+      "placement": "installer-stage-toolbar-and-storage-menu",
       "control": "Installer Language / لغة المثبّت",
       "options": [
         {
@@ -61,7 +61,7 @@
           "label": "العربية"
         }
       ],
-      "applies": "subsequent-installer-dialogs"
+      "applies": "network, source, edition, storage, summary and subsequent installer dialogs"
     }
   },
   "storage_backend": {
@@ -76,6 +76,8 @@
       "lvm-pv-vg-lv"
     ],
     "filesystems": [
+      "ext2",
+      "ext3",
       "ext4",
       "xfs",
       "btrfs",
@@ -84,11 +86,17 @@
       "fat16",
       "fat32",
       "exfat",
-      "ntfs",
-      "qfs-when-mkfs.qfs-is-installed"
+      "ntfs"
     ],
     "destructive_confirmation": "exact-target-and-operation-phrase",
     "default": "dry-run",
-    "automatic_erase": false
+    "automatic_erase": false,
+    "optional_filesystems": {
+      "qfs": "only when a validated mkfs.qfs formatter is installed and explicitly enabled"
+    },
+    "filesystem_concepts": {
+      "vfs": "virtual filesystem layer in the kernel; not a disk formatting target",
+      "lvm": "logical-volume manager; can host supported filesystems"
+    }
   }
 }
