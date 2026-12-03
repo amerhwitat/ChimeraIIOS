@@ -26,7 +26,7 @@ chimera-netctl.sh static4 eth0 192.0.2.10/24 192.0.2.1 1.1.1.1,9.9.9.9
 chimera-netctl.sh static6 eth0 2001:db8::10/64 2001:db8::1 2606:4700:4700::1111
 ```
 
-When NetworkManager is present, the helper creates/updates an autoconnect profile; the desktop network-manager launcher opens the graphical connection editor. In the minimal initramfs, DHCPv4 uses `udhcpc` or `dhclient`, IPv6 uses DHCPv6 where available and router-advertisement/SLAAC otherwise, and static settings are runtime-only. Recovery/live settings are not silently promised to persist after reboot.
+When NetworkManager is present, the helper reuses the active profile (including an already-connected Wi-Fi profile) or creates an autoconnect Ethernet profile; the desktop network-manager launcher opens the graphical connection editor. For Wi-Fi, connect to the SSID in the GUI first, then apply static or dynamic IP settings to that active profile. In the minimal initramfs, DHCPv4 uses `udhcpc` or `dhclient`, IPv6 uses DHCPv6 where available and router-advertisement/SLAAC otherwise, and static settings are runtime-only. Recovery/live settings are not silently promised to persist after reboot.
 
 ## Live and recovery disk/ISO mounting
 
