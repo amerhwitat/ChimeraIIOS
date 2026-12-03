@@ -1237,6 +1237,8 @@ stage_features(){
   mkdir -p "$ROOTFS_DIR/usr/share/chimera/mail" "$ROOTFS_DIR/usr/share/chimera/desktop" "$ROOTFS_DIR/usr/bin" "$ROOTFS_DIR/usr/share/applications"
   install -m 0644 "$SCRIPT_DIR/apps/mail-clients.json" "$ROOTFS_DIR/usr/share/chimera/mail/mail-clients.json"
   install -m 0644 "$SCRIPT_DIR/desktop/applications/w2k-shell-icon-map.json" "$ROOTFS_DIR/usr/share/chimera/desktop/w2k-shell-icon-map.json"
+  install -m 0644 "$SCRIPT_DIR/desktop/optional_apps_catalog.json" "$ROOTFS_DIR/usr/share/chimera/desktop/optional_apps_catalog.json"
+  install -m 0644 "$SCRIPT_DIR/desktop/applications/desktop-app-catalog.json" "$ROOTFS_DIR/usr/share/chimera/desktop/desktop-app-catalog.json"
   install -m 0755 "$SCRIPT_DIR/tools/mail/koronos-mail" "$ROOTFS_DIR/usr/bin/koronos-mail"
   install -m 0644 "$SCRIPT_DIR/desktop/applications/koronos-mail.desktop" "$ROOTFS_DIR/usr/share/applications/koronos-mail.desktop"
   install -m 0644 "$SCRIPT_DIR/desktop/applications/outlook-express-compat.desktop" "$ROOTFS_DIR/usr/share/applications/outlook-express-compat.desktop"
