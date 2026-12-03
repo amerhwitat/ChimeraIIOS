@@ -61,7 +61,7 @@
     "zfs-pools",
     "btrfs-subvolumes"
   ],
-  "policy": "Format names and installer UI catalog entries are not driver implementations. No native Koronos filesystem backend is currently qualified for probe, format, check, mount, read/write, or live-root use. QFS currently has host-side formatting/inspection only. Installer must disable native disk installation and filesystem selection until a backend passes block-device, mount, read/write, sync, unmount, corruption and reboot tests for the selected architecture. Linux userspace utilities and optical ISO staging are separate capabilities and must not be represented as native Koronos kernel support.",
+  "policy": "Format names and installer UI catalog entries are not driver implementations. No native Koronos filesystem backend is currently qualified for probe, format, check, mount, read/write, or live-root use. QFS currently has host-side formatting/inspection only. Installer must disable native disk installation and filesystem selection until a backend passes block-device, mount, read/write, sync, unmount, corruption and reboot tests for the selected architecture. Linux userspace utilities and optical ISO staging are separate capabilities and must not be represented as native Koronos kernel support. Hosted Linux partitioning and mkfs utilities can execute only through the explicit-confirmation adapter; this does not qualify any filesystem for native Koronos. QFS is offered only when mkfs.qfs exists. VFS is not a concrete on-disk filesystem identifier; VFAT is supported through mkfs.fat. Installer must check tool availability per selected filesystem.",
   "optical_media": {
     "filesystems": [
       "iso9660",
@@ -146,5 +146,39 @@
     "exfat"
   ],
   "native_kernel_operations": [],
-  "native_runtime_qualified": []
+  "native_runtime_qualified": [],
+  "hosted_linux_adapter": {
+    "status": "userspace-tooling-only",
+    "adapter": "tools/installer/storage_operations.py",
+    "partition_tools": [
+      "parted",
+      "lsblk"
+    ],
+    "volume_management": {
+      "lvm": [
+        "pvcreate",
+        "vgcreate",
+        "lvcreate"
+      ]
+    },
+    "filesystems": {
+      "ext4": "mkfs.ext4",
+      "xfs": "mkfs.xfs",
+      "btrfs": "mkfs.btrfs",
+      "vfat": "mkfs.fat -F 32",
+      "fat16": "mkfs.fat -F 16",
+      "fat32": "mkfs.fat -F 32",
+      "exfat": "mkfs.exfat",
+      "ntfs": "mkfs.ntfs",
+      "qfs": "mkfs.qfs (only when separately installed and validated)"
+    },
+    "safety": {
+      "dry_run_default": true,
+      "requires_root_for_apply": true,
+      "exact_device_confirmation": true,
+      "refuse_mounted_disks": true,
+      "automatic_erase": false
+    },
+    "native_koronos_qualified": false
+  }
 }
