@@ -35,7 +35,7 @@ installer_text() {
 choose_installer_language() {
   local selected current="${UI_LANG:-en}"
   if command -v zenity >/dev/null 2>&1; then
-    selected="$(zenity --list --radiolist --title="Language / اللغة" --text="Choose installer language / اختر لغة برنامج التثبيت" --column="Use" --column="Language" TRUE "${current}" FALSE en "English" FALSE ar "العربية" --width=560 --height=300 2>/dev/null)" || selected="$current"
+    selected="$(zenity --list --title="Language / اللغة" --text="Choose installer language / اختر لغة برنامج التثبيت" --column="Locale" --column="Language" en "English" ar "العربية" --width=560 --height=300 2>/dev/null)" || selected="$current"
     case "$selected" in en|ar) UI_LANG="$selected";; *) UI_LANG="$current";; esac
   else
     read -r -p "Installer language [en/ar] (en): " selected || selected="$current"
@@ -189,6 +189,49 @@ choose_storage_target() {
   export CHIMERA_INSTALLER_TARGET_DISK
 }
 
+
+configure_storage_operations() {
+  local disk="/dev/${CHIMERA_INSTALLER_TARGET_DISK:-}"
+  local action number start end filesystem vg lv size plan phrase typed
+  [[ -n "$disk" && -b "$disk" ]] || { echo "[Storage] No valid target disk selected; leaving storage unchanged."; return 0; }
+  [[ -f "$ROOT/tools/installer/storage_operations.py" ]] || { echo "[Storage] Guarded storage adapter is not staged; plan-only mode."; return 0; }
+  command -v zenity >/dev/null 2>&1 || { echo "[Storage] GUI storage editor requires Zenity; plan-only mode."; return 0; }
+  action="$(zenity --list --title="Storage layout" --text="Choose a reviewed operation. Writes require an exact confirmation." --column="Operation" "Review only" "Create partition" "Delete partition" "Format partition" "Create LVM volume" --width=680 --height=360)" || return 0
+  [[ "$action" != "Review only" ]] || return 0
+  number="$(zenity --entry --title="Partition number" --text="Partition number (default 1):" --entry-text="1")" || return 0
+  number="${number:-1}"
+  [[ "$number" =~ ^[1-9][0-9]*$ ]] || { zenity --error --text="Invalid partition number."; return 1; }
+  local args=()
+  case "$action" in
+    "Create partition")
+      start="$(zenity --entry --title="Create partition" --text="Start boundary (e.g. 1MiB):" --entry-text="1MiB")" || return 0
+      end="$(zenity --entry --title="Create partition" --text="End boundary (e.g. 20GiB or 100%):" --entry-text="100%")" || return 0
+      args=(create --device "$disk" --number "$number" --start "$start" --end "$end")
+      ;;
+    "Delete partition")
+      args=(delete --device "$disk" --number "$number")
+      ;;
+    "Format partition")
+      filesystem="$(zenity --list --title="Filesystem" --text="Only detected host mkfs tools can perform the selected format." --column="Filesystem" ext4 xfs btrfs vfat fat16 fat32 exfat ntfs qfs)" || return 0
+      args=(format --device "$disk" --number "$number" --filesystem "$filesystem")
+      ;;
+    "Create LVM volume")
+      vg="$(zenity --entry --title="LVM" --text="Volume group name:")" || return 0
+      lv="$(zenity --entry --title="LVM" --text="Logical volume name:")" || return 0
+      size="$(zenity --entry --title="LVM" --text="Logical volume size (e.g. 100%FREE):" --entry-text="100%FREE")" || return 0
+      args=(lvm --device "$disk" --number "$number" --vg "$vg" --lv "$lv" --size "$size")
+      ;;
+    *) return 0;;
+  esac
+  plan="$(python3 "$ROOT/tools/installer/storage_operations.py" "${args[@]}")" || { zenity --error --text="Unable to create a safe storage plan. Check device mounts and available tools."; return 1; }
+  zenity --text-info --title="Review storage operation — no changes yet" --width=900 --height=560 --filename=<(printf '%s\n' "$plan") || return 0
+  phrase="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["confirmation_phrase"])' <<<"$plan")" || return 1
+  typed="$(zenity --entry --title="Destructive operation confirmation" --text="This operation changes $disk. Type the exact phrase shown below to proceed:\n\n$phrase")" || return 0
+  [[ "$typed" == "$phrase" ]] || { zenity --warning --text="Confirmation did not match. No disk changes were made."; return 0; }
+  python3 "$ROOT/tools/installer/storage_operations.py" "${args[@]}" --apply --confirm "$typed" >"$PLAN_DIR/storage-operation.json" || { zenity --error --text="Storage operation failed. Review installer logs; do not reboot until the disk is re-inventoried."; return 1; }
+  zenity --text-info --title="Storage operation result" --filename="$PLAN_DIR/storage-operation.json" --width=900 --height=560
+}
+
 show_plan() {
   local edition="$1"
   local -a args=(--edition "$edition" --output "$PLAN")
@@ -255,6 +298,7 @@ choose_storage_target || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Storage selection was cancelled; no disk was changed."; fi
   exit 1
 }
+configure_storage_operations || exit 1
 
 show_plan "$edition" || {
   if command -v zenity >/dev/null 2>&1; then
