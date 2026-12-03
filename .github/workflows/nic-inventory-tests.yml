@@ -60,6 +60,11 @@ jobs:
           systemd-analyze verify packaging/systemd/koronos-pnp-scan.service
       - name: Run Plug-and-Play discovery tests
         run: python -m unittest discover -s tests/pnp -p 'test_*.py' -v
+      - name: Validate optional web and mail service profiles
+        run: |
+          python3 -m unittest discover -s tests/server-stack -p 'test_*.py' -v
+          bash -n services/server-stack/chimera-server-stack services/server-stack/install-server-stack.sh
+          python3 -m json.tool services/server-stack/server-profiles.json >/dev/null
       - name: Validate JSON output and read-only contract
         run: |
           python drivers/nic_inventory.py --json > nic-inventory.json
