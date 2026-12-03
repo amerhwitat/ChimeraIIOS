@@ -256,19 +256,19 @@ configure_storage_operations() {
   action="$(zenity --list --title="$(installer_text "Storage layout")" --text="$(installer_text "Choose a reviewed operation. Writes require an exact confirmation.")" --column="Operation" "$(installer_text "Review only")" "$(installer_text "Change language")" "$(installer_text "Create partition")" "$(installer_text "Delete partition")" "$(installer_text "Format partition")" "$(installer_text "Create LVM volume")" "$(installer_text "Finish storage setup")" --width=680 --height=400)" || return 0
   [[ "$action" != "$(installer_text "Finish storage setup")" ]] || return 0
   [[ "$action" != "$(installer_text "Change language")" ]] || continue
-  if [[ "$action" == "Review only" ]]; then
+  if [[ "$action" == "$(installer_text "Review only")" ]]; then
     lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,MOUNTPOINTS >"$PLAN_DIR/storage-inventory.txt"
     zenity --text-info --title="Current storage inventory" --filename="$PLAN_DIR/storage-inventory.txt" --width=900 --height=560
     continue
   fi
-  number="$(zenity --entry --title="Partition number" --text="Partition number (default 1):" --entry-text="1")" || return 0
+  number="$(zenity --entry --title="$(installer_text "Partition number")" --text="$(installer_text "Partition number") (default 1):" --entry-text="1")" || return 0
   number="${number:-1}"
   [[ "$number" =~ ^[1-9][0-9]*$ ]] || { zenity --error --text="Invalid partition number."; return 1; }
   local args=()
   case "$action" in
     "$(installer_text "Create partition")")
-      start="$(zenity --entry --title="Create partition" --text="Start boundary (e.g. 1MiB):" --entry-text="1MiB")" || return 0
-      end="$(zenity --entry --title="Create partition" --text="End boundary (e.g. 20GiB or 100%):" --entry-text="100%")" || return 0
+      start="$(zenity --entry --title="$(installer_text "Create partition")" --text="Start boundary (e.g. 1MiB):" --entry-text="1MiB")" || return 0
+      end="$(zenity --entry --title="$(installer_text "Create partition")" --text="End boundary (e.g. 20GiB or 100%):" --entry-text="100%")" || return 0
       args=(create --device "$disk" --number "$number" --start "$start" --end "$end")
       ;;
     "$(installer_text "Delete partition")")
@@ -281,21 +281,21 @@ configure_storage_operations() {
       ;;
     "$(installer_text "Create LVM volume")")
       (("${#filesystem_options[@]}" > 0)) || { zenity --error --text="No supported filesystem formatter is installed."; continue; }
-      vg="$(zenity --entry --title="LVM" --text="Volume group name:")" || return 0
-      lv="$(zenity --entry --title="LVM" --text="Logical volume name:")" || return 0
-      size="$(zenity --entry --title="LVM" --text="Logical volume size (e.g. 100%FREE):" --entry-text="100%FREE")" || return 0
+      vg="$(zenity --entry --title="LVM" --text="$(installer_text "Volume group name:")")" || return 0
+      lv="$(zenity --entry --title="LVM" --text="$(installer_text "Logical volume name:")")" || return 0
+      size="$(zenity --entry --title="LVM" --text="$(installer_text "Logical volume size (e.g. 100%FREE):")" --entry-text="100%FREE")" || return 0
       filesystem="$(zenity --list --title="$(installer_text "LVM filesystem")" --text="Choose an installed formatter. VFS is not a filesystem format." --column="Filesystem" "${filesystem_options[@]}")" || return 0
       args=(lvm --device "$disk" --number "$number" --vg "$vg" --lv "$lv" --size "$size" --filesystem "$filesystem")
       ;;
     *) return 0;;
   esac
   plan="$(python3 "$ROOT/tools/installer/storage_operations.py" "${args[@]}")" || { zenity --error --text="Unable to create a safe storage plan. Check device mounts and available tools."; return 1; }
-  zenity --text-info --title="Review storage operation — no changes yet" --width=900 --height=560 --filename=<(printf '%s\n' "$plan") || return 0
+  zenity --text-info --title="$(installer_text "Review storage operation — no changes yet")" --width=900 --height=560 --filename=<(printf '%s\n' "$plan") || return 0
   phrase="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["confirmation_phrase"])' <<<"$plan")" || return 1
-  typed="$(zenity --entry --title="Destructive operation confirmation" --text="This operation changes $disk. Type the exact phrase shown below to proceed:\n\n$phrase")" || return 0
+  typed="$(zenity --entry --title="$(installer_text "Destructive operation confirmation")" --text="$(installer_text "This operation changes") $disk. Type the exact phrase shown below to proceed:\n\n$phrase")" || return 0
   [[ "$typed" == "$phrase" ]] || { zenity --warning --text="Confirmation did not match. No disk changes were made."; return 0; }
   python3 "$ROOT/tools/installer/storage_operations.py" "${args[@]}" --apply --confirm "$typed" >"$PLAN_DIR/storage-operation.json" || { zenity --error --text="Storage operation failed. Review installer logs; do not reboot until the disk is re-inventoried."; return 1; }
-  zenity --text-info --title="Storage operation result" --filename="$PLAN_DIR/storage-operation.json" --width=900 --height=560
+  zenity --text-info --title="$(installer_text "Storage layout") — result" --filename="$PLAN_DIR/storage-operation.json" --width=900 --height=560
   # Refresh inventory after each write; the operator may now create another
   # partition, format it, or initialize an LVM stack.
   lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,MOUNTPOINTS >"$PLAN_DIR/storage-inventory.txt"
