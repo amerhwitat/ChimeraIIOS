@@ -111,8 +111,16 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
         if not re.fullmatch(r"[1-9][0-9]*(?:%FREE|%VG|[bBsSkKmMgGtTpPeE]?)", size):
             raise ValueError("LVM size must be a positive extent count, percentage, or size suffix")
         part = require_partition(disk, number)
+        if filesystem not in FILESYSTEMS:
+            raise ValueError("unsupported LVM filesystem")
         command = ["pvcreate", part]
         target = part
+        logical_path = f"/dev/{vg}/{lv}"
+        force_flag = {"ext4":"-F","xfs":"-f","btrfs":"-f","ntfs":"-F"}.get(filesystem)
+        format_command = [FILESYSTEMS[filesystem][0], force_flag, logical_path] if force_flag else [FILESYSTEMS[filesystem][0], logical_path]
+        if filesystem == "fat12": format_command = ["mkfs.fat", "-F", "12", logical_path]
+        if filesystem == "fat16": format_command = ["mkfs.fat", "-F", "16", logical_path]
+        if filesystem in {"fat32","vfat"}: format_command = ["mkfs.fat", "-F", "32", logical_path]
     else:
         raise ValueError("operation must be list, delete, create, format, or lvm")
     phrases = {
@@ -121,10 +129,15 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
         "format": f"FORMAT {target} AS {filesystem.upper()}",
         "lvm": f"INITIALIZE LVM ON {target}",
     }
-    return {"operation": operation, "disk": device, "disk_serial": disk.get("serial"),
-            "target": target, "command": command, "confirmation_phrase": phrases[operation],
+    result = {"operation": operation, "disk": device, "disk_serial": disk.get("serial"),
+              "target": target, "command": command, "confirmation_phrase": phrases[operation],
             "destructive": operation != "list", "native_koronos_supported": False,
-            "host_adapter": "linux-userspace"}
+              "host_adapter": "linux-userspace"}
+    if operation == "lvm":
+        result["logical_volume"] = logical_path
+        result["format_command"] = format_command
+        result["filesystem"] = filesystem
+    return result
 
 def execute(args) -> dict:
     spec = plan(args.operation, args.device, number=args.number, start=args.start,
@@ -141,7 +154,7 @@ def execute(args) -> dict:
     elif args.operation == "format":
         ensure_tools([FILESYSTEMS[args.filesystem][0]])
     elif args.operation == "lvm":
-        ensure_tools(list(LVM_TOOLS))
+        ensure_tools([*LVM_TOOLS, FILESYSTEMS[args.filesystem][0]])
     else:
         raise ValueError("unsupported write operation")
     if args.confirm != expected:
@@ -154,6 +167,8 @@ def execute(args) -> dict:
         if vg_cmd.returncode: raise RuntimeError(vg_cmd.stderr.strip() or "vgcreate failed")
         lv_cmd = run(["lvcreate", "-l", args.size, "-n", args.lv, args.vg])
         if lv_cmd.returncode: raise RuntimeError(lv_cmd.stderr.strip() or "lvcreate failed")
+        fs_cmd = run(spec["format_command"])
+        if fs_cmd.returncode: raise RuntimeError(fs_cmd.stderr.strip() or "logical volume was created but filesystem formatting failed; preserve the LVM metadata and inspect before retrying")
     return {"mode":"applied", **spec, "returncode":completed.returncode,
             "note":"Re-inventory and verify partition table/filesystem before mounting."}
 
