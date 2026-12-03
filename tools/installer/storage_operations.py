@@ -101,9 +101,16 @@ def plan(operation: str, disk_path: str, *, number: int = 1, start: str = "1MiB"
         target = part
     else:
         raise ValueError("operation must be list, delete, create, format, or lvm")
+    phrases = {
+        "delete": f"DELETE {device} PARTITION {number}",
+        "create": f"CREATE PARTITION ON {device}",
+        "format": f"FORMAT {target} AS {filesystem.upper()}",
+        "lvm": f"INITIALIZE LVM ON {target}",
+    }
     return {"operation": operation, "disk": device, "disk_serial": disk.get("serial"),
-            "target": target, "command": command, "destructive": operation != "list",
-            "native_koronos_supported": False, "host_adapter": "linux-userspace"}
+            "target": target, "command": command, "confirmation_phrase": phrases[operation],
+            "destructive": operation != "list", "native_koronos_supported": False,
+            "host_adapter": "linux-userspace"}
 
 def execute(args) -> dict:
     spec = plan(args.operation, args.device, number=args.number, start=args.start,
@@ -114,17 +121,12 @@ def execute(args) -> dict:
         raise PermissionError("applying storage changes requires root")
     if not args.confirm:
         raise PermissionError("an exact operation-specific confirmation phrase is required")
-    if args.operation == "delete":
-        expected = f"DELETE {spec['disk']} PARTITION {args.number}"
-        ensure_tools(["parted"])
-    elif args.operation == "create":
-        expected = f"CREATE PARTITION ON {spec['disk']}"
+    expected = spec["confirmation_phrase"]
+    if args.operation in {"delete", "create"}:
         ensure_tools(["parted"])
     elif args.operation == "format":
-        expected = f"FORMAT {spec['target']} AS {args.filesystem.upper()}"
         ensure_tools([FILESYSTEMS[args.filesystem][0]])
     elif args.operation == "lvm":
-        expected = f"INITIALIZE LVM ON {spec['target']}"
         ensure_tools(list(LVM_TOOLS))
     else:
         raise ValueError("unsupported write operation")
