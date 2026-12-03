@@ -20,7 +20,7 @@ INDEXER = ROOT / "tools/driver_research/update_catalog.py"
 
 FAMILIES = {
     "gpu": [("Intel", ["xe", "i915"]), ("AMD", ["amdgpu", "radeon"]), ("NVIDIA", ["nouveau"]), ("Virtual", ["virtio_gpu", "qxl", "vmwgfx"])],
-    "network": [("Intel", ["igc", "e1000e", "igb", "ixgbe", "i40e"]), ("Realtek", ["r8169", "rtw88", "rtw89"]), ("Qualcomm", ["ath11k_pci", "ath10k_pci", "alx"]), ("Broadcom", ["brcmfmac", "tg3"]), ("Virtual", ["virtio_net"])],
+    "network": [("Intel", ["igc", "e1000e", "igb", "ixgbe", "i40e", "ice"]), ("Realtek", ["r8169", "r8125", "rtw88", "rtw89"]), ("Qualcomm", ["ath11k_pci", "ath10k_pci", "alx"]), ("Broadcom", ["brcmfmac", "tg3", "bnxt_en"]), ("VMware", ["vmxnet3", "vmxnet", "e1000", "e1000e"]), ("Virtual", ["virtio_net"])],
     "storage": [("NVMe", ["nvme"]), ("AHCI/SATA", ["ahci", "libata"]), ("VirtIO", ["virtio_blk", "virtio_scsi"])],
     "audio": [("Intel HDA/SOF", ["snd_hda_intel", "snd_sof"]), ("USB Audio", ["snd_usb_audio"])],
     "usb": [("xHCI", ["xhci_pci"]), ("USB storage", ["uas", "usb_storage"])],
@@ -32,6 +32,7 @@ SOURCE_PATHS = {
     "Qualcomm": ("drivers/net/ethernet/atheros", "drivers/net/wireless/ath"),
     "Broadcom": ("drivers/net/ethernet/broadcom", "drivers/net/wireless/broadcom"),
     "Virtual": ("drivers/net/virtio_net.c",),
+    "VMware": ("drivers/net/vmxnet3",),
 }
 
 
@@ -93,16 +94,26 @@ def recommend(inventory: dict, catalog: dict | None = None) -> dict:
             sources = source_matches(vendor, drivers, catalog)
             matched_nics = []
             if device_class == "network":
+                vendor_ids = {
+                    "Intel": {"8086"}, "Realtek": {"10ec"},
+                    "Qualcomm": {"168c", "17cb"}, "Broadcom": {"14e4"},
+                    "VMware": {"15ad"}, "Virtual": {"1af4"},
+                }.get(vendor, set())
                 for nic in inventory.get("network", []):
                     module = str(nic.get("bound_module") or nic.get("bound_driver") or "").lower()
-                    if module in {name.lower() for name in drivers}:
+                    vendor_id = str(nic.get("vendor_id") or "").lower().removeprefix("0x")
+                    by_module = module in {name.lower() for name in drivers}
+                    by_vendor_id = vendor_id in vendor_ids
+                    if by_module or by_vendor_id:
                         matched_nics.append({
                             "interface": nic.get("interface"),
                             "bus": nic.get("bus"),
                             "vendor_id": nic.get("vendor_id"),
                             "device_id": nic.get("device_id"),
-                            "bound_module": module,
+                            "bound_module": module or None,
                             "modalias": nic.get("modalias"),
+                            "match_basis": "bound-module" if by_module else "PCI-vendor-id",
+                            "binding_state": nic.get("binding_state", "bound" if module else "unknown"),
                         })
             if hits or active or sources or matched_nics:
                 source_hits = len(sources)
@@ -127,7 +138,7 @@ def recommend(inventory: dict, catalog: dict | None = None) -> dict:
                     "action": "review_exact_hardware_id_and_port_native_driver",
                     "automatic_install": False,
                     "evidence_grade": "E1-source-metadata-only" if sources else "E0-model-hypothesis",
-                    "driver_status": "host-bound-reference-only" if matched_nics else "unverified-reference",
+                    "driver_status": ("host-bound-reference-only" if any(x.get("bound_module") for x in matched_nics) else "unbound-hardware-reference-only") if matched_nics else "unverified-reference",
                 })
     output.sort(key=lambda item: (item["class"], -item["score"], item["vendor_family"]))
     return {
