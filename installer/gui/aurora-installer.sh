@@ -61,7 +61,17 @@ installer_text() {
     "Create LVM volume") printf 'إنشاء وحدة تخزين LVM';;
     "Finish storage setup") printf 'إنهاء إعداد التخزين';;
     "Partition number") printf 'رقم القسم';;
+    "Start boundary (e.g. 1MiB):") printf 'حد البداية (مثال 1MiB):';;
+    "End boundary (e.g. 20GiB or 100%):") printf 'حد النهاية (مثال 20GiB أو 100%):';;
+    "Only detected host mkfs tools are listed. VFS is a kernel layer, not a disk format.") printf 'تُعرض أدوات التهيئة المثبتة فقط. نظام VFS طبقة في النواة وليس تنسيق قرص.';;
+    "Choose an installed formatter. VFS is not a filesystem format.") printf 'اختر أداة تهيئة مثبتة. نظام VFS ليس تنسيقاً لنظام ملفات.';;
     "Filesystem") printf 'نظام الملفات';;
+    "Static IPv4") printf 'IPv4 ثابت';;
+    "DNS") printf 'نظام أسماء النطاقات DNS';;
+    "Wi-Fi") printf 'واي فاي';;
+    "Repository URL") printf 'عنوان المستودع';;
+    "Optional proxy") printf 'وكيل اختياري';;
+    "Current storage inventory") printf 'معلومات التخزين الحالية';;
     "LVM filesystem") printf 'نظام ملفات LVM';;
     "Volume group name:") printf 'اسم مجموعة وحدات التخزين:';;
     "Logical volume name:") printf 'اسم وحدة التخزين المنطقية:';;
@@ -134,9 +144,9 @@ configure_network() {
       ;;
     Static)
       if command -v zenity >/dev/null 2>&1; then
-        address="$(zenity --entry --title="Static IPv4" --text="$(installer_text "Address/prefix for") $selected (192.0.2.20/24):")" || return 1
+        address="$(zenity --entry --title="$(installer_text "Static IPv4")" --text="$(installer_text "Address/prefix for") $selected (192.0.2.20/24):")" || return 1
         gateway="$(zenity --entry --title="Static IPv4" --text="$(installer_text "Default gateway (optional):")")" || return 1
-        dns="$(zenity --entry --title="DNS" --text="$(installer_text "DNS server (optional):")")" || return 1
+        dns="$(zenity --entry --title="$(installer_text "DNS")" --text="$(installer_text "DNS server (optional):")")" || return 1
       else
         read -r -p "Address/prefix: " address
         read -r -p "Gateway (optional): " gateway
@@ -152,7 +162,7 @@ configure_network() {
   if [[ -d "/sys/class/net/$selected/wireless" ]]; then
     if command -v nmcli >/dev/null 2>&1; then
       if command -v zenity >/dev/null 2>&1; then
-        ssid="$(zenity --entry --title="Wi-Fi" --text="$(installer_text "Wi-Fi SSID (leave blank to skip):")")" || ssid=""
+        ssid="$(zenity --entry --title="$(installer_text "Wi-Fi")" --text="$(installer_text "Wi-Fi SSID (leave blank to skip):")")" || ssid=""
         if [[ -n "$ssid" ]]; then
           local password
           password="$(zenity --password --title="$(installer_text "Wi-Fi credentials")")" || password=""
@@ -177,9 +187,9 @@ choose_install_source() {
   if command -v zenity >/dev/null 2>&1; then
     source="$(zenity --list --radiolist --title="Step 2 — $(installer_text "Installation source")" --text="$(installer_text "Select the verified source for installation packages.")" --column="Use" --column="Source" TRUE "Local ISO/media" FALSE "HTTP/HTTPS repository" FALSE "NFS repository" --width=680 --height=320)" || return 1
     if [[ "$source" != "Local ISO/media" ]]; then
-      uri="$(zenity --entry --title="Repository URL" --text="$(installer_text "Enter the repository address (scheme://host/path or host:/export):")")" || return 1
+      uri="$(zenity --entry --title="$(installer_text "Repository URL")" --text="$(installer_text "Enter the repository address (scheme://host/path or host:/export):")")" || return 1
       [[ -n "$uri" ]] || return 1
-      proxy="$(zenity --entry --title="Optional proxy" --text="$(installer_text "Proxy URL (leave blank for none):")")" || proxy=""
+      proxy="$(zenity --entry --title="$(installer_text "Optional proxy")" --text="$(installer_text "Proxy URL (leave blank for none):")")" || proxy=""
     else
       uri="local-media"; proxy=""
     fi
@@ -258,7 +268,7 @@ configure_storage_operations() {
   [[ "$action" != "$(installer_text "Change language")" ]] || continue
   if [[ "$action" == "$(installer_text "Review only")" ]]; then
     lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,MOUNTPOINTS >"$PLAN_DIR/storage-inventory.txt"
-    zenity --text-info --title="Current storage inventory" --filename="$PLAN_DIR/storage-inventory.txt" --width=900 --height=560
+    zenity --text-info --title="$(installer_text "Current storage inventory")" --filename="$PLAN_DIR/storage-inventory.txt" --width=900 --height=560
     continue
   fi
   number="$(zenity --entry --title="$(installer_text "Partition number")" --text="$(installer_text "Partition number") (default 1):" --entry-text="1")" || return 0
@@ -267,8 +277,8 @@ configure_storage_operations() {
   local args=()
   case "$action" in
     "$(installer_text "Create partition")")
-      start="$(zenity --entry --title="$(installer_text "Create partition")" --text="Start boundary (e.g. 1MiB):" --entry-text="1MiB")" || return 0
-      end="$(zenity --entry --title="$(installer_text "Create partition")" --text="End boundary (e.g. 20GiB or 100%):" --entry-text="100%")" || return 0
+      start="$(zenity --entry --title="$(installer_text "Create partition")" --text="$(installer_text "Start boundary (e.g. 1MiB):")" --entry-text="1MiB")" || return 0
+      end="$(zenity --entry --title="$(installer_text "Create partition")" --text="$(installer_text "End boundary (e.g. 20GiB or 100%):")" --entry-text="100%")" || return 0
       args=(create --device "$disk" --number "$number" --start "$start" --end "$end")
       ;;
     "$(installer_text "Delete partition")")
@@ -276,7 +286,7 @@ configure_storage_operations() {
       ;;
     "$(installer_text "Format partition")")
       (("${#filesystem_options[@]}" > 0)) || { zenity --error --text="No supported filesystem formatter is installed."; continue; }
-      filesystem="$(zenity --list --title="$(installer_text "Filesystem")" --text="Only detected host mkfs tools are listed. VFS is a kernel layer, not a disk format." --column="Filesystem" "${filesystem_options[@]}")" || return 0
+      filesystem="$(zenity --list --title="$(installer_text "Filesystem")" --text="$(installer_text "Only detected host mkfs tools are listed. VFS is a kernel layer, not a disk format.")" --column="Filesystem" "${filesystem_options[@]}")" || return 0
       args=(format --device "$disk" --number "$number" --filesystem "$filesystem")
       ;;
     "$(installer_text "Create LVM volume")")
@@ -284,7 +294,7 @@ configure_storage_operations() {
       vg="$(zenity --entry --title="LVM" --text="$(installer_text "Volume group name:")")" || return 0
       lv="$(zenity --entry --title="LVM" --text="$(installer_text "Logical volume name:")")" || return 0
       size="$(zenity --entry --title="LVM" --text="$(installer_text "Logical volume size (e.g. 100%FREE):")" --entry-text="100%FREE")" || return 0
-      filesystem="$(zenity --list --title="$(installer_text "LVM filesystem")" --text="Choose an installed formatter. VFS is not a filesystem format." --column="Filesystem" "${filesystem_options[@]}")" || return 0
+      filesystem="$(zenity --list --title="$(installer_text "LVM filesystem")" --text="$(installer_text "Choose an installed formatter. VFS is not a filesystem format.")" --column="Filesystem" "${filesystem_options[@]}")" || return 0
       args=(lvm --device "$disk" --number "$number" --vg "$vg" --lv "$lv" --size "$size" --filesystem "$filesystem")
       ;;
     *) return 0;;
