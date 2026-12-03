@@ -45,12 +45,9 @@ desktop-color: "#030914"
   height = 53%
   item_color = "#D9EDFF"
   selected_item_color = "#FFFFFF"
-  item_height = 68
-  item_padding = 10
-  item_spacing = 8
-  scrollbar = true
-  scrollbar_width = 8
-  scrollbar_thumb = "#55DDB8"
+  item_height = 64
+  item_padding = 8
+  item_spacing = 10
 }
 
 + label {
