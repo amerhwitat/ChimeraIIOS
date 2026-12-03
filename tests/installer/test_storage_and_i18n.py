@@ -127,6 +127,11 @@ def test_apply_refuses_disk_without_stable_identity_before_any_write():
     else:
         raise AssertionError("destructive operation accepted without stable disk identity")
 
+
+def test_partition_path_uses_sata_and_nvme_device_conventions():
+    assert storage.partition_path("/dev/sda", 2) == "/dev/sda2"
+    assert storage.partition_path("/dev/nvme0n1", 2) == "/dev/nvme0n1p2"
+
 if __name__ == "__main__":
     tests = [test_storage_operations_default_to_dry_run_and_require_explicit_confirmation,
              test_storage_adapter_refuses_mounted_disk,
@@ -137,6 +142,7 @@ if __name__ == "__main__":
              test_qfs_requires_explicit_backend_qualification,
              test_installer_language_can_be_reselected_between_setup_stages,
              test_shared_web_shell_loads_bilingual_switch,
-             test_apply_refuses_disk_without_stable_identity_before_any_write]
+             test_apply_refuses_disk_without_stable_identity_before_any_write,
+             test_partition_path_uses_sata_and_nvme_device_conventions]
     for test in tests: test()
     print(f"PASS: {len(tests)} storage/i18n tests")
