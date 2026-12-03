@@ -209,7 +209,13 @@ def main() -> int:
                     ],
                     150,
                 )
-                time.sleep(2)
+                # Keep QEMU running after readiness long enough to catch a
+                # clean return from the synchronous user-entry trampoline.
+                # A two-second snapshot can emit PID1 ACTIVE and then shut QEMU
+                # down before the kernel reports that PID 1 exited. This hold
+                # detects that failure; it does not claim scheduler/context-switch
+                # support, which remains a separate production gate.
+                time.sleep(12)
                 status = "PASS"
             except Exception as exc:
                 failure = f"{type(exc).__name__}: {exc}"
