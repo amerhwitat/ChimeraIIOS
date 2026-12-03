@@ -12,6 +12,88 @@ command -v python3 >/dev/null 2>&1 || {
   exit 1
 }
 
+configure_network() {
+  installer_progress 12 "Network" "Detecting network interfaces"
+  local -a nics=()
+  local p name selected mode address gateway dns ssid
+  for p in /sys/class/net/*; do
+    [[ -e "$p" ]] || continue
+    name="${p##*/}"
+    [[ "$name" == lo ]] && continue
+    nics+=("$name")
+  done
+  if (("${#nics[@]}" == 0)); then
+    if command -v zenity >/dev/null 2>&1; then
+      zenity --warning --title="Network setup" --text="No Ethernet or Wi-Fi interface was detected. You can continue with local installation media."
+    else
+      echo "[Network] No NIC detected; local/offline installation remains available."
+    fi
+    return 0
+  fi
+  if command -v zenity >/dev/null 2>&1; then
+    local rows=()
+    for name in "${nics[@]}"; do rows+=("$name" "$name"); done
+    selected="$(zenity --list --radiolist --title="Step 1 — Network setup" --text="Select the NIC to configure before choosing an installation source." --column="Use" --column="Interface" TRUE "${nics[0]}" "${rows[@]:2}" --width=720 --height=420)" || return 1
+    [[ -n "$selected" ]] || return 1
+    mode="$(zenity --list --radiolist --title="Address configuration" --text="Choose how to configure $selected" --column="Use" --column="Mode" TRUE DHCP FALSE Static FALSE Offline --width=520 --height=300)" || return 1
+  else
+    printf 'Detected NICs: %s\n' "${nics[*]}"
+    read -r -p "Interface [${nics[0]}]: " selected
+    selected="${selected:-${nics[0]}}"
+    read -r -p "Address mode [DHCP/Static/Offline] (DHCP): " mode
+    mode="${mode:-DHCP}"
+  fi
+  ip link set "$selected" up 2>/dev/null || true
+  case "$mode" in
+    DHCP)
+      if command -v nmcli >/dev/null 2>&1; then
+        nmcli device connect "$selected" || true
+      elif command -v udhcpc >/dev/null 2>&1; then
+        udhcpc -i "$selected" -q -n -t 5 -T 3 || true
+      else
+        echo "[Network] No DHCP client is available for this NIC."
+      fi
+      ;;
+    Static)
+      if command -v zenity >/dev/null 2>&1; then
+        address="$(zenity --entry --title="Static IPv4" --text="Address/prefix for $selected (example 192.0.2.20/24):")" || return 1
+        gateway="$(zenity --entry --title="Static IPv4" --text="Default gateway (optional):")" || return 1
+        dns="$(zenity --entry --title="DNS" --text="DNS server (optional):")" || return 1
+      else
+        read -r -p "Address/prefix: " address
+        read -r -p "Gateway (optional): " gateway
+        read -r -p "DNS (optional): " dns
+      fi
+      [[ "$address" == */* ]] || { echo "[Network] Address must include a prefix; leaving interface unchanged."; return 1; }
+      ip address replace "$address" dev "$selected" || return 1
+      [[ -z "$gateway" ]] || ip route replace default via "$gateway" dev "$selected" || true
+      [[ -z "$dns" ]] || printf 'nameserver %s\n' "$dns" > /etc/resolv.conf
+      ;;
+    Offline) echo "[Network] Offline mode selected; local ISO source remains available." ;;
+  esac
+  if [[ -d "/sys/class/net/$selected/wireless" ]]; then
+    if command -v nmcli >/dev/null 2>&1; then
+      if command -v zenity >/dev/null 2>&1; then
+        ssid="$(zenity --entry --title="Wi-Fi" --text="Wi-Fi SSID (leave blank to skip):")" || ssid=""
+        if [[ -n "$ssid" ]]; then
+          local password
+          password="$(zenity --password --title="Wi-Fi credentials")" || password=""
+          nmcli device wifi connect "$ssid" password "$password" ifname "$selected" || true
+        fi
+      fi
+    else
+      echo "[Network] Wi-Fi detected; association requires the NetworkManager adapter, which is not installed in this image."
+    fi
+  fi
+  mkdir -p /etc/chimera
+  {
+    printf 'interface=%s\nmode=%s\n' "$selected" "$mode"
+    ip -brief address show dev "$selected" 2>/dev/null || true
+    ip route show 2>/dev/null || true
+  } > /etc/chimera/installer-network.conf
+  installer_progress 20 "Network" "NIC configuration completed; installation-source selection follows"
+}
+
 choose_edition() {
   if command -v zenity >/dev/null 2>&1; then
     zenity --list --radiolist       --title="Chimera II OS Installer — Aurora"       --text="Choose the Chimera II OS edition"       --column="Select" --column="Edition" --column="Purpose"       TRUE desktop "Aurora Wayland Glass workstation"       FALSE server "Routing, services, storage and compute"       FALSE mobile "Mobile hardware profile"       FALSE edge "Edge / network / AI node"       FALSE iot "Constrained embedded / IoT"       FALSE cvel "Virtualized / experimental edition"       --height=420 --width=780
@@ -65,6 +147,10 @@ installer_progress(){
 }
 
 installer_progress 8 "Installer" "Detecting hardware"
+configure_network || {
+  if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Network setup was cancelled. You may restart setup or use local media."; fi
+  exit 1
+}
 edition="$(choose_edition)" || {
   [[ -n "${SPLASH_PID:-}" ]] && kill "$SPLASH_PID" 2>/dev/null || true
   exit 0
