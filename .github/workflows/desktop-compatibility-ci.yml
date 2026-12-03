@@ -124,3 +124,19 @@ jobs:
         run: python -m py_compile desktop/python/chimera_desktop.py desktop/aurora/repository_application_center.py appcenter/cli/chimera-appctl.py tools/validation/validate_capability_status.py
       - name: Java syntax/build
         run: javac java/chimera/desktop/*.java
+
+  koronos-native-kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+      - name: Validate console input contract
+        run: python3 tests/kernel/test_console_input_contract.py
+      - name: Build Koronos native kernel
+        run: |
+          make -C kernel defconfig
+          make -C kernel -j2
+          make -C kernel check
