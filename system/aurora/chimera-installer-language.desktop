@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Installer Language / لغة المثبّت
+Comment=Switch the installer between English and Arabic
+Exec=/usr/share/chimera/installer/installer-language.sh
+Icon=preferences-desktop-locale
+Terminal=false
+Categories=Settings;System;
