@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "layouts": [
+    {
+      "id": "us",
+      "language": "en",
+      "description": "English (US)",
+      "xkb": "us"
+    },
+    {
+      "id": "ara",
+      "language": "ar",
+      "description": "Arabic",
+      "xkb": "ara"
+    }
+  ],
+  "switch_shortcuts": [
+    "Alt+Shift",
+    "Super+Space"
+  ],
+  "taskbar_indicator": true,
+  "independent_of_display_language": true,
+  "status": "layout-catalog-reference; compositor/input-method integration and hardware tests required"
+}
