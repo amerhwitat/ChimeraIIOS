@@ -11,7 +11,8 @@ case "${1:-}" in
     ;;
   bound|renew)
     [ -n "${ip:-}" ] || exit 1
-    mask=${subnet:-255.255.255.0}
+    mask=${subnet:-}
+    [ -n "$mask" ] || exit 1
     prefix=$(printf '%s\n' "$mask" | awk -F. '
       NF != 4 { exit 1 }
       {
