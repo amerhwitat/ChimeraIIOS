@@ -37,6 +37,9 @@
     remote.setAttribute("aria-label", "Remote SDP offer or answer");
     const apply = el("button", "btn", "Apply manual peer description");
     const stop = el("button", "btn danger", "End peer session");
+    const camera = el("button", "btn", "Enable camera for next call");
+    const localVideo = el("video"); localVideo.autoplay = true; localVideo.muted = true; localVideo.playsInline = true; localVideo.controls = true;
+    const remoteVideo = el("video"); remoteVideo.autoplay = true; remoteVideo.muted = true; remoteVideo.playsInline = true; remoteVideo.controls = true;
     const audio = el("audio"); audio.autoplay = true; audio.controls = true; audio.playsInline = true;
     const chatLog = el("div", "voiceconnect-chat-log"); chatLog.setAttribute("aria-live", "polite");
     const message = el("input"); message.type = "text"; message.placeholder = "Message connected peer…";
@@ -45,14 +48,14 @@
     relayRow.append(connect, disconnect);
     const callRow = el("div", "voiceconnect-p2p-actions");
     callRow.append(peers, callPeer);
-    const actions = el("div", "voiceconnect-p2p-actions"); actions.append(offer, apply, stop);
+    const actions = el("div", "voiceconnect-p2p-actions"); actions.append(camera, offer, apply, stop);
     const chat = el("div", "voiceconnect-chat"); chat.append(chatLog, message, send);
     panel.append(heading, note, status, signalTitle, signalUrl, room, nick, token, relayRow, callRow,
-      el("h4", "", "Manual SDP fallback"), actions, el("label", "", "Local SDP (share with peer)"), local,
+      el("h4", "", "Manual SDP fallback"), actions, el("label", "", "Local camera preview (optional)"), localVideo, el("label", "", "Remote camera"), remoteVideo, el("label", "", "Local SDP (share with peer)"), local,
       el("label", "", "Remote SDP (paste peer response)"), remote, audio,
       el("h4", "", "Encrypted peer data channel"), chat);
     root.replaceChildren(panel);
-    let pc = null, stream = null, channel = null, signalSocket = null, peerId = null;
+    let pc = null, stream = null, channel = null, signalSocket = null, peerId = null, videoEnabled = false;
     const peerMap = new Map();
     const say = value => { status.textContent = value; };
     const log = (who, value) => { const line = el("p", "", who + ": " + value); chatLog.append(line); };
@@ -96,13 +99,17 @@
       pc.onconnectionstatechange = () => say("Peer connection: " + pc.connectionState);
       pc.oniceconnectionstatechange = () => { if (pc) say("ICE: " + pc.iceConnectionState); };
       pc.onicecandidateerror = event => say("ICE candidate error: " + (event.errorText || event.errorCode || "unknown"));
-      pc.ontrack = event => { audio.srcObject = event.streams[0]; audio.play().catch(() => {}); };
+      pc.ontrack = event => {
+        if (event.track.kind === "video") { remoteVideo.srcObject = event.streams[0]; remoteVideo.play().catch(() => {}); }
+        else { audio.srcObject = event.streams[0]; audio.play().catch(() => {}); }
+      };
       pc.ondatachannel = event => attachChannel(event.channel);
       if (caller) attachChannel(pc.createDataChannel("voiceconnect-chat", { ordered: true }));
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("microphone API unavailable");
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        stream.getAudioTracks().forEach(track => pc.addTrack(track, stream));
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: videoEnabled });
+        stream.getTracks().forEach(track => pc.addTrack(track, stream));
+        if (videoEnabled) { localVideo.srcObject = stream; localVideo.play().catch(() => {}); }
       } catch (error) { say("Chat-only setup: microphone unavailable (" + error.message + ")"); }
       return pc;
     };
@@ -166,6 +173,12 @@
         say(complete ? "Offer sent; waiting for peer answer." : "Offer sent with incomplete ICE gathering; configure TURN if needed.");
       } catch (error) { say("Could not call peer: " + error.message); }
     });
+    camera.addEventListener("click", () => {
+      if (pc) { say("End the current peer session before changing camera mode."); return; }
+      videoEnabled = !videoEnabled;
+      camera.textContent = videoEnabled ? "Camera enabled for next call" : "Enable camera for next call";
+      say(videoEnabled ? "Camera will be requested when the next peer session starts." : "Audio-only mode selected.");
+    });
     offer.addEventListener("click", async () => {
       try {
         offer.disabled = true;
@@ -198,7 +211,7 @@
       if (pc) pc.close();
       pc = null; channel = null;
       if (stream) stream.getTracks().forEach(track => track.stop());
-      stream = null; audio.srcObject = null; local.value = ""; remote.value = "";
+      stream = null; audio.srcObject = null; localVideo.srcObject = null; remoteVideo.srcObject = null; local.value = ""; remote.value = "";
       say("Peer session ended");
     });
     const controller = { close: () => { stop.click(); if (signalSocket) signalSocket.close(); }, get peerConnection() { return pc; } };
