@@ -4,9 +4,16 @@ on:
   push:
     paths:
       - 'drivers/nic_inventory.py'
+      - 'hardware/host_scanner.py'
+      - 'tools/cognition/chimera_hardware_recommender.py'
+      - 'tools/driver_research/update_catalog.py'
+      - 'tests/hardware/test_host_scanner_nics.py'
+      - 'tests/cognition/test_hardware_recommender_nic.py'
       - 'drivers/python/catalog_research.py'
       - 'tests/test_driver_catalog_research.py'
       - 'tests/test_nic_inventory.py'
+      - 'tests/hardware/test_host_scanner_nics.py'
+      - 'tests/cognition/test_hardware_recommender_nic.py'
       - '.github/workflows/nic-inventory-tests.yml'
   pull_request:
     paths:
@@ -34,6 +41,10 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_driver_catalog_research.py' -v
       - name: Compile driver research updater
         run: python -m py_compile drivers/python/catalog_research.py
+      - name: Install pytest for host scanner and recommender contracts
+        run: python -m pip install pytest
+      - name: Test unbound PCI inventory and VMware recommender
+        run: python -m pytest -q tests/hardware/test_host_scanner_nics.py tests/cognition/test_hardware_recommender_nic.py
       - name: Validate JSON output and read-only contract
         run: |
           python drivers/nic_inventory.py --json > nic-inventory.json
