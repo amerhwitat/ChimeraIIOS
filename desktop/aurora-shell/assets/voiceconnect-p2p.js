@@ -161,7 +161,8 @@
           (Array.isArray(server.urls) ? server.urls : [server.urls]).every(url => /^(stun|stuns|turn|turns):/i.test(url)));
         if (valid.length !== parsed.length) throw new Error("each ICE server must use a stun:, stuns:, turn: or turns: URL");
         window.CHIMERA_VOICECONNECT_ICE_SERVERS = valid;
-        say("STUN/TURN configuration accepted for the next peer session.");
+        iceConfig.value = "";
+        say("STUN/TURN configuration accepted for the next peer session; entered credentials were cleared from the field.");
       } catch (error) { say("ICE configuration rejected: " + error.message); }
     });
     connect.addEventListener("click", () => {
