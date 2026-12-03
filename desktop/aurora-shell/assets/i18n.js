@@ -31,12 +31,12 @@
       }
     });
   }
-  function setLanguage(language, persist) {
+  function installBidiRules() {\n    if (document.getElementById('aurora-bidi-isolation')) return;\n    const style = document.createElement('style'); style.id = 'aurora-bidi-isolation';\n    style.textContent = '[dir=rtl] :is(code,pre,kbd,samp,.technical-value,[data-bidi=ltr]){direction:ltr;unicode-bidi:isolate;text-align:left}[dir=rtl] :is(input[type=url],input[type=email],input[data-bidi=ltr]){direction:ltr;unicode-bidi:isolate;text-align:left}bdi{unicode-bidi:isolate}';\n    document.head.append(style);\n  }\n  function setLanguage(language, persist) {
     language = language === "ar" ? "ar" : "en";
     const root = document.documentElement;
     root.lang = language === "ar" ? "ar" : "en";
     root.dir = language === "ar" ? "rtl" : "ltr";
-    root.dataset.language = language;
+    root.dataset.language = language;\n    installBidiRules();
     if (persist !== false) {
       try { localStorage.setItem("aurora.uiLanguage", language); localStorage.setItem("aurora.direction", root.dir); } catch (_) {}
     }
@@ -85,6 +85,6 @@
       for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) translateTree(node, lang);
     }).observe(document.body, {childList:true,subtree:true});
   }
-  window.ChimeraI18n = {setLanguage, boot};
+  window.ChimeraI18n = {setLanguage, boot, installBidiRules};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, {once:true}); else boot();
 })();
