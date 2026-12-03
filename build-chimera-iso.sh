@@ -776,6 +776,33 @@ create_boot_menu(){
   cp "$SCRIPT_DIR/docs/recovery-runtime-levels.md" "$ISO_DIR/recovery/"
   [[ -s "$BUILD_DIR/live-boot/boot/vmlinuz" ]] && chimera_copy_if_distinct "$BUILD_DIR/live-boot/boot/vmlinuz" "$ISO_DIR/boot/live/vmlinuz" || true
   [[ -f "$SCRIPT_DIR/boot/iso/grub.cfg" ]] && cp "$SCRIPT_DIR/boot/iso/grub.cfg" "$ISO_DIR/boot/grub/grub.cfg"
+  # The reference-style graphical boot menu is a release input, not an optional
+  # desktop decoration. Validate that both the theme and its referenced
+  # existing Aurora background are present before ISO mastering.
+  [[ -s "$ISO_DIR/boot/grub/aurora-theme.txt" ]] || {
+    log_error "Aurora GRUB theme was not staged into the ISO."
+    return 1
+  }
+  [[ -s "$ISO_DIR/boot/grub/aurora-wayland-glass.png" || -s "$ISO_DIR/boot/visual/aurora-menu.png" || -s "$ISO_DIR/boot/visual/aurora-boot.png" ]] || {
+    log_error "No supported graphical GRUB background was staged."
+    return 1
+  }
+  grep -q 'set theme=/boot/grub/aurora-theme.txt' "$ISO_DIR/boot/grub/grub.cfg" || {
+    log_error "GRUB configuration does not enable the Aurora graphical theme."
+    return 1
+  }
+  grep -q 'menuentry "Live desktop' "$ISO_DIR/boot/grub/grub.cfg" || {
+    log_error "Primary Live target missing from GRUB menu."
+    return 1
+  }
+  if command -v grub-script-check >/dev/null 2>&1; then
+    grub-script-check "$ISO_DIR/boot/grub/grub.cfg" || {
+      log_error "GRUB configuration syntax validation failed."
+      return 1
+    }
+  else
+    log_warning "grub-script-check unavailable; GRUB syntax will be validated by grub-mkrescue."
+  fi
   # Stage every canonical Jasper, installation and Spit Fire menu contract.
   for f in "$SCRIPT_DIR/boot/jasper/"*.cfg; do
     [[ -f "$f" ]] || continue
