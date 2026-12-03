@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chimera Federated Knowledge Record",
+  "type": "object",
+  "required": [
+    "schema",
+    "origin_node_id",
+    "sequence",
+    "record_id",
+    "kind",
+    "created_at",
+    "payload",
+    "sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "CHIMERA-KNOWLEDGE-ENVELOPE-1"
+    },
+    "origin_node_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "kind": {
+      "enum": [
+        "research_record",
+        "model_metadata",
+        "embedding_metadata",
+        "telemetry_summary",
+        "evaluation_summary"
+      ]
+    },
+    "created_at": {
+      "type": "number"
+    },
+    "payload": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

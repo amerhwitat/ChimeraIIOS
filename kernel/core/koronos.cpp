@@ -1,16 +1,29 @@
 #include "../include/chimera/koronos_abi.h"
+#include "chimera/ai_model.h"
 #include "chimera/scheduler.h"
 #include "chimera/driver.h"
 #include "chimera/learning.h"
 #include "chimera/multiboot_modules.h"
+#include "chimera/frame_allocator.h"
+#include "chimera/physmap.h"
+#include "chimera/address_space.h"
+#include "chimera/user_entry.h"
+#include "chimera/target_launch.h"
 #include "chimera/hardware.h"
 #include "chimera/device.h"
 #include "chimera/firmware.h"
 #include "chimera/service.h"
 #include "chimera/platform_features.h"
 #include "chimera/process.h"
+#include "chimera/console_input.h"
 
 extern "C" void koronos_outb(uint16_t port, uint8_t value);
+extern "C" void koronos_target_log(const char *message);
+
+/* Monitor task id, used by the idle loop to drive a periodic diagnostic tick.
+   Without it every bootstrap service blocks and the scheduler has no runnable
+   work, which reads as a stalled runtime. */
+extern "C" uint32_t koronos_monitor_task_id = 0;
 
 namespace {
 volatile uint32_t koronos_state = 0;
@@ -81,34 +94,46 @@ static void vga_scroll(volatile uint16_t *v) {
     for (uint32_t c = 0; c < 80; ++c) v[24 * 80 + c] = 0x0720;
 }
 
-static void vga_write(const char *s) {
+static uint32_t vga_row = 0, vga_col = 0;
+static bool vga_cleared = false;
+
+static void vga_putc(char c) {
     volatile uint16_t *v = (volatile uint16_t *)0xB8000;
-    static uint32_t row = 0, col = 0;
-    if (row == 0 && col == 0) vga_clear();
-    if (!s) return;
-    while (*s) {
-        char c = *s++;
-        if (c == '\r') {
-            col = 0;
-            continue;
-        }
-        if (c == '\n') {
-            col = 0;
-            if (++row >= 25) {
-                vga_scroll(v);
-                row = 24;
-            }
-            continue;
-        }
-        if (col >= 80) {
-            col = 0;
-            if (++row >= 25) {
-                vga_scroll(v);
-                row = 24;
-            }
-        }
-        v[row * 80 + col++] = (uint16_t)(0x0F00u | (uint8_t)c);
+    if (!vga_cleared) {
+        vga_clear();
+        vga_cleared = true;
     }
+    if (c == '\r') {
+        vga_col = 0;
+        return;
+    }
+    if (c == '\n') {
+        vga_col = 0;
+        if (++vga_row >= 25) {
+            vga_scroll(v);
+            vga_row = 24;
+        }
+        return;
+    }
+    if (c == '\t') {
+        const uint32_t stop = (vga_col + 8u) & ~7u;
+        while (vga_col < stop && vga_col < 80u) vga_putc(' ');
+        return;
+    }
+    if (c < 0x20 || c == 0x7F) return;
+    if (vga_col >= 80) {
+        vga_col = 0;
+        if (++vga_row >= 25) {
+            vga_scroll(v);
+            vga_row = 24;
+        }
+    }
+    v[vga_row * 80 + vga_col++] = (uint16_t)(0x0F00u | (uint8_t)c);
+}
+
+static void vga_write(const char *s) {
+    if (!s) return;
+    while (*s) vga_putc(*s++);
 }
 
 static void console_write(const char *s) {
@@ -221,7 +246,6 @@ static volatile uint32_t console_task_runs = 0;
 static volatile uint32_t module_task_runs = 0;
 static volatile uint32_t live_task_runs = 0;
 static volatile uint32_t installer_phase = 0;
-static volatile uint32_t recovery_task_runs = 0;
 
 static void task_console(void *) {
     if (console_task_runs++ == 0) console_write("[TASK] Console service online");
@@ -238,13 +262,57 @@ static void task_modules(void *) {
     chimera_sched_block();
 }
 
+static bool module_has_target(const chimera_boot_module *module, const char *target) {
+    if (!module || !target) return false;
+    const char *text = module->cmdline;
+    const uint32_t target_len = static_cast<uint32_t>(__builtin_strlen(target));
+    for (uint32_t i = 0; text && text[i]; ++i) {
+        if (i && text[i - 1] != ' ') continue;
+        const char key[] = "target=";
+        uint32_t k = 0;
+        while (key[k] && text[i + k] == key[k]) ++k;
+        if (key[k]) continue;
+        uint32_t j = 0;
+        while (j < target_len && text[i + k + j] == target[j]) ++j;
+        if (j == target_len && (text[i + k + j] == 0 || text[i + k + j] == ' '))
+            return true;
+    }
+    return false;
+}
+
+static const chimera_boot_module *find_target_init(const char *target) {
+    for (uint32_t i = 0; i < chimera_multiboot_module_count(); ++i) {
+        const chimera_boot_module *module = chimera_multiboot_module(i);
+        if (module && module->kind == CHIMERA_MODULE_USER_INIT_ELF &&
+            module_has_target(module, target))
+            return module;
+    }
+    return nullptr;
+}
+
+static void launch_target_init(const char *target) {
+    console_write(target[0] == 'l' ? "[RUN ] Launching Live native init ELF" :
+                  (target[0] == 'i' ? "[RUN ] Launching Installer native init ELF" :
+                   "[RUN ] Launching Recovery native init ELF"));
+    const int rc = koronos_launch_selected_userspace();
+    if (rc != 0) {
+        console_write("[RUN ] Selected userspace target failed its launch/readiness acceptance gate");
+    } else {
+        console_write("[RUN ] Target userspace launch/readiness gate passed");
+    }
+}
+
 static void task_live(void *) {
     if (live_task_runs++ == 0) {
+        if (find_target_init("live")) {
+            launch_target_init("live");
+            chimera_sched_block();
+            return;
+        }
         const chimera_boot_module *m = chimera_multiboot_find(CHIMERA_MODULE_LIVE_INITRAMFS);
         if (m) {
-            console_write("[LIVE] Live initramfs module accepted");
-            console_write("[LIVE] Runtime handoff queued");
-            console_write("[USER] USERSPACE HANDOFF NOT VERIFIED: initramfs is registered but no executable ring-3 entry path is connected");
+            console_write("[LIVE] Live initramfs module recognized");
+            console_write("[USER] Handoff withheld: production initramfs requires a supported native init ELF/runtime; no process was launched");
             chimera_sched_block();
         } else if (!chimera_multiboot_find(CHIMERA_MODULE_INSTALL_IMAGE)) {
             console_write("[LIVE] No live initramfs module; live service idle");
@@ -259,14 +327,15 @@ static void task_live(void *) {
 }
 
 static void task_recovery(void *) {
-    if (recovery_task_runs++ == 0) {
-        const chimera_boot_module *image = chimera_multiboot_find(CHIMERA_MODULE_RECOVERY_INITRAMFS);
-        if (image) {
-            console_write("[REC ] Recovery initramfs module accepted");
-            console_write("[REC ] USERSPACE HANDOFF NOT VERIFIED: repair shell has not been entered");
-        } else {
-            console_write("[REC ] Recovery target not selected: no recovery initramfs module");
-        }
+    const chimera_boot_module *image = chimera_multiboot_find(CHIMERA_MODULE_RECOVERY_INITRAMFS);
+    if (find_target_init("recovery")) {
+        if (image) console_write("[REC ] Recovery initramfs module recognized");
+        launch_target_init("recovery");
+    } else if (image) {
+        console_write("[REC ] Recovery initramfs module recognized");
+        console_write("[USER] Recovery handoff withheld: no native recovery init ELF/runtime is wired to this payload");
+    } else {
+        console_write("[REC ] Recovery target not selected: no recovery initramfs module");
     }
     chimera_sched_block();
 }
@@ -277,6 +346,13 @@ static void task_installer(void *) {
     const chimera_boot_module *contract = chimera_multiboot_find(CHIMERA_MODULE_INSTALL_CONTRACT);
     const chimera_boot_module *phases = chimera_multiboot_find(CHIMERA_MODULE_INSTALL_PHASES);
     const chimera_boot_module *profiles = chimera_multiboot_find(CHIMERA_MODULE_INSTALL_PROFILES);
+
+    if (find_target_init("installer")) {
+        console_write("[INST] Installer target native init ELF recognized");
+        launch_target_init("installer");
+        chimera_sched_block();
+        return;
+    }
 
     if (!image && !manifest && !contract && !phases && !profiles) {
         if (installer_phase++ == 0)
@@ -306,12 +382,11 @@ static void task_installer(void *) {
         case 3:
             if (phases) console_write("[INST] Installation phases loaded");
             if (profiles) console_write("[INST] Installer profiles loaded");
-            console_write("[INST] Installer metadata parsed; graphical installer userspace is not running");
-            console_write("[INST] USERSPACE HANDOFF NOT VERIFIED: no verified process context / ring-3 transition");
+            console_write("[INST] Installer UI scaffolding initialized; graphical userspace is not running");
             break;
         case 4:
-            console_write("[INST] Installer contract processing complete; installer execution is not verified");
-            console_write("[INST] Waiting for the Koronos userspace installer loader");
+            console_write("[INST] Installer metadata/service scaffolding complete; install execution is not verified");
+            console_write("[USER] Installer handoff withheld: production payload has no supported native init ELF/runtime");
             chimera_sched_block();
             break;
         default:
@@ -331,14 +406,9 @@ static const char *task_state_name(uint32_t state) {
 }
 
 static void task_monitor(void *) {
-    static uint32_t ticks = 0;
-    // The scheduler is a tight cooperative loop; sampling every 10 dispatches
-    // floods VGA/serial output and makes a healthy kernel look hung. Keep the
-    // monitor live, but emit a full snapshot only once per 1000 monitor runs.
-    // This is currently a diagnostic snapshot, not a timer-driven service.
-    // Emit it once; repeated polling here floods VGA/serial and obscures the
-    // actual handoff state. A timer/event source can wake a periodic monitor later.
-    if (++ticks > 1u) { chimera_sched_block(); return; }
+    // Driven by the idle loop (koronos_idle_loop), which wakes this task when
+    // nothing else is runnable. Each wake emits one snapshot, then blocks again
+    // so the monitor never consumes the whole scheduler.
     chimera_task_info info[32]{};
     uint32_t n = chimera_sched_snapshot(info, 32);
     console_write("[MON ] ===== REAL-TIME KORONOS TASKS =====");
@@ -362,6 +432,9 @@ static void task_monitor(void *) {
         console_u32_raw((uint32_t)info[i].runs);
         console_endline();
     }
+    /* One snapshot per wake: block until the idle loop drives the next tick,
+       otherwise the scheduler re-dispatches the monitor immediately. */
+    chimera_sched_block();
 }
 
 static void task_kore(void *) {
@@ -382,12 +455,13 @@ static void koronos_submit_bootstrap_tasks() {
     int b = chimera_sched_submit(task_modules, 0, 90);
     int c = chimera_sched_submit(task_live, 0, 80);
     int d = chimera_sched_submit(task_installer, 0, 80);
-    int recovery = chimera_sched_submit(task_recovery, 0, 80);
     int e = chimera_sched_submit(task_kore, 0, 95);
+    int r = chimera_sched_submit(task_recovery, 0, 80);
     int m = chimera_sched_submit(task_monitor, 0, 60);
+    if (m > 0) koronos_monitor_task_id = (uint32_t)m;
     console_write("[SCH ] Bootstrap tasks submitted");
     console_write("[SCH ] console/module/live/installer/recovery/Kore services registered");
-    if (a < 0 || b < 0 || c < 0 || d < 0 || recovery < 0 || e < 0 || m < 0)
+    if (a < 0 || b < 0 || c < 0 || d < 0 || e < 0 || r < 0 || m < 0)
         console_write("[SCH ] WARNING: bootstrap task registration incomplete");
 }
 }
@@ -395,6 +469,55 @@ static void koronos_submit_bootstrap_tasks() {
 extern "C" void chimera_register_virtio_drivers(void);
 extern "C" void chimera_register_display_drivers(void);
 extern "C" void chimera_register_pci_generic_drivers(void);
+extern "C" int koronos_preemptive_selftest(void);
+extern "C" int koronos_smp_selftest(void);
+extern "C" int koronos_native_stack_selftest(void);
+extern "C" int koronos_install_recovery_selftest(void);
+
+extern "C" void koronos_syscall_trace(const char *message) {
+    /* Syscall-context diagnostics must not touch VGA or UART console paths. */
+    debugcon_write(message);
+}
+
+extern "C" void koronos_console_write_bytes(const uint8_t *bytes, uint64_t length) {
+    if (!bytes) return;
+    /* User console output must reach the real console devices, not only the
+     * QEMU debugcon trace port. serial_write8 also mirrors to debugcon. */
+    for (uint64_t i = 0; i < length; ++i) {
+        const char c = static_cast<char>(bytes[i]);
+        vga_putc(c);
+        serial_write8(static_cast<uint8_t>(c));
+    }
+}
+
+extern "C" int64_t koronos_console_write_user(uint64_t address, uint64_t length) {
+    koronos_syscall_trace("[SYSC] WRITE entered kernel copy path");
+    if (length == 0) return 0;
+    if (length > 4096u) {
+        koronos_syscall_trace("[SYSC] WRITE rejected: length exceeds one-page limit");
+        return -22;
+    }
+    uint64_t root = 0;
+    __asm__ volatile("mov %%cr3, %0" : "=r"(root));
+    if (koronos_address_space_validate_user_range(root, address, length, 0u) != 0) {
+        koronos_syscall_trace("[SYSC] WRITE rejected: user buffer is outside mapped user pages");
+        return -14;
+    }
+    koronos_syscall_trace("[SYSC] WRITE user range validated");
+    const auto *bytes = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address));
+    koronos_console_write_bytes(bytes, length);
+    /* Preserve trace causality: user readiness bytes precede kernel PID1 ACTIVE. */
+    if (koronos_target_note_user_write(reinterpret_cast<const char *>(bytes), length))
+        koronos_syscall_trace("[USER] target-specific readiness marker accepted");
+    koronos_syscall_trace("[SYSC] WRITE completed");
+    return static_cast<int64_t>(length);
+}
+
+extern "C" void koronos_target_log(const char *message) {
+    if (!message) return;
+    debugcon_write(message);
+    console_write(message);
+}
 
 extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     debugcon_write("[KRN ] koronos_boot entered");
@@ -411,25 +534,74 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     console_progress(5, "Koronos boot context accepted");
     console_write("[HW  ] Initializing hardware...");
     uint32_t modules = chimera_multiboot_scan(ctx->boot_info);
+    {
+        uint32_t kb_bytes = 0;
+        const uint32_t kb_entries = chimera_ai_kb_scan(&kb_bytes);
+        if (kb_entries) {
+            console_raw("[AI  ] Knowledge database staged: ");
+            console_u32_raw(kb_entries);
+            console_raw(" entries, ");
+            console_u32_raw(kb_bytes);
+            console_raw(" bytes");
+            console_endline();
+        } else {
+            console_write("[AI  ] No knowledge database module staged");
+        }
+    }
     console_write("[MB2 ] Scanned Multiboot2 modules");
+    const int physmap_init = koronos_physmap_init();
+    if (physmap_init == 0) {
+        console_write("[MM  ] Verified four-GiB supervisor identity map");
+    } else {
+        console_write("[MM  ] ERROR: bootstrap physical mapping contract is invalid");
+    }
+    const int frame_init = (physmap_init == 0)
+        ? koronos_frame_allocator_init(ctx->boot_info, ctx->kernel_base, ctx->kernel_end) : -6;
+    if (frame_init == 0) {
+        console_write("[MM  ] Physical frame allocator initialized; free 4 KiB frames: ");
+        console_u32(static_cast<uint32_t>(koronos_frame_free_count()));
+        const uint64_t frame_probe = koronos_frame_alloc_contiguous(2u);
+        if (frame_probe && koronos_frame_free_contiguous(frame_probe, 2u) == 0) {
+            console_write("[MM  ] Frame allocation/free self-test passed");
+        } else {
+            console_write("[MM  ] ERROR: frame allocation/free self-test failed");
+        }
+    } else {
+        console_write("[MM  ] ERROR: physical frame allocator initialization failed");
+        console_write("[MM  ] User-image launch must remain disabled until memory ownership is valid");
+    }
     console_progress(15, "Multiboot2 modules scanned");
     console_write("[MB2 ] Count: ");
     console_u32(modules);
     koronos_arch_init(ctx);
-    console_progress(25, "Architecture and interrupt setup complete");
+    const int address_space_init = (frame_init == 0) ? koronos_address_space_init() : -1;
+    const int address_space_test = (address_space_init == 0) ? koronos_address_space_self_test() : -1;
+    const int user_entry_init = (address_space_test == 0) ? koronos_user_entry_init() : -1;
+    if (address_space_test == 0 && user_entry_init == 0) {
+        console_write("[MM  ] Process page-table self-test passed: kernel identity mappings preserved; user U/RW/NX permissions verified; frames reclaimed");
+        console_write("[ARCH] GDT/TSS RSP0 and native SYSCALL entry initialized; user-image launch remains gated on target payload acceptance");
+        console_write("[MM  ] User virtual addresses must begin at or above 4 GiB to avoid the bootstrap identity map");
+    } else {
+        console_write("[MM  ] ERROR: process address-space or ring-3 entry setup failed; user-image launch remains disabled");
+    }
+    console_progress(25, "Architecture discovery and address-space safety checks complete");
 
     const struct koronos_cpu_features *f = koronos_get_cpu_features();
     console_write("[CPU ] ");
     console_write(f->vendor);
-    console_write("[CPU ] Detected logical CPUs: ");
+    console_write("[CPU ] Logical CPUs: ");
     console_hex32(f->logical_cpus);
-    console_write("[CPU ] Online scheduler CPUs: 1 (AP startup not implemented)");
     console_write("[VM  ] Hypervisor detected: ");
     console_hex32(f->hypervisor);
 
-    console_write("[SCH ] Initializing scheduler...");
-    chimera_sched_init(1); // CPU0 is the only CPU actually online; AP startup is not implemented.
-    chimera_learning_init(1); // Do not schedule work against detected-but-offline CPUs.
+    console_write("[SCH ] Initializing scheduler on bootstrap processor only");
+    /* CPUID reports hardware capacity, not online scheduler workers. Until
+       AP startup, per-CPU stacks and cross-CPU dispatch are implemented and
+       acknowledged, expose only the BSP as schedulable. This prevents affinity
+       and diagnostics from implying that unstarted APs can run tasks. */
+    chimera_sched_init(1);
+    console_write("[SCH ] Online scheduler CPUs: 1 (AP startup not implemented)");
+    chimera_learning_init(f->logical_cpus);
     console_progress(35, "Scheduler and learning runtime initialized");
 
     console_write("[IO  ] Initializing virtual I/O drivers...");
@@ -483,7 +655,6 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     koronos_elf64_init();
     chimera_process_init();
     console_write("[PROC] Protected-process admission layer ready (load-plan mode)");
-    console_write("[USER] USERSPACE READY is withheld: ELF load-plan admission is not a process execution context");
     console_progress(75, "Process admission and module registries initialized");
     koronos_module_init();
     koronos_state = 0x4B4F524Fu;
@@ -493,6 +664,36 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     console_write("[IO  ] Console: VGA text + COM1");
     koronos_submit_bootstrap_tasks();
     console_progress(90, "Bootstrap services registered");
+    const int preempt_rc = koronos_preemptive_selftest();
+    console_write(preempt_rc == 0
+        ? "[PMT ] Native x86_64 context-save/timer-preemption gate passed"
+        : "[PMT ] Native x86_64 context-save/timer-preemption gate FAILED");
+    int smp_rc = -1;
+    if (preempt_rc == 0) {
+        smp_rc = koronos_smp_selftest();
+        console_write(smp_rc == 0
+            ? "[SMP ] Native x86_64 AP startup/two-CPU overlap gate passed"
+            : "[SMP ] Native x86_64 AP startup/two-CPU overlap gate FAILED");
+    } else {
+        console_write("[SMP ] gate not started: preemption gate failed");
+    }
+    int native_rc = -1;
+    if (preempt_rc == 0 && smp_rc == 0) {
+        native_rc = koronos_native_stack_selftest();
+        console_write(native_rc == 0
+            ? "[NST ] Native block/VFS/PID1 gate passed"
+            : "[NST ] Native block/VFS/PID1 gate FAILED");
+    } else {
+        console_write("[NST ] gate not started: CPU gates did not pass");
+    }
+    if (preempt_rc == 0 && smp_rc == 0 && native_rc == 0) {
+        const int install_rc = koronos_install_recovery_selftest();
+        console_write(install_rc == 0
+            ? "[INS ] Native installer/installed-root/recovery gate passed"
+            : "[INS ] Native installer/installed-root/recovery gate FAILED");
+    } else {
+        console_write("[INS ] gate not started: earlier native gates did not pass");
+    }
     console_write("[RUN ] Starting cooperative scheduler runtime...");
     console_write("[RUN ] Scheduler now has runnable bootstrap tasks");
     console_write("[RUN ] Entering Koronos scheduler loop");
