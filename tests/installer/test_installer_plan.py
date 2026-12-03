@@ -87,6 +87,16 @@ def test_network_is_first_interactive_installer_phase() -> None:
     assert by_id["source"]["order"] < by_id["locale"]["order"]
     assert by_id["welcome"]["actions"] == ["show_welcome", "show_license"]
     assert by_id["network"]["actions"][0] == "enumerate_pci_usb_nics"
+    assert by_id["network"]["order"] == 30
+    assert by_id["source"]["order"] == 40
+    orders = [phase["order"] for phase in phases["phases"]]
+    assert len(orders) == len(set(orders)), "installer phase order values must be unique"
+    assert orders == sorted(orders), "installer phases must be stored in execution order"
+    assert by_id["identity-security"]["order"] > by_id["security"]["order"]
+    network_script = (ROOT / "tools" / "chimera-installer-network.sh").read_text()
+    assert "PCI=$vendor:$device" in network_script
+    assert "MAC=$mac" in network_script
+    assert "IPv4 reachability probe" in network_script
     contract = json.loads((ROOT / "install" / "installer-contract.json").read_text())
     tx = contract["transaction"]
     assert tx.index("network-interface-inventory") < tx.index("installation-source")
