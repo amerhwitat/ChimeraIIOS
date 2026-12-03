@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Claws Mail
+GenericName=Email Client
+Comment=Launch Claws Mail using the Koronos mail client provider
+TryExec=claws-mail
+Exec=koronos-mail launch claws-mail
+Icon=claws-mail
+Terminal=false
+StartupNotify=true
+Categories=Network;Email;
