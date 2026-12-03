@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Mozilla Thunderbird
+GenericName=Email Client
+Comment=Launch Mozilla Thunderbird using the Koronos mail client provider
+TryExec=thunderbird
+Exec=koronos-mail launch thunderbird
+Icon=thunderbird
+Terminal=false
+StartupNotify=true
+Categories=Network;Email;
