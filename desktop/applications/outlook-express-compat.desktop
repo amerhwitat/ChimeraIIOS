@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Outlook Express Compatibility (Thunderbird)
+Comment=Thunderbird POP3, IMAP, SMTP and NNTP compatibility launcher
+Exec=koronos-mail launch outlook-express
+Icon=mail-message-new
+Terminal=false
+Categories=Network;Email;
