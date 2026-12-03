@@ -12,7 +12,7 @@ def test_voiceconnect_exposes_real_webrtc_peer_negotiation_and_chat():
     source = source_path.read_text(encoding="utf-8")
     for token in ("RTCPeerConnection", "createOffer", "createAnswer",
                   "setRemoteDescription", "setLocalDescription",
-                  "createDataChannel", "getUserMedia", "iceGatheringState", "video: videoEnabled", "remoteVideo.srcObject", "retrying audio-only"):
+                  "createDataChannel", "getUserMedia", "iceGatheringState", "video: videoEnabled", "remoteVideo.srcObject", "retrying audio-only", "Apply STUN/TURN settings", "window.CHIMERA_VOICECONNECT_ICE_SERVERS = valid"):
         assert token in source
     assert "WebSocket" in source and "type: \"join\"" in source
     assert "type: \"offer\"" in source and "type: \"answer\"" in source
