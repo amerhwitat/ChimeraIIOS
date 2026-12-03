@@ -1,0 +1,14 @@
+{
+  "schema": "CHM-LINUX-REFERENCE-BUILD-1",
+  "version": "7.2.2",
+  "source_url": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.2.2.tar.xz",
+  "source_sha256": "7d0e7ce14f98c43efe880cffbf354a59be45928fdf7170d7333c374ae91c0d83",
+  "sha256_verified": true,
+  "build_image": "ubuntu:24.04",
+  "kernelrelease": "7.2.2",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "config": "x86_64 defconfig, BTF disabled, no trusted keys",
+  "bzImage_sha256": "09c7f474948f61e0db6f198834ccf21895f077c8d8591b8732859979866e1d2b",
+  "bzImage_bytes": 14836736,
+  "result": "PASS"
+}
