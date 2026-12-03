@@ -18,7 +18,7 @@ def test_storage_operations_default_to_dry_run_and_require_explicit_confirmation
     result = storage.execute(args)
     assert result["mode"] == "dry-run"
     assert result["destructive"] is True
-    assert result["confirmation_phrase"] == "FORMAT /dev/testdisk2 AS EXT4"
+    assert result["confirmation_phrase"] == "FORMAT /dev/testdisk2 AS EXT4 ON DISK SERIAL:TEST-ONLY"
     assert result["native_koronos_supported"] is False
 
 def test_storage_adapter_refuses_mounted_disk():
@@ -51,7 +51,7 @@ def test_lvm_plan_includes_explicit_logical_volume_filesystem():
     assert result["command"] == ["pvcreate","/dev/testdisk2"]
     assert result["logical_volume"] == "/dev/chimera_vg/root"
     assert result["format_command"] == ["mkfs.ext4","-F","/dev/chimera_vg/root"]
-    assert result["confirmation_phrase"] == "INITIALIZE LVM ON /dev/testdisk2"
+    assert result["confirmation_phrase"] == "INITIALIZE LVM ON /dev/testdisk2 DISK SERIAL:TEST-ONLY"
 
 def test_desktop_and_installer_expose_live_arabic_english_switch():
     js = (ROOT / "desktop/aurora-shell/assets/i18n.js").read_text(encoding="utf-8")
@@ -126,3 +126,16 @@ if __name__ == "__main__":
              test_shared_web_shell_loads_bilingual_switch]
     for test in tests: test()
     print(f"PASS: {len(tests)} storage/i18n tests")
+
+def test_apply_refuses_disk_without_stable_identity_before_any_write():
+    import argparse
+    args = argparse.Namespace(operation="format", device="/dev/testdisk", number=2,
+        start="1MiB", end="100%", filesystem="ext4", vg="", lv="", size="100%FREE",
+        apply=True, confirm="FORMAT /dev/testdisk2 AS EXT4 ON DISK UNVERIFIED")
+    storage.resolve_disk = lambda _: {"path":"/dev/testdisk","type":"disk","children":[{"path":"/dev/testdisk2","type":"part","mountpoints":[]}]}
+    try:
+        storage.execute(args)
+    except PermissionError as exc:
+        assert "stable serial or WWN identity" in str(exc)
+    else:
+        raise AssertionError("destructive operation accepted without stable disk identity")
