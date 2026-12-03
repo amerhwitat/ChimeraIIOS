@@ -51,6 +51,7 @@ installer_text() {
     "Format partition") printf 'تهيئة قسم';;
     "Create LVM volume") printf 'إنشاء وحدة تخزين LVM';;
     "Finish storage setup") printf 'إنهاء إعداد التخزين';;
+    "Disk health recommendations") printf 'توصيات صحة الأقراص';;
     "Review only") printf 'مراجعة فقط';;
     "Storage layout") printf 'تخطيط التخزين';;
     "Choose a reviewed operation. Writes require an exact confirmation.") printf 'اختر عملية تمت مراجعتها. تتطلب عمليات الكتابة تأكيداً مطابقاً تماماً.';;
@@ -263,9 +264,14 @@ configure_storage_operations() {
   if [[ "${CHIMERA_QFS_FORMATTER_VALIDATED:-0}" == "1" ]] && command -v mkfs.qfs >/dev/null 2>&1; then filesystem_options+=(qfs); fi
   while true; do
   choose_installer_language
-  action="$(zenity --list --title="$(installer_text "Storage layout")" --text="$(installer_text "Choose a reviewed operation. Writes require an exact confirmation.")" --column="Operation" "$(installer_text "Review only")" "$(installer_text "Change language")" "$(installer_text "Create partition")" "$(installer_text "Delete partition")" "$(installer_text "Format partition")" "$(installer_text "Create LVM volume")" "$(installer_text "Finish storage setup")" --width=680 --height=400)" || return 0
+  action="$(zenity --list --title="$(installer_text "Storage layout")" --text="$(installer_text "Choose a reviewed operation. Writes require an exact confirmation.")" --column="Operation" "$(installer_text "Review only")" "$(installer_text "Change language")" "$(installer_text "Disk health recommendations")" "$(installer_text "Create partition")" "$(installer_text "Delete partition")" "$(installer_text "Format partition")" "$(installer_text "Create LVM volume")" "$(installer_text "Finish storage setup")" --width=680 --height=400)" || return 0
   [[ "$action" != "$(installer_text "Finish storage setup")" ]] || return 0
   [[ "$action" != "$(installer_text "Change language")" ]] || continue
+  if [[ "$action" == "$(installer_text "Disk health recommendations")" ]]; then
+    python3 "$ROOT/tools/installer/storage_operations.py" recommend >"$PLAN_DIR/disk-health-recommendations.json" || { zenity --error --text="Unable to read disk health information."; return 1; }
+    zenity --text-info --title="$(installer_text "Disk health recommendations") — read-only" --filename="$PLAN_DIR/disk-health-recommendations.json" --width=900 --height=560
+    continue
+  fi
   if [[ "$action" == "$(installer_text "Review only")" ]]; then
     lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,MOUNTPOINTS >"$PLAN_DIR/storage-inventory.txt"
     zenity --text-info --title="$(installer_text "Current storage inventory")" --filename="$PLAN_DIR/storage-inventory.txt" --width=900 --height=560
