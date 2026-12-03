@@ -40,7 +40,7 @@ dhcp4(){
   iface=$1
   if command -v nmcli >/dev/null 2>&1; then
     profile=$(nm_profile "$iface") || die "could not create NetworkManager profile"
-    nmcli connection modify "$profile" ipv4.method auto ipv6.method auto connection.autoconnect yes
+    nmcli connection modify "$profile" ipv4.method auto connection.autoconnect yes
     nmcli connection up "$profile" ifname "$iface"
     return $?
   fi
@@ -56,7 +56,7 @@ dhcp6(){
   if [ -w "/proc/sys/net/ipv6/conf/$iface/accept_ra" ]; then echo 2 > "/proc/sys/net/ipv6/conf/$iface/accept_ra"; fi
   if command -v nmcli >/dev/null 2>&1; then
     profile=$(nm_profile "$iface") || die "could not create NetworkManager profile"
-    nmcli connection modify "$profile" ipv4.method disabled ipv6.method auto connection.autoconnect yes
+    nmcli connection modify "$profile" ipv6.method auto connection.autoconnect yes
     nmcli connection up "$profile" ifname "$iface"
     return $?
   fi
@@ -91,13 +91,14 @@ static(){
   if command -v nmcli >/dev/null 2>&1; then
     profile=$(nm_profile "$iface") || die "could not create NetworkManager profile"
     if [ "$family" = 4 ]; then
-      nmcli connection modify "$profile" ipv4.method manual ipv4.addresses "$cidr" ipv6.method auto connection.autoconnect yes
+      nmcli connection modify "$profile" ipv4.method manual ipv4.addresses "$cidr" connection.autoconnect yes
       if [ -n "$gateway" ]; then nmcli connection modify "$profile" ipv4.gateway "$gateway"; else nmcli connection modify "$profile" ipv4.gateway ""; fi
     else
-      nmcli connection modify "$profile" ipv6.method manual ipv6.addresses "$cidr" ipv4.method auto connection.autoconnect yes
+      nmcli connection modify "$profile" ipv6.method manual ipv6.addresses "$cidr" connection.autoconnect yes
       if [ -n "$gateway" ]; then nmcli connection modify "$profile" ipv6.gateway "$gateway"; else nmcli connection modify "$profile" ipv6.gateway ""; fi
     fi
-    nmcli connection modify "$profile" ipv4.dns "$dns4" ipv6.dns "$dns6"
+    [ -z "$dns4" ] || nmcli connection modify "$profile" ipv4.dns "$dns4"
+    [ -z "$dns6" ] || nmcli connection modify "$profile" ipv6.dns "$dns6"
     nmcli connection up "$profile" ifname "$iface"
   else
     if [ "$family" = 4 ]; then
