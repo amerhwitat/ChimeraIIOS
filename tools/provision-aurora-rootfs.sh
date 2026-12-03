@@ -91,6 +91,19 @@ for pkg in xdg-desktop-portal-gtk alacritty kitty terminator wofi slurp zenity; 
   install_if_available "$pkg" || true
 done
 
+# Extended redistributable typography. The core Noto set above remains required;
+# these families are optional so mirror/release differences cannot break boot.
+# Package contents and upstream licensing are recorded in font-packages.json.
+for pkg in \
+  fonts-dejavu-core fonts-liberation2 fonts-freefont-otf fonts-noto-extra \
+  fonts-noto-ui-core fonts-noto-ui-extra fonts-sil-scheherazade \
+  fonts-hosny-amiri fonts-kacst-one; do
+  install_if_available "$pkg" || true
+done
+if chroot "$DEST" /usr/bin/test -x /usr/bin/fc-cache 2>/dev/null; then
+  chroot "$DEST" /usr/bin/fc-cache -f || echo "[Aurora][WARN] font cache refresh failed"
+fi
+
 for pkg in firefox pcmanfm-qt gnome-text-editor pavucontrol btop; do
   install_if_available "$pkg" || echo "[Aurora][WARN] optional client unavailable: $pkg"
 done
