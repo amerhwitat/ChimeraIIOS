@@ -1233,6 +1233,17 @@ stage_features(){
   fi
   [[ -x "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" ]] && bash "$SCRIPT_DIR/tools/stage-chimera-runtime.sh" "$ROOTFS_DIR" "$SCRIPT_DIR"
   prepare_server_stack
+  # Mail client catalog, W2K shell icon-role mapping and explicit user-approved installer.
+  mkdir -p "$ROOTFS_DIR/usr/share/chimera/mail" "$ROOTFS_DIR/usr/share/chimera/desktop" "$ROOTFS_DIR/usr/bin" "$ROOTFS_DIR/usr/share/applications"
+  install -m 0644 "$SCRIPT_DIR/apps/mail-clients.json" "$ROOTFS_DIR/usr/share/chimera/mail/mail-clients.json"
+  install -m 0644 "$SCRIPT_DIR/desktop/applications/w2k-shell-icon-map.json" "$ROOTFS_DIR/usr/share/chimera/desktop/w2k-shell-icon-map.json"
+  install -m 0755 "$SCRIPT_DIR/tools/mail/koronos-mail" "$ROOTFS_DIR/usr/bin/koronos-mail"
+  install -m 0644 "$SCRIPT_DIR/desktop/applications/koronos-mail.desktop" "$ROOTFS_DIR/usr/share/applications/koronos-mail.desktop"
+  install -m 0644 "$SCRIPT_DIR/desktop/applications/outlook-express-compat.desktop" "$ROOTFS_DIR/usr/share/applications/outlook-express-compat.desktop"
+  python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/mail/mail-clients.json" >/dev/null
+  python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/desktop/w2k-shell-icon-map.json" >/dev/null
+  bash -n "$ROOTFS_DIR/usr/bin/koronos-mail"
+  log_info "Staged open-source mail client catalog, W2K icon-role map and opt-in mail client manager."
   if [[ -f "$SCRIPT_DIR/tools/pnp/install-pnp.sh" ]]; then
     DESTDIR="$ROOTFS_DIR" bash "$SCRIPT_DIR/tools/pnp/install-pnp.sh"
     python3 -m py_compile "$ROOTFS_DIR/usr/lib/chimera/tools/pnp/pnp_manager.py"
