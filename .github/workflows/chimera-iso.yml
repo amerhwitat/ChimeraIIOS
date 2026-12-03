@@ -106,6 +106,9 @@ jobs:
           bash -n tools/pnp/install-pnp.sh build-chimera-iso.sh
           python3 -m unittest discover -s tests/pnp -p 'test_*.py' -v
           python3 -m unittest discover -s tests/apache -p 'test_*.py' -v
+          python3 -m unittest discover -s tests/server-stack -p 'test_*.py' -v
+          bash -n services/server-stack/chimera-server-stack services/server-stack/install-server-stack.sh
+          python3 -m json.tool services/server-stack/server-profiles.json >/dev/null
           python3 -m py_compile services/apache/apache-sync.py
           systemd-analyze verify packaging/systemd/koronos-pnp-scan.service
           bash tests/build/test_cpu_aware_iso.sh
