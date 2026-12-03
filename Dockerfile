@@ -114,13 +114,11 @@ RUN set -eux; \
     install -D -m 0644 /app/services/network/chimera-network-discovery.target /usr/lib/systemd/system/chimera-network-discovery.target; \
     install -D -m 0644 /app/services/storage/chimera-fhs-layout.service /usr/lib/systemd/system/chimera-fhs-layout.service; \
     install -D -m 0644 /app/services/network/avahi-smb.service /etc/avahi/services/chimera-smb.service; \
-    getent group chimera >/dev/null 2>&1 || groupadd --system chimera; \
-    id chimera >/dev/null 2>&1 || useradd --system --gid chimera --home-dir /nonexistent --shell /usr/sbin/nologin chimera; \
-    install -d -m 0750 -o root -g chimera /usr/lib/chimera/signaling; \
-    install -m 0640 -o root -g chimera /app/tools/network/signaling-server.mjs /usr/lib/chimera/signaling/signaling-server.mjs; \
-    install -m 0640 -o root -g chimera /app/tools/network/package.json /usr/lib/chimera/signaling/package.json; \
+    install -d -m 0755 /usr/lib/chimera/signaling; \
+    install -m 0644 /app/tools/network/signaling-server.mjs /usr/lib/chimera/signaling/signaling-server.mjs; \
+    install -m 0644 /app/tools/network/package.json /usr/lib/chimera/signaling/package.json; \
     npm install --prefix /usr/lib/chimera/signaling --omit=dev --no-audit --no-fund; \
-    chown -R root:chimera /usr/lib/chimera/signaling; chmod -R g+rX,o-rwx /usr/lib/chimera/signaling; \
+    chown -R root:root /usr/lib/chimera/signaling; chmod -R a+rX /usr/lib/chimera/signaling; \
     install -D -m 0644 /app/services/network/chimera-signaling.service /usr/lib/systemd/system/chimera-signaling.service; \
     install -D -m 0644 /app/services/network/signaling.env.example /usr/share/doc/chimera/signaling.env.example; \
     install -D -m 0644 /app/services/network/smb.conf.example /usr/share/chimera/examples/smb.conf.example; \
