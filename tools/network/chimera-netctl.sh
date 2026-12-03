@@ -18,10 +18,23 @@ bring_up(){ valid_iface "$1" || die "unknown interface: $1"; ip link set "$1" up
 nm_profile(){
   iface=$1; profile="chimera-$iface"
   if ! command -v nmcli >/dev/null 2>&1; then return 1; fi
-  if ! nmcli -t -f NAME connection show 2>/dev/null | grep -Fxq "$profile"; then
-    nmcli connection add type ethernet ifname "$iface" con-name "$profile" connection.autoconnect yes >/dev/null
+  # Reuse the active profile so IPv4/IPv6 changes also work on Wi-Fi.
+  active=$(nmcli -g GENERAL.CONNECTION device show "$iface" 2>/dev/null | sed -n '1p' || true)
+  if [ -n "$active" ] && [ "$active" != "--" ]; then
+    printf '%s' "$active"
+    return 0
   fi
-  printf '%s' "$profile"
+  kind=$(nmcli -g GENERAL.TYPE device show "$iface" 2>/dev/null | sed -n '1p' || true)
+  case "$kind" in
+    ethernet)
+      if ! nmcli -t -f NAME connection show 2>/dev/null | grep -Fxq "$profile"; then
+        nmcli connection add type ethernet ifname "$iface" con-name "$profile" connection.autoconnect yes >/dev/null
+      fi
+      printf '%s' "$profile"
+      ;;
+    wifi) die "Wi-Fi has no active connection profile; connect it with the desktop network manager first";;
+    *) die "no active NetworkManager profile for $iface (device type: ${kind:-unknown})";;
+  esac
 }
 dhcp4(){
   iface=$1
