@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "defaults": [
+    "clock",
+    "calendar",
+    "weather",
+    "location",
+    "cpu",
+    "memory",
+    "network",
+    "storage",
+    "audio",
+    "media",
+    "sticky-notes",
+    "system-health"
+  ],
+  "profiles": {
+    "aurora": [
+      "clock",
+      "calendar",
+      "weather",
+      "location",
+      "cpu",
+      "memory",
+      "network",
+      "storage",
+      "system-health"
+    ],
+    "marine": [
+      "clock",
+      "calendar",
+      "weather",
+      "location",
+      "network",
+      "media",
+      "sticky-notes",
+      "system-health"
+    ],
+    "jasper": [
+      "clock",
+      "calendar",
+      "weather",
+      "location",
+      "cpu",
+      "memory",
+      "network",
+      "storage",
+      "media"
+    ],
+    "gates": [
+      "clock",
+      "calendar",
+      "weather",
+      "location",
+      "sticky-notes",
+      "media",
+      "system-health"
+    ],
+    "freexp": [
+      "clock",
+      "calendar",
+      "weather",
+      "location",
+      "cpu",
+      "memory",
+      "network",
+      "storage"
+    ],
+    "freewin11": [
+      "clock",
+      "calendar",
+      "weather",
+      "location",
+      "cpu",
+      "memory",
+      "network",
+      "media",
+      "system-health"
+    ]
+  },
+  "providers": {
+    "clock": {
+      "source": "local-system-clock",
+      "permission": "none"
+    },
+    "calendar": {
+      "source": "local-locale",
+      "permission": "none"
+    },
+    "weather": {
+      "source": "Open-Meteo current forecast",
+      "permission": "explicit browser geolocation or user-supplied city"
+    },
+    "location": {
+      "source": "browser geolocation or user-supplied location",
+      "permission": "explicit"
+    },
+    "cpu": {
+      "source": "native system metrics bridge",
+      "permission": "trusted desktop session"
+    },
+    "memory": {
+      "source": "native system metrics bridge",
+      "permission": "trusted desktop session"
+    },
+    "network": {
+      "source": "native network manager",
+      "permission": "trusted desktop session"
+    },
+    "storage": {
+      "source": "native system metrics bridge",
+      "permission": "trusted desktop session"
+    },
+    "audio": {
+      "source": "native audio service",
+      "permission": "trusted desktop session"
+    },
+    "media": {
+      "source": "media session API",
+      "permission": "user interaction"
+    },
+    "sticky-notes": {
+      "source": "local user-data store",
+      "permission": "user session"
+    },
+    "system-health": {
+      "source": "native system metrics bridge",
+      "permission": "trusted desktop session"
+    }
+  },
+  "policy": "Browser preview must mark native-only metrics unavailable rather than fabricate them. Location is opt-in and never requested on startup."
+}

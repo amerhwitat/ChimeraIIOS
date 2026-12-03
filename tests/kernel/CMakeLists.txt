@@ -64,6 +64,20 @@ endif()
 add_test(NAME chimera_platform_features COMMAND chimera_platform_features_test)
 
 
+add_executable(chimera_service_state_test
+  service_state_test.cpp
+  ../../kernel/core/service.cpp
+)
+target_include_directories(chimera_service_state_test PRIVATE
+  ${CMAKE_SOURCE_DIR}/kernel/include
+)
+target_compile_features(chimera_service_state_test PRIVATE cxx_std_20)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(chimera_service_state_test PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME chimera_service_state COMMAND chimera_service_state_test)
+
+
 add_executable(chimera_scheduler_runtime_test
   scheduler_runtime_test.cpp
   ../../kernel/core/scheduler.cpp
@@ -77,16 +91,16 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME chimera_scheduler_runtime COMMAND chimera_scheduler_runtime_test)
 
-add_executable(chimera_elf64_admission_test
-  elf64_admission_test.cpp
-  ../../kernel/core/elf64.cpp
-  ../../kernel/core/process.cpp
+
+add_executable(chimera_compat_syscall_translation_test
+  compat_syscall_translation_test.cpp
+  ../../kernel/core/compat.cpp
 )
-target_include_directories(chimera_elf64_admission_test PRIVATE
+target_include_directories(chimera_compat_syscall_translation_test PRIVATE
   ${CMAKE_SOURCE_DIR}/kernel/include
 )
-target_compile_features(chimera_elf64_admission_test PRIVATE cxx_std_20)
+target_compile_features(chimera_compat_syscall_translation_test PRIVATE cxx_std_20)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(chimera_elf64_admission_test PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(chimera_compat_syscall_translation_test PRIVATE -Wall -Wextra -Wpedantic)
 endif()
-add_test(NAME chimera_elf64_admission COMMAND chimera_elf64_admission_test)
+add_test(NAME chimera_compat_syscall_translation COMMAND chimera_compat_syscall_translation_test)
