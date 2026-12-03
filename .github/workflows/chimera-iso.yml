@@ -35,6 +35,11 @@ on:
       - 'build-chimera-iso.sh'
       - 'services/apache/**'
       - 'services/server-stack/**'
+      - 'apps/mail-clients.json'
+      - 'tools/mail/**'
+      - 'desktop/applications/w2k-shell-icon-map.json'
+      - 'desktop/applications/*mail*.desktop'
+      - 'tests/mail/**'
       - 'tools/pnp/**'
       - 'packaging/systemd/koronos-pnp-scan.service'
       - 'tools/aurora/**'
@@ -112,6 +117,7 @@ jobs:
           python3 -m unittest discover -s tests/pnp -p 'test_*.py' -v
           python3 -m unittest discover -s tests/apache -p 'test_*.py' -v
           python3 -m unittest discover -s tests/server-stack -p 'test_*.py' -v
+          python3 -m unittest discover -s tests/mail -p 'test_*.py' -v
           python3 -m unittest discover -s tests/driver_rollback -p 'test_*.py' -v
           bash -n services/server-stack/chimera-server-stack services/server-stack/install-server-stack.sh
           python3 -m json.tool services/server-stack/server-profiles.json >/dev/null
