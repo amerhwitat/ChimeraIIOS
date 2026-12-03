@@ -370,34 +370,40 @@ installer_progress(){
 
 choose_installer_language
 installer_progress 8 "Installer" "Detecting hardware"
-choose_installer_language\nconfigure_network || {
+choose_installer_language
+configure_network || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Network setup was cancelled. You may restart setup or use local media."; fi
   exit 1
 }
-choose_installer_language\nchoose_install_source || {
+choose_installer_language
+choose_install_source || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Installation source selection was cancelled."; fi
   exit 1
 }
-choose_installer_language\nedition="$(choose_edition)" || {
+choose_installer_language
+edition="$(choose_edition)" || {
   [[ -n "${SPLASH_PID:-}" ]] && kill "$SPLASH_PID" 2>/dev/null || true
   exit 0
 }
 [[ -n "$edition" ]] || exit 0
 
-choose_installer_language\nchoose_storage_target || {
+choose_installer_language
+choose_storage_target || {
   if command -v zenity >/dev/null 2>&1; then zenity --warning --text="Storage selection was cancelled; no disk was changed."; fi
   exit 1
 }
 configure_storage_operations || exit 1
 
-choose_installer_language\nshow_plan "$edition" || {
+choose_installer_language
+show_plan "$edition" || {
   if command -v zenity >/dev/null 2>&1; then
     zenity --error --text="Unable to generate the Chimera installation plan."
   fi
   exit 1
 }
 
-choose_installer_language\nif confirm_apply; then
+choose_installer_language
+if confirm_apply; then
   installer_progress 82 "Installer" "Reviewed plan confirmed"
   if command -v zenity >/dev/null 2>&1; then
     zenity --info --title="Chimera II OS Installer"       --text="Installation plan saved to:\n$PLAN\n\nNo disk is erased by this step. The reviewed plan is ready for the signed platform installer backend."
