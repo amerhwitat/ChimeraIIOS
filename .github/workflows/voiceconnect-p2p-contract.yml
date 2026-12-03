@@ -1,0 +1,26 @@
+name: VoiceConnect P2P runtime contracts
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'tests/desktop/test_voiceconnect_p2p_runtime.py'
+      - '.github/workflows/voiceconnect-p2p-contract.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'tests/desktop/test_voiceconnect_p2p_runtime.py'
+      - '.github/workflows/voiceconnect-p2p-contract.yml'
+permissions:
+  contents: read
+jobs:
+  p2p-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install test runner
+        run: python -m pip install pytest
+      - name: Validate WebRTC P2P integration
+        run: python -m pytest -q tests/desktop/test_voiceconnect_p2p_runtime.py
