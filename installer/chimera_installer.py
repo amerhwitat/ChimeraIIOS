@@ -93,7 +93,22 @@ def plan(inv, choice, qfs_block_size=4096):
         "disk_policy":"never auto-partition or erase in unattended mode",
         "secure_boot_policy":"detect and report; signing/enrollment is an explicit step",
         "filesystem":{"native":"qfs","block_size_bytes":qfs_block_size,"sector_size_bytes":512}},
-        "recommendation":rec,"identity_security":{"root_uid":0,"local_databases":["/etc/passwd","/etc/shadow","/etc/group","/etc/gshadow"],"root_password":"interactive-at-install","remote_root_login":False,"ad_providers":["sssd","winbind"],"domain_join":"explicit-administrator-action"}}
+        "recommendation":rec,
+        "network":{"interfaces":inv.get("network_interfaces",[]),"installer_session":network,
+                   "configured":bool(network),"offline_allowed":True},
+        "source":{"selection":source,"metadata_verified":False,
+                  "note":"Source selection is recorded; repository signatures/metadata still require verification."},
+        "storage":{"detected_disks":inv.get("disks",[]),"selected_target":target_disk,
+                   "mode":"read-only-plan","destructive_actions":[],"formatting_enabled":False,
+                   "note":"No partition, filesystem, encryption or bootloader writes are implemented by this planner."},
+        "software":{"base_profile":edition,"desktop":"aurora" if edition=="desktop" else None,
+                    "server_roles":["httpd","mail"] if edition=="server" else [],
+                    "optional_groups":["browser","mail-client","development-toolchains","compatibility-runtime"]},
+        "driver_policy":{"recommendations_only":True,"auto_replace":False,
+                         "require_signature_or_hash":True,"rollback_required":True},
+        "boot_policy":{"uefi_first":True,"bios_fallback_if_supported":True,
+                       "secure_boot":"detect-and-report; signed enrollment explicit"},
+        "identity_security":{"root_uid":0,"local_databases":["/etc/passwd","/etc/shadow","/etc/group","/etc/gshadow"],"root_password":"interactive-at-install","remote_root_login":False,"ad_providers":["sssd","winbind"],"domain_join":"explicit-administrator-action"}}
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--edition",choices=EDITIONS); ap.add_argument("--qfs-block-size",type=int,default=4096); ap.add_argument("--output",default="chimera-install-plan.json"); ap.add_argument("--apply",action="store_true"); ap.add_argument("--confirm-destructive",action="store_true")
