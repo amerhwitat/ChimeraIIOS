@@ -1,0 +1,8 @@
+[Unit]
+Description=Mount optical media /dev/%I safely under /media
+After=systemd-udevd.service
+ConditionPathExists=/sys/class/block/%I
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/koronos-media-helper mount %I
