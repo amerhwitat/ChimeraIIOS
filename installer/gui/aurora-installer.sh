@@ -233,7 +233,7 @@ choose_storage_target() {
     return 0
   fi
   if command -v zenity >/dev/null 2>&1; then
-    selected="$(zenity --list --radiolist --title="Step 5 — $(installer_text "Target disk (read-only)")" --text="$(installer_text "Select the intended target. This only records a plan; it will not partition or format the disk.")" --column="Use" --column="Device" --column="Size" --column="Model" TRUE "${rows[1]}" "${rows[2]}" "${rows[3]}" "${rows[@]:4}" --width=900 --height=480)" || return 1
+    selected="$(zenity --list --radiolist --title="Step 5 — $(installer_text "Target disk (read-only)")" --text="$(installer_text "Select the intended target. This only records a plan; it will not partition or format the disk.")" --column="Use" --column="Device" --column="Size" --column="Model" FALSE "${rows[1]}" "${rows[2]}" "${rows[3]}" "${rows[@]:4}" --width=900 --height=480)" || return 1
   else
     printf 'Detected disks (read-only):\n'
     lsblk -dn -o NAME,SIZE,MODEL,TYPE
@@ -271,10 +271,14 @@ configure_storage_operations() {
     zenity --text-info --title="$(installer_text "Current storage inventory")" --filename="$PLAN_DIR/storage-inventory.txt" --width=900 --height=560
     continue
   fi
-  number="$(zenity --entry --title="$(installer_text "Partition number")" --text="$(installer_text "Partition number") (default 1):" --entry-text="1")" || return 0
-  number="${number:-1}"
-  [[ "$number" =~ ^[1-9][0-9]*$ ]] || { zenity --error --text="Invalid partition number."; return 1; }
   local args=()
+  if [[ "$action" == "$(installer_text "Create partition")" ]]; then
+    number=1
+  else
+    number="$(zenity --entry --title="$(installer_text "Partition number")" --text="$(installer_text "Partition number") (default 1):" --entry-text="1")" || return 0
+    number="${number:-1}"
+    [[ "$number" =~ ^[1-9][0-9]*$ ]] || { zenity --error --text="Invalid partition number."; return 1; }
+  fi
   case "$action" in
     "$(installer_text "Create partition")")
       start="$(zenity --entry --title="$(installer_text "Create partition")" --text="$(installer_text "Start boundary (e.g. 1MiB):")" --entry-text="1MiB")" || return 0
