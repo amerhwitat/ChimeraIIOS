@@ -11,7 +11,7 @@ The desktop client uses browser WebRTC for one-to-one peer sessions:
 - TURN is configurable through the VoiceConnect ICE settings; a public TURN service and its credentials are not supplied by the OS.
 - This release path is one-to-one. Group calling, screen sharing, account identity, and a managed public rendezvous service are not claimed.
 
-On Debian-family hosts, install Node.js and the `node-ws` package (or run `npm install --omit=dev` in the signaling directory). Configure `/etc/chimera/signaling.env` from `services/network/signaling.env.example`, then enable the `chimera-signaling.service` unit. Keep the service loopback-bound unless the relay is protected by TLS/WSS and a strong token.
+On Debian-family hosts, install Node.js and the `node-ws` package (or run `npm install --omit=dev` in the signaling directory). The OS image enables `chimera-signaling.service` on loopback by default. Check it with `systemctl status chimera-signaling`; before exposing the relay through a remote TLS/WSS reverse proxy, set a unique strong `CHIMERA_SIGNAL_TOKEN` in `/etc/chimera/signaling.env` and keep the backend bound to loopback.
 
 ## IPv4/IPv6 network manager
 
