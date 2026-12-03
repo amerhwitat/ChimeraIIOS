@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+exec python3 /usr/lib/chimera/tools/pnp/pnp_manager.py --catalog /usr/share/chimera/drivers/nic-reference-catalog.json "$@"
