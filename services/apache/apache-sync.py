@@ -177,11 +177,11 @@ def verify_published_digest(artifact: Path, release_dir: str) -> dict:
         except Exception:
             continue
         expected = extract_published_digest(text, algorithm)
-            actual = digest(artifact, algorithm)
-            if expected != actual:
-                raise ValueError(f"{algorithm} checksum mismatch for {artifact.name}")
-            result["published"][algorithm] = expected
-            return result
+        actual = digest(artifact, algorithm)
+        if expected != actual:
+            raise ValueError(f"{algorithm} checksum mismatch for {artifact.name}")
+        result["published"][algorithm] = expected
+        return result
     return result
 
 
