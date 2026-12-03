@@ -31,12 +31,19 @@
       }
     });
   }
-  function installBidiRules() {\n    if (document.getElementById('aurora-bidi-isolation')) return;\n    const style = document.createElement('style'); style.id = 'aurora-bidi-isolation';\n    style.textContent = '[dir=rtl] :is(code,pre,kbd,samp,.technical-value,[data-bidi=ltr]){direction:ltr;unicode-bidi:isolate;text-align:left}[dir=rtl] :is(input[type=url],input[type=email],input[data-bidi=ltr]){direction:ltr;unicode-bidi:isolate;text-align:left}bdi{unicode-bidi:isolate}';\n    document.head.append(style);\n  }\n  function setLanguage(language, persist) {
+  function installBidiRules() {
+    if (document.getElementById('aurora-bidi-isolation')) return;
+    const style = document.createElement('style'); style.id = 'aurora-bidi-isolation';
+    style.textContent = '[dir=rtl] :is(code,pre,kbd,samp,.technical-value,[data-bidi=ltr]){direction:ltr;unicode-bidi:isolate;text-align:left}[dir=rtl] :is(input[type=url],input[type=email],input[data-bidi=ltr]){direction:ltr;unicode-bidi:isolate;text-align:left}bdi{unicode-bidi:isolate}';
+    document.head.append(style);
+  }
+  function setLanguage(language, persist) {
     language = language === "ar" ? "ar" : "en";
     const root = document.documentElement;
     root.lang = language === "ar" ? "ar" : "en";
     root.dir = language === "ar" ? "rtl" : "ltr";
-    root.dataset.language = language;\n    installBidiRules();
+    root.dataset.language = language;
+    installBidiRules();
     if (persist !== false) {
       try { localStorage.setItem("aurora.uiLanguage", language); localStorage.setItem("aurora.direction", root.dir); } catch (_) {}
     }
