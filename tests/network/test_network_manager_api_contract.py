@@ -4,6 +4,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WEB = (ROOT / "services/chimera-web/chimera_web.py").read_text(encoding="utf-8")
 NETCTL = (ROOT / "tools/network/chimera-netctl.sh").read_text(encoding="utf-8")
 DOCKER = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+DESKTOP = (ROOT / "desktop/aurora/network-manager.desktop").read_text(encoding="utf-8")
 
 
 def test_authenticated_network_api_has_explicit_allowlist_and_ip_validation():
@@ -25,6 +26,10 @@ def test_web_console_exposes_ipv4_and_ipv6_network_controls():
 
 def test_network_helper_is_installed_for_web_console():
     assert "chimera-netctl.sh" in DOCKER
+    assert "network-manager-gnome" in DOCKER
+    assert "network-manager.desktop" in DOCKER
+    assert "nm-connection-editor" in DESKTOP
+    assert "Name[ar]=مدير الشبكة" in DESKTOP
     for mode in ("dhcp4", "dhcp6", "static4", "static6", "auto"):
         assert mode in NETCTL
 
