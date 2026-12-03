@@ -41,3 +41,34 @@ def test_recommender_uses_exact_host_bound_nic_as_reference_only(tmp_path):
     assert intel["evidence"]["matched_interfaces"][0]["device_id"] == "0x15f3"
     assert intel["automatic_install"] is False
     assert result["policy"] == "recommend_only_until_explicit_install_policy"
+
+
+def test_recommender_identifies_unbound_vmware_pci_nic_without_installing(tmp_path):
+    inventory = {
+        "schema": "chimera-hardware-inventory-v3",
+        "host": {"os": "Linux", "machine": "x86_64"},
+        "devices": [],
+        "network": [{
+            "interface": None, "bus": "pci", "vendor_id": "0x15ad",
+            "device_id": "0x07b0", "bound_driver": "", "bound_module": "",
+            "binding_state": "unbound", "modalias": "pci:v000015ADd000007B0",
+        }],
+        "storage": [],
+    }
+    source = tmp_path / "inventory.json"
+    output = tmp_path / "recommendations.json"
+    source.write_text(json.dumps(inventory), encoding="utf-8")
+    subprocess.run(
+        [sys.executable, str(TOOL), "--inventory", str(source), "--output", str(output)],
+        check=True,
+    )
+    result = json.loads(output.read_text(encoding="utf-8"))
+    vmware = next(
+        item for item in result["recommendations"]
+        if item["class"] == "network" and item["vendor_family"] == "VMware"
+    )
+    assert vmware["drivers"] == ["vmxnet3", "vmxnet", "e1000", "e1000e"]
+    assert vmware["driver_status"] == "unbound-hardware-reference-only"
+    assert vmware["evidence"]["matched_interfaces"][0]["device_id"] == "0x07b0"
+    assert vmware["evidence"]["matched_interfaces"][0]["match_basis"] == "PCI-vendor-id"
+    assert vmware["automatic_install"] is False
