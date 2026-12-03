@@ -58,6 +58,14 @@ jobs:
         run: python3 tools/shell/generate_command_registry.py --output /tmp/chimera_command_registry.json
       - name: Validate installer planner
         run: python3 tests/installer/test_installer_plan.py
+      - name: Validate installer shell entrypoints
+        run: |
+          bash -n build-chimera-iso.sh
+          bash -n tools/chimera-stage-installer-media.sh
+          bash -n installer/gui/aurora-installer.sh
+          sh -n tools/chimera-installer-network.sh
+          sh -n tools/chimera-udhcpc-script.sh
+          sh -n tools/chimera-installer-runtime.sh
       - name: Validate cognition prototype
         run: python3 tests/cognition/test_chimera_rnn.py
       - name: Configure and build
