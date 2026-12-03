@@ -1,0 +1,106 @@
+{
+  "schema": "KORONOS-VM-NIC-PROFILES-1",
+  "status": "reference-profile-only",
+  "policy": {
+    "match_exact_pci_ids": true,
+    "probe_before_binding": true,
+    "dma_and_interrupt_validation_required": true,
+    "downloaded_code_is_inert_until_reviewed": true,
+    "automatic_driver_replacement": false,
+    "rollback_required_before_install": true,
+    "unknown_devices": "inventory-only"
+  },
+  "profiles": [
+    {
+      "id": "vmware-vmxnet3",
+      "vendor_id": "15ad",
+      "device_ids": [
+        "07b0"
+      ],
+      "bus": "PCI",
+      "class": "network",
+      "virtualization": "VMware",
+      "preferred_reference": "Linux vmxnet3",
+      "upstream": "https://github.com/torvalds/linux/tree/master/drivers/net/vmxnet3",
+      "status": "candidate-not-ported",
+      "required_work": [
+        "PCI probe/remove",
+        "BAR mapping",
+        "DMA descriptor rings",
+        "MSI-X/interrupt handling",
+        "RX/TX queue lifecycle",
+        "link state",
+        "reset and teardown"
+      ],
+      "test_targets": [
+        "VMware Workstation",
+        "VMware Fusion",
+        "ESXi virtual machine"
+      ]
+    },
+    {
+      "id": "intel-e1000",
+      "vendor_id": "8086",
+      "device_ids": [
+        "100e",
+        "100f"
+      ],
+      "bus": "PCI",
+      "class": "network",
+      "virtualization": "VMware/QEMU/physical",
+      "preferred_reference": "Linux e1000",
+      "upstream": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000",
+      "status": "candidate-not-ported"
+    },
+    {
+      "id": "intel-e1000e",
+      "vendor_id": "8086",
+      "device_ids": [
+        "10d3"
+      ],
+      "bus": "PCI",
+      "class": "network",
+      "virtualization": "VMware/physical",
+      "preferred_reference": "Linux e1000e",
+      "upstream": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000e",
+      "status": "candidate-not-ported"
+    },
+    {
+      "id": "virtio-net-pci",
+      "vendor_id": "1af4",
+      "device_ids": [
+        "1000",
+        "1041"
+      ],
+      "bus": "PCI",
+      "class": "network",
+      "virtualization": "QEMU/KVM",
+      "preferred_reference": "Linux virtio-net",
+      "upstream": "https://github.com/torvalds/linux/blob/master/drivers/net/virtio_net.c",
+      "status": "candidate-not-ported"
+    }
+  ],
+  "inventory_contract": {
+    "collect": [
+      "PCI vendor/device/subsystem/revision IDs",
+      "class code",
+      "BAR resources",
+      "IRQ/MSI/MSI-X",
+      "DMA mask/IOMMU state",
+      "MAC address redacted in external reports",
+      "link state",
+      "bound driver/version"
+    ],
+    "actions": [
+      "inventory",
+      "match-profile",
+      "stage-candidate",
+      "verify-signature-and-hash",
+      "run-device-tests",
+      "request-explicit-approval",
+      "install",
+      "rollback"
+    ],
+    "rollback": "retain last-known-good binding and verified package; native privileged backend performs rebind"
+  }
+}
