@@ -31,7 +31,10 @@ dhcp4(){
     nmcli connection up "$profile" ifname "$iface"
     return $?
   fi
-  if command -v udhcpc >/dev/null 2>&1; then\n    if [ -x /bin/chimera-udhcpc-script.sh ]; then udhcpc -i "$iface" -q -n -t 5 -T 3 -s /bin/chimera-udhcpc-script.sh; else udhcpc -i "$iface" -q -n -t 5 -T 3; fi\n    return $?\n  fi
+  if command -v udhcpc >/dev/null 2>&1; then
+    if [ -x /bin/chimera-udhcpc-script.sh ]; then udhcpc -i "$iface" -q -n -t 5 -T 3 -s /bin/chimera-udhcpc-script.sh; else udhcpc -i "$iface" -q -n -t 5 -T 3; fi
+    return $?
+  fi
   if command -v dhclient >/dev/null 2>&1; then dhclient -4 "$iface"; return $?; fi
   die "no DHCPv4 client found (install BusyBox udhcpc or dhclient)"
 }
