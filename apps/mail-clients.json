@@ -1,0 +1,166 @@
+{
+  "schema": "koronos.mail.clients/v1",
+  "title": "Open-source mail clients and Outlook Express compatibility profile",
+  "policy": {
+    "install_mode": "explicit-user-request",
+    "default_preinstalled": false,
+    "no_silent_install": true,
+    "verify_distribution_package_signatures": true,
+    "no_firewall_changes": true,
+    "native_koronos_status": "package-provider-reference-only; native GUI/runtime qualification required"
+  },
+  "clients": [
+    {
+      "id": "thunderbird",
+      "name": "Mozilla Thunderbird",
+      "category": "desktop-mail",
+      "license": "MPL-2.0",
+      "upstream": "https://www.thunderbird.net/",
+      "launch": "thunderbird",
+      "recommended": true,
+      "packages": {
+        "debian": [
+          "thunderbird"
+        ],
+        "fedora": [
+          "thunderbird"
+        ],
+        "arch": [
+          "thunderbird"
+        ]
+      },
+      "protocols": [
+        "IMAP",
+        "POP3",
+        "SMTP",
+        "NNTP"
+      ],
+      "note": "Recommended default open-source desktop mail client."
+    },
+    {
+      "id": "evolution",
+      "name": "GNOME Evolution",
+      "category": "desktop-mail",
+      "license": "GPL-2.0-or-later",
+      "upstream": "https://gitlab.gnome.org/GNOME/evolution",
+      "launch": "evolution",
+      "packages": {
+        "debian": [
+          "evolution"
+        ],
+        "fedora": [
+          "evolution"
+        ],
+        "arch": [
+          "evolution"
+        ]
+      },
+      "protocols": [
+        "IMAP",
+        "POP3",
+        "SMTP",
+        "Exchange Web Services where supported"
+      ],
+      "note": "GNOME PIM suite; Exchange support depends on Evolution Data Server components and server configuration."
+    },
+    {
+      "id": "geary",
+      "name": "GNOME Geary",
+      "category": "desktop-mail",
+      "license": "LGPL-2.1-or-later",
+      "upstream": "https://gitlab.gnome.org/GNOME/geary",
+      "launch": "geary",
+      "packages": {
+        "debian": [
+          "geary"
+        ],
+        "fedora": [
+          "geary"
+        ],
+        "arch": [
+          "geary"
+        ]
+      },
+      "protocols": [
+        "IMAP",
+        "SMTP"
+      ],
+      "note": "Lightweight IMAP-focused client."
+    },
+    {
+      "id": "claws-mail",
+      "name": "Claws Mail",
+      "category": "desktop-mail",
+      "license": "GPL-3.0-or-later",
+      "upstream": "https://www.claws-mail.org/",
+      "launch": "claws-mail",
+      "packages": {
+        "debian": [
+          "claws-mail"
+        ],
+        "fedora": [
+          "claws-mail"
+        ],
+        "arch": [
+          "claws-mail"
+        ]
+      },
+      "protocols": [
+        "IMAP",
+        "POP3",
+        "SMTP",
+        "NNTP"
+      ],
+      "note": "Lightweight modular mail and news client."
+    },
+    {
+      "id": "kmail",
+      "name": "KMail (Kontact)",
+      "category": "desktop-mail",
+      "license": "GPL-2.0-or-later",
+      "upstream": "https://kontact.kde.org/components/kmail/",
+      "launch": "kmail",
+      "packages": {
+        "debian": [
+          "kmail"
+        ],
+        "fedora": [
+          "kmail"
+        ],
+        "arch": [
+          "kmail"
+        ]
+      },
+      "protocols": [
+        "IMAP",
+        "POP3",
+        "SMTP"
+      ],
+      "note": "KDE PIM mail client."
+    }
+  ],
+  "profiles": {
+    "outlook-express": {
+      "name": "Outlook Express compatibility profile",
+      "client": "thunderbird",
+      "source_reference": "W2K-ASM.txt - Notepad.pdf: Outlook Express is mentioned as an Exchange-like drag source/target in shell drag-and-drop compatibility testing.",
+      "supported_protocols": [
+        "POP3",
+        "IMAP",
+        "SMTP",
+        "NNTP"
+      ],
+      "compatibility_scope": [
+        "mail client launcher alias",
+        "POP3/IMAP/SMTP/NNTP workflow baseline",
+        "desktop shell mail-message drag/drop test target"
+      ],
+      "limitations": [
+        "not Microsoft Outlook or Outlook Express",
+        "does not include Microsoft proprietary binaries, UI assets, MAPI implementation, or Exchange integration",
+        "drag-and-drop behavior must pass desktop integration tests before being marked compatible"
+      ],
+      "launch": "koronos-mail launch outlook-express"
+    }
+  }
+}
