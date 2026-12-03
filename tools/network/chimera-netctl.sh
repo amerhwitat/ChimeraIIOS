@@ -48,8 +48,13 @@ dhcp6(){
     return $?
   fi
   if command -v dhclient >/dev/null 2>&1; then dhclient -6 "$iface" && return 0; fi
-  # SLAAC is kernel/router-advertisement driven; report failure if no global address exists.
-  ip -6 addr show dev "$iface" scope global | grep -q 'inet6 ' || die "no global IPv6 address received via SLAAC and no DHCPv6 client is installed"
+  # SLAAC is kernel/router-advertisement driven; allow router advertisements time to arrive.
+  attempt=0
+  while [ "$attempt" -lt 10 ]; do
+    if ip -6 addr show dev "$iface" scope global | grep -q 'inet6 '; then return 0; fi
+    attempt=$((attempt+1)); sleep 1
+  done
+  die "no global IPv6 address received via SLAAC and no DHCPv6 client is installed"
 }
 static(){
   iface=$1; family=$2; cidr=$3; gateway=${4:-}; dns=${5:-}
