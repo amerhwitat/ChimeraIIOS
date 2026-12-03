@@ -1,15 +1,23 @@
-# Chimera II Network Signaling Relay
+# Chimera II network signaling relay
 
-This is the optional local/client-server WebSocket relay used by the Network Hub and Game Center. WebRTC still performs the peer-to-peer connection; the relay only introduces peers and forwards signaling messages.
+The optional WebSocket signaling relay supports VoiceConnect, Network Hub and Game Center. It forwards peer-presence and WebRTC SDP setup messages only; WebRTC carries media and encrypted data directly between peers.
 
-Install and run:
+## Local development
 
 ```sh
 cd tools/network
 npm install
-npm start
+CHIMERA_SIGNAL_HOST=127.0.0.1 npm start
 ```
 
-The default endpoint is `ws://127.0.0.1:8780`. Set `CHIMERA_SIGNAL_HOST` and `CHIMERA_SIGNAL_PORT` when deploying behind an authorized reverse proxy.
+The default endpoint is `ws://127.0.0.1:8780`. The server accepts unauthenticated joins only when bound to loopback. It refuses to bind to a non-loopback address unless `CHIMERA_SIGNAL_TOKEN` is set. Configure the same strong token in each authorized VoiceConnect client.
 
-The implementation uses the open-source **ws** Node.js WebSocket server library.
+## Host service
+
+Install `services/network/chimera-signaling.service` and copy `services/network/signaling.env.example` to `/etc/chimera/signaling.env`. Generate a strong token with `openssl rand -hex 32`; protect the environment file with root-only permissions. The service is not enabled automatically.
+
+Keep the relay on loopback. For remote peers, use a TLS/WSS reverse proxy and pass the shared token through the client join handshake. Never expose plain WS to untrusted networks. The token grants room admission, not personal identity verification.
+
+## VoiceConnect
+
+VoiceConnect supports both automatic signaling through the relay and manual SDP exchange as a fallback. Configure additional STUN/TURN servers through `window.CHIMERA_VOICECONNECT_ICE_SERVERS` in the desktop bootstrap. TURN is recommended for networks where direct ICE connectivity fails.
