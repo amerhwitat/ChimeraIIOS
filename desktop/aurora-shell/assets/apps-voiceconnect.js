@@ -105,7 +105,7 @@
     });
 
     const tabs = el("div", "seg");
-    ["calls", "messages", "diagnostics"].forEach((tab) => {
+    ["calls", "messages", "diagnostics", "p2p"].forEach((tab) => {
       const button = el("button", "btn small", tab[0].toUpperCase() + tab.slice(1));
       button.type = "button";
       button.setAttribute("aria-pressed", String(state.tab === tab));
@@ -207,7 +207,7 @@
       });
       compose.append(input, send);
       main.appendChild(compose);
-    } else {
+    } else if (state.tab === "diagnostics") {
       main.appendChild(card);
       main.appendChild(el("h4", "", "Capability probe"));
       selfTest().forEach(([key, value]) => main.appendChild(row(key, value)));
@@ -225,6 +225,11 @@
       clear.addEventListener("click", () => { state.log = []; render(body, ctx); });
       buttons.append(probe, clear);
       main.appendChild(buttons);
+    } else {
+      const peerRoot = el("div", "voiceconnect-p2p-host");
+      main.appendChild(peerRoot);
+      if (window.VoiceConnectP2P) window.VoiceConnectP2P.mount(peerRoot);
+      else main.appendChild(el("p", "", "VoiceConnect P2P module is not loaded."));
     }
 
     wrap.append(aside, main);
