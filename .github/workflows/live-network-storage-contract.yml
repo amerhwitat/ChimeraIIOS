@@ -1,21 +1,36 @@
-name: Live storage and network manager contracts
+name: Live storage, network and VoiceConnect contracts
 on:
   push:
     paths:
       - 'tools/storage/chimera-live-mounts.sh'
       - 'tools/network/chimera-netctl.sh'
       - 'tools/network/chimera-udhcpc-script.sh'
+      - 'tools/network/signaling-server.mjs'
+      - 'tools/network/package.json'
       - 'tools/boot/chimera-recovery-console.sh'
       - 'tools/build-live-boot-binaries.sh'
-      - 'tests/network/test_live_network_mounts_contract.py'
+      - 'services/chimera-web/chimera_web.py'
+      - 'services/network/**'
+      - 'tests/network/**'
+      - 'tests/desktop/test_voiceconnect_p2p_runtime.py'
+      - 'desktop/aurora-shell/assets/**'
+      - 'Dockerfile'
       - '.github/workflows/live-network-storage-contract.yml'
   pull_request:
     paths:
       - 'tools/storage/chimera-live-mounts.sh'
       - 'tools/network/chimera-netctl.sh'
+      - 'tools/network/chimera-udhcpc-script.sh'
+      - 'tools/network/signaling-server.mjs'
+      - 'tools/network/package.json'
       - 'tools/boot/chimera-recovery-console.sh'
       - 'tools/build-live-boot-binaries.sh'
-      - 'tests/network/test_live_network_mounts_contract.py'
+      - 'services/chimera-web/chimera_web.py'
+      - 'services/network/**'
+      - 'tests/network/**'
+      - 'tests/desktop/test_voiceconnect_p2p_runtime.py'
+      - 'desktop/aurora-shell/assets/**'
+      - 'Dockerfile'
       - '.github/workflows/live-network-storage-contract.yml'
 permissions:
   contents: read
@@ -31,6 +46,8 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install pytest
+      - name: Compile network manager service
+        run: python -m py_compile services/chimera-web/chimera_web.py
       - name: Shell syntax checks
         run: |
           sh -n tools/storage/chimera-live-mounts.sh
@@ -40,8 +57,13 @@ jobs:
           bash -n tools/build-live-boot-binaries.sh
           bash -n tools/storage/chimera-media-mount.sh
       - name: Runtime contract tests
-        run: python -m pytest -q tests/network/test_live_network_mounts_contract.py tests/desktop/test_voiceconnect_p2p_runtime.py
-      - name: Browser module syntax
+        run: python -m pytest -q tests/network/test_live_network_mounts_contract.py tests/network/test_network_manager_api_contract.py tests/network/test_voiceconnect_signaling_contract.py tests/desktop/test_voiceconnect_p2p_runtime.py
+      - name: Install signaling relay dependency
+        run: npm install --prefix tools/network --omit=dev --no-audit --no-fund
+      - name: Exercise signaling relay protocol
+        run: node tests/network/test-signaling-relay.mjs
+      - name: Browser and signaling syntax
         run: |
           node --check desktop/aurora-shell/assets/voiceconnect-p2p.js
           node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          node --check tools/network/signaling-server.mjs
