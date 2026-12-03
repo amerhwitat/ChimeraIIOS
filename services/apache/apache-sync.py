@@ -162,7 +162,7 @@ def extract_published_digest(text: str, algorithm: str) -> str:
     if algorithm not in {"sha256", "sha512"}:
         raise ValueError(f"unsupported checksum algorithm: {algorithm}")
     length = hashlib.new(algorithm).digest_size * 2
-    match = re.search(rf"(?i)\\b([0-9a-f]{{{length}}})\\b", text)
+    match = re.search(rf"(?i)\b([0-9a-f]{{{length}}})\b", text)
     if not match:
         raise ValueError(f"no valid {algorithm} digest in published checksum")
     return match.group(1).lower()
