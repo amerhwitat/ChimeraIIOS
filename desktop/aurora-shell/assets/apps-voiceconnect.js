@@ -23,6 +23,7 @@
     startedAt: 0,
     meterTimer: null,
     stream: null,
+    audioContext: null,
     tab: "calls",
     log: []
   };
@@ -37,11 +38,13 @@
   }
 
   function startMeter(bar, label) {
+    stopMeter();
     const paint = (value) => { bar.style.width = Math.round(value * 100) + "%"; };
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
         state.stream = stream;
         const context = new (window.AudioContext || window.webkitAudioContext)();
+        state.audioContext = context;
         const source = context.createMediaStreamSource(stream);
         const analyser = context.createAnalyser();
         analyser.fftSize = 512;
@@ -71,6 +74,7 @@
     clearInterval(state.meterTimer);
     state.meterTimer = null;
     if (state.stream) { state.stream.getTracks().forEach((track) => track.stop()); state.stream = null; }
+    if (state.audioContext) { state.audioContext.close().catch(() => {}); state.audioContext = null; }
   }
 
   function selfTest() {
@@ -216,10 +220,10 @@
       buttons.style.gap = "8px";
       const probe = el("button", "btn", "Probe microphone");
       probe.addEventListener("click", () => {
-        startMeter(el("i"), el("span", "sub", "probing"));
-        navigator.mediaDevices && navigator.mediaDevices.getUserMedia({ audio: true })
-          .then(() => A.toast("Microphone permission granted"))
-          .catch(() => A.toast("No microphone available — simulated meter in use"));
+        const probeBar = el("i");
+        const probeLabel = el("span", "sub", "probing");
+        startMeter(probeBar, probeLabel);
+        A.toast("Microphone probe started; check the meter status.");
       });
       const clear = el("button", "btn", "Clear call log");
       clear.addEventListener("click", () => { state.log = []; render(body, ctx); });
