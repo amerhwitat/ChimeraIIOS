@@ -1,0 +1,17 @@
+name: Mobile flash tool safety contract
+on:
+  pull_request:
+    paths:
+      - 'mobile/flash-tool/**'
+      - '.github/workflows/mobile-flash-tool.yml'
+  push:
+    paths:
+      - 'mobile/flash-tool/**'
+      - '.github/workflows/mobile-flash-tool.yml'
+jobs:
+  safe-ota-helper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax and safe OTA bundle
+        run: bash mobile/flash-tool/test-contract.sh
