@@ -39,7 +39,7 @@ def inventory():
             if line.startswith("MemTotal:"): mem=int(line.split()[1])*1024; break
     disks=[]
     if sysname=="linux":
-        ls=run(["lsblk","-J","-o","NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL"]) or "{}"
+        ls=run(["lsblk","-J","-o","NAME,KNAME,PATH,SIZE,TYPE,FSTYPE,FSVER,LABEL,UUID,PARTUUID,PARTLABEL,PARTTYPE,MOUNTPOINTS,MODEL,SERIAL,ROTA,TRAN,PKNAME,PTTYPE,PTUUID"]) or "{}"
         try: disks=json.loads(ls).get("blockdevices",[])
         except Exception: disks=[]
     elif sysname=="windows":
@@ -48,12 +48,51 @@ def inventory():
             raw=run([ps,"-NoProfile","-Command","Get-CimInstance Win32_DiskDrive | Select DeviceID,Model,Size,InterfaceType | ConvertTo-Json -Compress"])
             try: disks=json.loads(raw) if raw else []
             except Exception: disks=[]
+    networks=[]
+    if sysname=="linux":
+        for iface in sorted(Path("/sys/class/net").glob("*")):
+            if iface.name=="lo": continue
+            def read_attr(name, default="unknown"):
+                try: return (iface/name).read_text().strip()
+                except Exception: return default
+            try: driver=(iface/"device/driver").resolve().name
+            except Exception: driver="unbound"
+            try: modalias=(iface/"device/modalias").read_text().strip()
+            except Exception: modalias=""
+            networks.append({"name":iface.name,"mac":read_attr("address"),"operstate":read_attr("operstate"),"mtu":read_attr("mtu"),"driver":driver,"driver_bound":driver!="unbound","modalias":modalias,"wireless":(iface/"wireless").exists()})
+    elif sysname=="windows":
+        ps=shutil.which("powershell") or shutil.which("pwsh")
+        if ps:
+            raw=run([ps,"-NoProfile","-Command","Get-NetAdapter | Select Name,InterfaceDescription,Status,MacAddress,DriverName,LinkSpeed | ConvertTo-Json -Compress"])
+            try:
+                parsed=json.loads(raw) if raw else []
+                networks=parsed if isinstance(parsed,list) else ([parsed] if parsed else [])
+            except Exception: networks=[]
+    elif sysname=="darwin":
+        raw=run(["networksetup","-listallhardwareports"]) if shutil.which("networksetup") else ""
+        current={}
+        for line in raw.splitlines():
+            if line.startswith("Hardware Port:"):
+                if current: networks.append(current)
+                current={"name":line.split(":",1)[1].strip()}
+            elif line.startswith("Device:") and current: current["device"]=line.split(":",1)[1].strip()
+            elif line.startswith("Ethernet Address:") and current: current["mac"]=line.split(":",1)[1].strip()
+        if current: networks.append(current)
+    storage_candidates=[]
+    for disk in disks if isinstance(disks,list) else []:
+        if not isinstance(disk,dict) or disk.get("type")=="part": continue
+        rota=str(disk.get("rota","")).lower()
+        tran=str(disk.get("tran","")).lower()
+        model=str(disk.get("model","")).strip()
+        medium="nvme" if tran=="nvme" or "nvme" in model.lower() else ("ssd" if rota in ("0","false") else ("hdd" if rota in ("1","true") else "unknown"))
+        storage_candidates.append({"name":disk.get("name") or disk.get("deviceid") or "unknown","model":model,"medium":medium,"size":disk.get("size"),"recommendation_rank":0 if medium=="nvme" else (1 if medium=="ssd" else (2 if medium=="hdd" else 3))})
+    storage_candidates.sort(key=lambda item:item["recommendation_rank"])
     return {
         "schema":"CHIMERA-INSTALL-INVENTORY-1",
         "timestamp":datetime.now(timezone.utc).isoformat(),
         "host_id":str(uuid.uuid4()), "os":sysname, "kernel":platform.release(),
         "architecture":machine, "firmware":fw, "cpu":platform.processor(),
-        "cpu_count":os.cpu_count(), "memory_bytes":mem, "disks":disks,
+        "cpu_count":os.cpu_count(), "memory_bytes":mem, "disks":disks,\n        "network_devices":networks, "storage_candidates":storage_candidates,
         "virtualization":run(["systemd-detect-virt"]) if shutil.which("systemd-detect-virt") else "unknown",
         "network_tools":{x:bool(shutil.which(x)) for x in ["ip","nmcli","iw","rfkill","networkctl"]},
         "secure_boot":run(["mokutil","--sb-state"]) if shutil.which("mokutil") else "unknown",
@@ -88,7 +127,7 @@ def plan(inv, choice, qfs_block_size=4096):
     if edition not in EDITIONS: raise SystemExit(f"Unknown edition: {edition}")
     if rec["target_arch"] not in EDITIONS[edition]["arch"]: raise SystemExit("Selected edition is not compatible with detected architecture")
     return {"schema":"CHIMERA-INSTALL-PLAN-1","inventory":inv,"selection":{
-        "edition":edition,"architecture":rec["target_arch"],"mode":"preserve-existing-os",
+        "edition":edition,"architecture":rec["target_arch"],"mode":"preserve-existing-os",\n        "workflow":["network-detection","network-configuration","disk-inventory","existing-boot-and-os-detection","target-selection","partition-plan","filesystem-plan","final-review-and-confirmation","install","boot-verification"],\n        "network_configuration_precedes_storage":True,\n        "storage_recommendation":"Prefer NVMe, then SSD, then HDD when capacity and health are suitable; user selection remains authoritative.",
         "boot":"UEFI-first; legacy fallback only when explicitly supported",
         "disk_policy":"never auto-partition or erase in unattended mode",
         "secure_boot_policy":"detect and report; signing/enrollment is an explicit step",
