@@ -69,6 +69,6 @@
     "format": "{short}",
     "tooltip": true,
     "on-click": "swaymsg 'input type:keyboard xkb_switch_layout next'",
-    "on-click-right": "wofi --show dmenu --prompt 'Keyboard layout' --lines 2 <<< $'English (US)\\nArabic' | grep -q Arabic && swaymsg 'input type:keyboard xkb_switch_layout 1' || swaymsg 'input type:keyboard xkb_switch_layout 0'"
+    "on-click-right": "sh -lc 'choice=$(printf \"%s\\\\n\" \"English (US)\" \"Arabic\" | wofi --dmenu --prompt \"Keyboard layout\"); case \"$choice\" in \"English (US)\") swaymsg \"input type:keyboard xkb_switch_layout 0\";; Arabic) swaymsg \"input type:keyboard xkb_switch_layout 1\";; esac'"
   }
 }
