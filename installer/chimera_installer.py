@@ -92,7 +92,8 @@ def inventory():
         "timestamp":datetime.now(timezone.utc).isoformat(),
         "host_id":str(uuid.uuid4()), "os":sysname, "kernel":platform.release(),
         "architecture":machine, "firmware":fw, "cpu":platform.processor(),
-        "cpu_count":os.cpu_count(), "memory_bytes":mem, "disks":disks,\n        "network_devices":networks, "storage_candidates":storage_candidates,
+        "cpu_count":os.cpu_count(), "memory_bytes":mem, "disks":disks,
+        "network_devices":networks, "storage_candidates":storage_candidates,
         "virtualization":run(["systemd-detect-virt"]) if shutil.which("systemd-detect-virt") else "unknown",
         "network_tools":{x:bool(shutil.which(x)) for x in ["ip","nmcli","iw","rfkill","networkctl"]},
         "secure_boot":run(["mokutil","--sb-state"]) if shutil.which("mokutil") else "unknown",
@@ -127,7 +128,10 @@ def plan(inv, choice, qfs_block_size=4096):
     if edition not in EDITIONS: raise SystemExit(f"Unknown edition: {edition}")
     if rec["target_arch"] not in EDITIONS[edition]["arch"]: raise SystemExit("Selected edition is not compatible with detected architecture")
     return {"schema":"CHIMERA-INSTALL-PLAN-1","inventory":inv,"selection":{
-        "edition":edition,"architecture":rec["target_arch"],"mode":"preserve-existing-os",\n        "workflow":["network-detection","network-configuration","disk-inventory","existing-boot-and-os-detection","target-selection","partition-plan","filesystem-plan","final-review-and-confirmation","install","boot-verification"],\n        "network_configuration_precedes_storage":True,\n        "storage_recommendation":"Prefer NVMe, then SSD, then HDD when capacity and health are suitable; user selection remains authoritative.",
+        "edition":edition,"architecture":rec["target_arch"],"mode":"preserve-existing-os",
+        "workflow":["network-detection","network-configuration","disk-inventory","existing-boot-and-os-detection","target-selection","partition-plan","filesystem-plan","final-review-and-confirmation","install","boot-verification"],
+        "network_configuration_precedes_storage":True,
+        "storage_recommendation":"Prefer NVMe, then SSD, then HDD when capacity and health are suitable; user selection remains authoritative.",
         "boot":"UEFI-first; legacy fallback only when explicitly supported",
         "disk_policy":"never auto-partition or erase in unattended mode",
         "secure_boot_policy":"detect and report; signing/enrollment is an explicit step",
