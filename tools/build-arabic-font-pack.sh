@@ -35,7 +35,7 @@ for family in "${families[@]}"; do
   [[ -s "$source_dir/OFL.txt" ]] || { echo "Missing OFL license for $family" >&2; exit 1; }
   install -m 0644 "$source_dir/OFL.txt" "$OUT/licenses/$family-OFL.txt"
 done
-find "$OUT/fonts" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS"
+(cd "$OUT" && find fonts -type f -print0 | sort -z | xargs -0 sha256sum) > "$OUT/SHA256SUMS"
 font_count=$(find "$OUT/fonts" -type f \( -iname '*.ttf' -o -iname '*.otf' \) | wc -l)
 (( font_count >= 10 )) || { echo "Expected at least 10 font binaries, found $font_count" >&2; exit 1; }
 printf 'Google Fonts revision: %s\nFont binaries: %s\nFamilies: %s\nLicense: SIL Open Font License 1.1\n' "$REV" "$font_count" "${families[*]}" > "$OUT/README.txt"
