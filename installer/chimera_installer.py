@@ -100,6 +100,13 @@ def build_storage_candidates(disks, sysname="linux"):
         normalized_mounts = {m.rstrip("/") or "/" for m in mountpoints}
         is_boot = bool(disk.get("IsBoot") or any(m in {"/boot", "/boot/efi", "/efi"} for m in normalized_mounts))
         is_system = bool(disk.get("IsSystem") or "/" in normalized_mounts)
+        mounted_partitions = []
+        for partition in disk.get("Partitions") or disk.get("partitions") or []:
+            if not isinstance(partition, dict):
+                continue
+            if partition.get("DriveLetter") or partition.get("AccessPaths") or partition.get("mount_point") or partition.get("MountPoint"):
+                mounted_partitions.append(partition)
+        is_mounted = bool(normalized_mounts or mounted_partitions)
         if transport.lower() == "nvme" or "nvme" in model.lower() or "nvme" in media:
             medium = "nvme"
         elif "ssd" in media or rota in {"0", "false"}:
@@ -109,9 +116,11 @@ def build_storage_candidates(disks, sysname="linux"):
         else:
             medium = "unknown"
         media_rank = {"nvme": 0, "ssd": 1, "hdd": 2, "unknown": 3}[medium]
-        protected = is_boot or is_system
-        if protected:
+        protected = is_boot or is_system or is_mounted
+        if is_boot or is_system:
             recommendation = "preserve existing boot/system disk; never overwrite automatically"
+        elif is_mounted:
+            recommendation = "mounted data disk; review and unmount explicitly before any destructive operation"
         elif medium == "nvme":
             recommendation = "preferred install candidate when capacity and health are suitable"
         elif medium == "ssd":
@@ -130,6 +139,7 @@ def build_storage_candidates(disks, sysname="linux"):
             "health": disk.get("SMARTStatus") or disk.get("HealthStatus") or "not-queried",
             "is_boot": is_boot,
             "is_system": is_system,
+            "is_mounted": is_mounted,
             "safe_to_overwrite": not protected,
             "recommendation": recommendation,
             "recommendation_rank": media_rank + (100 if protected else 0),
