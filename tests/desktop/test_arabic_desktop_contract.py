@@ -39,3 +39,11 @@ def test_arabic_and_latin_font_pack_is_pinned_and_licensed():
     families = {font['family'] for font in data['fonts'] if font.get('included_in_build')}
     assert {'Noto Sans Arabic', 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', 'Noto Sans'} <= families
     assert all(font['license'] == 'SIL Open Font License 1.1' for font in data['fonts'] if font.get('included_in_build'))
+
+
+def test_iso_builder_stages_pinned_arabic_and_english_font_binaries():
+    script = (ROOT / 'build-chimera-iso.sh').read_text(encoding='utf-8')
+    assert 'tools/build-arabic-font-pack.sh' in script
+    assert '/usr/local/share/fonts/chimera-ar-en' in script
+    assert 'ISO_DIR/system/fonts/ar-en' in script
+    assert 'font-manifest.tsv' in script or 'font_stage/.' in script
