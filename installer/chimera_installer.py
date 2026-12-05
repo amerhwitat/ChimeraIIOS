@@ -54,7 +54,88 @@ def inventory_macos_disks():
     if not shutil.which("diskutil"):
         return []
     raw = run(["diskutil", "list", "-plist"])
-    return parse_macos_diskutil_plist(raw.encode("utf-8")) if raw else []
+    disks = parse_macos_diskutil_plist(raw.encode("utf-8")) if raw else []
+    for disk in disks:
+        device_path = disk.get("path")
+        if not device_path:
+            continue
+        info_raw = run(["diskutil", "info", "-plist", device_path])
+        try:
+            info = plistlib.loads(info_raw.encode("utf-8")) if info_raw else {}
+        except Exception:
+            info = {}
+        disk.update({
+            "model": info.get("MediaName") or info.get("DeviceIdentifier") or disk.get("device"),
+            "BusType": info.get("DeviceProtocol") or "unknown",
+            "MediaType": "SSD" if info.get("SolidState") is True else ("HDD" if info.get("SolidState") is False else "unknown"),
+            "SMARTStatus": info.get("SMARTStatus") or "not-reported",
+            "Internal": info.get("Internal"),
+            "IsBoot": info.get("Bootable") is True,
+        })
+    return disks
+
+
+def build_storage_candidates(disks, sysname="linux"):
+    """Rank disks without changing them; system/boot media are never overwrite recommendations."""
+    candidates = []
+    for disk in disks if isinstance(disks, list) else []:
+        if not isinstance(disk, dict) or str(disk.get("type", "")).lower() == "part":
+            continue
+        model = str(disk.get("model") or disk.get("FriendlyName") or disk.get("MediaName") or "Unknown model").strip()
+        transport = str(disk.get("tran") or disk.get("BusType") or disk.get("DeviceProtocol") or "unknown").strip()
+        media = str(disk.get("media_type") or disk.get("MediaType") or "unknown").lower()
+        rota = str(disk.get("rota", "")).lower()
+        mountpoints = []
+        def collect_mountpoints(item):
+            if not isinstance(item, dict):
+                return
+            value = item.get("mountpoints") or item.get("mountpoint") or []
+            if isinstance(value, str):
+                mountpoints.append(value)
+            elif isinstance(value, list):
+                mountpoints.extend(str(v) for v in value if v)
+            for child in item.get("children") or []:
+                collect_mountpoints(child)
+        collect_mountpoints(disk)
+        normalized_mounts = {m.rstrip("/") or "/" for m in mountpoints}
+        is_boot = bool(disk.get("IsBoot") or any(m in {"/boot", "/boot/efi", "/efi"} for m in normalized_mounts))
+        is_system = bool(disk.get("IsSystem") or "/" in normalized_mounts)
+        if transport.lower() == "nvme" or "nvme" in model.lower() or "nvme" in media:
+            medium = "nvme"
+        elif "ssd" in media or rota in {"0", "false"}:
+            medium = "ssd"
+        elif "hdd" in media or rota in {"1", "true"}:
+            medium = "hdd"
+        else:
+            medium = "unknown"
+        media_rank = {"nvme": 0, "ssd": 1, "hdd": 2, "unknown": 3}[medium]
+        protected = is_boot or is_system
+        if protected:
+            recommendation = "preserve existing boot/system disk; never overwrite automatically"
+        elif medium == "nvme":
+            recommendation = "preferred install candidate when capacity and health are suitable"
+        elif medium == "ssd":
+            recommendation = "recommended install candidate when capacity and health are suitable"
+        elif medium == "hdd":
+            recommendation = "usable install candidate; slower than SSD/NVMe"
+        else:
+            recommendation = "manual media identification required before install"
+        candidates.append({
+            "device": disk.get("path") or disk.get("DeviceNode") or disk.get("device") or disk.get("name") or disk.get("Number") or "unknown",
+            "model": model,
+            "serial": disk.get("serial") or disk.get("SerialNumber") or "not-reported",
+            "transport": transport,
+            "medium": medium,
+            "size": disk.get("size") or disk.get("Size"),
+            "health": disk.get("SMARTStatus") or disk.get("HealthStatus") or "not-queried",
+            "is_boot": is_boot,
+            "is_system": is_system,
+            "safe_to_overwrite": not protected,
+            "recommendation": recommendation,
+            "recommendation_rank": media_rank + (100 if protected else 0),
+        })
+    candidates.sort(key=lambda item: (item["recommendation_rank"], str(item["device"])))
+    return candidates
 
 
 def discover_boot_managers(sysname):
@@ -154,16 +235,7 @@ ConvertTo-Json -InputObject $items -Depth 7 -Compress
             elif line.startswith("Device:") and current: current["device"]=line.split(":",1)[1].strip()
             elif line.startswith("Ethernet Address:") and current: current["mac"]=line.split(":",1)[1].strip()
         if current: networks.append(current)
-    storage_candidates=[]
-    for disk in disks if isinstance(disks,list) else []:
-        if not isinstance(disk,dict) or disk.get("type")=="part": continue
-        rota=str(disk.get("rota","")).lower()
-        tran=str(disk.get("tran","") or disk.get("BusType","")).lower()
-        media=str(disk.get("media_type","") or disk.get("MediaType","")).lower()
-        model=str(disk.get("model","") or disk.get("FriendlyName","")).strip()
-        medium="nvme" if tran=="nvme" or "nvme" in model.lower() else ("ssd" if media=="ssd" or rota in ("0","false") else ("hdd" if media=="hdd" or rota in ("1","true") else "unknown"))
-        storage_candidates.append({"name":disk.get("name") or disk.get("deviceid") or disk.get("device") or disk.get("Number") or "unknown","model":model,"medium":medium,"size":disk.get("size") or disk.get("Size"),"recommendation_rank":0 if medium=="nvme" else (1 if medium=="ssd" else (2 if medium=="hdd" else 3))})
-    storage_candidates.sort(key=lambda item:item["recommendation_rank"])
+    storage_candidates = build_storage_candidates(disks, sysname)
     return {
         "schema":"CHIMERA-INSTALL-INVENTORY-1",
         "timestamp":datetime.now(timezone.utc).isoformat(),
@@ -226,7 +298,8 @@ def plan(inv, choice, qfs_block_size=4096, enable_ipv6=False):
         "workflow":["network-detection","network-configuration","disk-inventory","existing-boot-and-os-detection","target-selection","partition-plan","filesystem-plan","final-review-and-confirmation","install","boot-verification"],
         "network_configuration_precedes_storage":True,
         "network":network_setup_plan(inv, enable_ipv6),
-        "storage_recommendation":"Prefer NVMe, then SSD, then HDD when capacity and health are suitable; user selection remains authoritative.",
+        "storage_recommendation":"Ranked NVMe/SSD/HDD candidates; existing boot/system disks are protected and never recommended for automatic overwrite. Health is reported only when the platform exposes it; user selection remains authoritative.",
+        "storage_candidates":inv.get("storage_candidates",[]),
         "boot":"UEFI-first; legacy fallback only when explicitly supported",
         "disk_policy":"never auto-partition or erase in unattended mode",
         "secure_boot_policy":"detect and report; signing/enrollment is an explicit step",
