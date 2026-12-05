@@ -1,7 +1,7 @@
 name: Arabic desktop compatibility
 on:
   push:
-    paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md','tools/build-arabic-font-pack.sh','config/fonts/**']
+    paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md','tools/build-arabic-font-pack.sh','config/fonts/**','build-chimera-iso.sh']
   pull_request:
     paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
 concurrency:
