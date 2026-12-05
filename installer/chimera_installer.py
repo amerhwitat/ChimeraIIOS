@@ -158,10 +158,11 @@ ConvertTo-Json -InputObject $items -Depth 7 -Compress
     for disk in disks if isinstance(disks,list) else []:
         if not isinstance(disk,dict) or disk.get("type")=="part": continue
         rota=str(disk.get("rota","")).lower()
-        tran=str(disk.get("tran","")).lower()
-        model=str(disk.get("model","")).strip()
-        medium="nvme" if tran=="nvme" or "nvme" in model.lower() else ("ssd" if rota in ("0","false") else ("hdd" if rota in ("1","true") else "unknown"))
-        storage_candidates.append({"name":disk.get("name") or disk.get("deviceid") or "unknown","model":model,"medium":medium,"size":disk.get("size"),"recommendation_rank":0 if medium=="nvme" else (1 if medium=="ssd" else (2 if medium=="hdd" else 3))})
+        tran=str(disk.get("tran","") or disk.get("BusType","")).lower()
+        media=str(disk.get("media_type","") or disk.get("MediaType","")).lower()
+        model=str(disk.get("model","") or disk.get("FriendlyName","")).strip()
+        medium="nvme" if tran=="nvme" or "nvme" in model.lower() else ("ssd" if media=="ssd" or rota in ("0","false") else ("hdd" if media=="hdd" or rota in ("1","true") else "unknown"))
+        storage_candidates.append({"name":disk.get("name") or disk.get("deviceid") or disk.get("device") or disk.get("Number") or "unknown","model":model,"medium":medium,"size":disk.get("size") or disk.get("Size"),"recommendation_rank":0 if medium=="nvme" else (1 if medium=="ssd" else (2 if medium=="hdd" else 3))})
     storage_candidates.sort(key=lambda item:item["recommendation_rank"])
     return {
         "schema":"CHIMERA-INSTALL-INVENTORY-1",
