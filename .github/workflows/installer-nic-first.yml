@@ -23,3 +23,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate NIC-first installer ordering and syntax
         run: bash tests/installer/test_nic_first_contract.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run safe storage recommendation tests
+        run: |
+          python -m pip install pytest
+          python -m pytest tests/installer/test_installer_planner.py -q
