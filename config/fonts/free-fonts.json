@@ -11,33 +11,43 @@
   "fonts": [
     {
       "family": "Noto Sans Arabic",
-      "role": "UI sans-serif",
+      "role": "Arabic UI sans-serif",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosansarabic"
+      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosansarabic",
+      "included_in_build": true
     },
     {
       "family": "Noto Naskh Arabic",
       "role": "Arabic text and long-form UI",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
+      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notonaskharabic",
+      "included_in_build": true
     },
     {
       "family": "Amiri",
       "role": "Arabic editorial and traditional UI",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/amiri"
+      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/amiri",
+      "included_in_build": true
     },
     {
       "family": "Scheherazade New",
-      "role": "Arabic shaping and extended Arabic script coverage",
+      "role": "Arabic extended script coverage",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/scheherazadenew"
+      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/scheherazadenew",
+      "included_in_build": true
     },
     {
       "family": "Noto Sans",
       "role": "Latin and multilingual fallback",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosans"
+      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosans",
+      "included_in_build": true
     }
-  ]
+  ],
+  "source_revision": {
+    "repository": "https://github.com/google/fonts",
+    "commit": "4662aa00aa3cbe69de11428b65ead922c2ab9683",
+    "immutable": true
+  }
 }
