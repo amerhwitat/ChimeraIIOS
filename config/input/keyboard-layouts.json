@@ -1,0 +1,39 @@
+{
+  "schema": "chimera.input.keyboard-layouts.v1",
+  "encoding": "UTF-8",
+  "defaultLayout": "us",
+  "layouts": [
+    {
+      "id": "us",
+      "name": "English (US)",
+      "language": "en",
+      "xkbLayout": "us",
+      "direction": "ltr"
+    },
+    {
+      "id": "ara",
+      "name": "Arabic",
+      "language": "ar",
+      "xkbLayout": "ara",
+      "direction": "rtl"
+    }
+  ],
+  "switching": {
+    "enabled": true,
+    "shortcuts": ["Alt+Shift", "Super+Space"],
+    "cycleOrder": ["us", "ara"],
+    "persistPerUser": true,
+    "showCurrentLayoutInTaskbar": true,
+    "taskbarMenu": true
+  },
+  "text": {
+    "inputMethod": "unicode",
+    "bidi": "unicode-bidi",
+    "shapeArabic": true,
+    "fallbackFontFamilies": ["Noto Sans Arabic", "Noto Naskh Arabic", "Noto Sans"]
+  },
+  "safety": {
+    "neverChangeLayoutWhileSecurePromptFocused": true,
+    "allowPerApplicationOverride": true
+  }
+}
