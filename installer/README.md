@@ -83,3 +83,5 @@ The inventory planner reports the storage and boot information available from th
 - macOS: `diskutil list -plist` disk and partition identifiers, content types and volume UUIDs; current boot device information where `bless` is available.
 
 Storage recommendations are hints only (NVMe, SSD, HDD); the user-selected target is authoritative. Inventory does not establish drive health or guarantee that an OS can boot from a device. The current planner does not write partition tables, format filesystems, alter EFI/NVRAM entries, or perform an installation. Those operations require a separate platform backend, a complete reviewable transaction, and a final explicit user confirmation.
+
+Driver suggestions from the hardware recommender are review-only: exact hardware identity, source/license provenance, hashes/signatures, hardware validation and explicit user approval are required before any driver installation or replacement. Automatic driver installation is disabled.
