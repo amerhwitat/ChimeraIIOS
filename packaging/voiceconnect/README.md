@@ -12,7 +12,7 @@ process adapter is a bare-metal OS.
 - Network access on first launch to fetch the pinned source and npm dependencies.
 - Camera and microphone permission granted by the user when requested.
 
-The launcher pins upstream commit `6aacd40dbb2182d5b818b95ecf5717f611cbe2a1`, performs a sparse checkout of
+The launcher pins upstream commit `22f4c74217dc5c1498dab7c7189c17a03fca8598`, performs a sparse checkout of
 `voiceconnect-p2p`, installs the lockfile dependencies, and starts Electron.
 The user data and peer records remain in Electron's per-user application data.
 The first launch may take several minutes while Electron is downloaded.
