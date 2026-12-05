@@ -208,6 +208,9 @@ jobs:
           test -s boot/iso/dist/output.iso
           test -s boot/iso/dist/output.iso.sha256
           sha256sum -c boot/iso/dist/output.iso.sha256
+          test -s boot/iso/dist/iso/system/fonts/ar-en/font-manifest.tsv
+          test -s boot/iso/dist/iso/system/fonts/ar-en/SHA256SUMS
+          (cd boot/iso/dist/iso/system/fonts/ar-en/fonts && sha256sum -c ../SHA256SUMS)
           test -f boot/iso/dist/iso/boot/spitfire/sf0_mbr.asm
           test -s boot/iso/dist/iso/boot/spitfire/spitfire-sf0-mbr.bin
           # Enforce the current shared Aurora artwork contract; do not revive the
