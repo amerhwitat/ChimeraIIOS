@@ -9,6 +9,11 @@ def test_recommender_produces_provenance_and_no_auto_install(tmp_path):
     out=tmp_path/"recommendations.json"
     subprocess.run([sys.executable,str(TOOL),"--inventory",str(p),"--output",str(out)],check=True)
     data=json.loads(out.read_text())
-    assert data["policy"]=="recommend_only_until_explicit_install_policy"
+    policy=data["policy"]
+    assert policy.startswith("recommend_only;")
+    assert "per-file license review" in policy
+    assert "signature/hash verification" in policy
+    assert "hardware tests" in policy
+    assert "explicit user approval required" in policy
     assert data["recommendations"]
     assert all(x["automatic_install"] is False for x in data["recommendations"])
