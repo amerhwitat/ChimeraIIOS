@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APP_HOME="${VOICECONNECT_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/voiceconnect-p2p}"
-PIN="76f7644fd06a3f479c30b439a7eb174bcb282176"
+PIN="c323bdfc8081fd608ea09d8d92707699310c9545"
 REPO_URL="https://github.com/amerhwitat/test.git"
 
 command -v git >/dev/null || { echo "VoiceConnect requires git." >&2; exit 127; }
