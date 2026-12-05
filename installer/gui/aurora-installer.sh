@@ -23,7 +23,9 @@ choose_edition() {
 show_plan() {
   local edition="$1"
   installer_progress 35 "Installer" "Building installation plan"
-  python3 "$INSTALLER" --edition "$edition" --output "$PLAN" >"$PLAN_DIR/inventory.json"
+  local -a plan_args=(--edition "$edition" --output "$PLAN")
+  if [[ "$IPV6_ENABLED" == true ]]; then plan_args+=(--ipv6); fi
+  python3 "$INSTALLER" "${plan_args[@]}" >"$PLAN_DIR/inventory.json"
   installer_progress 55 "Installer" "Installation plan ready"
   if command -v zenity >/dev/null 2>&1; then
     zenity --text-info --title="Chimera II OS Installation Plan"       --filename="$PLAN" --width=1000 --height=700
@@ -62,6 +64,20 @@ fi
 installer_progress(){
   local pct="$1" phase="$2" msg="$3"
   printf '%s|%s|%s\n' "$pct" "$phase" "$msg" > "$PROGRESS_FILE"
+}
+
+IPV6_ENABLED=false
+
+choose_ipv6() {
+  if command -v zenity >/dev/null 2>&1; then
+    if zenity --question --title="Network setup" --text="Enable IPv6 for this installation? IPv4/DHCP remains enabled. This records an opt-in in the install plan; the platform network backend applies it after confirmation."; then
+      IPV6_ENABLED=true
+    fi
+  else
+    local answer=""
+    read -r -p "Enable IPv6 as well as IPv4? [y/N] " answer || true
+    [[ "$answer" =~ ^[Yy]$ ]] && IPV6_ENABLED=true
+  fi
 }
 
 configure_network_first() {
@@ -130,6 +146,7 @@ configure_network_first() {
 
 installer_progress 8 "Installer" "Detecting hardware"
 configure_network_first
+choose_ipv6
 edition="$(choose_edition)" || {
   [[ -n "${SPLASH_PID:-}" ]] && kill "$SPLASH_PID" 2>/dev/null || true
   exit 0
