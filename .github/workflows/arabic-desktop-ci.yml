@@ -30,7 +30,7 @@ jobs:
           bash tools/build-arabic-font-pack.sh
           test -s "$CHIMERA_FONT_OUT/SHA256SUMS"
           test -s "$CHIMERA_FONT_OUT/font-manifest.tsv"
-          sha256sum -c "$CHIMERA_FONT_OUT/SHA256SUMS"
+          (cd "$CHIMERA_FONT_OUT" && sha256sum -c SHA256SUMS)
           while IFS= read -r font; do fc-scan --format '%{family}\n' "$font" >/dev/null; done < <(find "$CHIMERA_FONT_OUT/fonts" -type f -name '*.ttf' -o -name '*.otf')
           test "$(find "$CHIMERA_FONT_OUT/fonts" -type f | wc -l)" -ge 10
           arabic_font="$(find "$CHIMERA_FONT_OUT/fonts" -type f -iname '*.ttf' | head -n1)"
