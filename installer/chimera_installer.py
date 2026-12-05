@@ -199,7 +199,24 @@ def recommend(inv):
     return {"recommended_edition":edition,"target_arch":arch,"compatible_editions":compatible,
             "reason":"Hardware/firmware inventory heuristic; user selection remains authoritative."}
 
-def plan(inv, choice, qfs_block_size=4096):
+def network_setup_plan(inv, enable_ipv6=False):
+    """Return a safe NIC-first setup proposal; never changes host networking."""
+    devices = inv.get("network_devices", [])
+    return {
+        "step": "network-configuration",
+        "required_before_storage": True,
+        "detected_adapters": devices,
+        "selected_adapter": None,
+        "adapter_selection_required": bool(devices),
+        "ipv4": {"enabled": True, "method": "dhcp", "fallback": "manual"},
+        "ipv6": {"enabled": bool(enable_ipv6), "method": "slaac-or-dhcpv6" if enable_ipv6 else "disabled"},
+        "dns": {"method": "dhcp", "manual_override": True},
+        "proxy": {"enabled": False, "manual_configuration_available": True},
+        "apply_policy": "proposal-only; platform backend and user confirmation required"
+    }
+
+
+def plan(inv, choice, qfs_block_size=4096, enable_ipv6=False):
     rec=recommend(inv)
     edition=choice or rec["recommended_edition"]
     if edition not in EDITIONS: raise SystemExit(f"Unknown edition: {edition}")
@@ -208,6 +225,7 @@ def plan(inv, choice, qfs_block_size=4096):
         "edition":edition,"architecture":rec["target_arch"],"mode":"preserve-existing-os",
         "workflow":["network-detection","network-configuration","disk-inventory","existing-boot-and-os-detection","target-selection","partition-plan","filesystem-plan","final-review-and-confirmation","install","boot-verification"],
         "network_configuration_precedes_storage":True,
+        "network":network_setup_plan(inv, enable_ipv6),
         "storage_recommendation":"Prefer NVMe, then SSD, then HDD when capacity and health are suitable; user selection remains authoritative.",
         "boot":"UEFI-first; legacy fallback only when explicitly supported",
         "disk_policy":"never auto-partition or erase in unattended mode",
@@ -216,8 +234,8 @@ def plan(inv, choice, qfs_block_size=4096):
         "recommendation":rec,"identity_security":{"root_uid":0,"local_databases":["/etc/passwd","/etc/shadow","/etc/group","/etc/gshadow"],"root_password":"interactive-at-install","remote_root_login":False,"ad_providers":["sssd","winbind"],"domain_join":"explicit-administrator-action"}}
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--edition",choices=EDITIONS); ap.add_argument("--qfs-block-size",type=int,default=4096); ap.add_argument("--output",default="chimera-install-plan.json"); ap.add_argument("--apply",action="store_true"); ap.add_argument("--confirm-destructive",action="store_true")
-    args=ap.parse_args(); inv=inventory(); p=plan(inv,args.edition,args.qfs_block_size)
+    ap=argparse.ArgumentParser(); ap.add_argument("--edition",choices=EDITIONS); ap.add_argument("--qfs-block-size",type=int,default=4096); ap.add_argument("--output",default="chimera-install-plan.json"); ap.add_argument("--apply",action="store_true"); ap.add_argument("--confirm-destructive",action="store_true"); ap.add_argument("--ipv6",action="store_true",help="Enable IPv6 in the NIC setup proposal; IPv4 DHCP remains enabled")
+    args=ap.parse_args(); inv=inventory(); p=plan(inv,args.edition,args.qfs_block_size,args.ipv6)
     if args.apply and not args.confirm_destructive:
         raise SystemExit("--apply requires --confirm-destructive; this installer never silently erases disks")
     if args.apply:
