@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+APP_HOME="${VOICECONNECT_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/voiceconnect-p2p}"
+PIN="476a846c24bd18084cc92b008035d1e03670b1ef"
+REPO_URL="https://github.com/amerhwitat/test.git"
+
+command -v git >/dev/null || { echo "VoiceConnect requires git." >&2; exit 127; }
+command -v node >/dev/null || { echo "VoiceConnect requires Node.js 24 or newer." >&2; exit 127; }
+command -v npm >/dev/null || { echo "VoiceConnect requires npm." >&2; exit 127; }
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)' || {
+  echo "VoiceConnect requires Node.js 24 or newer; found $(node --version)." >&2
+  exit 2
+}
+
+if [ ! -d "$APP_HOME/.git" ]; then
+  install -d "$(dirname "$APP_HOME")"
+  git clone --filter=blob:none --no-checkout "$REPO_URL" "$APP_HOME"
+fi
+git -C "$APP_HOME" fetch --depth=1 origin "$PIN"
+git -C "$APP_HOME" checkout --detach "$PIN"
+git -C "$APP_HOME" sparse-checkout init --cone
+git -C "$APP_HOME" sparse-checkout set voiceconnect-p2p
+APP_DIR="$APP_HOME/voiceconnect-p2p"
+test -f "$APP_DIR/package-lock.json" || { echo "Pinned VoiceConnect source is incomplete." >&2; exit 3; }
+if [ ! -d "$APP_DIR/node_modules/electron" ]; then
+  npm --prefix "$APP_DIR" ci --no-audit --no-fund
+fi
+cd "$APP_DIR"
+exec npm run desktop
