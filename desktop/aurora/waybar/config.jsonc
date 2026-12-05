@@ -3,9 +3,23 @@
   "position": "top",
   "height": 42,
   "spacing": 8,
-  "modules-left": ["custom/aurora", "wlr/workspaces"],
-  "modules-center": ["clock"],
-  "modules-right": ["custom/package-managers", "network", "pulseaudio", "memory", "cpu", "battery", "tray"],
+  "modules-left": [
+    "custom/aurora",
+    "wlr/workspaces"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "custom/package-managers",
+    "sway/language",
+    "network",
+    "pulseaudio",
+    "memory",
+    "cpu",
+    "battery",
+    "tray"
+  ],
   "custom/aurora": {
     "format": "  CHIMERA II",
     "tooltip": true,
@@ -39,8 +53,22 @@
     "format-muted": "󰖁 muted",
     "on-click": "pavucontrol"
   },
-  "cpu": { "format": "CPU {usage}%" },
-  "memory": { "format": "RAM {percentage}%" },
-  "battery": { "format": "BAT {capacity}%" },
-  "tray": { "spacing": 8 }
+  "cpu": {
+    "format": "CPU {usage}%"
+  },
+  "memory": {
+    "format": "RAM {percentage}%"
+  },
+  "battery": {
+    "format": "BAT {capacity}%"
+  },
+  "tray": {
+    "spacing": 8
+  },
+  "sway/language": {
+    "format": "{short}",
+    "tooltip": true,
+    "on-click": "swaymsg 'input type:keyboard xkb_switch_layout next'",
+    "on-click-right": "sh -lc 'choice=$(printf \"%s\\\\n\" \"English (US)\" \"Arabic\" | wofi --dmenu --prompt \"Keyboard layout\"); case \"$choice\" in \"English (US)\") swaymsg \"input type:keyboard xkb_switch_layout 0\";; Arabic) swaymsg \"input type:keyboard xkb_switch_layout 1\";; esac'"
+  }
 }

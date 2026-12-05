@@ -65,6 +65,18 @@ bash "$ROOT/boot/spitfire/build-spitfire.sh" "$DIST/bootloaders" "$KORONOS_ELF"
 
 printf '%s\n' '[3/7] Prepare ISO tree'
 bash "$ISO_ROOT/prepare-layout.sh"
+
+# Stage the pinned, license-reviewed Arabic and English font binaries into the
+# structured ISO tree. This path is used by the native/structured ISO workflow
+# independently of the comprehensive rootfs builder.
+FONT_STAGE="$ROOT/build/fonts/ar-en"
+CHIMERA_FONT_OUT="$FONT_STAGE" bash "$ROOT/tools/build-arabic-font-pack.sh"
+mkdir -p "$DIST/iso/system/fonts/ar-en" "$DIST/iso/desktop/fonts/ar-en"
+cp -a "$FONT_STAGE/." "$DIST/iso/system/fonts/ar-en/"
+cp -a "$FONT_STAGE/." "$DIST/iso/desktop/fonts/ar-en/"
+test -s "$DIST/iso/system/fonts/ar-en/font-manifest.tsv"
+test -s "$DIST/iso/system/fonts/ar-en/SHA256SUMS"
+echo "[INFO] Arabic/English fonts staged into structured ISO payload."
 cp "$DIST/bootloaders/spitfire-sf0-mbr.bin" "$DIST/iso/boot/spitfire/"
 cp "$DIST/bootloaders/spitfire-stage2.bin" "$DIST/iso/boot/spitfire/"
 cp "$DIST/bootloaders/spitfire-sf1-longmode.o" "$DIST/iso/boot/spitfire/"

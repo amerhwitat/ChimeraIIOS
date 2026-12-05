@@ -73,3 +73,15 @@ Cross-architecture builds require the appropriate compiler/toolchain; the build 
 ## Reboot
 
 The final page provides `Reboot`, `Return to Live`, and `Shutdown`. Before reboot, the installer validates the boot configuration and flushes storage operations.
+
+
+## Cross-platform inventory coverage
+
+The inventory planner reports the storage and boot information available from the host:
+- Linux: `lsblk` block devices, partitions, filesystem/UUID/PARTUUID and mount metadata; optional UEFI entries from `efibootmgr -v`.
+- Windows: PowerShell `Get-Disk`, `Get-Partition` and `Get-Volume` inventory, including GPT/MBR identifiers, filesystem labels, boot/system flags and media type; firmware entries from `bcdedit /enum firmware`.
+- macOS: `diskutil list -plist` disk and partition identifiers, content types and volume UUIDs; current boot device information where `bless` is available.
+
+Storage recommendations are hints only (NVMe, SSD, HDD); the user-selected target is authoritative. Inventory does not establish drive health or guarantee that an OS can boot from a device. The current planner does not write partition tables, format filesystems, alter EFI/NVRAM entries, or perform an installation. Those operations require a separate platform backend, a complete reviewable transaction, and a final explicit user confirmation.
+
+Driver suggestions from the hardware recommender are review-only: exact hardware identity, source/license provenance, hashes/signatures, hardware validation and explicit user approval are required before any driver installation or replacement. Automatic driver installation is disabled.

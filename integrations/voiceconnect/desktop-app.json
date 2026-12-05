@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": 1,
+  "application": {
+    "id": "org.voiceconnect.p2p",
+    "name": "VoiceConnect P2P",
+    "category": "Network;InstantMessaging;",
+    "upstream": "https://github.com/amerhwitat/test/tree/main/voiceconnect-p2p"
+  },
+  "target_os": "ChimeraIIOS",
+  "desktop_entry": {
+    "name": "VoiceConnect P2P",
+    "comment": "Peer-to-peer voice, camera, screen sharing and chat",
+    "icon": "voiceconnect-p2p",
+    "terminal": false,
+    "categories": [
+      "Network",
+      "InstantMessaging"
+    ],
+    "startup_notify": true
+  },
+  "launch_policy": {
+    "mode": "verified-local-package-only",
+    "linux_exec": "voiceconnect-p2p",
+    "windows_executable": "VoiceConnect P2P.exe",
+    "macos_bundle": "VoiceConnect P2P.app",
+    "fallback": "Open upstream project page when package is not installed",
+    "never_claim_preinstalled": true
+  },
+  "capabilities": {
+    "camera": "request-at-runtime-after-user-action",
+    "microphone": "request-at-runtime-after-user-action",
+    "screen_capture": "request-at-runtime-after-user-action",
+    "network": "required-for-peer-signaling-and-webrtc"
+  },
+  "network_defaults": {
+    "signaling_bind_ipv4": "0.0.0.0",
+    "ipv6_opt_in": "HOST=::",
+    "note": "Signaling listener preference does not constrain WebRTC ICE media address families."
+  },
+  "privacy": {
+    "peer_directory": "opt-in-per-signaling-server",
+    "public_ip_sharing": "explicit-consent-only",
+    "local_profile": "user-controlled-local-storage",
+    "ip_scanning": false
+  },
+  "integration_status": {
+    "launcher_manifest": "defined",
+    "package_bundled": false,
+    "desktop_shell_wiring": "pending",
+    "runtime_launch_validation": "pending"
+  }
+}

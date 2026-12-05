@@ -23,7 +23,9 @@ choose_edition() {
 show_plan() {
   local edition="$1"
   installer_progress 35 "Installer" "Building installation plan"
-  python3 "$INSTALLER" --edition "$edition" --output "$PLAN" >"$PLAN_DIR/inventory.json"
+  local -a plan_args=(--edition "$edition" --output "$PLAN")
+  if [[ "$IPV6_ENABLED" == true ]]; then plan_args+=(--ipv6); fi
+  python3 "$INSTALLER" "${plan_args[@]}" >"$PLAN_DIR/inventory.json"
   installer_progress 55 "Installer" "Installation plan ready"
   if command -v zenity >/dev/null 2>&1; then
     zenity --text-info --title="Chimera II OS Installation Plan"       --filename="$PLAN" --width=1000 --height=700
@@ -64,7 +66,87 @@ installer_progress(){
   printf '%s|%s|%s\n' "$pct" "$phase" "$msg" > "$PROGRESS_FILE"
 }
 
+IPV6_ENABLED=false
+
+choose_ipv6() {
+  if command -v zenity >/dev/null 2>&1; then
+    if zenity --question --title="Network setup" --text="Enable IPv6 for this installation? IPv4/DHCP remains enabled. This records an opt-in in the install plan; the platform network backend applies it after confirmation."; then
+      IPV6_ENABLED=true
+    fi
+  else
+    local answer=""
+    read -r -p "Enable IPv6 as well as IPv4? [y/N] " answer || true
+    [[ "$answer" =~ ^[Yy]$ ]] && IPV6_ENABLED=true
+  fi
+}
+
+configure_network_first() {
+  installer_progress 12 "Network setup" "Detecting network adapters before installation"
+  if ! command -v nmcli >/dev/null 2>&1; then
+    if command -v nm-connection-editor >/dev/null 2>&1; then
+      nm-connection-editor || true
+    elif command -v nmtui >/dev/null 2>&1; then
+      nmtui connect || true
+    else
+      echo "[Aurora Installer] NetworkManager tools unavailable; continuing in offline-capable mode."
+    fi
+    return 0
+  fi
+
+  nmcli networking on >/dev/null 2>&1 || true
+  local -a devices=()
+  mapfile -t devices < <(nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null |
+    awk -F: '$2 == "ethernet" || $2 == "wifi" { print $1 "|" $2 "|" $3 }')
+  if (( ${#devices[@]} == 0 )); then
+    if command -v zenity >/dev/null 2>&1; then
+      zenity --info --title="Network setup" --text="No Ethernet or Wi-Fi adapter is currently exposed. You can continue offline and configure networking later." || true
+    fi
+    return 0
+  fi
+
+  local selected=""
+  if command -v zenity >/dev/null 2>&1; then
+    local -a rows=()
+    local index=0 device type state
+    for entry in "${devices[@]}"; do
+      IFS='|' read -r device type state <<< "$entry"
+      if (( index == 0 )); then rows+=(TRUE "$device" "$type" "$state")
+      else rows+=(FALSE "$device" "$type" "$state"); fi
+      index=$((index+1))
+    done
+    selected="$(zenity --list --radiolist --title="Network setup first" \
+      --text="Select the adapter to configure before continuing. IPv4/DHCP is the initial network path; IPv6 remains opt-in." \
+      --column="Select" --column="Adapter" --column="Type" --column="State" "${rows[@]}" \
+      --width=760 --height=420)" || selected=""
+  elif command -v nmtui >/dev/null 2>&1; then
+    nmtui connect || true
+    return 0
+  else
+    selected="${devices[0]%%|*}"
+  fi
+
+  [[ -n "$selected" ]] || return 0
+  local kind
+  kind="$(nmcli -t -f DEVICE,TYPE device status | awk -F: -v d="$selected" '$1 == d { print $2; exit }')"
+  if [[ "$kind" == "ethernet" ]]; then
+    nmcli device connect "$selected" >/dev/null 2>&1 || {
+      echo "[Aurora Installer] Ethernet activation failed for $selected; continuing with diagnostics available."
+    }
+  elif [[ "$kind" == "wifi" ]]; then
+    if command -v nmtui >/dev/null 2>&1; then
+      nmtui connect || true
+    elif command -v nm-connection-editor >/dev/null 2>&1; then
+      nm-connection-editor || true
+    else
+      echo "[Aurora Installer] Wi-Fi needs an interactive secure connection UI (nmtui or nm-connection-editor). No password is collected by this script."
+    fi
+  fi
+  installer_progress 20 "Network setup" "Adapter selection completed; offline installation remains available"
+}
+
 installer_progress 8 "Installer" "Detecting hardware"
+configure_network_first
+choose_ipv6
 edition="$(choose_edition)" || {
   [[ -n "${SPLASH_PID:-}" ]] && kill "$SPLASH_PID" 2>/dev/null || true
   exit 0

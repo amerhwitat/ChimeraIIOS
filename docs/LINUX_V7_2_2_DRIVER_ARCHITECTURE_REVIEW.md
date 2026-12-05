@@ -44,3 +44,10 @@ Study PCM state machines, buffer/ring ownership, mmap constraints, period notifi
 ## Release evidence required
 
 For every device ID: exact PCI/USB vendor/device/subsystem/revision match; firmware name/hash/licence; driver source revision and licence; ABI compatibility; probe/remove logs; DMA/IOMMU and interrupt stress; hotplug; suspend/resume; fault injection; throughput/latency; and signed test manifest. A Linux driver existing upstream does not prove that the Koronos port exists or works.
+
+
+## Source snapshot verification (2026-12-05)
+
+The pinned commit `52c36105f76e96b638152a42e735f2e7767ed946` resolves in the upstream `torvalds/linux` repository with commit message `Linux 7.2.2`. The six paths listed above were reopened at that exact commit; their Git blob IDs match the values recorded in this document (e1000e, r8169, iwlwifi PCIe, i915 display, amdgpu and ALSA PCM). The supplied Bootlin browser endpoint was blocked by its robots policy, so the exact GitHub commit snapshot was used for verification instead.
+
+This validates the reference revision and file identities only. It does not mean any of these Linux drivers have been ported into Koronos. The native Koronos PCI/DMA/IOMMU/interrupt/network/display/audio stack still needs device-specific implementation and hardware acceptance.

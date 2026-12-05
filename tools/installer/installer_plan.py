@@ -46,8 +46,8 @@ def build_plan(target: str | None = None, profile: str = "interactive", *, dry_r
     steps = [
         "firmware_boot_check",
         "hardware_inventory",
-        "driver_plan",
         "network_plan",
+        "driver_plan",
         "storage_plan",
         "filesystem_plan",
         "chimera_directory_layout",

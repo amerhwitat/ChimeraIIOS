@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=VoiceConnect P2P
+GenericName=Peer-to-peer voice and video
+Comment=Open the VoiceConnect P2P desktop client
+Exec=/usr/local/bin/voiceconnect-p2p %u
+TryExec=/usr/local/bin/voiceconnect-p2p
+Icon=audio-headset
+Terminal=true
+Categories=Network;InstantMessaging;AudioVideo;
+MimeType=x-scheme-handler/voiceconnect-p2p;
+StartupNotify=true

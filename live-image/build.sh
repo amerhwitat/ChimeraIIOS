@@ -256,6 +256,10 @@ if [ -d "$REPO_DIR/userspace" ] && [ -f "$REPO_DIR/userspace/Makefile" ]; then
   make -C "$REPO_DIR/userspace" install DESTDIR="$WORK" >/dev/null
   echo "  userspace units installed (aurora-shell.target, jasper/gates/aurora targets)"
 fi
+if [ -x "$REPO_DIR/tools/voiceconnect/install-desktop-integration.sh" ]; then
+  DESTDIR="$WORK" bash "$REPO_DIR/tools/voiceconnect/install-desktop-integration.sh"
+  echo "  VoiceConnect P2P desktop launcher installed (client source fetched on first launch)"
+fi
 install -d "$WORK/etc/aurora"
 printf 'AURORA_DESKTOP_URI=file:///opt/aurora/%s\n' "$ENTRY" > "$WORK/etc/aurora/session.conf"
 printf '%s\n' "${PROFILE:-aurora}" > "$WORK/etc/aurora/profile"

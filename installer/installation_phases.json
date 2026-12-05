@@ -46,6 +46,23 @@
       }
     },
     {
+      "id": "network-first",
+      "name": "Network Configuration (First)",
+      "execution_status": "interactive preflight; privileged adapter changes require the platform network backend and explicit user choice",
+      "actions": [
+        "detect_ethernet_and_wifi_adapters",
+        "select_network_adapter",
+        "ipv4_dhcp_default",
+        "manual_ipv4_fallback",
+        "ipv6_opt_in",
+        "secure_wifi_credential_prompt",
+        "dns_configuration",
+        "proxy_optional_configuration",
+        "connectivity_test",
+        "offline_continue"
+      ]
+    },
+    {
       "id": "mode",
       "name": "Execution Mode",
       "actions": [
@@ -93,6 +110,12 @@
       "id": "storage",
       "name": "Storage",
       "actions": [
+        "enumerate_physical_disks",
+        "enumerate_partitions_and_filesystems",
+        "detect_existing_os_installations",
+        "detect_existing_boot_managers_and_boot_entries",
+        "identify_nvme_ssd_hdd_and_media_health",
+        "recommend_target_disk_without_auto_selection",
         "partition_plan",
         "EFI_system_partition",
         "boot_partition",
@@ -100,14 +123,19 @@
         "swap_or_zram",
         "data",
         "encryption",
-        "filesystem_selection"
+        "filesystem_selection",
+        "preserve_existing_boot_entries",
+        "final_install_summary",
+        "explicit_confirm_or_cancel",
+        "transaction_rollback_plan"
       ],
       "background": {
         "default": "/usr/share/chimera/aurora/desktop-background.png",
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "execution_status": "read-only inventory and install-plan generation only; transactional partition/format/write/rollback backend is not yet implemented"
     },
     {
       "id": "boot",
@@ -212,19 +240,26 @@
       "name": "Install",
       "actions": [
         "verify_plan",
+        "show_final_summary",
+        "require_explicit_confirmation",
+        "begin_transactional_write",
         "write_images",
         "install_boot_entries",
         "install_kernel",
         "install_drivers",
         "install_services",
-        "install_Aurora"
+        "install_Aurora",
+        "verify_written_filesystems",
+        "verify_boot_entries",
+        "commit_transaction_or_rollback"
       ],
       "background": {
         "default": "/install/installer-background.png",
         "fit": "cover",
         "overlay": "aurora-glass",
         "transition": "fade"
-      }
+      },
+      "execution_status": "NOT IMPLEMENTED: current installer does not write disks or install boot entries; this phase is a future signed transactional backend contract"
     },
     {
       "id": "validate",
