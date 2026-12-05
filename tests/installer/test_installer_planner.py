@@ -41,3 +41,21 @@ def test_macos_diskutil_parser_rejects_invalid_plist():
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.parse_macos_diskutil_plist(b"not-a-plist") == []
+
+
+
+def test_network_setup_is_ipv4_first_and_ipv6_is_opt_in():
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("chimera_installer", SCRIPT)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    inventory = {"network_devices": [{"name": "enp0s3", "driver": "e1000"}]}
+    default = module.network_setup_plan(inventory)
+    assert default["ipv4"] == {"enabled": True, "method": "dhcp", "fallback": "manual"}
+    assert default["ipv6"]["enabled"] is False
+    assert default["selected_adapter"] is None
+    assert default["adapter_selection_required"] is True
+    opted_in = module.network_setup_plan(inventory, enable_ipv6=True)
+    assert opted_in["ipv6"]["enabled"] is True
+    assert opted_in["ipv4"]["enabled"] is True
+    assert "proposal-only" in opted_in["apply_policy"]
