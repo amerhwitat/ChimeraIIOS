@@ -7,7 +7,7 @@ reviewable installation plan. Destructive disk operations require --apply and
 explicit confirmation; no remote code is executed.
 """
 from __future__ import annotations
-import argparse, json, os, platform, shutil, subprocess, sys, uuid
+import argparse, json, os, platform, plistlib, shutil, subprocess, sys, uuid
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -27,6 +27,51 @@ def run(cmd):
     except Exception:
         return ""
 
+def parse_macos_diskutil_plist(payload):
+    """Convert diskutil list -plist output into a JSON-friendly disk/partition tree."""
+    try:
+        document = plistlib.loads(payload)
+    except Exception:
+        return []
+    disks = []
+    for item in document.get("AllDisksAndPartitions", []):
+        if not isinstance(item, dict):
+            continue
+        disk = {"device": item.get("DeviceIdentifier"), "path": item.get("DeviceNode"),
+                "size": item.get("Size"), "content": item.get("Content"), "partitions": []}
+        for part in item.get("Partitions", []):
+            if isinstance(part, dict):
+                disk["partitions"].append({
+                    "device": part.get("DeviceIdentifier"), "path": part.get("DeviceNode"),
+                    "size": part.get("Size"), "content": part.get("Content"),
+                    "volume_name": part.get("VolumeName"), "volume_uuid": part.get("VolumeUUID"),
+                    "partition_uuid": part.get("PartitionUUID")})
+        disks.append(disk)
+    return disks
+
+
+def inventory_macos_disks():
+    if not shutil.which("diskutil"):
+        return []
+    raw = run(["diskutil", "list", "-plist"])
+    return parse_macos_diskutil_plist(raw.encode("utf-8")) if raw else []
+
+
+def discover_boot_managers(sysname):
+    """Report firmware boot entries without modifying NVRAM or boot sectors."""
+    if sysname == "linux" and shutil.which("efibootmgr"):
+        return {"source": "efibootmgr -v", "entries": run(["efibootmgr", "-v"]).splitlines()}
+    if sysname == "windows":
+        ps = shutil.which("powershell") or shutil.which("pwsh")
+        if ps:
+            raw = run([ps, "-NoProfile", "-Command", "bcdedit /enum firmware"])
+            return {"source": "bcdedit /enum firmware", "entries": raw.splitlines()}
+    if sysname == "darwin" and shutil.which("bless"):
+        raw = run(["bless", "--getBoot"])
+        return {"source": "bless --getBoot", "entries": raw.splitlines()}
+    return {"source": "unavailable", "entries": []}
+
+
 def inventory():
     sysname=platform.system().lower(); machine=platform.machine().lower()
     fw="unknown"
@@ -45,9 +90,40 @@ def inventory():
     elif sysname=="windows":
         ps=shutil.which("powershell") or shutil.which("pwsh")
         if ps:
-            raw=run([ps,"-NoProfile","-Command","Get-CimInstance Win32_DiskDrive | Select DeviceID,Model,Size,InterfaceType | ConvertTo-Json -Compress"])
-            try: disks=json.loads(raw) if raw else []
+            command = r"""
+$ErrorActionPreference='SilentlyContinue'
+$items = @(Get-Disk | ForEach-Object {
+  $d = $_
+  $parts = @(Get-Partition -DiskNumber $d.Number | ForEach-Object {
+    $p = $_
+    $v = Get-Volume -Partition $p
+    [pscustomobject]@{
+      Number=$p.PartitionNumber; Guid=$p.Guid; GptType=$p.GptType
+      MbrType=$p.MbrType; Size=$p.Size; Offset=$p.Offset
+      DriveLetter=$p.DriveLetter; AccessPaths=@($p.AccessPaths)
+      FileSystem=if($v){$v.FileSystem}else{$null}
+      FileSystemLabel=if($v){$v.FileSystemLabel}else{$null}
+      VolumeUniqueId=if($v){$v.UniqueId}else{$null}
+    }
+  })
+  [pscustomobject]@{
+    Number=$d.Number; FriendlyName=$d.FriendlyName; SerialNumber=$d.SerialNumber
+    UniqueId=$d.UniqueId; BusType=[string]$d.BusType; MediaType=[string]$d.MediaType
+    PartitionStyle=[string]$d.PartitionStyle; Size=$d.Size; IsBoot=$d.IsBoot
+    IsSystem=$d.IsSystem; IsReadOnly=$d.IsReadOnly; OperationalStatus=@($d.OperationalStatus)
+    Partitions=$parts
+  }
+})
+ConvertTo-Json -InputObject $items -Depth 7 -Compress
+"""
+            raw=run([ps,"-NoProfile","-Command",command])
+            try:
+                parsed=json.loads(raw) if raw else []
+                disks=parsed if isinstance(parsed,list) else ([parsed] if parsed else [])
             except Exception: disks=[]
+    elif sysname=="darwin":
+        disks=inventory_macos_disks()
+    boot_managers=discover_boot_managers(sysname)
     networks=[]
     if sysname=="linux":
         for iface in sorted(Path("/sys/class/net").glob("*")):
@@ -93,7 +169,7 @@ def inventory():
         "host_id":str(uuid.uuid4()), "os":sysname, "kernel":platform.release(),
         "architecture":machine, "firmware":fw, "cpu":platform.processor(),
         "cpu_count":os.cpu_count(), "memory_bytes":mem, "disks":disks,
-        "network_devices":networks, "storage_candidates":storage_candidates,
+        "network_devices":networks, "storage_candidates":storage_candidates, "boot_managers":boot_managers,
         "virtualization":run(["systemd-detect-virt"]) if shutil.which("systemd-detect-virt") else "unknown",
         "network_tools":{x:bool(shutil.which(x)) for x in ["ip","nmcli","iw","rfkill","networkctl"]},
         "secure_boot":run(["mokutil","--sb-state"]) if shutil.which("mokutil") else "unknown",
