@@ -17,6 +17,9 @@ Options:
   --storage PATH              Place build intermediates and ISO output under PATH.
   --full                      Clean state, disable resume, refresh catalogs, and rebuild Docker without cache.
   --skip-native-iso           Skip the additional boot/iso/build-iso.sh native ISO pipeline.
+  --skip-docker, --skip-docker-build
+                              Skip Docker image generation and reuse the existing tagged image for rootfs export.
+                              Equivalent to --iso-only; requires chimera2os-comprehensive:<tag> to exist locally.
   --install-build-deps        Opt in to host build-tool installation; tries alternate available package managers if one fails.
 
 Notes:
@@ -229,7 +232,7 @@ while [[ $# -gt 0 ]]; do
     --refresh-online-catalogs|--refresh-isa-catalog) REFRESH_ONLINE_CATALOGS=1; shift;;
     --sync-dos-payloads) DOS_FETCH_ON_BUILD=1; shift;;
     --docker-only) BUILD_ISO=0; shift;;
-    --iso-only) BUILD_DOCKER=0; shift;;
+    --iso-only|--skip-docker|--skip-docker-build) BUILD_DOCKER=0; shift;;
     --resume) RESUME_BUILD=1; shift;;
     --clean-state) CLEAN_STATE=1; shift;;
     --full) FULL_BUILD=1; shift;;
@@ -1652,7 +1655,7 @@ main(){
   fi
   if [[ "$BUILD_DOCKER" == 0 ]]; then
     docker image inspect "$DOCKER_IMAGE:$DOCKER_TAG" >/dev/null 2>&1 || {
-      log_error "--iso-only requires an existing Docker image: $DOCKER_IMAGE:$DOCKER_TAG"
+      log_error "--skip-docker/--iso-only requires an existing Docker image: $DOCKER_IMAGE:$DOCKER_TAG (build it first, or omit the skip option)"
       return 2
     }
   fi
@@ -1681,8 +1684,8 @@ main(){
   CURRENT_STAGE=""
   local completed="$(state_get)"
   for stage in docker rootfs docker-publish commands terminals-shells boot installer branding apache features package-managers games sdk squashfs iso verify native-iso report; do
-    if [[ "$stage" == docker && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker build for --iso-only"; continue; fi
-    if [[ "$stage" == docker-publish && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker publish for --iso-only"; continue; fi
+    if [[ "$stage" == docker && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker build because --skip-docker/--iso-only was selected"; continue; fi
+    if [[ "$stage" == docker-publish && "$BUILD_DOCKER" == 0 ]]; then log_info "Skipping Docker publish because --skip-docker/--iso-only was selected"; continue; fi
     if [[ "$RESUME_BUILD" == 1 && -n "$completed" ]] && state_done "$completed" "$stage"; then log_info "Skipping completed stage: $stage"; continue; fi
     case "$stage" in
       docker) run_stage docker build_docker;;
