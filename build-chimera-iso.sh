@@ -754,6 +754,23 @@ prepare_branding(){
            "$ISO_DIR/boot/visual" \
            "$ISO_DIR/boot/grub"
 
+  # Build and install the pinned, license-reviewed Arabic/English font pack
+  # into both the live rootfs and the ISO's offline desktop payload.
+  local font_stage="$BUILD_DIR/fonts/ar-en"
+  CHIMERA_FONT_OUT="$font_stage" bash "$SCRIPT_DIR/tools/build-arabic-font-pack.sh"
+  mkdir -p "$ROOTFS_DIR/usr/local/share/fonts/chimera-ar-en" \
+           "$ROOTFS_DIR/usr/share/chimera/fonts/ar-en" \
+           "$ISO_DIR/system/fonts/ar-en" \
+           "$ISO_DIR/desktop/fonts/ar-en"
+  cp -a "$font_stage/fonts/." "$ROOTFS_DIR/usr/local/share/fonts/chimera-ar-en/"
+  cp -a "$font_stage/." "$ROOTFS_DIR/usr/share/chimera/fonts/ar-en/"
+  cp -a "$font_stage/." "$ISO_DIR/system/fonts/ar-en/"
+  cp -a "$font_stage/." "$ISO_DIR/desktop/fonts/ar-en/"
+  if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$ROOTFS_DIR/usr/local/share/fonts/chimera-ar-en" || log_warning "Host fontconfig cache generation failed; fonts remain installed for target fontconfig."
+  fi
+  log_success "Pinned Arabic/English font binaries staged into live rootfs and offline ISO desktop payload."
+
   # Discover and stage repository artwork recursively. Do not assume that
   # user-supplied artwork lives in one hard-coded directory: repositories often
   # contain artwork under desktop, assets, docs, mobile, themes, and app folders.
