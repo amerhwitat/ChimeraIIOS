@@ -59,3 +59,23 @@ def test_network_setup_is_ipv4_first_and_ipv6_is_opt_in():
     assert opted_in["ipv6"]["enabled"] is True
     assert opted_in["ipv4"]["enabled"] is True
     assert "proposal-only" in opted_in["apply_policy"]
+
+
+def test_storage_candidates_rank_fast_media_and_protect_existing_system_disk():
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("chimera_installer_storage", SCRIPT)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    candidates = module.build_storage_candidates([
+        {"name": "sda", "path": "/dev/sda", "model": "Rotational Disk", "tran": "sata",
+         "rota": "1", "mountpoints": ["/"]},
+        {"name": "sdb", "path": "/dev/sdb", "model": "SATA SSD", "tran": "sata",
+         "rota": "0", "size": 500_000_000_000},
+        {"name": "nvme0n1", "path": "/dev/nvme0n1", "model": "NVMe SSD", "tran": "nvme",
+         "rota": "0", "size": 1_000_000_000_000},
+    ], "linux")
+    assert [item["medium"] for item in candidates] == ["nvme", "ssd", "hdd"]
+    protected = next(item for item in candidates if item["device"] == "/dev/sda")
+    assert protected["is_system"] is True
+    assert protected["safe_to_overwrite"] is False
+    assert "never overwrite" in protected["recommendation"]
