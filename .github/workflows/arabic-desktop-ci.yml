@@ -1,7 +1,7 @@
 name: Arabic desktop compatibility
 on:
   push:
-    paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
+    paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md','tools/build-arabic-font-pack.sh','config/fonts/**']
   pull_request:
     paths: ['desktop/**','tests/desktop/**','docs/ARABIC_DESKTOP_AND_LOCALIZATION.md']
 concurrency:
@@ -20,5 +20,25 @@ jobs:
         run: python -m pip install pytest
       - name: Validate JSON locale and desktop profiles
         run: python -m pytest -q tests/desktop/test_arabic_desktop_contract.py
+      - name: Build licensed Arabic and English font binaries
+        env:
+          CHIMERA_FONT_OUT: ${{ runner.temp }}/chimera-font-pack
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes fontconfig
+          bash tools/build-arabic-font-pack.sh
+          test -s "$CHIMERA_FONT_OUT/SHA256SUMS"
+          test -s "$CHIMERA_FONT_OUT/font-manifest.tsv"
+          sha256sum -c "$CHIMERA_FONT_OUT/SHA256SUMS"
+          while IFS= read -r font; do fc-scan --format '%{family}\n' "$font" >/dev/null; done < <(find "$CHIMERA_FONT_OUT/fonts" -type f -name '*.ttf' -o -name '*.otf')
+          test "$(find "$CHIMERA_FONT_OUT/fonts" -type f | wc -l)" -ge 10
+      - name: Upload verified Arabic and English font pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-arabic-english-font-pack
+          path: ${{ runner.temp }}/chimera-font-pack/
+          if-no-files-found: error
+          retention-days: 90
       - name: Compile C header smoke test
         run: printf '#include "desktop/i18n/chimera_i18n.h"\nint main(void){return chm_arabic_sa().direction != CHM_RTL;}\n' | cc -x c -I. -std=c11 -Wall -Wextra -Werror -o /tmp/chm-arabic-test -
