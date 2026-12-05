@@ -79,3 +79,17 @@ def test_storage_candidates_rank_fast_media_and_protect_existing_system_disk():
     assert protected["is_system"] is True
     assert protected["safe_to_overwrite"] is False
     assert "never overwrite" in protected["recommendation"]
+
+
+def test_mounted_data_disk_is_not_marked_safe_to_overwrite():
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("chimera_installer_storage_mounted", SCRIPT)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    candidates = module.build_storage_candidates([
+        {"name": "sdc", "path": "/dev/sdc", "model": "Data SSD", "tran": "sata",
+         "rota": "0", "mountpoints": ["/srv/data"]}
+    ], "linux")
+    assert candidates[0]["is_mounted"] is True
+    assert candidates[0]["safe_to_overwrite"] is False
+    assert "mounted data disk" in candidates[0]["recommendation"]
