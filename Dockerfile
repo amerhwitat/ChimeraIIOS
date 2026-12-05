@@ -98,6 +98,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     if apt-cache show dosbox-x >/dev/null 2>&1; then apt-get install -y --no-install-recommends dosbox-x || echo "[WARN] dosbox-x install failed; using DOSBox fallback"; fi \
     && rm -rf /var/lib/apt/lists/*
 
+# Fail the runtime image build if Arabic or Latin font coverage is missing.
+RUN fc-list :lang=ar | grep -q . && fc-list :lang=en | grep -q . && fc-match "Noto Sans Arabic" >/dev/null
+
 WORKDIR /app
 COPY --from=builder /src /app
 COPY --from=builder /build/chimera_server /usr/local/bin/chimera_server
