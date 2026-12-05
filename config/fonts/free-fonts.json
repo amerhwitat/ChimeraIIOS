@@ -1,53 +1,247 @@
 {
-  "schema": "CHIMERA-FREE-FONTS-1",
-  "purpose": "Free/open font recommendations for Arabic and multilingual UI; package only from verified upstream releases.",
-  "visual_reference": "VoiceConnect P2P reference: compact technical panels, legible labels, mixed Latin/Arabic content, dark UI.",
+  "schema": "CHIMERA-FREE-FONTS-2",
+  "purpose": "Curated redistributable Arabic-script and Latin/English font families from Google Fonts, pinned to an immutable repository revision.",
+  "visual_reference": "VoiceConnect P2P reference: dark technical UI with legible mixed Arabic/Latin labels.",
   "policy": {
     "redistribute_only_with_license_review": true,
     "verify_sha256": true,
-    "prefer_variable_fonts": true,
-    "include_fallbacks": true
+    "include_upstream_OFL_license_per_family": true,
+    "source_revision": "4662aa00aa3cbe69de11428b65ead922c2ab9683"
   },
-  "fonts": [
+  "families": [
     {
-      "family": "Noto Sans Arabic",
-      "role": "Arabic UI sans-serif",
+      "family": "notosansarabic",
+      "script": "Arabic",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosansarabic",
-      "included_in_build": true
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notosansarabic"
     },
     {
-      "family": "Noto Naskh Arabic",
-      "role": "Arabic text and long-form UI",
+      "family": "notonaskharabic",
+      "script": "Arabic",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notonaskharabic",
-      "included_in_build": true
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
     },
     {
-      "family": "Amiri",
-      "role": "Arabic editorial and traditional UI",
+      "family": "amiri",
+      "script": "Arabic",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/amiri",
-      "included_in_build": true
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/amiri"
     },
     {
-      "family": "Scheherazade New",
-      "role": "Arabic extended script coverage",
+      "family": "scheherazadenew",
+      "script": "Arabic",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/scheherazadenew",
-      "included_in_build": true
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/scheherazadenew"
     },
     {
-      "family": "Noto Sans",
-      "role": "Latin and multilingual fallback",
+      "family": "ibmplexsansarabic",
+      "script": "Arabic",
       "license": "SIL Open Font License 1.1",
-      "upstream": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosans",
-      "included_in_build": true
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic"
+    },
+    {
+      "family": "cairo",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/cairo"
+    },
+    {
+      "family": "tajawal",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/tajawal"
+    },
+    {
+      "family": "mada",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/mada"
+    },
+    {
+      "family": "reemkufi",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/reemkufi"
+    },
+    {
+      "family": "readexpro",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/readexpro"
+    },
+    {
+      "family": "almarai",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/almarai"
+    },
+    {
+      "family": "harmattan",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/harmattan"
+    },
+    {
+      "family": "markazitext",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/markazitext"
+    },
+    {
+      "family": "lateef",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/lateef"
+    },
+    {
+      "family": "arefruqaa",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/arefruqaa"
+    },
+    {
+      "family": "changa",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/changa"
+    },
+    {
+      "family": "elmessiri",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/elmessiri"
+    },
+    {
+      "family": "jomhuria",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/jomhuria"
+    },
+    {
+      "family": "lemonada",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/lemonada"
+    },
+    {
+      "family": "mirza",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/mirza"
+    },
+    {
+      "family": "rakkas",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/rakkas"
+    },
+    {
+      "family": "baloobhaijaan2",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2"
+    },
+    {
+      "family": "alexandria",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/alexandria"
+    },
+    {
+      "family": "rubik",
+      "script": "Arabic",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/rubik"
+    },
+    {
+      "family": "inter",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/inter"
+    },
+    {
+      "family": "roboto",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/roboto"
+    },
+    {
+      "family": "sourcesans3",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/sourcesans3"
+    },
+    {
+      "family": "opensans",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/opensans"
+    },
+    {
+      "family": "firasans",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/firasans"
+    },
+    {
+      "family": "ibmplexsans",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/ibmplexsans"
+    },
+    {
+      "family": "lato",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/lato"
+    },
+    {
+      "family": "montserrat",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/montserrat"
+    },
+    {
+      "family": "merriweather",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/merriweather"
+    },
+    {
+      "family": "notoserif",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/notoserif"
+    },
+    {
+      "family": "sourcecodepro",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/sourcecodepro"
+    },
+    {
+      "family": "jetbrainsmono",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono"
+    },
+    {
+      "family": "firacode",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/firacode"
+    },
+    {
+      "family": "inconsolata",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/inconsolata"
+    },
+    {
+      "family": "robotomono",
+      "script": "Latin / multilingual",
+      "license": "SIL Open Font License 1.1",
+      "upstream": "https://github.com/google/fonts/tree/main/ofl/robotomono"
     }
-  ],
-  "source_revision": {
-    "repository": "https://github.com/google/fonts",
-    "commit": "4662aa00aa3cbe69de11428b65ead922c2ab9683",
-    "immutable": true
-  }
+  ]
 }
