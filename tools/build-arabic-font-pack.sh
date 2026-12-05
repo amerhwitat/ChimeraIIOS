@@ -20,13 +20,15 @@ for family in "${FAMILIES[@]}"; do
   [[ -d "$source_dir" && -s "$source_dir/OFL.txt" ]] || { echo "Missing licensed font family: $family" >&2; exit 1; }
   count=0
   while IFS= read -r -d '' font; do
-    install -m 0644 "$font" "$OUT/fonts/$family-$(basename "$font")"
-    printf '%s\t%s\tOFL-1.1\t%s\n' "$family" "$family-$(basename "$font")" "$REV" >> "$OUT/font-manifest.tsv"
+    relative="${font#"$source_dir"/}"
+    filename="$family-${relative//\//-}"
+    install -m 0644 "$font" "$OUT/fonts/$filename"
+    printf '%s\t%s\tOFL-1.1\t%s\n' "$family" "$filename" "$REV" >> "$OUT/font-manifest.tsv"
     count=$((count+1))
-  done < <(find "$source_dir" -maxdepth 1 -type f \( -iname '*.ttf' -o -iname '*.otf' \) -print0)
+  done < <(find "$source_dir" -type f \( -iname '*.ttf' -o -iname '*.otf' \) -print0)
   (( count > 0 )) || { echo "No font binaries found: $family" >&2; exit 1; }
   install -m 0644 "$source_dir/OFL.txt" "$OUT/licenses/$family-OFL.txt"
 done
 (cd "$OUT" && find fonts -type f -print0 | sort -z | xargs -0 sha256sum) > "$OUT/SHA256SUMS"
-(( $(find "$OUT/fonts" -type f | wc -l) >= 150 )) || { echo "Insufficient font binaries in curated pack" >&2; exit 1; }
+(( $(find "$OUT/fonts" -type f | wc -l) >= 180 )) || { echo "Insufficient font binaries in curated pack" >&2; exit 1; }
 echo "Pinned SIL OFL Arabic/Latin font pack: $OUT"
