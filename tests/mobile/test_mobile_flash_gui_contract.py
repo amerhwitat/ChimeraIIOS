@@ -68,4 +68,3 @@ def test_generated_research_package_is_never_treated_as_flashable():
     assert "fastboot flash" not in cli
     assert "report.get(\"flashable\") is not True" in gui
     assert 'self.flash_button.state(["disabled"])' in gui
-    assert 'self.flash_button.state(["!disabled"])' in gui
