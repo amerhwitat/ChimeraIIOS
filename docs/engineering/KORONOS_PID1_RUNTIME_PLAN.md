@@ -19,6 +19,12 @@ Reference model: Linux `init/main.c`, especially `rest_init()`, `kernel_init()`,
   are not production PID 1, a disk installer, or a repair environment.
 - Initramfs modules are currently boot payloads, not a mounted root filesystem
   with a production VFS/syscall surface.
+- `kernel/core/native_stack.cpp` contains a real virtio-blk PCI/virtqueue
+  integration selftest: sector reads/writes, a tiny test-only superblock/marker,
+  and persistence across a QEMU machine reset. Its child-exit/reap check now
+  uses the real process table, but invokes the child work callback synchronously.
+  It does not implement a general filesystem, scheduler-dispatched child, or
+  blocking wait/wakeup.
 
 ## Required implementation sequence
 
