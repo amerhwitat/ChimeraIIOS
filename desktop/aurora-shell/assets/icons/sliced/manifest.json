@@ -1,0 +1,2388 @@
+{
+  "schema": "CHIMERA-DESKTOP-ICON-MANIFEST-1",
+  "generated_at": "2026-12-07T16:16:47Z",
+  "tile": {
+    "size": 112,
+    "top_offset": 124,
+    "corner_radius": 24,
+    "feather": 1.2
+  },
+  "sources": [
+    {
+      "file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "width": 1536,
+      "height": 1024,
+      "labels": 50
+    },
+    {
+      "file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "width": 1536,
+      "height": 1024,
+      "labels": 50
+    }
+  ],
+  "icons": [
+    {
+      "id": "s1-aurora-desktop-r1c1",
+      "label": "Aurora Desktop",
+      "row": 1,
+      "column": 1,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        56,
+        151,
+        133,
+        191
+      ],
+      "center_x": 94,
+      "png": "s1-aurora-desktop-r1c1.png",
+      "png_sha256": "e58a72e61b4a8370d4620644cbf8a43e5114570914dcb6f8e37291ad4abf77ac",
+      "png_bytes": 17588,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-marine-desktop-r1c2",
+      "label": "Marine Desktop",
+      "row": 1,
+      "column": 2,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        230,
+        150,
+        299,
+        190
+      ],
+      "center_x": 264,
+      "png": "s1-marine-desktop-r1c2.png",
+      "png_sha256": "148f959b5fc5144a3adcb1ac56943fb591eaa666dc598bc1d2fa254a9d708943",
+      "png_bytes": 16634,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-settings-r1c3",
+      "label": "Settings",
+      "row": 1,
+      "column": 3,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        389,
+        150,
+        455,
+        169
+      ],
+      "center_x": 422,
+      "png": "s1-settings-r1c3.png",
+      "png_sha256": "537fc3a38859aaa35a9da8a4f60d99802c8903a14f2522d33ef3fa8aeeedee24",
+      "png_bytes": 19888,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-file-manager-r1c4",
+      "label": "File Manager",
+      "row": 1,
+      "column": 4,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        545,
+        150,
+        614,
+        190
+      ],
+      "center_x": 580,
+      "png": "s1-file-manager-r1c4.png",
+      "png_sha256": "8e4823cf42930faf14b58affd4f9701135d28ecbf3e0e5d34e7f2a295a644874",
+      "png_bytes": 15229,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-terminal-r1c5",
+      "label": "Terminal",
+      "row": 1,
+      "column": 5,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        693,
+        150,
+        774,
+        166
+      ],
+      "center_x": 734,
+      "png": "s1-terminal-r1c5.png",
+      "png_sha256": "8c35bcd1bdecd7fcf24509befbbc34513e7b3b3fa9d908a2d9cd8ad0279e95e7",
+      "png_bytes": 16694,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-web-browser-r1c6",
+      "label": "Web Browser",
+      "row": 1,
+      "column": 6,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        856,
+        151,
+        924,
+        187
+      ],
+      "center_x": 890,
+      "png": "s1-web-browser-r1c6.png",
+      "png_sha256": "16f1d073d3b1df1ef9361de5f61626c1991b27bde71fc8d1c3c40aa277170a22",
+      "png_bytes": 21437,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-mail-r1c7",
+      "label": "Mail",
+      "row": 1,
+      "column": 7,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1026,
+        151,
+        1060,
+        166
+      ],
+      "center_x": 1043,
+      "png": "s1-mail-r1c7.png",
+      "png_sha256": "f5876e5aabff11866328a40ec41ca7161a4ad4cdce0c8a14dea7a3fb749a802e",
+      "png_bytes": 17779,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-calendar-r1c8",
+      "label": "Calendar",
+      "row": 1,
+      "column": 8,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1158,
+        151,
+        1231,
+        166
+      ],
+      "center_x": 1194,
+      "png": "s1-calendar-r1c8.png",
+      "png_sha256": "8c7a6ed5705ea958469baf79637adebe27da25893fd782cbcc619ad1fbefb015",
+      "png_bytes": 18474,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-media-player-r1c9",
+      "label": "Media Player",
+      "row": 1,
+      "column": 9,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1312,
+        151,
+        1361,
+        191
+      ],
+      "center_x": 1336,
+      "png": "s1-media-player-r1c9.png",
+      "png_sha256": "cbccc4d89f7e714789321adf4373a3d42b5c3e76f0c42b0e5102ec67e1799c1c",
+      "png_bytes": 19842,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-music-r1c10",
+      "label": "Music",
+      "row": 1,
+      "column": 10,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1444,
+        151,
+        1488,
+        166
+      ],
+      "center_x": 1466,
+      "png": "s1-music-r1c10.png",
+      "png_sha256": "20b74e329a984b3efcbc802be57ef3c84699941635e3a4ce215ba169427a21b4",
+      "png_bytes": 16541,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-photos-r2c1",
+      "label": "Photos",
+      "row": 2,
+      "column": 1,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        61,
+        325,
+        123,
+        341
+      ],
+      "center_x": 92,
+      "png": "s1-photos-r2c1.png",
+      "png_sha256": "d920a0e887145bdb113ec03f6840ba6fe3a8f604488825a5f3028b181b82eb34",
+      "png_bytes": 17935,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-paint-r2c2",
+      "label": "Paint",
+      "row": 2,
+      "column": 2,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        236,
+        325,
+        277,
+        340
+      ],
+      "center_x": 256,
+      "png": "s1-paint-r2c2.png",
+      "png_sha256": "4a8dd5ad5c2c39a3db3183603c63af39b7c1c289370b6abadf9a4c4d6d1bb926",
+      "png_bytes": 22293,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-calculator-r2c3",
+      "label": "Calculator",
+      "row": 2,
+      "column": 3,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        373,
+        325,
+        457,
+        340
+      ],
+      "center_x": 415,
+      "png": "s1-calculator-r2c3.png",
+      "png_sha256": "f6c9ce04a996cee72051bc0711126d20e36c642302df0fd1429009e7ace0951a",
+      "png_bytes": 17845,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-text-editor-r2c4",
+      "label": "Text Editor",
+      "row": 2,
+      "column": 4,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        521,
+        325,
+        610,
+        340
+      ],
+      "center_x": 566,
+      "png": "s1-text-editor-r2c4.png",
+      "png_sha256": "da0d593ea4f8250b3c2fb5997b8585140efce792361ed2ee6ecb139b2d84b21e",
+      "png_bytes": 15581,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-code-editor-r2c5",
+      "label": "Code Editor",
+      "row": 2,
+      "column": 5,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        705,
+        325,
+        753,
+        361
+      ],
+      "center_x": 729,
+      "png": "s1-code-editor-r2c5.png",
+      "png_sha256": "da20c3efd86dd6047a17486b0737550c63d9a5b908bb2677f618f58a94697902",
+      "png_bytes": 17394,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-disk-utility-r2c6",
+      "label": "Disk Utility",
+      "row": 2,
+      "column": 6,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        865,
+        325,
+        912,
+        365
+      ],
+      "center_x": 888,
+      "png": "s1-disk-utility-r2c6.png",
+      "png_sha256": "ffbd4709e0e1614d35302f89e7118a171b8b828acca1c0ce4116e36ae98c13fd",
+      "png_bytes": 18643,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-system-monitor-r2c7",
+      "label": "System Monitor",
+      "row": 2,
+      "column": 7,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1010,
+        325,
+        1075,
+        361
+      ],
+      "center_x": 1042,
+      "png": "s1-system-monitor-r2c7.png",
+      "png_sha256": "9af50149086e49fccbb94886dd703094d0d5787dae0c526fc5770042971fc09e",
+      "png_bytes": 18711,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-update-manager-r2c8",
+      "label": "Update Manager",
+      "row": 2,
+      "column": 8,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1158,
+        325,
+        1231,
+        365
+      ],
+      "center_x": 1194,
+      "png": "s1-update-manager-r2c8.png",
+      "png_sha256": "ef471fba85fe71decf7e5aba7f26a5f14a2d923d1a0a5e986d00feb9ea826087",
+      "png_bytes": 18047,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-package-manager-r2c9",
+      "label": "Package Manager",
+      "row": 2,
+      "column": 9,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1301,
+        325,
+        1373,
+        365
+      ],
+      "center_x": 1337,
+      "png": "s1-package-manager-r2c9.png",
+      "png_sha256": "69defbafd550b92e2a2464caef58fad31a8a432abfdaf60bd770c319837994d3",
+      "png_bytes": 18510,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-search-r2c10",
+      "label": "Search",
+      "row": 2,
+      "column": 10,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1440,
+        325,
+        1492,
+        340
+      ],
+      "center_x": 1466,
+      "png": "s1-search-r2c10.png",
+      "png_sha256": "232c2a77b5a60df04a329dd2fe69f8e1604b39535e38e4c895b20d84b5878c85",
+      "png_bytes": 18514,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-security-r3c1",
+      "label": "Security",
+      "row": 3,
+      "column": 1,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        57,
+        496,
+        125,
+        515
+      ],
+      "center_x": 91,
+      "png": "s1-security-r3c1.png",
+      "png_sha256": "8699647a3e8f578ccdae16bbc498e513584f25c6b4e7e0bf89dc61c8a6329391",
+      "png_bytes": 18444,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-passwords-r3c2",
+      "label": "Passwords",
+      "row": 3,
+      "column": 2,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        212,
+        492,
+        300,
+        508
+      ],
+      "center_x": 256,
+      "png": "s1-passwords-r3c2.png",
+      "png_sha256": "ced339e31f954ddd75d179874092580e51bf44b4338bb282eb90b4bdc2585906",
+      "png_bytes": 17708,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-network-manager-r3c3",
+      "label": "Network Manager",
+      "row": 3,
+      "column": 3,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        380,
+        493,
+        453,
+        532
+      ],
+      "center_x": 416,
+      "png": "s1-network-manager-r3c3.png",
+      "png_sha256": "6eaa0c15e307e158e1e31aa22544081d5c387cfac0566bb5f18f330ea22dcb5a",
+      "png_bytes": 18551,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-bluetooth-r3c4",
+      "label": "Bluetooth",
+      "row": 3,
+      "column": 4,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        535,
+        493,
+        612,
+        508
+      ],
+      "center_x": 574,
+      "png": "s1-bluetooth-r3c4.png",
+      "png_sha256": "ab8eb72a9ad008be82d28a1e792beb3681edb9fddd59f37db72f672bcf1b9082",
+      "png_bytes": 18353,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-printer-setup-r3c5",
+      "label": "Printer Setup",
+      "row": 3,
+      "column": 5,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        704,
+        493,
+        757,
+        532
+      ],
+      "center_x": 730,
+      "png": "s1-printer-setup-r3c5.png",
+      "png_sha256": "9ded43493a0dddb5a46d78a55f708d467f35f1709a5ca623c8bd511f8c335c92",
+      "png_bytes": 15857,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-sound-settings-r3c6",
+      "label": "Sound Settings",
+      "row": 3,
+      "column": 6,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        857,
+        493,
+        916,
+        532
+      ],
+      "center_x": 886,
+      "png": "s1-sound-settings-r3c6.png",
+      "png_sha256": "caf1f3e0f3f7da47a53fc13d6048e023bd641b5083cdbcfaf9f7df99b41dc8a0",
+      "png_bytes": 18750,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-display-settings-r3c7",
+      "label": "Display Settings",
+      "row": 3,
+      "column": 7,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1012,
+        493,
+        1072,
+        532
+      ],
+      "center_x": 1042,
+      "png": "s1-display-settings-r3c7.png",
+      "png_sha256": "40d311bcca808fd277925ff03fb192083e068971c4c231125ad5e9d95f3a0e5d",
+      "png_bytes": 14944,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-accessibility-r3c8",
+      "label": "Accessibility",
+      "row": 3,
+      "column": 8,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1150,
+        493,
+        1245,
+        511
+      ],
+      "center_x": 1198,
+      "png": "s1-accessibility-r3c8.png",
+      "png_sha256": "5df9fb1d7748536a749d4780fed58dcaf8308146e6037fe10a09066bff97b975",
+      "png_bytes": 19521,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-power-r3c9",
+      "label": "Power",
+      "row": 3,
+      "column": 9,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1313,
+        494,
+        1363,
+        508
+      ],
+      "center_x": 1338,
+      "png": "s1-power-r3c9.png",
+      "png_sha256": "ae540e36c01e64a9981c59b0ea40ccb7e5a7408197ec9d12d966934b9071eae8",
+      "png_bytes": 18860,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-trash-r3c10",
+      "label": "Trash",
+      "row": 3,
+      "column": 10,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1446,
+        493,
+        1488,
+        508
+      ],
+      "center_x": 1467,
+      "png": "s1-trash-r3c10.png",
+      "png_sha256": "4db670742eca016a659d0e7e91d43c9a84d466598f20082adbec3f490767e96e",
+      "png_bytes": 19854,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-help-r4c1",
+      "label": "Help",
+      "row": 4,
+      "column": 1,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        73,
+        655,
+        108,
+        673
+      ],
+      "center_x": 90,
+      "png": "s1-help-r4c1.png",
+      "png_sha256": "71a8ad208142b4e6bec08b57c37a58c1eea8d8b396eebf14bfb87d83b81936ca",
+      "png_bytes": 25114,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-user-manual-r4c2",
+      "label": "User Manual",
+      "row": 4,
+      "column": 2,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        226,
+        655,
+        284,
+        690
+      ],
+      "center_x": 255,
+      "png": "s1-user-manual-r4c2.png",
+      "png_sha256": "35759b1231401202c13527e7b6112d13f1f1010c57c687b514d283f0c45a54a4",
+      "png_bytes": 17172,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-diagnostics-r4c3",
+      "label": "Diagnostics",
+      "row": 4,
+      "column": 3,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        369,
+        655,
+        465,
+        673
+      ],
+      "center_x": 417,
+      "png": "s1-diagnostics-r4c3.png",
+      "png_sha256": "bfb2ce55fd9d9857ae788984162ece0dc8b7603f14da0c079c92f00717aee6f7",
+      "png_bytes": 17965,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-partition-manager-r4c4",
+      "label": "Partition Manager",
+      "row": 4,
+      "column": 4,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        540,
+        655,
+        613,
+        694
+      ],
+      "center_x": 576,
+      "png": "s1-partition-manager-r4c4.png",
+      "png_sha256": "ad66123f1449d3d9240754186cdc384113efcaa3f76cc50ccd42cfe5cb030e94",
+      "png_bytes": 17834,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-backup-restore-r4c5",
+      "label": "Backup Restore",
+      "row": 4,
+      "column": 5,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        702,
+        654,
+        765,
+        691
+      ],
+      "center_x": 734,
+      "png": "s1-backup-restore-r4c5.png",
+      "png_sha256": "cbfbb7d5ce6a7965d56b7795c569f4af6046750d5c942b7deea8a981b580b579",
+      "png_bytes": 21193,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-date-and-time-r4c6",
+      "label": "Date & Time",
+      "row": 4,
+      "column": 6,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        858,
+        655,
+        912,
+        690
+      ],
+      "center_x": 885,
+      "png": "s1-date-and-time-r4c6.png",
+      "png_sha256": "6a88c06a018d99f8d6a48ba8182ad901437e45a97149140e24f9c3922c5663d2",
+      "png_bytes": 20031,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-language-settings-r4c7",
+      "label": "Language Settings",
+      "row": 4,
+      "column": 7,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1001,
+        655,
+        1078,
+        694
+      ],
+      "center_x": 1040,
+      "png": "s1-language-settings-r4c7.png",
+      "png_sha256": "acca9a6e18cdbcf4ff19fd24ae73cb3f797709289a97736f9bd7ee3b5920c38f",
+      "png_bytes": 23028,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-keyboard-r4c8",
+      "label": "Keyboard",
+      "row": 4,
+      "column": 8,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1156,
+        652,
+        1231,
+        670
+      ],
+      "center_x": 1194,
+      "png": "s1-keyboard-r4c8.png",
+      "png_sha256": "9673155e3c2dadb95465df86039280d7be1c6b2ac661f61557ab7e44f642dc89",
+      "png_bytes": 17259,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-parental-controls-r4c9",
+      "label": "Parental Controls",
+      "row": 4,
+      "column": 9,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1302,
+        655,
+        1372,
+        691
+      ],
+      "center_x": 1337,
+      "png": "s1-parental-controls-r4c9.png",
+      "png_sha256": "310a1c1bf641970d00b83c245e1d7023af55e082663c1eaf13b6986412606de3",
+      "png_bytes": 21180,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-firewall-r4c10",
+      "label": "Firewall",
+      "row": 4,
+      "column": 10,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1440,
+        656,
+        1499,
+        671
+      ],
+      "center_x": 1470,
+      "png": "s1-firewall-r4c10.png",
+      "png_sha256": "6a3b103fe319b70c80f7c83fc96d69837a5a54ded48279c9514dad13fc147ae3",
+      "png_bytes": 17800,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-games-r5c1",
+      "label": "Games",
+      "row": 5,
+      "column": 1,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        64,
+        810,
+        119,
+        824
+      ],
+      "center_x": 92,
+      "png": "s1-games-r5c1.png",
+      "png_sha256": "6764ce1ba7f17b02e17be9bd83efc8a14a4bf1034f4dd2d4028825b69659e9d1",
+      "png_bytes": 20161,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-screenshot-r5c2",
+      "label": "Screenshot",
+      "row": 5,
+      "column": 2,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        208,
+        810,
+        301,
+        825
+      ],
+      "center_x": 254,
+      "png": "s1-screenshot-r5c2.png",
+      "png_sha256": "cd5ab3d5b604fcc8d1f8852cbcac3567bc6587c90047b88cab7fccec0f8ab1ba",
+      "png_bytes": 20546,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-video-recorder-r5c3",
+      "label": "Video Recorder",
+      "row": 5,
+      "column": 3,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        384,
+        805,
+        456,
+        838
+      ],
+      "center_x": 420,
+      "png": "s1-video-recorder-r5c3.png",
+      "png_sha256": "6e71bbf812e8d15482b52701d93d1ae7f064052781149ca7d51eab7fb4fa7c0b",
+      "png_bytes": 15318,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-voice-recorder-r5c4",
+      "label": "Voice Recorder",
+      "row": 5,
+      "column": 4,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        546,
+        805,
+        610,
+        838
+      ],
+      "center_x": 578,
+      "png": "s1-voice-recorder-r5c4.png",
+      "png_sha256": "1b4305e3473b0dddefefedfde6d5b235d79f493115e7c3851f2529640eb73939",
+      "png_bytes": 20884,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-notes-r5c5",
+      "label": "Notes",
+      "row": 5,
+      "column": 5,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        707,
+        810,
+        755,
+        825
+      ],
+      "center_x": 731,
+      "png": "s1-notes-r5c5.png",
+      "png_sha256": "5a866ffd83f5e6677031d11b7bcb3606d421da6c9152038c2f895fa270454b5c",
+      "png_bytes": 20086,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-drawing-r5c6",
+      "label": "Drawing",
+      "row": 5,
+      "column": 6,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        853,
+        810,
+        918,
+        828
+      ],
+      "center_x": 886,
+      "png": "s1-drawing-r5c6.png",
+      "png_sha256": "a308abf1578794ccf67690fdf284e713c2e53ece8f37c24427b00ef9a4468ca6",
+      "png_bytes": 20796,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-3d-viewer-r5c7",
+      "label": "3D Viewer",
+      "row": 5,
+      "column": 7,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        996,
+        811,
+        1079,
+        825
+      ],
+      "center_x": 1038,
+      "png": "s1-3d-viewer-r5c7.png",
+      "png_sha256": "aca22bebc77de2442267cf7158e11051a1ba46153eb62b8ad2c58f709099b0db",
+      "png_bytes": 17353,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-maps-r5c8",
+      "label": "Maps",
+      "row": 5,
+      "column": 8,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1169,
+        810,
+        1212,
+        828
+      ],
+      "center_x": 1190,
+      "png": "s1-maps-r5c8.png",
+      "png_sha256": "e2655518a42392d467be49022fa9a53e047cfc23ba5675fb8e68c0149bccc957",
+      "png_bytes": 22140,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-science-r5c9",
+      "label": "Science",
+      "row": 5,
+      "column": 9,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1305,
+        811,
+        1367,
+        826
+      ],
+      "center_x": 1336,
+      "png": "s1-science-r5c9.png",
+      "png_sha256": "cc8d24dcb3ab30b01b9895f5a7235c81a322a16f7359f4290686445c1e64a253",
+      "png_bytes": 23466,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s1-robotics-r5c10",
+      "label": "Robotics",
+      "row": 5,
+      "column": 10,
+      "source_sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "source_file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "label_box": [
+        1437,
+        811,
+        1504,
+        826
+      ],
+      "center_x": 1470,
+      "png": "s1-robotics-r5c10.png",
+      "png_sha256": "2f9bbdd6ed4b23cf0f0f418d1f53189e7894adae109d31888a929b9a53ddca92",
+      "png_bytes": 19751,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-aurora-desktop-r1c1",
+      "label": "Aurora Desktop",
+      "row": 1,
+      "column": 1,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        97,
+        139,
+        166,
+        181
+      ],
+      "center_x": 132,
+      "png": "s2-aurora-desktop-r1c1.png",
+      "png_sha256": "be0cd8962bcc0c43724f3a8766b0a8b6a66c94eeebcf61d4890420e663d4ac46",
+      "png_bytes": 23889,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-marine-desktop-r1c2",
+      "label": "Marine Desktop",
+      "row": 1,
+      "column": 2,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        251,
+        137,
+        319,
+        180
+      ],
+      "center_x": 285,
+      "png": "s2-marine-desktop-r1c2.png",
+      "png_sha256": "845acd18336add70d036b3aa22ec5087b829a75d38dd87e2a3ae7a8811c35e8f",
+      "png_bytes": 20055,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-terminal-r1c3",
+      "label": "Terminal",
+      "row": 1,
+      "column": 3,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        406,
+        136,
+        479,
+        153
+      ],
+      "center_x": 442,
+      "png": "s2-terminal-r1c3.png",
+      "png_sha256": "7840f9a7c20a3d90da81d62f402915261569bf09c5fa2efccafa71827bae897e",
+      "png_bytes": 16424,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-files-r1c4",
+      "label": "Files",
+      "row": 1,
+      "column": 4,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        576,
+        136,
+        614,
+        152
+      ],
+      "center_x": 595,
+      "png": "s2-files-r1c4.png",
+      "png_sha256": "8e3d75e4859211aa36b4d1c0067b056f12afb090c14dab971fafed427f4c136f",
+      "png_bytes": 16245,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-web-browser-r1c5",
+      "label": "Web Browser",
+      "row": 1,
+      "column": 5,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        686,
+        136,
+        800,
+        152
+      ],
+      "center_x": 743,
+      "png": "s2-web-browser-r1c5.png",
+      "png_sha256": "0e77cd2e95493b85fc8368a62137a2152be25b6f8aa42dd6a352528b94ee464b",
+      "png_bytes": 21863,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-mail-r1c6",
+      "label": "Mail",
+      "row": 1,
+      "column": 6,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        874,
+        136,
+        910,
+        152
+      ],
+      "center_x": 892,
+      "png": "s2-mail-r1c6.png",
+      "png_sha256": "4647d673f3fcb275525ce0609eac1bee3bb929aaceba7c230b45a49bb07c549f",
+      "png_bytes": 17828,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-calendar-r1c7",
+      "label": "Calendar",
+      "row": 1,
+      "column": 7,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1001,
+        136,
+        1078,
+        152
+      ],
+      "center_x": 1040,
+      "png": "s2-calendar-r1c7.png",
+      "png_sha256": "43c147854f625b6c4a2ca3155729ecf07ad2b75ff8d36a2a6b944fbff7a2cdde",
+      "png_bytes": 18795,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-photos-r1c8",
+      "label": "Photos",
+      "row": 1,
+      "column": 8,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1155,
+        136,
+        1213,
+        152
+      ],
+      "center_x": 1184,
+      "png": "s2-photos-r1c8.png",
+      "png_sha256": "3f2f429aaeb392bedef45c2d476dd463362a68e07e0386c50d02fe936b25d6f8",
+      "png_bytes": 18007,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-music-r1c9",
+      "label": "Music",
+      "row": 1,
+      "column": 9,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1297,
+        135,
+        1345,
+        151
+      ],
+      "center_x": 1321,
+      "png": "s2-music-r1c9.png",
+      "png_sha256": "4ecaf630a7a1ee28d4fa7db31f9109ff94ff66441cd640e94acb4dc4811d443b",
+      "png_bytes": 16866,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-videos-r1c10",
+      "label": "Videos",
+      "row": 1,
+      "column": 10,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1423,
+        135,
+        1479,
+        150
+      ],
+      "center_x": 1451,
+      "png": "s2-videos-r1c10.png",
+      "png_sha256": "bf7af997d314b28fd01e3b0ec162b9512c81d24ab9d92afc97414824987dc7f7",
+      "png_bytes": 18795,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-paint-r2c1",
+      "label": "Paint",
+      "row": 2,
+      "column": 1,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        102,
+        313,
+        146,
+        328
+      ],
+      "center_x": 124,
+      "png": "s2-paint-r2c1.png",
+      "png_sha256": "e948cc1b63df211c05099342cf44d689d8f352236602f4deb64298e539056e59",
+      "png_bytes": 24323,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-text-editor-r2c2",
+      "label": "Text Editor",
+      "row": 2,
+      "column": 2,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        228,
+        312,
+        321,
+        328
+      ],
+      "center_x": 274,
+      "png": "s2-text-editor-r2c2.png",
+      "png_sha256": "8f70a692f1f53cb381d6b58696a73b0aa5dc5f883f5befeb35c27741c28e5472",
+      "png_bytes": 16027,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-spreadsheet-r2c3",
+      "label": "Spreadsheet",
+      "row": 2,
+      "column": 3,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        371,
+        311,
+        482,
+        331
+      ],
+      "center_x": 426,
+      "png": "s2-spreadsheet-r2c3.png",
+      "png_sha256": "5ab41e5d4282a171696f082eb90dbade233c1f5032755a7c77e219c50e1828e3",
+      "png_bytes": 18104,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-presentations-r2c4",
+      "label": "Presentations",
+      "row": 2,
+      "column": 4,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        526,
+        310,
+        643,
+        325
+      ],
+      "center_x": 584,
+      "png": "s2-presentations-r2c4.png",
+      "png_sha256": "63c94970207ba18f059485e06e99f8770e216da14239089f9c2db5905851129b",
+      "png_bytes": 17123,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-calculator-r2c5",
+      "label": "Calculator",
+      "row": 2,
+      "column": 5,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        697,
+        311,
+        783,
+        327
+      ],
+      "center_x": 740,
+      "png": "s2-calculator-r2c5.png",
+      "png_sha256": "72d54cd2f4847cb295056fe10d8eda66b6079943756c942d1d63162c8c344620",
+      "png_bytes": 19392,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-chess-r2c6",
+      "label": "Chess",
+      "row": 2,
+      "column": 6,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        866,
+        312,
+        916,
+        328
+      ],
+      "center_x": 891,
+      "png": "s2-chess-r2c6.png",
+      "png_sha256": "d8ef4a62a5804b4c5041624a1baaab96da0d169da1c756d19d64d84ac6d96930",
+      "png_bytes": 19339,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-games-r2c7",
+      "label": "Games",
+      "row": 2,
+      "column": 7,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1006,
+        313,
+        1064,
+        328
+      ],
+      "center_x": 1035,
+      "png": "s2-games-r2c7.png",
+      "png_sha256": "a6c7510c0dddd43a2dd63177f52533d5c9a87b293143d6743bd037fd63b1e4b6",
+      "png_bytes": 17733,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-settings-r2c8",
+      "label": "Settings",
+      "row": 2,
+      "column": 8,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1149,
+        312,
+        1217,
+        332
+      ],
+      "center_x": 1183,
+      "png": "s2-settings-r2c8.png",
+      "png_sha256": "7e53258300bc4aa34c79afd4f9c817af703eb8b88207c64a23bd5b104ac37c96",
+      "png_bytes": 20799,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-security-r2c9",
+      "label": "Security",
+      "row": 2,
+      "column": 9,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1285,
+        312,
+        1354,
+        332
+      ],
+      "center_x": 1320,
+      "png": "s2-security-r2c9.png",
+      "png_sha256": "e9fda81159bc97b12853c3f33f5a6ed9a1c9e4a2b6c1d9221c181da56920b3a6",
+      "png_bytes": 19077,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-help-r2c10",
+      "label": "Help",
+      "row": 2,
+      "column": 10,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1432,
+        312,
+        1470,
+        332
+      ],
+      "center_x": 1451,
+      "png": "s2-help-r2c10.png",
+      "png_sha256": "543842373854ed0871c211acc083080c2b1557184972e988282fefd414e2fffe",
+      "png_bytes": 22827,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-gates-desktop-r3c1",
+      "label": "Gates Desktop",
+      "row": 3,
+      "column": 1,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        88,
+        505,
+        158,
+        548
+      ],
+      "center_x": 123,
+      "png": "s2-gates-desktop-r3c1.png",
+      "png_sha256": "62fbda45df2ff1e2ccb84bb20c5cc3707b8ed791df6048efea54d1fe03c3b5c2",
+      "png_bytes": 19746,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-spit-fire-desktop-r3c2",
+      "label": "Spit Fire Desktop",
+      "row": 3,
+      "column": 2,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        250,
+        505,
+        319,
+        547
+      ],
+      "center_x": 284,
+      "png": "s2-spit-fire-desktop-r3c2.png",
+      "png_sha256": "248479bfef4cf33fd377bb116bc0cad41d08df8a9c1076ba83a388f4abcfea16",
+      "png_bytes": 15391,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-terminal-r3c3",
+      "label": "Terminal",
+      "row": 3,
+      "column": 3,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        407,
+        510,
+        479,
+        526
+      ],
+      "center_x": 443,
+      "png": "s2-terminal-r3c3.png",
+      "png_sha256": "68130d9b93d6262dc76861fff17dc3f499f06b08b015f773f66f62ab8167e7f4",
+      "png_bytes": 16111,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-files-r3c4",
+      "label": "Files",
+      "row": 3,
+      "column": 4,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        576,
+        510,
+        613,
+        525
+      ],
+      "center_x": 594,
+      "png": "s2-files-r3c4.png",
+      "png_sha256": "5155cbd06356ff8d6582e69229b4e9a09a86fcbe983b82a5a3a4e114d0788508",
+      "png_bytes": 16116,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-web-browser-r3c5",
+      "label": "Web Browser",
+      "row": 3,
+      "column": 5,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        689,
+        510,
+        800,
+        525
+      ],
+      "center_x": 744,
+      "png": "s2-web-browser-r3c5.png",
+      "png_sha256": "b8f46c93bfdc7c3a1e74d48ed177118564e1e0f22fd16ca80b943e4727e20bb8",
+      "png_bytes": 21246,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-mail-r3c6",
+      "label": "Mail",
+      "row": 3,
+      "column": 6,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        876,
+        510,
+        910,
+        526
+      ],
+      "center_x": 893,
+      "png": "s2-mail-r3c6.png",
+      "png_sha256": "c6e7d334d92df9cd87168e5e88f35ae240fb634f307b32afbd25a18fcb6be570",
+      "png_bytes": 18043,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-calendar-r3c7",
+      "label": "Calendar",
+      "row": 3,
+      "column": 7,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1004,
+        510,
+        1077,
+        526
+      ],
+      "center_x": 1040,
+      "png": "s2-calendar-r3c7.png",
+      "png_sha256": "cd2891c2f97908cb803016914d761280e3d1b8ada2168abe53f8818097b24f8f",
+      "png_bytes": 19136,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-photos-r3c8",
+      "label": "Photos",
+      "row": 3,
+      "column": 8,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1155,
+        510,
+        1211,
+        526
+      ],
+      "center_x": 1183,
+      "png": "s2-photos-r3c8.png",
+      "png_sha256": "16edc8b868d65a1553cadb5accd7b892951936c9a2ee93b4b97593404a9a848f",
+      "png_bytes": 18171,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-music-r3c9",
+      "label": "Music",
+      "row": 3,
+      "column": 9,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1299,
+        510,
+        1346,
+        525
+      ],
+      "center_x": 1322,
+      "png": "s2-music-r3c9.png",
+      "png_sha256": "250413962c5f3a378f1759dda6e748e6c6b5637c2259fd9a47b0753c2c8d6dc1",
+      "png_bytes": 16719,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-videos-r3c10",
+      "label": "Videos",
+      "row": 3,
+      "column": 10,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1425,
+        510,
+        1480,
+        525
+      ],
+      "center_x": 1452,
+      "png": "s2-videos-r3c10.png",
+      "png_sha256": "b2ecabf2a578479ee6f2185625da4bbcbbb9b5bf2e52ff895678ed4fbc30de03",
+      "png_bytes": 18670,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-paint-r4c1",
+      "label": "Paint",
+      "row": 4,
+      "column": 1,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        102,
+        663,
+        145,
+        678
+      ],
+      "center_x": 124,
+      "png": "s2-paint-r4c1.png",
+      "png_sha256": "0bc37a9a45617e437ce29d2542f8d7cc0453e0e023eaa368b5c51a31f3983c3c",
+      "png_bytes": 24624,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-text-editor-r4c2",
+      "label": "Text Editor",
+      "row": 4,
+      "column": 2,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        233,
+        661,
+        325,
+        677
+      ],
+      "center_x": 279,
+      "png": "s2-text-editor-r4c2.png",
+      "png_sha256": "b612b9f6f193ded28166fb1591aa86d0e8cafcea395eed00d0e29da758623525",
+      "png_bytes": 18411,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-spreadsheet-r4c3",
+      "label": "Spreadsheet",
+      "row": 4,
+      "column": 3,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        377,
+        661,
+        485,
+        680
+      ],
+      "center_x": 431,
+      "png": "s2-spreadsheet-r4c3.png",
+      "png_sha256": "3487ecf07259553664499ad9f1d60713f415b4cc6906030b5bf523a3b8439472",
+      "png_bytes": 17934,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-presentations-r4c4",
+      "label": "Presentations",
+      "row": 4,
+      "column": 4,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        529,
+        661,
+        646,
+        677
+      ],
+      "center_x": 588,
+      "png": "s2-presentations-r4c4.png",
+      "png_sha256": "85ef2946dc400f6c6b708fc9bca6db5f86f42961e06e19747ead56af3cb5461e",
+      "png_bytes": 16921,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-calculator-r4c5",
+      "label": "Calculator",
+      "row": 4,
+      "column": 5,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        697,
+        661,
+        782,
+        676
+      ],
+      "center_x": 740,
+      "png": "s2-calculator-r4c5.png",
+      "png_sha256": "75cfc61e083713edfb0044bd806759e2c4c715ee440e74cf439057aecd3eedea",
+      "png_bytes": 19102,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-chess-r4c6",
+      "label": "Chess",
+      "row": 4,
+      "column": 6,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        866,
+        661,
+        915,
+        677
+      ],
+      "center_x": 890,
+      "png": "s2-chess-r4c6.png",
+      "png_sha256": "6ad8c12b022f6b23caf9aa742ca436f9e1e11fd80a7fb5b39f82518749a0f8cf",
+      "png_bytes": 18791,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-games-r4c7",
+      "label": "Games",
+      "row": 4,
+      "column": 7,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1007,
+        663,
+        1063,
+        678
+      ],
+      "center_x": 1035,
+      "png": "s2-games-r4c7.png",
+      "png_sha256": "3e6dcfdc5c55881323d7335f4b64af799cc0ed7b08a6efabda1aec8bf9b2f4fa",
+      "png_bytes": 19333,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-settings-r4c8",
+      "label": "Settings",
+      "row": 4,
+      "column": 8,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1151,
+        662,
+        1216,
+        681
+      ],
+      "center_x": 1184,
+      "png": "s2-settings-r4c8.png",
+      "png_sha256": "b2b13d021faca6fb38eea28286e8f68da7907d2ae8a62ea93b38cede62c38408",
+      "png_bytes": 19702,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-security-r4c9",
+      "label": "Security",
+      "row": 4,
+      "column": 9,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1288,
+        661,
+        1354,
+        680
+      ],
+      "center_x": 1321,
+      "png": "s2-security-r4c9.png",
+      "png_sha256": "539b484524b83314cfde333f56b079b362225104e9bfb59729bd014f3dd68859",
+      "png_bytes": 18266,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-help-r4c10",
+      "label": "Help",
+      "row": 4,
+      "column": 10,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1434,
+        660,
+        1471,
+        679
+      ],
+      "center_x": 1452,
+      "png": "s2-help-r4c10.png",
+      "png_sha256": "8c1de33eca96a328f37f6487b0e772d97535e4742cc49cbbd745d1d8fdaeb4d8",
+      "png_bytes": 21687,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-system-monitor-r5c1",
+      "label": "System Monitor",
+      "row": 5,
+      "column": 1,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        76,
+        847,
+        139,
+        882
+      ],
+      "center_x": 108,
+      "png": "s2-system-monitor-r5c1.png",
+      "png_sha256": "38f773488b715d24ea7721f025aec927e92d30431a5d8fc225b1519ce7ecbe72",
+      "png_bytes": 17524,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-disk-utility-r5c2",
+      "label": "Disk Utility",
+      "row": 5,
+      "column": 2,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        212,
+        847,
+        302,
+        865
+      ],
+      "center_x": 257,
+      "png": "s2-disk-utility-r5c2.png",
+      "png_sha256": "6b9617a905031dee167fba6d6757c9010528c1c5eb5a28b941268cd3a9bf050b",
+      "png_bytes": 19517,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-partition-manager-r5c3",
+      "label": "Partition Manager",
+      "row": 5,
+      "column": 3,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        370,
+        847,
+        441,
+        885
+      ],
+      "center_x": 406,
+      "png": "s2-partition-manager-r5c3.png",
+      "png_sha256": "ca6a8d1707f83519caa17a1e01ff89a38bb50fe3ebc3e4ae95464c2501b0ce5c",
+      "png_bytes": 18651,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-backup-restore-r5c4",
+      "label": "Backup Restore",
+      "row": 5,
+      "column": 4,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        530,
+        847,
+        590,
+        881
+      ],
+      "center_x": 560,
+      "png": "s2-backup-restore-r5c4.png",
+      "png_sha256": "aa95af5cecc6c9035194ae62ac3a9df1475517e85ab1e6890e1eb3c0f15dd313",
+      "png_bytes": 20008,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-package-manager-r5c5",
+      "label": "Package Manager",
+      "row": 5,
+      "column": 5,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        675,
+        847,
+        744,
+        884
+      ],
+      "center_x": 710,
+      "png": "s2-package-manager-r5c5.png",
+      "png_sha256": "f6c2923cebb0082c870b248e1374aa4aff606393e33635a51c66ead9f8d2471c",
+      "png_bytes": 20646,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-network-manager-r5c6",
+      "label": "Network Manager",
+      "row": 5,
+      "column": 6,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        836,
+        847,
+        905,
+        885
+      ],
+      "center_x": 870,
+      "png": "s2-network-manager-r5c6.png",
+      "png_sha256": "62c958461cdc6737e23bf19a08f652fb2b05466bf16f95afe226c3cfcfcea959",
+      "png_bytes": 22473,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-bluetooth-r5c7",
+      "label": "Bluetooth",
+      "row": 5,
+      "column": 7,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        980,
+        847,
+        1055,
+        861
+      ],
+      "center_x": 1018,
+      "png": "s2-bluetooth-r5c7.png",
+      "png_sha256": "9e33a296b531288a0fce78d1cf7d0b2b0c875f62f6e498338702053238679529",
+      "png_bytes": 17564,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-print-manager-r5c8",
+      "label": "Print Manager",
+      "row": 5,
+      "column": 8,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1110,
+        847,
+        1221,
+        865
+      ],
+      "center_x": 1166,
+      "png": "s2-print-manager-r5c8.png",
+      "png_sha256": "b0b74ad709859560065730e051451f0e668c82de250d465b96d7a23b01f6ef38",
+      "png_bytes": 16953,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-power-management-r5c9",
+      "label": "Power Management",
+      "row": 5,
+      "column": 9,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1257,
+        847,
+        1360,
+        884
+      ],
+      "center_x": 1308,
+      "png": "s2-power-management-r5c9.png",
+      "png_sha256": "f3c35466d5c3cb1da54a3b5ff1e425ec87d83b270fcbea644f3d81081383c866",
+      "png_bytes": 17513,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "s2-advanced-tools-r5c10",
+      "label": "Advanced Tools",
+      "row": 5,
+      "column": 10,
+      "source_sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "source_file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "label_box": [
+        1414,
+        847,
+        1490,
+        882
+      ],
+      "center_x": 1452,
+      "png": "s2-advanced-tools-r5c10.png",
+      "png_sha256": "1e6f1ae153ed04d83303c992c46bf270602e88ccf740ad635780569a2cbffda0",
+      "png_bytes": 17860,
+      "png_size": [
+        120,
+        120
+      ]
+    }
+  ],
+  "roles": {
+    "apps": {
+      "files": {
+        "png": "s1-file-manager-r1c4.png",
+        "label": "File Manager"
+      },
+      "terminal": {
+        "png": "s1-terminal-r1c5.png",
+        "label": "Terminal"
+      },
+      "network": {
+        "png": "s1-network-manager-r3c3.png",
+        "label": "Network Manager"
+      },
+      "settings": {
+        "png": "s1-settings-r1c3.png",
+        "label": "Settings"
+      },
+      "system": {
+        "png": "s1-system-monitor-r2c7.png",
+        "label": "System Monitor"
+      },
+      "media": {
+        "png": "s1-media-player-r1c9.png",
+        "label": "Media Player"
+      },
+      "store": {
+        "png": "s1-package-manager-r2c9.png",
+        "label": "Package Manager"
+      },
+      "packages": {
+        "png": "s2-package-manager-r5c5.png",
+        "label": "Package Manager"
+      },
+      "drivers": {
+        "png": "s2-advanced-tools-r5c10.png",
+        "label": "Advanced Tools"
+      },
+      "about": {
+        "png": "s1-help-r4c1.png",
+        "label": "Help"
+      },
+      "docs": {
+        "png": "s1-user-manual-r4c2.png",
+        "label": "User Manual"
+      },
+      "gadgets": {
+        "png": "s1-date-and-time-r4c6.png",
+        "label": "Date & Time"
+      },
+      "processes": {
+        "png": "s1-diagnostics-r4c3.png",
+        "label": "Diagnostics"
+      },
+      "wallpapers": {
+        "png": "s1-photos-r2c1.png",
+        "label": "Photos"
+      },
+      "systemmetrics": {
+        "png": "s1-system-monitor-r2c7.png",
+        "label": "System Monitor"
+      },
+      "shellprefs": {
+        "png": "s1-code-editor-r2c5.png",
+        "label": "Code Editor"
+      },
+      "browsers": {
+        "png": "s1-web-browser-r1c6.png",
+        "label": "Web Browser"
+      },
+      "terminals": {
+        "png": "s1-terminal-r1c5.png",
+        "label": "Terminal"
+      },
+      "nic": {
+        "png": "s1-network-manager-r3c3.png",
+        "label": "Network Manager"
+      },
+      "commands": {
+        "png": "s2-terminal-r1c3.png",
+        "label": "Terminal"
+      }
+    },
+    "profiles": {
+      "aurora": {
+        "png": "s1-aurora-desktop-r1c1.png",
+        "label": "Aurora Desktop"
+      },
+      "marine": {
+        "png": "s1-marine-desktop-r1c2.png",
+        "label": "Marine Desktop"
+      },
+      "gates": {
+        "png": "s2-gates-desktop-r3c1.png",
+        "label": "Gates Desktop"
+      }
+    }
+  },
+  "labels": {
+    "Aurora Desktop": "s2-aurora-desktop-r1c1.png",
+    "Marine Desktop": "s2-marine-desktop-r1c2.png",
+    "Settings": "s2-settings-r4c8.png",
+    "File Manager": "s1-file-manager-r1c4.png",
+    "Terminal": "s2-terminal-r3c3.png",
+    "Web Browser": "s2-web-browser-r3c5.png",
+    "Mail": "s2-mail-r3c6.png",
+    "Calendar": "s2-calendar-r3c7.png",
+    "Media Player": "s1-media-player-r1c9.png",
+    "Music": "s2-music-r3c9.png",
+    "Photos": "s2-photos-r3c8.png",
+    "Paint": "s2-paint-r4c1.png",
+    "Calculator": "s2-calculator-r4c5.png",
+    "Text Editor": "s2-text-editor-r4c2.png",
+    "Code Editor": "s1-code-editor-r2c5.png",
+    "Disk Utility": "s2-disk-utility-r5c2.png",
+    "System Monitor": "s2-system-monitor-r5c1.png",
+    "Update Manager": "s1-update-manager-r2c8.png",
+    "Package Manager": "s2-package-manager-r5c5.png",
+    "Search": "s1-search-r2c10.png",
+    "Security": "s2-security-r4c9.png",
+    "Passwords": "s1-passwords-r3c2.png",
+    "Network Manager": "s2-network-manager-r5c6.png",
+    "Bluetooth": "s2-bluetooth-r5c7.png",
+    "Printer Setup": "s1-printer-setup-r3c5.png",
+    "Sound Settings": "s1-sound-settings-r3c6.png",
+    "Display Settings": "s1-display-settings-r3c7.png",
+    "Accessibility": "s1-accessibility-r3c8.png",
+    "Power": "s1-power-r3c9.png",
+    "Trash": "s1-trash-r3c10.png",
+    "Help": "s2-help-r4c10.png",
+    "User Manual": "s1-user-manual-r4c2.png",
+    "Diagnostics": "s1-diagnostics-r4c3.png",
+    "Partition Manager": "s2-partition-manager-r5c3.png",
+    "Backup Restore": "s2-backup-restore-r5c4.png",
+    "Date & Time": "s1-date-and-time-r4c6.png",
+    "Language Settings": "s1-language-settings-r4c7.png",
+    "Keyboard": "s1-keyboard-r4c8.png",
+    "Parental Controls": "s1-parental-controls-r4c9.png",
+    "Firewall": "s1-firewall-r4c10.png",
+    "Games": "s2-games-r4c7.png",
+    "Screenshot": "s1-screenshot-r5c2.png",
+    "Video Recorder": "s1-video-recorder-r5c3.png",
+    "Voice Recorder": "s1-voice-recorder-r5c4.png",
+    "Notes": "s1-notes-r5c5.png",
+    "Drawing": "s1-drawing-r5c6.png",
+    "3D Viewer": "s1-3d-viewer-r5c7.png",
+    "Maps": "s1-maps-r5c8.png",
+    "Science": "s1-science-r5c9.png",
+    "Robotics": "s1-robotics-r5c10.png",
+    "Files": "s2-files-r3c4.png",
+    "Videos": "s2-videos-r3c10.png",
+    "Spreadsheet": "s2-spreadsheet-r4c3.png",
+    "Presentations": "s2-presentations-r4c4.png",
+    "Chess": "s2-chess-r4c6.png",
+    "Gates Desktop": "s2-gates-desktop-r3c1.png",
+    "Spit Fire Desktop": "s2-spit-fire-desktop-r3c2.png",
+    "Print Manager": "s2-print-manager-r5c8.png",
+    "Power Management": "s2-power-management-r5c9.png",
+    "Advanced Tools": "s2-advanced-tools-r5c10.png"
+  }
+}

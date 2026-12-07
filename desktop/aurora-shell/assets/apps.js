@@ -142,7 +142,17 @@
             const card = el("button", "profile-card");
             card.type = "button";
             card.setAttribute("aria-pressed", String(A.state.profile === id));
-            const glyph = el("span", "glyph", profile.glyph || "◉");
+            let glyph;
+            if (profile.image) {
+              glyph = document.createElement("img");
+              glyph.className = "glyph art";
+              glyph.src = profile.image;
+              glyph.alt = "";
+              glyph.loading = "lazy";
+              glyph.decoding = "async";
+            } else {
+              glyph = el("span", "glyph", profile.glyph || "◉");
+            }
             const text = el("span");
             text.append(el("div", "", profile.name), el("div", "p", profile.skin));
             card.append(glyph, text);

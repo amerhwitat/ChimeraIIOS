@@ -737,3 +737,20 @@ html[dir="rtl"] select { text-align: start; }
 .window .body::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* ---------------- sliced icon artwork ----------------
+   Icons come from the two reference showcase sheets. The slicer writes a
+   transparent 120 px tile; CSS only sizes it and keeps the label shadow. */
+.glyph.art,
+img.glyph.art {
+  display: block; padding: 0; background: none; box-shadow: none;
+  object-fit: contain; border-radius: 0;
+  filter: drop-shadow(0 7px 12px rgba(3, 12, 26, .5));
+}
+#dock .dock-btn .dock-art {
+  width: 32px; height: 32px; object-fit: contain; display: block;
+  filter: drop-shadow(0 3px 6px rgba(3, 12, 26, .45));
+}
+.sm-app .glyph.art { width: 40px; height: 40px; }
+.settings .profile-card .glyph.art { width: 40px; height: 40px; }
+.icon .glyph.art { width: var(--icon-size); height: var(--icon-size); }

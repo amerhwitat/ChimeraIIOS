@@ -15,9 +15,9 @@
 
   const PROFILES = {
     jasper: { name: "Jasper", skin: "Windows 12-inspired", glyph: "⊞", family: "windows" },
-    gates: { name: "Gates", skin: "macOS-inspired", glyph: "", family: "mac" },
-    aurora: { name: "Aurora", skin: "Linux-inspired", glyph: "◉", family: "linux" },
-    marine: { name: "Marine", skin: "Windows 10-inspired", glyph: "≋", family: "windows" },
+    gates: { name: "Gates", skin: "macOS-inspired", glyph: "", family: "mac", image: "assets/icons/sliced/s2-gates-desktop-r3c1.png" },
+    aurora: { name: "Aurora", skin: "Linux-inspired", glyph: "◉", family: "linux", image: "assets/icons/sliced/s1-aurora-desktop-r1c1.png" },
+    marine: { name: "Marine", skin: "Windows 10-inspired", glyph: "≋", family: "windows", image: "assets/icons/sliced/s1-marine-desktop-r1c2.png" },
     win95: { name: "Windows 95 Classic", skin: "Windows 95", glyph: "⊞", family: "windows" },
     win98: { name: "Windows 98 Classic", skin: "Windows 98", glyph: "⊞", family: "windows" },
     win2000: { name: "Windows 2000 Classic", skin: "Windows 2000", glyph: "⊞", family: "windows" },
@@ -286,29 +286,29 @@
   }
 
   const DEFAULT_DESKTOP = [
-    { id: "files", name: "Files", glyph: "🗂", tile: ["#4ea3ff", "#1558b0"], app: "files" },
-    { id: "terminal", name: "Terminal", glyph: "⌨", tile: ["#3a3f4b", "#12151c"], app: "terminal" },
+    { id: "files", name: "Files", glyph: "🗂", tile: ["#4ea3ff", "#1558b0"], app: "files", image: "assets/icons/sliced/s1-file-manager-r1c4.png" },
+    { id: "terminal", name: "Terminal", glyph: "⌨", tile: ["#3a3f4b", "#12151c"], app: "terminal", image: "assets/icons/sliced/s1-terminal-r1c5.png" },
     { id: "voiceconnect", name: "VoiceConnect", glyph: "🎙", tile: ["#31d17c", "#0b7a45"], app: "voiceconnect" },
-    { id: "network", name: "Network Applications", glyph: "🌐", tile: ["#54b6ff", "#0b5aa8"], app: "network" },
-    { id: "settings", name: "Settings", glyph: "⚙", tile: ["#8b93a5", "#3b4250"], app: "settings" },
-    { id: "system", name: "System Panel", glyph: "📊", tile: ["#ff9f43", "#b45c00"], app: "system" },
-    { id: "media", name: "Media Deck", glyph: "🎬", tile: ["#ff6b8b", "#8c1030"], app: "media" },
-    { id: "store", name: "App Center", glyph: "🛍", tile: ["#a06bff", "#4d1ba3"], app: "store" },
-    { id: "packages", name: "Package Manager", glyph: "📦", tile: ["#61c8a8", "#176b58"], app: "packages" },
-    { id: "drivers", name: "Drivers & Hardware", glyph: "🧩", tile: ["#4f9fff", "#214c94"], app: "drivers" },
+    { id: "network", name: "Network Applications", glyph: "🌐", tile: ["#54b6ff", "#0b5aa8"], app: "network", image: "assets/icons/sliced/s1-network-manager-r3c3.png" },
+    { id: "settings", name: "Settings", glyph: "⚙", tile: ["#8b93a5", "#3b4250"], app: "settings", image: "assets/icons/sliced/s1-settings-r1c3.png" },
+    { id: "system", name: "System Panel", glyph: "📊", tile: ["#ff9f43", "#b45c00"], app: "system", image: "assets/icons/sliced/s1-system-monitor-r2c7.png" },
+    { id: "media", name: "Media Deck", glyph: "🎬", tile: ["#ff6b8b", "#8c1030"], app: "media", image: "assets/icons/sliced/s1-media-player-r1c9.png" },
+    { id: "store", name: "App Center", glyph: "🛍", tile: ["#a06bff", "#4d1ba3"], app: "store", image: "assets/icons/sliced/s1-package-manager-r2c9.png" },
+    { id: "packages", name: "Package Manager", glyph: "📦", tile: ["#61c8a8", "#176b58"], app: "packages", image: "assets/icons/sliced/s2-package-manager-r5c5.png" },
+    { id: "drivers", name: "Drivers & Hardware", glyph: "🧩", tile: ["#4f9fff", "#214c94"], app: "drivers", image: "assets/icons/sliced/s2-advanced-tools-r5c10.png" },
     { id: "isa", name: "ISA Explorer", glyph: "⚙", tile: ["#b49aff", "#5737a4"], app: "isa" },
-    { id: "terminals", name: "Aurora Terminals", glyph: "⌨", tile: ["#697b96", "#27364e"], app: "terminals" },
-    { id: "commands", name: "Command & ISA Catalog", glyph: "⌘", tile: ["#547cbb", "#283f70"], app: "commands" },
-    { id: "nic", name: "Network & NIC", glyph: "🌐", tile: ["#38a7c9", "#17536e"], app: "nic" },
-    { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about" },
-    { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs" },
-    { id: "gadgets", name: "Desktop Gadgets", glyph: "🌤", tile: ["#45b7aa", "#145c5b"], app: "gadgets" },
-    { id: "processes", name: "Process Manager", glyph: "📈", tile: ["#e69a45", "#874400"], app: "processes" },
+    { id: "terminals", name: "Aurora Terminals", glyph: "⌨", tile: ["#697b96", "#27364e"], app: "terminals", image: "assets/icons/sliced/s1-terminal-r1c5.png" },
+    { id: "commands", name: "Command & ISA Catalog", glyph: "⌘", tile: ["#547cbb", "#283f70"], app: "commands", image: "assets/icons/sliced/s2-terminal-r1c3.png" },
+    { id: "nic", name: "Network & NIC", glyph: "🌐", tile: ["#38a7c9", "#17536e"], app: "nic", image: "assets/icons/sliced/s1-network-manager-r3c3.png" },
+    { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about", image: "assets/icons/sliced/s1-help-r4c1.png" },
+    { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs", image: "assets/icons/sliced/s1-user-manual-r4c2.png" },
+    { id: "gadgets", name: "Desktop Gadgets", glyph: "🌤", tile: ["#45b7aa", "#145c5b"], app: "gadgets", image: "assets/icons/sliced/s1-date-and-time-r4c6.png" },
+    { id: "processes", name: "Process Manager", glyph: "📈", tile: ["#e69a45", "#874400"], app: "processes", image: "assets/icons/sliced/s1-diagnostics-r4c3.png" },
     { id: "cpuprofiles", name: "Processor Profiles", glyph: "🧠", tile: ["#8b80df", "#40327e"], app: "cpuprofiles" },
-    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" },
-    { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics" },
-    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs" },
-    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers" },
+    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers", image: "assets/icons/sliced/s1-photos-r2c1.png" },
+    { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics", image: "assets/icons/sliced/s1-system-monitor-r2c7.png" },
+    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs", image: "assets/icons/sliced/s1-code-editor-r2c5.png" },
+    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers", image: "assets/icons/sliced/s1-web-browser-r1c6.png" },
     { id: "featurecenter", name: "Desktop Feature Center", glyph: "🧭", tile: ["#41a9a1", "#145b66"], app: "featurecenter" }
   ];
 
@@ -351,6 +351,20 @@
     svg.appendChild(use);
     node.replaceChildren(svg);
     return node;
+  }
+
+  // Sliced icon art from desktop-icon-sources.json. `image` is optional: every
+  // desktop icon works with its glyph when a themed slice is not mapped.
+  function artNode(icon, className) {
+    if (!icon.image) return appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id]);
+    const img = document.createElement("img");
+    img.className = (className || "glyph") + " art";
+    img.src = icon.image;
+    img.alt = "";
+    img.draggable = false;
+    img.loading = "lazy";
+    img.decoding = "async";
+    return img;
   }
 
   // ------------------------------------------------------------------ helpers
@@ -431,6 +445,18 @@
   // ------------------------------------------------------------------ icons
   function desktopIcons() {
     const stored = load("icons", DEFAULT_DESKTOP);
+    // Existing profiles keep their order and labels, but gain the sliced art
+    // when a matching default icon exists. This is additive: no icon is renamed.
+    const defaultsById = new Map(DEFAULT_DESKTOP.map((item) => [item.id, item]));
+    let artChanged = false;
+    for (const item of stored) {
+      const def = defaultsById.get(item.id);
+      if (def && def.image && item.image !== def.image) {
+        item.image = def.image;
+        artChanged = true;
+      }
+    }
+    if (artChanged) save("icons", stored);
     if (!load("desktopCatalog20261203", false)) {
       const known = new Set(stored.map((item) => item.id));
       const additions = DEFAULT_DESKTOP.filter((item) => !known.has(item.id));
@@ -559,9 +585,11 @@
       event.preventDefault(); event.stopPropagation();
       moveDesktopIcon(sourceId, icon.id);
     });
-    const glyph = appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id]);
-    glyph.style.setProperty("--tile-a", (icon.tile && icon.tile[0]) || "#2f7cf6");
-    glyph.style.setProperty("--tile-b", (icon.tile && icon.tile[1]) || "#134a9e");
+    const glyph = artNode(icon, "glyph");
+    if (!icon.image) {
+      glyph.style.setProperty("--tile-a", (icon.tile && icon.tile[0]) || "#2f7cf6");
+      glyph.style.setProperty("--tile-b", (icon.tile && icon.tile[1]) || "#134a9e");
+    }
     const label = el("div", "label", icon.name);
     node.append(glyph, label);
 
@@ -1038,9 +1066,10 @@
     const allIcons = desktopIcons();
     const pinned = allIcons.slice(0, 7).concat(allIcons.filter((icon) => icon.app === "browsers").slice(0, 1));
     for (const icon of pinned) {
-      const button = el("button", "dock-btn" + (state.windows.some((win) => win.app === icon.app) ? " running" : ""), icon.glyph);
+      const button = el("button", "dock-btn" + (state.windows.some((win) => win.app === icon.app) ? " running" : ""));
       button.type = "button";
       button.title = icon.name;
+      button.appendChild(artNode(icon, "dock-art"));
       button.addEventListener("click", () => openApp(icon.app, { title: icon.name }));
       button.addEventListener("contextmenu", (event) => {
         event.preventDefault();
@@ -1064,7 +1093,7 @@
     panelsHost.replaceChildren();
     const icons = desktopIcons();
     for (const icon of icons) {
-      appsHost.appendChild(launcherButton(icon.glyph, icon.name, () => { hideStart(); openApp(icon.app, { title: icon.name }); }, ICON_SYMBOLS[icon.id]));
+      appsHost.appendChild(launcherButton(icon.glyph, icon.name, () => { hideStart(); openApp(icon.app, { title: icon.name }); }, ICON_SYMBOLS[icon.id], icon.image));
     }
     for (const panel of state.panels) {
       panelsHost.appendChild(launcherButton(panel.glyph || "▤", panel.name, () => {
@@ -1074,10 +1103,21 @@
     }
   }
 
-  function launcherButton(glyph, name, onClick, symbolId) {
+  function launcherButton(glyph, name, onClick, symbolId, image) {
     const button = el("button", "sm-app");
     button.type = "button";
-    const icon = appGlyphNode(glyph, symbolId);
+    let icon;
+    if (image) {
+      icon = document.createElement("img");
+      icon.className = "glyph art";
+      icon.src = image;
+      icon.alt = "";
+      icon.draggable = false;
+      icon.loading = "lazy";
+      icon.decoding = "async";
+    } else {
+      icon = appGlyphNode(glyph, symbolId);
+    }
     button.append(icon, el("span", "", name));
     button.addEventListener("click", onClick);
     return button;

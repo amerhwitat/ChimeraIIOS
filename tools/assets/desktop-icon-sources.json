@@ -1,0 +1,1530 @@
+{
+  "schema": "CHIMERA-DESKTOP-ICON-SOURCES-1",
+  "method": "Labels and cell boxes were read with Windows.Media.Ocr. Icon tiles are cropped by grid geometry (112x112 tile, 12 px gap above the label), not by guessing icon names.",
+  "tile": {
+    "size": 112,
+    "top_offset": 124,
+    "corner_radius": 24,
+    "feather": 1.2
+  },
+  "sources": [
+    {
+      "file": "e96b2253-fb69-4f33-a675-aa245fa5a9f5.png",
+      "sha256": "28d0203ccdbbcfddb52c5272d96a5ecad124cbe81f060edd7af2ab97e296f415",
+      "width": 1536,
+      "height": 1024,
+      "ocr": "Windows.Media.Ocr (user profile languages)",
+      "labels": [
+        {
+          "id": "s1-aurora-desktop-r1c1",
+          "label": "Aurora Desktop",
+          "row": 1,
+          "column": 1,
+          "label_top": 151,
+          "label_bottom": 191,
+          "label_box": [
+            56,
+            151,
+            133,
+            191
+          ],
+          "center_x": 94
+        },
+        {
+          "id": "s1-marine-desktop-r1c2",
+          "label": "Marine Desktop",
+          "row": 1,
+          "column": 2,
+          "label_top": 150,
+          "label_bottom": 190,
+          "label_box": [
+            230,
+            150,
+            299,
+            190
+          ],
+          "center_x": 264
+        },
+        {
+          "id": "s1-settings-r1c3",
+          "label": "Settings",
+          "row": 1,
+          "column": 3,
+          "label_top": 150,
+          "label_bottom": 169,
+          "label_box": [
+            389,
+            150,
+            455,
+            169
+          ],
+          "center_x": 422
+        },
+        {
+          "id": "s1-file-manager-r1c4",
+          "label": "File Manager",
+          "row": 1,
+          "column": 4,
+          "label_top": 150,
+          "label_bottom": 190,
+          "label_box": [
+            545,
+            150,
+            614,
+            190
+          ],
+          "center_x": 580
+        },
+        {
+          "id": "s1-terminal-r1c5",
+          "label": "Terminal",
+          "row": 1,
+          "column": 5,
+          "label_top": 150,
+          "label_bottom": 166,
+          "label_box": [
+            693,
+            150,
+            774,
+            166
+          ],
+          "center_x": 734
+        },
+        {
+          "id": "s1-web-browser-r1c6",
+          "label": "Web Browser",
+          "row": 1,
+          "column": 6,
+          "label_top": 151,
+          "label_bottom": 187,
+          "label_box": [
+            856,
+            151,
+            924,
+            187
+          ],
+          "center_x": 890
+        },
+        {
+          "id": "s1-mail-r1c7",
+          "label": "Mail",
+          "row": 1,
+          "column": 7,
+          "label_top": 151,
+          "label_bottom": 166,
+          "label_box": [
+            1026,
+            151,
+            1060,
+            166
+          ],
+          "center_x": 1043
+        },
+        {
+          "id": "s1-calendar-r1c8",
+          "label": "Calendar",
+          "row": 1,
+          "column": 8,
+          "label_top": 151,
+          "label_bottom": 166,
+          "label_box": [
+            1158,
+            151,
+            1231,
+            166
+          ],
+          "center_x": 1194
+        },
+        {
+          "id": "s1-media-player-r1c9",
+          "label": "Media Player",
+          "row": 1,
+          "column": 9,
+          "label_top": 151,
+          "label_bottom": 191,
+          "label_box": [
+            1312,
+            151,
+            1361,
+            191
+          ],
+          "center_x": 1336
+        },
+        {
+          "id": "s1-music-r1c10",
+          "label": "Music",
+          "row": 1,
+          "column": 10,
+          "label_top": 151,
+          "label_bottom": 166,
+          "label_box": [
+            1444,
+            151,
+            1488,
+            166
+          ],
+          "center_x": 1466
+        },
+        {
+          "id": "s1-photos-r2c1",
+          "label": "Photos",
+          "row": 2,
+          "column": 1,
+          "label_top": 325,
+          "label_bottom": 341,
+          "label_box": [
+            61,
+            325,
+            123,
+            341
+          ],
+          "center_x": 92
+        },
+        {
+          "id": "s1-paint-r2c2",
+          "label": "Paint",
+          "row": 2,
+          "column": 2,
+          "label_top": 325,
+          "label_bottom": 340,
+          "label_box": [
+            236,
+            325,
+            277,
+            340
+          ],
+          "center_x": 256
+        },
+        {
+          "id": "s1-calculator-r2c3",
+          "label": "Calculator",
+          "row": 2,
+          "column": 3,
+          "label_top": 325,
+          "label_bottom": 340,
+          "label_box": [
+            373,
+            325,
+            457,
+            340
+          ],
+          "center_x": 415
+        },
+        {
+          "id": "s1-text-editor-r2c4",
+          "label": "Text Editor",
+          "row": 2,
+          "column": 4,
+          "label_top": 325,
+          "label_bottom": 340,
+          "label_box": [
+            521,
+            325,
+            610,
+            340
+          ],
+          "center_x": 566
+        },
+        {
+          "id": "s1-code-editor-r2c5",
+          "label": "Code Editor",
+          "row": 2,
+          "column": 5,
+          "label_top": 325,
+          "label_bottom": 361,
+          "label_box": [
+            705,
+            325,
+            753,
+            361
+          ],
+          "center_x": 729
+        },
+        {
+          "id": "s1-disk-utility-r2c6",
+          "label": "Disk Utility",
+          "row": 2,
+          "column": 6,
+          "label_top": 325,
+          "label_bottom": 365,
+          "label_box": [
+            865,
+            325,
+            912,
+            365
+          ],
+          "center_x": 888
+        },
+        {
+          "id": "s1-system-monitor-r2c7",
+          "label": "System Monitor",
+          "row": 2,
+          "column": 7,
+          "label_top": 325,
+          "label_bottom": 361,
+          "label_box": [
+            1010,
+            325,
+            1075,
+            361
+          ],
+          "center_x": 1042
+        },
+        {
+          "id": "s1-update-manager-r2c8",
+          "label": "Update Manager",
+          "row": 2,
+          "column": 8,
+          "label_top": 325,
+          "label_bottom": 365,
+          "label_box": [
+            1158,
+            325,
+            1231,
+            365
+          ],
+          "center_x": 1194
+        },
+        {
+          "id": "s1-package-manager-r2c9",
+          "label": "Package Manager",
+          "row": 2,
+          "column": 9,
+          "label_top": 325,
+          "label_bottom": 365,
+          "label_box": [
+            1301,
+            325,
+            1373,
+            365
+          ],
+          "center_x": 1337
+        },
+        {
+          "id": "s1-search-r2c10",
+          "label": "Search",
+          "row": 2,
+          "column": 10,
+          "label_top": 325,
+          "label_bottom": 340,
+          "label_box": [
+            1440,
+            325,
+            1492,
+            340
+          ],
+          "center_x": 1466
+        },
+        {
+          "id": "s1-security-r3c1",
+          "label": "Security",
+          "row": 3,
+          "column": 1,
+          "label_top": 496,
+          "label_bottom": 515,
+          "label_box": [
+            57,
+            496,
+            125,
+            515
+          ],
+          "center_x": 91
+        },
+        {
+          "id": "s1-passwords-r3c2",
+          "label": "Passwords",
+          "row": 3,
+          "column": 2,
+          "label_top": 492,
+          "label_bottom": 508,
+          "label_box": [
+            212,
+            492,
+            300,
+            508
+          ],
+          "center_x": 256
+        },
+        {
+          "id": "s1-network-manager-r3c3",
+          "label": "Network Manager",
+          "row": 3,
+          "column": 3,
+          "label_top": 493,
+          "label_bottom": 532,
+          "label_box": [
+            380,
+            493,
+            453,
+            532
+          ],
+          "center_x": 416
+        },
+        {
+          "id": "s1-bluetooth-r3c4",
+          "label": "Bluetooth",
+          "row": 3,
+          "column": 4,
+          "label_top": 493,
+          "label_bottom": 508,
+          "label_box": [
+            535,
+            493,
+            612,
+            508
+          ],
+          "center_x": 574
+        },
+        {
+          "id": "s1-printer-setup-r3c5",
+          "label": "Printer Setup",
+          "row": 3,
+          "column": 5,
+          "label_top": 493,
+          "label_bottom": 532,
+          "label_box": [
+            704,
+            493,
+            757,
+            532
+          ],
+          "center_x": 730
+        },
+        {
+          "id": "s1-sound-settings-r3c6",
+          "label": "Sound Settings",
+          "row": 3,
+          "column": 6,
+          "label_top": 493,
+          "label_bottom": 532,
+          "label_box": [
+            857,
+            493,
+            916,
+            532
+          ],
+          "center_x": 886
+        },
+        {
+          "id": "s1-display-settings-r3c7",
+          "label": "Display Settings",
+          "row": 3,
+          "column": 7,
+          "label_top": 493,
+          "label_bottom": 532,
+          "label_box": [
+            1012,
+            493,
+            1072,
+            532
+          ],
+          "center_x": 1042
+        },
+        {
+          "id": "s1-accessibility-r3c8",
+          "label": "Accessibility",
+          "row": 3,
+          "column": 8,
+          "label_top": 493,
+          "label_bottom": 511,
+          "label_box": [
+            1150,
+            493,
+            1245,
+            511
+          ],
+          "center_x": 1198
+        },
+        {
+          "id": "s1-power-r3c9",
+          "label": "Power",
+          "row": 3,
+          "column": 9,
+          "label_top": 494,
+          "label_bottom": 508,
+          "label_box": [
+            1313,
+            494,
+            1363,
+            508
+          ],
+          "center_x": 1338
+        },
+        {
+          "id": "s1-trash-r3c10",
+          "label": "Trash",
+          "row": 3,
+          "column": 10,
+          "label_top": 493,
+          "label_bottom": 508,
+          "label_box": [
+            1446,
+            493,
+            1488,
+            508
+          ],
+          "center_x": 1467
+        },
+        {
+          "id": "s1-help-r4c1",
+          "label": "Help",
+          "row": 4,
+          "column": 1,
+          "label_top": 655,
+          "label_bottom": 673,
+          "label_box": [
+            73,
+            655,
+            108,
+            673
+          ],
+          "center_x": 90
+        },
+        {
+          "id": "s1-user-manual-r4c2",
+          "label": "User Manual",
+          "row": 4,
+          "column": 2,
+          "label_top": 655,
+          "label_bottom": 690,
+          "label_box": [
+            226,
+            655,
+            284,
+            690
+          ],
+          "center_x": 255
+        },
+        {
+          "id": "s1-diagnostics-r4c3",
+          "label": "Diagnostics",
+          "row": 4,
+          "column": 3,
+          "label_top": 655,
+          "label_bottom": 673,
+          "label_box": [
+            369,
+            655,
+            465,
+            673
+          ],
+          "center_x": 417
+        },
+        {
+          "id": "s1-partition-manager-r4c4",
+          "label": "Partition Manager",
+          "row": 4,
+          "column": 4,
+          "label_top": 655,
+          "label_bottom": 694,
+          "label_box": [
+            540,
+            655,
+            613,
+            694
+          ],
+          "center_x": 576
+        },
+        {
+          "id": "s1-backup-restore-r4c5",
+          "label": "Backup Restore",
+          "row": 4,
+          "column": 5,
+          "label_top": 654,
+          "label_bottom": 691,
+          "label_box": [
+            702,
+            654,
+            765,
+            691
+          ],
+          "center_x": 734
+        },
+        {
+          "id": "s1-date-and-time-r4c6",
+          "label": "Date & Time",
+          "row": 4,
+          "column": 6,
+          "label_top": 655,
+          "label_bottom": 690,
+          "label_box": [
+            858,
+            655,
+            912,
+            690
+          ],
+          "center_x": 885
+        },
+        {
+          "id": "s1-language-settings-r4c7",
+          "label": "Language Settings",
+          "row": 4,
+          "column": 7,
+          "label_top": 655,
+          "label_bottom": 694,
+          "label_box": [
+            1001,
+            655,
+            1078,
+            694
+          ],
+          "center_x": 1040
+        },
+        {
+          "id": "s1-keyboard-r4c8",
+          "label": "Keyboard",
+          "row": 4,
+          "column": 8,
+          "label_top": 652,
+          "label_bottom": 670,
+          "label_box": [
+            1156,
+            652,
+            1231,
+            670
+          ],
+          "center_x": 1194
+        },
+        {
+          "id": "s1-parental-controls-r4c9",
+          "label": "Parental Controls",
+          "row": 4,
+          "column": 9,
+          "label_top": 655,
+          "label_bottom": 691,
+          "label_box": [
+            1302,
+            655,
+            1372,
+            691
+          ],
+          "center_x": 1337
+        },
+        {
+          "id": "s1-firewall-r4c10",
+          "label": "Firewall",
+          "row": 4,
+          "column": 10,
+          "label_top": 656,
+          "label_bottom": 671,
+          "label_box": [
+            1440,
+            656,
+            1499,
+            671
+          ],
+          "center_x": 1470
+        },
+        {
+          "id": "s1-games-r5c1",
+          "label": "Games",
+          "row": 5,
+          "column": 1,
+          "label_top": 810,
+          "label_bottom": 824,
+          "label_box": [
+            64,
+            810,
+            119,
+            824
+          ],
+          "center_x": 92
+        },
+        {
+          "id": "s1-screenshot-r5c2",
+          "label": "Screenshot",
+          "row": 5,
+          "column": 2,
+          "label_top": 810,
+          "label_bottom": 825,
+          "label_box": [
+            208,
+            810,
+            301,
+            825
+          ],
+          "center_x": 254
+        },
+        {
+          "id": "s1-video-recorder-r5c3",
+          "label": "Video Recorder",
+          "row": 5,
+          "column": 3,
+          "label_top": 805,
+          "label_bottom": 838,
+          "label_box": [
+            384,
+            805,
+            456,
+            838
+          ],
+          "center_x": 420
+        },
+        {
+          "id": "s1-voice-recorder-r5c4",
+          "label": "Voice Recorder",
+          "row": 5,
+          "column": 4,
+          "label_top": 805,
+          "label_bottom": 838,
+          "label_box": [
+            546,
+            805,
+            610,
+            838
+          ],
+          "center_x": 578
+        },
+        {
+          "id": "s1-notes-r5c5",
+          "label": "Notes",
+          "row": 5,
+          "column": 5,
+          "label_top": 810,
+          "label_bottom": 825,
+          "label_box": [
+            707,
+            810,
+            755,
+            825
+          ],
+          "center_x": 731
+        },
+        {
+          "id": "s1-drawing-r5c6",
+          "label": "Drawing",
+          "row": 5,
+          "column": 6,
+          "label_top": 810,
+          "label_bottom": 828,
+          "label_box": [
+            853,
+            810,
+            918,
+            828
+          ],
+          "center_x": 886
+        },
+        {
+          "id": "s1-3d-viewer-r5c7",
+          "label": "3D Viewer",
+          "row": 5,
+          "column": 7,
+          "label_top": 811,
+          "label_bottom": 825,
+          "label_box": [
+            996,
+            811,
+            1079,
+            825
+          ],
+          "center_x": 1038
+        },
+        {
+          "id": "s1-maps-r5c8",
+          "label": "Maps",
+          "row": 5,
+          "column": 8,
+          "label_top": 810,
+          "label_bottom": 828,
+          "label_box": [
+            1169,
+            810,
+            1212,
+            828
+          ],
+          "center_x": 1190
+        },
+        {
+          "id": "s1-science-r5c9",
+          "label": "Science",
+          "row": 5,
+          "column": 9,
+          "label_top": 811,
+          "label_bottom": 826,
+          "label_box": [
+            1305,
+            811,
+            1367,
+            826
+          ],
+          "center_x": 1336
+        },
+        {
+          "id": "s1-robotics-r5c10",
+          "label": "Robotics",
+          "row": 5,
+          "column": 10,
+          "label_top": 811,
+          "label_bottom": 826,
+          "label_box": [
+            1437,
+            811,
+            1504,
+            826
+          ],
+          "center_x": 1470
+        }
+      ]
+    },
+    {
+      "file": "4308a40a-64aa-403e-8eba-b586d1e911bf.png",
+      "sha256": "a223d2e34fb83e2edc6f3e39421d334d0a115d9a72f8b370ff0b7eb6b4429c50",
+      "width": 1536,
+      "height": 1024,
+      "ocr": "Windows.Media.Ocr (user profile languages)",
+      "labels": [
+        {
+          "id": "s2-aurora-desktop-r1c1",
+          "label": "Aurora Desktop",
+          "row": 1,
+          "column": 1,
+          "label_top": 139,
+          "label_bottom": 181,
+          "label_box": [
+            97,
+            139,
+            166,
+            181
+          ],
+          "center_x": 132
+        },
+        {
+          "id": "s2-marine-desktop-r1c2",
+          "label": "Marine Desktop",
+          "row": 1,
+          "column": 2,
+          "label_top": 137,
+          "label_bottom": 180,
+          "label_box": [
+            251,
+            137,
+            319,
+            180
+          ],
+          "center_x": 285
+        },
+        {
+          "id": "s2-terminal-r1c3",
+          "label": "Terminal",
+          "row": 1,
+          "column": 3,
+          "label_top": 136,
+          "label_bottom": 153,
+          "label_box": [
+            406,
+            136,
+            479,
+            153
+          ],
+          "center_x": 442
+        },
+        {
+          "id": "s2-files-r1c4",
+          "label": "Files",
+          "row": 1,
+          "column": 4,
+          "label_top": 136,
+          "label_bottom": 152,
+          "label_box": [
+            576,
+            136,
+            614,
+            152
+          ],
+          "center_x": 595
+        },
+        {
+          "id": "s2-web-browser-r1c5",
+          "label": "Web Browser",
+          "row": 1,
+          "column": 5,
+          "label_top": 136,
+          "label_bottom": 152,
+          "label_box": [
+            686,
+            136,
+            800,
+            152
+          ],
+          "center_x": 743
+        },
+        {
+          "id": "s2-mail-r1c6",
+          "label": "Mail",
+          "row": 1,
+          "column": 6,
+          "label_top": 136,
+          "label_bottom": 152,
+          "label_box": [
+            874,
+            136,
+            910,
+            152
+          ],
+          "center_x": 892
+        },
+        {
+          "id": "s2-calendar-r1c7",
+          "label": "Calendar",
+          "row": 1,
+          "column": 7,
+          "label_top": 136,
+          "label_bottom": 152,
+          "label_box": [
+            1001,
+            136,
+            1078,
+            152
+          ],
+          "center_x": 1040
+        },
+        {
+          "id": "s2-photos-r1c8",
+          "label": "Photos",
+          "row": 1,
+          "column": 8,
+          "label_top": 136,
+          "label_bottom": 152,
+          "label_box": [
+            1155,
+            136,
+            1213,
+            152
+          ],
+          "center_x": 1184
+        },
+        {
+          "id": "s2-music-r1c9",
+          "label": "Music",
+          "row": 1,
+          "column": 9,
+          "label_top": 135,
+          "label_bottom": 151,
+          "label_box": [
+            1297,
+            135,
+            1345,
+            151
+          ],
+          "center_x": 1321
+        },
+        {
+          "id": "s2-videos-r1c10",
+          "label": "Videos",
+          "row": 1,
+          "column": 10,
+          "label_top": 135,
+          "label_bottom": 150,
+          "label_box": [
+            1423,
+            135,
+            1479,
+            150
+          ],
+          "center_x": 1451
+        },
+        {
+          "id": "s2-paint-r2c1",
+          "label": "Paint",
+          "row": 2,
+          "column": 1,
+          "label_top": 313,
+          "label_bottom": 328,
+          "label_box": [
+            102,
+            313,
+            146,
+            328
+          ],
+          "center_x": 124
+        },
+        {
+          "id": "s2-text-editor-r2c2",
+          "label": "Text Editor",
+          "row": 2,
+          "column": 2,
+          "label_top": 312,
+          "label_bottom": 328,
+          "label_box": [
+            228,
+            312,
+            321,
+            328
+          ],
+          "center_x": 274
+        },
+        {
+          "id": "s2-spreadsheet-r2c3",
+          "label": "Spreadsheet",
+          "row": 2,
+          "column": 3,
+          "label_top": 311,
+          "label_bottom": 331,
+          "label_box": [
+            371,
+            311,
+            482,
+            331
+          ],
+          "center_x": 426
+        },
+        {
+          "id": "s2-presentations-r2c4",
+          "label": "Presentations",
+          "row": 2,
+          "column": 4,
+          "label_top": 310,
+          "label_bottom": 325,
+          "label_box": [
+            526,
+            310,
+            643,
+            325
+          ],
+          "center_x": 584
+        },
+        {
+          "id": "s2-calculator-r2c5",
+          "label": "Calculator",
+          "row": 2,
+          "column": 5,
+          "label_top": 311,
+          "label_bottom": 327,
+          "label_box": [
+            697,
+            311,
+            783,
+            327
+          ],
+          "center_x": 740
+        },
+        {
+          "id": "s2-chess-r2c6",
+          "label": "Chess",
+          "row": 2,
+          "column": 6,
+          "label_top": 312,
+          "label_bottom": 328,
+          "label_box": [
+            866,
+            312,
+            916,
+            328
+          ],
+          "center_x": 891
+        },
+        {
+          "id": "s2-games-r2c7",
+          "label": "Games",
+          "row": 2,
+          "column": 7,
+          "label_top": 313,
+          "label_bottom": 328,
+          "label_box": [
+            1006,
+            313,
+            1064,
+            328
+          ],
+          "center_x": 1035
+        },
+        {
+          "id": "s2-settings-r2c8",
+          "label": "Settings",
+          "row": 2,
+          "column": 8,
+          "label_top": 312,
+          "label_bottom": 332,
+          "label_box": [
+            1149,
+            312,
+            1217,
+            332
+          ],
+          "center_x": 1183
+        },
+        {
+          "id": "s2-security-r2c9",
+          "label": "Security",
+          "row": 2,
+          "column": 9,
+          "label_top": 312,
+          "label_bottom": 332,
+          "label_box": [
+            1285,
+            312,
+            1354,
+            332
+          ],
+          "center_x": 1320
+        },
+        {
+          "id": "s2-help-r2c10",
+          "label": "Help",
+          "row": 2,
+          "column": 10,
+          "label_top": 312,
+          "label_bottom": 332,
+          "label_box": [
+            1432,
+            312,
+            1470,
+            332
+          ],
+          "center_x": 1451
+        },
+        {
+          "id": "s2-gates-desktop-r3c1",
+          "label": "Gates Desktop",
+          "row": 3,
+          "column": 1,
+          "label_top": 505,
+          "label_bottom": 548,
+          "label_box": [
+            88,
+            505,
+            158,
+            548
+          ],
+          "center_x": 123
+        },
+        {
+          "id": "s2-spit-fire-desktop-r3c2",
+          "label": "Spit Fire Desktop",
+          "row": 3,
+          "column": 2,
+          "label_top": 505,
+          "label_bottom": 547,
+          "label_box": [
+            250,
+            505,
+            319,
+            547
+          ],
+          "center_x": 284
+        },
+        {
+          "id": "s2-terminal-r3c3",
+          "label": "Terminal",
+          "row": 3,
+          "column": 3,
+          "label_top": 510,
+          "label_bottom": 526,
+          "label_box": [
+            407,
+            510,
+            479,
+            526
+          ],
+          "center_x": 443
+        },
+        {
+          "id": "s2-files-r3c4",
+          "label": "Files",
+          "row": 3,
+          "column": 4,
+          "label_top": 510,
+          "label_bottom": 525,
+          "label_box": [
+            576,
+            510,
+            613,
+            525
+          ],
+          "center_x": 594
+        },
+        {
+          "id": "s2-web-browser-r3c5",
+          "label": "Web Browser",
+          "row": 3,
+          "column": 5,
+          "label_top": 510,
+          "label_bottom": 525,
+          "label_box": [
+            689,
+            510,
+            800,
+            525
+          ],
+          "center_x": 744
+        },
+        {
+          "id": "s2-mail-r3c6",
+          "label": "Mail",
+          "row": 3,
+          "column": 6,
+          "label_top": 510,
+          "label_bottom": 526,
+          "label_box": [
+            876,
+            510,
+            910,
+            526
+          ],
+          "center_x": 893
+        },
+        {
+          "id": "s2-calendar-r3c7",
+          "label": "Calendar",
+          "row": 3,
+          "column": 7,
+          "label_top": 510,
+          "label_bottom": 526,
+          "label_box": [
+            1004,
+            510,
+            1077,
+            526
+          ],
+          "center_x": 1040
+        },
+        {
+          "id": "s2-photos-r3c8",
+          "label": "Photos",
+          "row": 3,
+          "column": 8,
+          "label_top": 510,
+          "label_bottom": 526,
+          "label_box": [
+            1155,
+            510,
+            1211,
+            526
+          ],
+          "center_x": 1183
+        },
+        {
+          "id": "s2-music-r3c9",
+          "label": "Music",
+          "row": 3,
+          "column": 9,
+          "label_top": 510,
+          "label_bottom": 525,
+          "label_box": [
+            1299,
+            510,
+            1346,
+            525
+          ],
+          "center_x": 1322
+        },
+        {
+          "id": "s2-videos-r3c10",
+          "label": "Videos",
+          "row": 3,
+          "column": 10,
+          "label_top": 510,
+          "label_bottom": 525,
+          "label_box": [
+            1425,
+            510,
+            1480,
+            525
+          ],
+          "center_x": 1452
+        },
+        {
+          "id": "s2-paint-r4c1",
+          "label": "Paint",
+          "row": 4,
+          "column": 1,
+          "label_top": 663,
+          "label_bottom": 678,
+          "label_box": [
+            102,
+            663,
+            145,
+            678
+          ],
+          "center_x": 124
+        },
+        {
+          "id": "s2-text-editor-r4c2",
+          "label": "Text Editor",
+          "row": 4,
+          "column": 2,
+          "label_top": 661,
+          "label_bottom": 677,
+          "label_box": [
+            233,
+            661,
+            325,
+            677
+          ],
+          "center_x": 279
+        },
+        {
+          "id": "s2-spreadsheet-r4c3",
+          "label": "Spreadsheet",
+          "row": 4,
+          "column": 3,
+          "label_top": 661,
+          "label_bottom": 680,
+          "label_box": [
+            377,
+            661,
+            485,
+            680
+          ],
+          "center_x": 431
+        },
+        {
+          "id": "s2-presentations-r4c4",
+          "label": "Presentations",
+          "row": 4,
+          "column": 4,
+          "label_top": 661,
+          "label_bottom": 677,
+          "label_box": [
+            529,
+            661,
+            646,
+            677
+          ],
+          "center_x": 588
+        },
+        {
+          "id": "s2-calculator-r4c5",
+          "label": "Calculator",
+          "row": 4,
+          "column": 5,
+          "label_top": 661,
+          "label_bottom": 676,
+          "label_box": [
+            697,
+            661,
+            782,
+            676
+          ],
+          "center_x": 740
+        },
+        {
+          "id": "s2-chess-r4c6",
+          "label": "Chess",
+          "row": 4,
+          "column": 6,
+          "label_top": 661,
+          "label_bottom": 677,
+          "label_box": [
+            866,
+            661,
+            915,
+            677
+          ],
+          "center_x": 890
+        },
+        {
+          "id": "s2-games-r4c7",
+          "label": "Games",
+          "row": 4,
+          "column": 7,
+          "label_top": 663,
+          "label_bottom": 678,
+          "label_box": [
+            1007,
+            663,
+            1063,
+            678
+          ],
+          "center_x": 1035
+        },
+        {
+          "id": "s2-settings-r4c8",
+          "label": "Settings",
+          "row": 4,
+          "column": 8,
+          "label_top": 662,
+          "label_bottom": 681,
+          "label_box": [
+            1151,
+            662,
+            1216,
+            681
+          ],
+          "center_x": 1184
+        },
+        {
+          "id": "s2-security-r4c9",
+          "label": "Security",
+          "row": 4,
+          "column": 9,
+          "label_top": 661,
+          "label_bottom": 680,
+          "label_box": [
+            1288,
+            661,
+            1354,
+            680
+          ],
+          "center_x": 1321
+        },
+        {
+          "id": "s2-help-r4c10",
+          "label": "Help",
+          "row": 4,
+          "column": 10,
+          "label_top": 660,
+          "label_bottom": 679,
+          "label_box": [
+            1434,
+            660,
+            1471,
+            679
+          ],
+          "center_x": 1452
+        },
+        {
+          "id": "s2-system-monitor-r5c1",
+          "label": "System Monitor",
+          "row": 5,
+          "column": 1,
+          "label_top": 847,
+          "label_bottom": 882,
+          "label_box": [
+            76,
+            847,
+            139,
+            882
+          ],
+          "center_x": 108
+        },
+        {
+          "id": "s2-disk-utility-r5c2",
+          "label": "Disk Utility",
+          "row": 5,
+          "column": 2,
+          "label_top": 847,
+          "label_bottom": 865,
+          "label_box": [
+            212,
+            847,
+            302,
+            865
+          ],
+          "center_x": 257
+        },
+        {
+          "id": "s2-partition-manager-r5c3",
+          "label": "Partition Manager",
+          "row": 5,
+          "column": 3,
+          "label_top": 847,
+          "label_bottom": 885,
+          "label_box": [
+            370,
+            847,
+            441,
+            885
+          ],
+          "center_x": 406
+        },
+        {
+          "id": "s2-backup-restore-r5c4",
+          "label": "Backup Restore",
+          "row": 5,
+          "column": 4,
+          "label_top": 847,
+          "label_bottom": 881,
+          "label_box": [
+            530,
+            847,
+            590,
+            881
+          ],
+          "center_x": 560
+        },
+        {
+          "id": "s2-package-manager-r5c5",
+          "label": "Package Manager",
+          "row": 5,
+          "column": 5,
+          "label_top": 847,
+          "label_bottom": 884,
+          "label_box": [
+            675,
+            847,
+            744,
+            884
+          ],
+          "center_x": 710
+        },
+        {
+          "id": "s2-network-manager-r5c6",
+          "label": "Network Manager",
+          "row": 5,
+          "column": 6,
+          "label_top": 847,
+          "label_bottom": 885,
+          "label_box": [
+            836,
+            847,
+            905,
+            885
+          ],
+          "center_x": 870
+        },
+        {
+          "id": "s2-bluetooth-r5c7",
+          "label": "Bluetooth",
+          "row": 5,
+          "column": 7,
+          "label_top": 847,
+          "label_bottom": 861,
+          "label_box": [
+            980,
+            847,
+            1055,
+            861
+          ],
+          "center_x": 1018
+        },
+        {
+          "id": "s2-print-manager-r5c8",
+          "label": "Print Manager",
+          "row": 5,
+          "column": 8,
+          "label_top": 847,
+          "label_bottom": 865,
+          "label_box": [
+            1110,
+            847,
+            1221,
+            865
+          ],
+          "center_x": 1166
+        },
+        {
+          "id": "s2-power-management-r5c9",
+          "label": "Power Management",
+          "row": 5,
+          "column": 9,
+          "label_top": 847,
+          "label_bottom": 884,
+          "label_box": [
+            1257,
+            847,
+            1360,
+            884
+          ],
+          "center_x": 1308
+        },
+        {
+          "id": "s2-advanced-tools-r5c10",
+          "label": "Advanced Tools",
+          "row": 5,
+          "column": 10,
+          "label_top": 847,
+          "label_bottom": 882,
+          "label_box": [
+            1414,
+            847,
+            1490,
+            882
+          ],
+          "center_x": 1452
+        }
+      ]
+    }
+  ]
+}
