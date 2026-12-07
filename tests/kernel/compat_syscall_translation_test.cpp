@@ -31,6 +31,17 @@ int main() {
     assert(CHM_SYS_GETPID == 2 && CHM_SYS_READ == 8 && CHM_SYS_WRITE == 9);
     assert(CHM_SYS_OPEN == 17 && CHM_SYS_CLOSE == 18 && CHM_SYS_SEEK == 19);
 
+    // Linux i386 INT 0x80 uses the legacy open/close/lseek numbers.
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_INT80, 32u, 5u, &id) == 0);
+    assert(id.canonical == CHM_SYS_OPEN);
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_INT80, 32u, 6u, &id) == 0);
+    assert(id.canonical == CHM_SYS_CLOSE);
+    assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_INT80, 32u, 19u, &id) == 0);
+    assert(id.canonical == CHM_SYS_SEEK);
+
     assert(chimera_compat_recognize_syscall(
         CHM_ENTRY_X86_SYSCALL, 64u, 24u, &id) == 0);
     assert(id.canonical == CHM_SYS_YIELD);
