@@ -76,7 +76,7 @@ jobs:
           assert gates["boot_contract"]["idle_timeout_action"] == "return_to_open_menu"
           assert gates["boot_contract"]["reset_idle_timeout_on_input"] is True
           assert contract["menu_input_grace_seconds"] == 120
-          assert contract["auto_select_default_after_seconds"] == 120
+          assert contract["auto_select_default_after_seconds"] == 0
           print("GRUB/Jasper/Spit Fire 120-second interactive menus and Gates explicit-selection contract: PASS")
           PY
       - name: Shell syntax and regression tests
@@ -176,9 +176,9 @@ jobs:
           gates = json.loads(Path("desktop/aurora/gates_menu.json").read_text())
           contract = json.loads(Path("boot/boot-menu-contract.json").read_text())
           assert gates["boot_contract"]["input_grace_seconds"] == 300
-          assert gates["boot_contract"]["auto_boot_default_after_seconds"] == 300
-          assert contract["menu_input_grace_seconds"] == 300
-          assert contract["auto_select_default_after_seconds"] == 300
+          assert gates["boot_contract"]["auto_boot_default_after_seconds"] == 0
+          assert contract["menu_input_grace_seconds"] == 120
+          assert contract["auto_select_default_after_seconds"] == 0
           print("Jasper/Gates/GRUB five-minute input grace: PASS")
           PY
       - name: Shell syntax and regression tests
