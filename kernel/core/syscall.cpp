@@ -114,15 +114,6 @@ static InitramfsFdTable *fd_table_for(uint32_t pid, bool create) {
     }
     return nullptr;
 }
-extern "C" void koronos_syscall_release_process_fds(uint32_t pid) {
-    if (!pid) return;
-    for (uint32_t i=0;i<CHIMERA_PROCESS_MAX;i++) {
-        if (initramfs_fd_tables[i].owner_pid==pid) {
-            initramfs_fd_tables[i] = {};
-            return;
-        }
-    }
-}
 static uint64_t active_cr3_root() {
     uint64_t root=0;
     __asm__ volatile("mov %%cr3, %0" : "=r"(root));
@@ -194,6 +185,15 @@ static int close_initramfs_file(uint64_t fd,uint32_t pid) {
     table->fds[fd]={};
     return 0;
 }
+}
+extern "C" void koronos_syscall_release_process_fds(uint32_t pid) {
+    if (!pid) return;
+    for (uint32_t i=0;i<CHIMERA_PROCESS_MAX;i++) {
+        if (initramfs_fd_tables[i].owner_pid==pid) {
+            initramfs_fd_tables[i] = {};
+            return;
+        }
+    }
 }
 extern "C" int64_t koronos_console_write_user(uint64_t address, uint64_t length);
 extern "C" void koronos_target_log(const char *message);
