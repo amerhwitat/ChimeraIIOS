@@ -9,8 +9,9 @@ Reference model: Linux `init/main.c`, especially `rest_init()`, `kernel_init()`,
 - `kernel/core/target_launch.cpp` admits and maps one target ELF, switches to its
   address space, enters ring 3 synchronously, waits for a return/deadline, then
   destroys the address space and marks the process exited/faulted.
-- `kernel/core/process.cpp` is a process metadata/state table. The public header
-  still defines `CHIMERA_PROCESS_LOAD_PLAN_ONLY`.
+- `kernel/core/process.cpp` remains a process metadata/load-plan table, but now tracks parent PIDs, exit/fault status and a nonblocking child wait/reap operation. It still does not own a saved CPU context, kernel stack, CR3 or page-table lifetime. The public header still defines `CHIMERA_PROCESS_LOAD_PLAN_ONLY`.
+- The bootstrap syscall path has PID-keyed initramfs descriptor tables and maps the stable semantic IDs GETPID=2, READ=8, WRITE=9, OPEN=17, CLOSE=18 and SEEK=19. Linux x86-64/i386 open, close and lseek numbers are translated explicitly. This is still a bounded read-only newc root plus RAM `/tmp`, not a general VFS or persistent filesystem.
+- The current DPL3 audit gate is still INT 0x80; the requested native vector 0xEE has not yet been wired into the interrupt/syscall entry path.
 - `kernel/core/scheduler.cpp` runs callbacks to completion. It does not save/restore
   user register contexts; `chimera_sched_run_parallel()` returns zero until AP
   startup and per-CPU workers are real.
