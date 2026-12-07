@@ -23,7 +23,7 @@ extern "C" void koronos_target_log(const char *message);
 /* Monitor task id, used by the idle loop to drive a periodic diagnostic tick.
    Without it every bootstrap service blocks and the scheduler has no runnable
    work, which reads as a stalled runtime. */
-extern "C" uint32_t koronos_monitor_task_id = 0;
+extern "C" { uint32_t koronos_monitor_task_id = 0; }
 
 namespace {
 volatile uint32_t koronos_state = 0;
