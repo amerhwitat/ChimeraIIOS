@@ -49,3 +49,15 @@ def test_separate_gui_build_script_is_present_and_safe():
     assert "does not bypass OEM authorization" in source
 
     assert not (ROOT / "tools" / "mobile" / "generic-flash-manifest.example.json").exists()
+
+
+def test_generated_research_package_is_never_treated_as_flashable():
+    builder = (ROOT / "tools" / "mobile" / "chimera-mobile-build.py").read_text(encoding="utf-8")
+    cli = (ROOT / "tools" / "mobile" / "chimera-mobile-flash.sh").read_text(encoding="utf-8")
+    gui = GUI.read_text(encoding="utf-8")
+    assert "def profile_matches" in builder
+    assert "required=(\"manufacturer\",\"model\",\"device\",\"architecture\")" in builder
+    assert '"flashable":flashable' in builder
+    assert "r.get(\"flashable\") is not True" in cli
+    assert "report.get(\"flashable\") is not True" in gui
+    assert "not a verified vendor-authorized flash image" in cli
