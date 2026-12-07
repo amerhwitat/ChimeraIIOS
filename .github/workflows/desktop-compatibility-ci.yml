@@ -27,6 +27,7 @@ jobs:
           node --check desktop/aurora-shell/assets/shell.js
           node --check desktop/aurora-shell/assets/apps.js
           node --check desktop/aurora-shell/assets/apps-voiceconnect.js
+          python3 -m unittest discover -s tests/desktop -p test_voiceconnect_launcher.py -v
           node --check desktop/aurora-shell/assets/apps-gadgets-system.js
           node --check desktop/aurora-shell/assets/apps-browsers.js
           node --check desktop/aurora-shell/assets/apps-feature-center.js
