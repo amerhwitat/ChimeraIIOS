@@ -182,10 +182,11 @@ if x.usb_scan or x.ports:
     print(json.dumps(port_scan(),indent=2,ensure_ascii=False)); raise SystemExit(0)
 if x.detect:
     print(json.dumps(detect(power_on=x.power_on),indent=2,ensure_ascii=False)); raise SystemExit(0)
-t=detect_android(power_on=x.power_on); p,pf=load(t)
+t=detect_android(power_on=x.power_on)
 if x.discover_roms:
-    print(json.dumps({"target":t,"profile":p,"profile_file":str(pf),"rom_discovery":discover_roms(t,download=True)},indent=2,ensure_ascii=False))
-elif x.build:
+    print(json.dumps({"target":t,"rom_discovery":discover_roms(t,download=False)},indent=2,ensure_ascii=False)); raise SystemExit(0)
+p,pf=load(t)
+if x.build:
     print(json.dumps(build(t,p,pf),indent=2,ensure_ascii=False))
 else:
     print(json.dumps({"target":t,"profile":p,"profile_file":str(pf)},indent=2,ensure_ascii=False))
