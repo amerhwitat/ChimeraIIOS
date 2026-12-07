@@ -237,7 +237,7 @@ def enter_authorized_fastboot(serial: str, timeout: int = 60) -> None:
         live = fastboot_devices()
         if live == [serial]:
             state = run(["fastboot", "-s", serial, "getvar", "unlocked"], timeout=30)
-            if not re.search(r"unlocked:\\s*(yes|true|1)", state.stdout, re.IGNORECASE):
+            if not re.search(r"unlocked:\s*(yes|true|1)", state.stdout, re.IGNORECASE):
                 raise UpgradeError(
                     "Fastboot did not confirm unlocked=yes for the exact device. "
                     "No partition writes were attempted."
