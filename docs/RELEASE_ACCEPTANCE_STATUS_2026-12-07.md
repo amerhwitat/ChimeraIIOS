@@ -6,11 +6,13 @@ This is an evidence ledger, not a release certification. A CI pass, hosted runti
 
 - Inspected source commit: `4a0e8d2ae5ce663d880a7e137cde674713ac1904`.
 - All-editions workflow run [47876819528](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/47876819528): completed successfully. Six edition artifacts were published (CVEL, Edge, Mobile, IoT, Server, Desktop). These are edition build artifacts, not proof of native Koronos boot or installation.
-- Full ISO workflow run [47876818893](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/47876818893): completed successfully. It produced a bootable ISO 9660 image, approximately 3.1 GiB, and published the `chimera-ii-os-live-installer` artifact (1,255,273,322 bytes).
-- **ISO SHA-256:** `dc369686d22e59e3e834625ddac89c3887c7c67dedb9c74ca95e4a23c725b6ae`. The workflow ran `sha256sum -c` against the generated ISO checksum file and reported `OK`.
-- **Uploaded artifact ZIP SHA-256:** `c1bcf7103d9cf2a1168fb3d951e95939037752db2daf6ad070fa9c4b5a8424a9`. This is the Actions artifact archive digest, not the ISO image digest.
-- Native desktop suite, repository validation, UI control contract, Arabic desktop compatibility and full compile checks passed on the inspected commit.
-- The ISO workflow extracted and checked required target files, but the Live, Installer and Recovery target manifests each reported `production_ready=false`. The workflow explicitly reported: production release blocked. Production certification evidence was absent.
+- Earlier full ISO workflow run [47876818893](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/47876818893): ISO SHA-256 `dc369686d22e59e3e834625ddac89c3887c7c67dedb9c74ca95e4a23c725b6ae`.
+- Latest PR validation/structured ISO run [47880598632](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/47880598632): completed successfully and published artifact [16087437061](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/47880598632/artifacts/16087437061).
+- **Latest ISO SHA-256:** `f2a60365491ab0aa93d8e3824ae254641583b6baa5c8eaf5f2bf925e9531a3c7`. The same workflow ran `sha256sum -c` and reported `OK`.
+- **Latest uploaded artifact ZIP SHA-256:** `cfc4b95504b7e4630cf15f8c533ae88e6cfda9ee6e695f5cf85e1f40ea593156`. This is the Actions archive digest, not the ISO image digest.
+- Latest target manifest hashes: Live `a5fcfb66eae1063d5c14e6aa8f762342cdba33f64fec012925ba2a0d2f1eb1c7`; Installer `80a2197404e68052cb17a863ea2c73da0b8d83512daa9e91e560c99bc7146611`; Recovery `2028d5906fe954706367d9ae5d989fb548a461c688560989efce24e037332445`. All three explicitly report `production_ready=false`; their staged ELF checks are probe-only.
+- Latest structured ISO workflow passed its build, checksum and artifact upload steps. This is not six-case BIOS/UEFI production acceptance.
+- Native desktop suite, repository validation, UI control contract, Arabic desktop compatibility and full compile checks passed on the inspected source baseline.
 
 ## Acceptance blockers — not accepted
 
