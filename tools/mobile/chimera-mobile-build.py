@@ -80,15 +80,27 @@ def discover_roms(t, download=False):
     if q.returncode: raise SystemExit(q.stdout)
     return json.loads(q.stdout.splitlines()[-1])
 
+def profile_matches(p,t):
+    # A profile without explicit manufacturer + model + device + architecture
+    # is a template, never an exact device match.
+    m=p.get("match")
+    if not isinstance(m,dict): return False
+    required=("manufacturer","model","device","architecture")
+    if any(not str(m.get(k,"")).strip() for k in required): return False
+    x=t.get("properties",{})
+    pairs={"manufacturer":"manufacturer","model":"model","device":"device","product":"product","board":"board","platform":"platform","soc":"soc"}
+    if str(m["architecture"]).lower()!=str(t.get("architecture","")).lower(): return False
+    for k,v in pairs.items():
+        expected=str(m.get(k,"")).strip()
+        if expected and expected.casefold()!=str(x.get(v,"")).strip().casefold(): return False
+    return True
+
 def load(t):
     for f in sorted(PROFILES.glob("*.json")):
         try: p=json.loads(f.read_text(encoding="utf-8"))
         except Exception: continue
-        m=p.get("match",{}); x=t["properties"]
-        pairs={"manufacturer":"manufacturer","model":"model","device":"device","product":"product","board":"board","platform":"platform"}
-        if all(not m.get(k) or m[k].lower()==x[v].lower() for k,v in pairs.items()) and (not m.get("architecture") or m["architecture"]==t["architecture"]):
-            return p,f
-    raise SystemExit("No exact Chimera device profile matches this phone; refusing generic ROM generation.")
+        if profile_matches(p,t): return p,f
+    raise SystemExit("No exact Chimera device profile matches this phone. Generic SoC profiles are templates only; refusing ROM generation.")
 
 def sha(p):
     h=hashlib.sha256()
@@ -109,8 +121,22 @@ def build(t,p,pf):
     if q.returncode: raise SystemExit(q.stdout)
     progress(62,"splash","Embedding Init.mp4 and splash assets","دمج Init.mp4 ووسائط شاشة البدء")
     discovery=discover_roms(t,download=False)
-    manifest={"schema":"CHM-MOBILE-ROM-3","profile":p["id"],"codename":p["codename"],"target":t,
-              "generated_utc":datetime.now(timezone.utc).isoformat(),"policy":p["policy"],
+    # This research payload is not a flashable OEM firmware image. A future
+    # exact-device profile must supply vendor-authorized partition images and
+    # matching hashes before the flash path can be enabled.
+    flash=p.get("flash",{})
+    flashable=flash.get("method")=="fastboot-profiled" and bool(flash.get("partitions"))
+    if flashable:
+        for item in flash["partitions"]:
+            image=Path(item.get("image","")).expanduser()
+            expected=str(item.get("sha256","")).lower()
+            if not image.is_file() or not expected or sha(image)!=expected:
+                flashable=False
+                break
+    manifest={"schema":"CHM-MOBILE-ROM-3","profile":p["id"],"codename":p.get("codename",""),
+              "generated_utc":datetime.now(timezone.utc).isoformat(),"policy":p.get("policy",{}),
+              "payload_kind":"research-kernel-and-media-package","flashable":flashable,
+              "flashability_reason":"Exact vendor-authorized partition images and SHA-256 values are not present." if not flashable else "Profile image hashes validated.",
               "rom_discovery":discovery,
               "aurora":{"init_video":"aurora/Init.mp4","progress_state":"aurora/progress/state.json",
                         "progress_stages":"aurora/progress/stages.json","progress_style":"aurora/progress/style.json",
@@ -129,9 +155,11 @@ def build(t,p,pf):
     if q.returncode: raise SystemExit(q.stdout)
     progress(94,"verify","Verifying ROM and ISO","التحقق من ROM وISO")
     r={"profile":p,"target":t,"rom":str(rom),"iso":str(iso),"rom_sha256":sha(rom),"iso_sha256":sha(iso),
-       "profile_file":str(pf),"aurora":{"init_video":str(s/"aurora/Init.mp4"),"progress_state":str(s/"aurora/progress/state.json")}}
+       "profile_file":str(pf),"flashable":flashable,"payload_kind":"research-kernel-and-media-package",
+       "flashability_reason":manifest["flashability_reason"],
+       "aurora":{"init_video":str(s/"aurora/Init.mp4"),"progress_state":str(s/"aurora/progress/state.json")}}
     (OUT/"last-build.json").write_text(json.dumps(r,indent=2,ensure_ascii=False)+"\n")
-    progress(100,"ready","Mobile ROM + ISO ready","ROM وISO المحمول جاهزان")
+    progress(100,"ready","Research package ready — no OEM flash image","حزمة بحث جاهزة — لا توجد صورة تفليش OEM")
     return r
 
 a=argparse.ArgumentParser()
