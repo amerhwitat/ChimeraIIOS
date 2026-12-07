@@ -39,3 +39,11 @@ def test_generic_unprofiled_flashing_is_disabled():
     assert "generic_flash()" not in cli
     assert "Advanced Generic Flash" not in gui
     assert "def generic_flash" not in gui
+
+
+def test_separate_gui_build_script_is_present_and_safe():
+    build_script = ROOT / "tools" / "mobile" / "build-chimera-mobile-flash-gui.sh"
+    source = build_script.read_text(encoding="utf-8")
+    assert "--check" in source and "--build" in source
+    assert "chimera-mobile-flash-tool-source.zip" in source
+    assert "does not bypass OEM authorization" in source
