@@ -2,13 +2,14 @@
 #include "chimera/multiboot_modules.h"
 #include "chimera/process.h"
 
-/* Native block/VFS/PID 1 acceptance stack.
+/* Native block/VFS/PID 1 integration selftest (not production acceptance).
  *
- * This file implements the real device path used by the native stack gate:
- * legacy virtio-blk PCI discovery, virtqueue descriptor chains, 512-byte block
- * reads/writes, a block-backed mount with superblock validation, a PID 1
- * supervisor with child exit/reaping, and a machine reset used to prove that
- * written data survives a reboot. No Linux-hosted facility is involved. */
+ * This gate exercises a real legacy virtio-blk PCI/virtqueue path, 512-byte
+ * block I/O, a tiny test-only block-backed superblock/marker mount, reboot
+ * persistence, and the kernel process table's parent/child exit/reap API.
+ * The child work callback is invoked synchronously: this does not prove a
+ * scheduler-dispatched child, blocking wait/wakeup, a general VFS, or a
+ * production PID 1. No Linux-hosted facility is involved. */
 
 namespace {
 
