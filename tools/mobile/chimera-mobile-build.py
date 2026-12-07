@@ -125,7 +125,7 @@ def build(t,p,pf):
     # exact-device profile must supply vendor-authorized partition images and
     # matching hashes before the flash path can be enabled.
     flash=p.get("flash",{})
-    flashable=flash.get("method")=="fastboot-profiled" and bool(flash.get("partitions"))
+    flashable=(flash.get("method")=="fastboot-profiled" and flash.get("vendor_authorized") is True\n               and flash.get("signature_verified") is True and bool(flash.get("authorization_reference"))\n               and flash.get("rollback_index") is not None and bool(flash.get("partitions"))\n               and all(str(x.get("partition","")).lower() not in {"userdata","metadata","frp","persist","misc"} for x in flash.get("partitions",[])))
     if flashable:
         for item in flash["partitions"]:
             image=Path(item.get("image","")).expanduser()
