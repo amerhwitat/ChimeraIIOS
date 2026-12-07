@@ -23,8 +23,13 @@ int main() {
         CHM_ENTRY_X86_SYSCALL, 64u, 3u, &id) == 0);
     assert(id.canonical == CHM_SYS_CLOSE);
     assert(chimera_compat_recognize_syscall(
+        CHM_ENTRY_X86_SYSCALL, 64u, 8u, &id) == 0);
+    assert(id.canonical == CHM_SYS_SEEK);
+    assert(chimera_compat_recognize_syscall(
         CHM_ENTRY_X86_SYSCALL, 64u, 257u, &id) == 0);
     assert(id.canonical == CHM_SYS_OPEN);
+    assert(CHM_SYS_GETPID == 2 && CHM_SYS_READ == 8 && CHM_SYS_WRITE == 9);
+    assert(CHM_SYS_OPEN == 17 && CHM_SYS_CLOSE == 18 && CHM_SYS_SEEK == 19);
 
     assert(chimera_compat_recognize_syscall(
         CHM_ENTRY_X86_SYSCALL, 64u, 24u, &id) == 0);
