@@ -3,7 +3,7 @@
  "scope": "browser checkout served over http://127.0.0.1 — not native GUI or Koronos acceptance",
  "harness": {
   "chrome": "chrome Chrome/158.0.8127.89",
-  "driver": "Headless Chrome DevTools Protocol Input.dispatchMouseEvent (real pointer events)",
+  "driver": "Headless Chrome DevTools Protocol (real mouse, wheel and key events)",
   "script": "verify_click_semantics.cjs",
   "viewport_default": [
    1280,
@@ -23,11 +23,28 @@
    "bytes": 39701,
    "sha256": "58aec2faa8d60b5cd2ea719c7a1d14adbc4b82b516e9541acc92e2c9df48a090"
   },
+  "assets/apps.js": {
+   "bytes": 31744,
+   "sha256": "174423d2cf34d5d6e12916eeba289f68aaff655318e58c589b2dd089ee672ade"
+  },
   "index.html": {
    "bytes": 4073,
    "sha256": "5c73129fc353f8c9206b43cf2d437f822bb90550193d38e86f0d808d0ab59b58"
   }
  },
+ "checks": {
+  "single_click_selects_without_opening": true,
+  "double_click_opens_window": true,
+  "triple_click_shows_properties": true,
+  "ctrl_wheel_scales_icons": true,
+  "icon_size_clamps_at_24": true,
+  "named_view_large_is_96": true,
+  "named_view_small_is_32": true,
+  "opacity_control_is_live": true,
+  "launcher_scrolls_vertically": true,
+  "icon_surface_scrolls_horizontally": true
+ },
+ "all_checks_passed": true,
  "observations": {
   "single_click": {
    "windows": [],
@@ -57,6 +74,42 @@
    ],
    "dialog": "“Files” Properties✕NameFilesTypeApplication shortcutTargetfilesIdentifierfilesIcon glyph🗂Location/opt/aurora/desktop/aurora-shellPermissionsread-only image · w",
    "iconCount": 33
+  },
+  "ctrl_wheel": {
+   "start": {
+    "css": "56px",
+    "state": 56
+   },
+   "up": {
+    "css": "60px",
+    "state": 60
+   },
+   "clamped": {
+    "css": "24px",
+    "state": 24
+   },
+   "changed": true,
+   "clampOk": true
+  },
+  "named_icon_views": {
+   "large": {
+    "view": "large",
+    "css": "96px",
+    "stored": "\"large\""
+   },
+   "small": {
+    "view": "small",
+    "css": "32px",
+    "stored": "\"small\""
+   }
+  },
+  "opacity": {
+   "path": "context-menu",
+   "ranges": 2,
+   "before": "0.96",
+   "after": "0.5",
+   "stored": "50",
+   "label": "Window opacity50%"
   },
   "icon_surface_scroll_compact_520x420": {
    "overflowX": 1258,
@@ -98,14 +151,14 @@
   "desktop": {
    "path": "evidence/clicks-chimera.png",
    "filename": "clicks-chimera.png",
-   "bytes": 1227738,
-   "sha256": "392ee3c845e6572594b76ccaa7c2bd7b0be20195d4c517df299156371b41b8ac"
+   "bytes": 1316185,
+   "sha256": "8bedf676733c88eda4a18145deec1ac4a92561f8333f218d1867aba8cfe4c2af"
   },
   "compact_scrollbars": {
    "path": "evidence/clicks-chimera-compact.png",
    "filename": "clicks-chimera-compact.png",
-   "bytes": 333814,
-   "sha256": "a69eae284ea6b124f576497035f3fe18a6a5c5e385bc56bdc19c72464e1e9760"
+   "bytes": 333109,
+   "sha256": "2c7e4d8092d0dfe1dbf628c2b2755bb0e581c43bd544cef2d74ebfe35e49c5ff"
   }
  }
 }
