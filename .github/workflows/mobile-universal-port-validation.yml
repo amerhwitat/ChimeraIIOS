@@ -37,3 +37,6 @@ jobs:
           grep -q "FLASH CHIMERA" tools/mobile/chimera-mobile-flash.sh
           grep -q "fastboot-profiled" tools/mobile/chimera-mobile-flash.sh
           ! grep -q "oem unlock" tools/mobile/chimera-mobile-flash.sh
+          grep -q "Generic partition flashing is disabled" tools/mobile/chimera-mobile-flash.sh
+          ! grep -q "generic_flash()" tools/mobile/chimera-mobile-flash.sh
+          ! grep -q "Advanced Generic Flash" tools/mobile/chimera-mobile-flash-gui.py
