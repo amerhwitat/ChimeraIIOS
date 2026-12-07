@@ -29,3 +29,13 @@ def test_planner_refuses_bypass_and_protected_partitions():
     # There is no code path that unlocks, wipes FRP or writes userdata.
     for forbidden in ("fastboot oem unlock", "fastboot flashing unlock", "frp bypass", "erase userdata"):
         assert forbidden not in source.lower()
+
+
+def test_generic_unprofiled_flashing_is_disabled():
+    cli = (ROOT / "tools" / "mobile" / "chimera-mobile-flash.sh").read_text(encoding="utf-8")
+    gui = GUI.read_text(encoding="utf-8")
+    assert "generic-flash)" in cli
+    assert "Generic partition flashing is disabled" in cli
+    assert "generic_flash()" not in cli
+    assert "Advanced Generic Flash" not in gui
+    assert "def generic_flash" not in gui
