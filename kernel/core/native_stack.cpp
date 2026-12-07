@@ -134,6 +134,8 @@ static uint32_t mounted_ = 0;
 static uint32_t reaped_pid_ = 0;
 static uint32_t reaped_status_ = 0;
 static uint32_t zombies_after_reap_ = 0;
+static uint32_t child_progress_ = 0;
+static uint32_t supervisor_pass_ = 0;
 static int selftest_result_ = -1;
 
 static bool install_module_present_() {
