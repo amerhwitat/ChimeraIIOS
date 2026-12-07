@@ -47,3 +47,5 @@ def test_separate_gui_build_script_is_present_and_safe():
     assert "--check" in source and "--build" in source
     assert "chimera-mobile-flash-tool-source.zip" in source
     assert "does not bypass OEM authorization" in source
+
+    assert not (ROOT / "tools" / "mobile" / "generic-flash-manifest.example.json").exists()
