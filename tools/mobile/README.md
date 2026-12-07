@@ -74,3 +74,14 @@ The GUI requires Python Tkinter at runtime. The build check is headless-safe.
 
 Unprofiled generic partition flashing and its old example manifest have been
 removed. Use only an exact device profile with vendor-authorized firmware.
+
+## Current device-profile acceptance boundary
+
+The shipped MediaTek, Qualcomm, Samsung and reference AArch64 files are
+hardware-family templates, not exact device profiles. The detector reports
+hardware and Android build properties, but ROM generation refuses to select a
+template without explicit manufacturer, model, device and architecture matches.
+The generated research ZIP/ISO is not a flashable OEM firmware image. A real
+flashable profile requires vendor-authorized partition images, verified hashes,
+and an owner-authorized unlocked bootloader; the direct generic flash command
+remains disabled.
