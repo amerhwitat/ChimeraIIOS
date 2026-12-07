@@ -298,7 +298,10 @@ extern "C" int koronos_launch_selected_userspace(void) {
     const int exit_code=koronos_arch_enter_user(root,loaded.entry,user_entry_stack);
     koronos_user_timeout_disarm();
     ops->destroy_address_space(nullptr,loaded.address_space);
-    if (exit_code == 0) (void)chimera_process_exit(active_pid, 0);\n    else (void)chimera_process_fault(active_pid, exit_code);
+    if (exit_code == 0) (void)chimera_process_exit(active_pid, 0);
+    else (void)chimera_process_fault(active_pid, exit_code);
+    /* Drop this process's descriptor table only after it has left ring 3. */
+    koronos_syscall_release_process_fds(active_pid);
     active_target=TARGET_NONE;
     active_root=0;
     if (exit_code == -10) {
