@@ -208,6 +208,7 @@ static int64_t seek_initramfs_file(uint64_t fd,int64_t delta,uint64_t whence,uin
         if (base>UINT64_MAX-amount) return -22;
         next=base+amount;
     }
+    if (next>static_cast<uint64_t>(INT64_MAX)) return -22;
     entry.offset=next;
     return static_cast<int64_t>(next);
 }
