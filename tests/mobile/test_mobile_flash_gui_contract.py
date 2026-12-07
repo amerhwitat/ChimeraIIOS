@@ -58,6 +58,7 @@ def test_generated_research_package_is_never_treated_as_flashable():
     assert "def profile_matches" in builder
     assert "required=(\"manufacturer\",\"model\",\"device\",\"architecture\")" in builder
     assert '"flashable":flashable' in builder
-    assert "r.get(\"flashable\") is not True" in cli
+    assert "Direct ROM flashing is disabled" in cli
+    assert "fastboot flash" not in cli
     assert "report.get(\"flashable\") is not True" in gui
     assert "not a verified vendor-authorized flash image" in cli
