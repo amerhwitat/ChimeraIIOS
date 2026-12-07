@@ -185,6 +185,32 @@ static int close_initramfs_file(uint64_t fd,uint32_t pid) {
     table->fds[fd]={};
     return 0;
 }
+
+static int64_t seek_initramfs_file(uint64_t fd,int64_t delta,uint64_t whence,uint32_t pid) {
+    if (fd<3u || fd>=16u) return -9;
+    InitramfsFdTable *table=fd_table_for(pid,false);
+    if (!table || !table->fds[fd].used) return -9;
+    InitramfsFd &entry=table->fds[fd];
+    koronos_initramfs_stat st{};
+    if (koronos_initramfs_stat_node(entry.node,&st)!=0) return -5;
+    uint64_t base=0;
+    if (whence==0u) base=0;                 // SEEK_SET
+    else if (whence==1u) base=entry.offset; // SEEK_CUR
+    else if (whence==2u) base=st.size;      // SEEK_END
+    else return -22;
+    uint64_t next=0;
+    if (delta<0) {
+        const uint64_t magnitude=static_cast<uint64_t>(-(delta+1))+1u;
+        if (magnitude>base) return -22;
+        next=base-magnitude;
+    } else {
+        const uint64_t amount=static_cast<uint64_t>(delta);
+        if (base>UINT64_MAX-amount) return -22;
+        next=base+amount;
+    }
+    entry.offset=next;
+    return static_cast<int64_t>(next);
+}
 }
 extern "C" void koronos_syscall_release_process_fds(uint32_t pid) {
     if (!pid) return;
@@ -269,6 +295,10 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
         case CHM_SYS_CLOSE:
             return static_cast<uint64_t>(static_cast<int64_t>(
                 close_initramfs_file(frame->rdi,koronos_target_active_pid())));
+        case CHM_SYS_SEEK:
+            return static_cast<uint64_t>(seek_initramfs_file(
+                frame->rdi,static_cast<int64_t>(frame->rsi),frame->rdx,
+                koronos_target_active_pid()));
         case CHM_SYS_READ: {
             /* fd 0 is the kernel-owned console. This blocks (HLT) until IRQ4
              * delivers a line, so an idle PID 1 consumes no CPU. */
