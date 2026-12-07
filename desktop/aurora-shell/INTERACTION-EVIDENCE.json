@@ -1,0 +1,111 @@
+{
+ "schema": "aurora-shell-interaction-evidence/1",
+ "scope": "browser checkout served over http://127.0.0.1 — not native GUI or Koronos acceptance",
+ "harness": {
+  "chrome": "chrome Chrome/158.0.8127.89",
+  "driver": "Headless Chrome DevTools Protocol Input.dispatchMouseEvent (real pointer events)",
+  "script": "verify_click_semantics.cjs",
+  "viewport_default": [
+   1280,
+   900
+  ],
+  "viewport_compact": [
+   520,
+   420
+  ]
+ },
+ "source_files": {
+  "assets/shell.js": {
+   "bytes": 65739,
+   "sha256": "17df4e93b28a3cd57301d2a808e72828fd428453d692f0fef3c230615444f971"
+  },
+  "assets/shell.css": {
+   "bytes": 39701,
+   "sha256": "58aec2faa8d60b5cd2ea719c7a1d14adbc4b82b516e9541acc92e2c9df48a090"
+  },
+  "index.html": {
+   "bytes": 4073,
+   "sha256": "5c73129fc353f8c9206b43cf2d437f822bb90550193d38e86f0d808d0ab59b58"
+  }
+ },
+ "observations": {
+  "single_click": {
+   "windows": [],
+   "selected": [
+    "files"
+   ],
+   "dialog": null,
+   "iconCount": 33
+  },
+  "double_click": {
+   "windows": [
+    {
+     "title": "Files",
+     "min": false
+    }
+   ],
+   "selected": [
+    "files"
+   ],
+   "dialog": null,
+   "iconCount": 33
+  },
+  "triple_click": {
+   "windows": [],
+   "selected": [
+    "files"
+   ],
+   "dialog": "“Files” Properties✕NameFilesTypeApplication shortcutTargetfilesIdentifierfilesIcon glyph🗂Location/opt/aurora/desktop/aurora-shellPermissionsread-only image · w",
+   "iconCount": 33
+  },
+  "icon_surface_scroll_compact_520x420": {
+   "overflowX": 1258,
+   "overflowY": 0,
+   "before": [
+    0,
+    0
+   ],
+   "after": [
+    1258,
+    0
+   ],
+   "moved": true,
+   "overflowXStyle": "auto",
+   "overflowYStyle": "auto"
+  },
+  "window_body_compact_520x420": {
+   "sh": 480,
+   "ch": 480,
+   "sw": 758,
+   "cw": 758,
+   "overflowX": 0,
+   "overflowY": 0,
+   "overflowXStyle": "auto",
+   "overflowYStyle": "auto",
+   "scrollLeft": 0,
+   "scrollTop": 0
+  },
+  "launcher_scroll_1280x900": {
+   "open": true,
+   "sh": 1717,
+   "ch": 592,
+   "overflowY": 1125,
+   "overflowYStyle": "auto",
+   "scrollTop": 1125
+  }
+ },
+ "screenshots": {
+  "desktop": {
+   "path": "evidence/clicks-chimera.png",
+   "filename": "clicks-chimera.png",
+   "bytes": 1227738,
+   "sha256": "392ee3c845e6572594b76ccaa7c2bd7b0be20195d4c517df299156371b41b8ac"
+  },
+  "compact_scrollbars": {
+   "path": "evidence/clicks-chimera-compact.png",
+   "filename": "clicks-chimera-compact.png",
+   "bytes": 333814,
+   "sha256": "a69eae284ea6b124f576497035f3fe18a6a5c5e385bc56bdc19c72464e1e9760"
+  }
+ }
+}
