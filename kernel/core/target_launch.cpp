@@ -25,6 +25,7 @@ static uint32_t syscall_ack_seen = 0;
 static bool attempted = false;
 
 extern "C" void koronos_target_log(const char *message);
+extern "C" void koronos_syscall_release_process_fds(uint32_t pid);
 
 static bool token(const char *text, const char *needle) {
     if (!text || !needle) return false;
