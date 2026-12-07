@@ -39,6 +39,7 @@ class MobileUpgradePlanTests(unittest.TestCase):
             "schema": upgrade.SCHEMA,
             "serial": "ABC123",
             "profile": "test-device",
+            "expected_fingerprint": "vendor/build",
             "preserve_userdata": True,
             "images": [
                 {"partition": "boot", "path": str(self.image), "sha256": self.sha},
@@ -134,3 +135,8 @@ class MobileUpgradePlanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_expected_fingerprint_is_required(self):
+        with self.assertRaises(SystemExit) as exc:
+            upgrade.load_plan(self.plan(expected_fingerprint=""))
+        self.assertIn("expected_fingerprint", str(exc.exception))
