@@ -208,6 +208,83 @@
     try { localStorage.setItem("aurora." + key, JSON.stringify(value)); } catch (err) { /* private mode */ }
   }
 
+  // -------------------------------------------------------------- language / RTL
+  const LANGUAGE_STRINGS = {
+    en: {
+      file: "File", edit: "Edit", view: "View", go: "Go", window: "Window", help: "Help",
+      desktop: "Desktop", search: "Search", applications: "Applications", panels: "Panels",
+      searchPlaceholder: "Search apps, panels and settings…", language: "Language",
+      switchLanguage: "Switch language (English / العربية)", start: "Start", network: "Network",
+      voiceconnect: "VoiceConnect", settings: "Settings"
+    },
+    ar: {
+      file: "ملف", edit: "تحرير", view: "عرض", go: "انتقال", window: "نافذة", help: "مساعدة",
+      desktop: "سطح المكتب", search: "بحث", applications: "التطبيقات", panels: "اللوحات",
+      searchPlaceholder: "ابحث في التطبيقات ولوحات التحكم والإعدادات…", language: "اللغة",
+      switchLanguage: "تبديل اللغة (العربية / English)", start: "ابدأ", network: "الشبكة",
+      voiceconnect: "VoiceConnect", settings: "الإعدادات"
+    }
+  };
+  let activeLanguage = "en";
+
+  function storedLanguage() {
+    try { return localStorage.getItem("aurora.language"); } catch (err) { return null; }
+  }
+  function storedDirection() {
+    try { return localStorage.getItem("aurora.direction"); } catch (err) { return null; }
+  }
+
+  async function applyLanguage(language, persist) {
+    let resolved = language;
+    if (!resolved || resolved === "auto") {
+      const browser = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+      resolved = String(browser).toLowerCase().startsWith("ar") ? "ar" : "en";
+    }
+    resolved = resolved === "ar" ? "ar" : "en";
+    activeLanguage = resolved;
+    document.documentElement.lang = resolved;
+    document.documentElement.dir = resolved === "ar" ? "rtl" : "ltr";
+    const strings = Object.assign({}, LANGUAGE_STRINGS[resolved]);
+    if (resolved === "ar") {
+      try {
+        const response = await fetch("../localization/ar-SA.json", { cache: "no-store" });
+        if (response.ok) {
+          const data = await response.json();
+          Object.assign(strings, data.strings || {});
+        }
+      } catch (err) { /* embedded taskbar strings remain usable */ }
+    }
+    $$("[data-i18n]").forEach((node) => {
+      const key = node.dataset.i18n;
+      if (strings[key]) node.textContent = strings[key];
+    });
+    $$("[data-i18n-placeholder]").forEach((node) => {
+      const key = node.dataset.i18nPlaceholder;
+      if (strings[key]) node.placeholder = strings[key];
+    });
+    const langButton = $("#tbLang");
+    if (langButton) {
+      langButton.textContent = resolved === "ar" ? "ع" : "EN";
+      langButton.title = strings.switchLanguage;
+      langButton.setAttribute("aria-label", strings.switchLanguage);
+      langButton.setAttribute("aria-pressed", String(resolved === "ar"));
+    }
+    if (persist !== false) {
+      try {
+        localStorage.setItem("aurora.language", resolved);
+        localStorage.setItem("aurora.direction", resolved === "ar" ? "rtl" : "ltr");
+      } catch (err) { /* private mode */ }
+    }
+    document.dispatchEvent(new CustomEvent("aurora:language", {
+      detail: { language: resolved, direction: resolved === "ar" ? "rtl" : "ltr", strings }
+    }));
+    return resolved;
+  }
+
+  function toggleLanguage() {
+    return applyLanguage(activeLanguage === "ar" ? "en" : "ar");
+  }
+
   const DEFAULT_DESKTOP = [
     { id: "files", name: "Files", glyph: "🗂", tile: ["#4ea3ff", "#1558b0"], app: "files" },
     { id: "terminal", name: "Terminal", glyph: "⌨", tile: ["#3a3f4b", "#12151c"], app: "terminal" },
@@ -1201,6 +1278,11 @@
     if (start) start.addEventListener("click", (event) => { event.stopPropagation(); toggleStart(); });
     const search = $("#tbSearch");
     if (search) search.addEventListener("click", (event) => { event.stopPropagation(); toggleStart(true); });
+    const languageButton = $("#tbLang");
+    if (languageButton) languageButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleLanguage().then((resolved) => toast(resolved === "ar" ? "تم التبديل إلى العربية" : "Language switched to English"));
+    });
     const smSearch = $("#smSearch");
     if (smSearch) {
       smSearch.addEventListener("input", () => {
@@ -1278,7 +1360,10 @@
     toggleOverview: toggleOverview,
     playInitSequence: playInitSequence,
     desktopProfileMenu: desktopProfileMenu,
-    desktopProperties: desktopProperties
+    desktopProperties: desktopProperties,
+    applyLanguage: applyLanguage,
+    toggleLanguage: toggleLanguage,
+    language: () => activeLanguage
   };
 
   function registerApp(app) {
@@ -1294,6 +1379,8 @@
     const params = new URLSearchParams(location.search);
     const requested = params.get("profile") || load("profile", "aurora");
     applyProfile(requested, false);
+    const initialLanguage = storedLanguage() || (storedDirection() === "rtl" ? "ar" : "en");
+    applyLanguage(initialLanguage, false);
     applyVisualPreferences();
     applyIconSize(load("iconSize", 56), false);
     document.documentElement.dataset.iconView = load("iconView", "medium");

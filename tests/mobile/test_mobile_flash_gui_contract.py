@@ -1,0 +1,31 @@
+"""The GUI must expose the compliant, data-preserving upgrade path only."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GUI = ROOT / "tools" / "mobile" / "chimera-mobile-flash-gui.py"
+PLANNER = ROOT / "tools" / "mobile" / "chimera-mobile-upgrade.py"
+
+
+def test_gui_wires_the_data_preserving_planner():
+    source = GUI.read_text(encoding="utf-8")
+    assert "chimera-mobile-upgrade.py" in source
+    for token in ('"--facts"', '"--plan"', '"--backup"', '"--restore"', '"--apply"',
+                  '"--accept-owner-authorization"', '"--skip-backup"'):
+        assert token in source, token
+    assert "userdata untouched" in source
+    assert "no unlock / Verified Boot / FRP bypass" in source
+    assert source.count("messagebox.askyesno") >= 5
+
+
+def test_planner_refuses_bypass_and_protected_partitions():
+    source = PLANNER.read_text(encoding="utf-8")
+    assert "FORBIDDEN" in source
+    for partition in ("userdata", "metadata", "frp", "persist", "misc"):
+        assert partition in source
+    assert "flash_locked" in source
+    assert "Unlocking, disabling" in source
+    assert "SHA-256 mismatch" in source
+    assert "--accept-owner-authorization" in source
+    # There is no code path that unlocks, wipes FRP or writes userdata.
+    for forbidden in ("fastboot oem unlock", "fastboot flashing unlock", "frp bypass", "erase userdata"):
+        assert forbidden not in source.lower()

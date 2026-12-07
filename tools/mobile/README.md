@@ -32,3 +32,27 @@ Android's documented bootloader model distinguishes LOCKED and UNLOCKED states, 
 ```
 
 Always verify model, region, bootloader state, firmware version, partition layout and signed-image compatibility before flashing. Backup first.
+
+## Data-preserving upgrade (contacts and apps stay)
+
+The GUI and CLI share `chimera-mobile-upgrade.py`. It plans and applies only an
+owner-authorized, data-preserving image set:
+
+```bash
+python3 tools/mobile/chimera-mobile-flash-gui.py     # GUI: facts, plan, backup, restore, apply
+python3 tools/mobile/chimera-mobile-upgrade.py --facts
+python3 tools/mobile/chimera-mobile-upgrade.py --plan upgrade-plan.json
+python3 tools/mobile/chimera-mobile-upgrade.py --backup build/mobile/backups
+python3 tools/mobile/chimera-mobile-upgrade.py --apply upgrade-plan.json --accept-owner-authorization
+```
+
+The plan uses schema `CHM-UPGRADE-MANIFEST-1`, names the exact device serial,
+requires a SHA-256 for every image and refuses any entry that names `userdata`,
+`metadata`, `frp`, `persist` or `misc`. It refuses `flash_locked=1`; it does not
+unlock a bootloader, disable Verified Boot, clear FRP or contact an OEM
+authorization service. An ADB backup is taken by default before writes, but
+userdata is never reformatted, so contacts and installed apps remain in place.
+
+A plan is only valid for the live serial it names. Changing the device, image
+hash, partition list or expected fingerprint invalidates the reviewed plan.
+

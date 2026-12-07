@@ -14,12 +14,12 @@
   <header id="menubar" role="menubar">
     <div class="mb-brand"><span class="glyph" id="mbGlyph">◉</span><span id="mbBrand">Aurora</span></div>
     <menu id="mbMenus">
-      <li><button data-menu="app">File</button></li>
-      <li><button data-menu="edit">Edit</button></li>
-      <li><button data-menu="view">View</button></li>
-      <li><button data-menu="go">Go</button></li>
-      <li><button data-menu="window">Window</button></li>
-      <li><button data-menu="help">Help</button></li>
+      <li><button data-menu="app" data-i18n="file">File</button></li>
+      <li><button data-menu="edit" data-i18n="edit">Edit</button></li>
+      <li><button data-menu="view" data-i18n="view">View</button></li>
+      <li><button data-menu="go" data-i18n="go">Go</button></li>
+      <li><button data-menu="window" data-i18n="window">Window</button></li>
+      <li><button data-menu="help" data-i18n="help">Help</button></li>
     </menu>
     <div class="mb-right">
       <span class="pill" id="mbNetwork">◌ offline</span>
@@ -35,12 +35,13 @@
 
   <nav id="taskbar" aria-label="Taskbar">
     <div class="tb-group tb-left">
-      <button class="tb-btn" id="tbStart" title="Start">⊞</button>
-      <button class="tb-btn desktop-switch-btn" id="tbDesktopSwitch" title="Switch desktop appearance" aria-label="Switch desktop appearance">▾ Desktop</button>
-      <button class="tb-btn" id="tbSearch" title="Search">⌕</button>
+      <button class="tb-btn" id="tbStart" title="Start" aria-label="Start">⊞</button>
+      <button class="tb-btn desktop-switch-btn" id="tbDesktopSwitch" title="Switch desktop appearance" aria-label="Switch desktop appearance"><span id="tbDesktopLabel" data-i18n="desktop">Desktop</span> ▾</button>
+      <button class="tb-btn" id="tbSearch" title="Search" aria-label="Search">⌕</button>
     </div>
     <div class="tb-group" id="tbTasks"></div>
     <div class="tb-group tb-right">
+      <button class="tb-btn" id="tbLang" title="Switch language" aria-label="Switch language">EN</button>
       <button class="tb-btn" id="tbTrayNet" title="Network">🌐</button>
       <button class="tb-btn" id="tbTrayVoice" title="VoiceConnect">🎙</button>
       <div class="clock" id="tbClock">--:--<br><small>--/--/--</small></div>
@@ -50,10 +51,10 @@
   <nav id="dock" aria-label="Dock"></nav>
 
   <section id="startMenu" aria-label="Launcher">
-    <input class="sm-search" id="smSearch" type="search" placeholder="Search apps, panels and settings…" autocomplete="off">
-    <h3>Applications</h3>
+    <input class="sm-search" id="smSearch" type="search" placeholder="Search apps, panels and settings…" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+    <h3 data-i18n="applications">Applications</h3>
     <div class="sm-grid" id="smApps"></div>
-    <h3>Panels</h3>
+    <h3 data-i18n="panels">Panels</h3>
     <div class="sm-grid" id="smPanels"></div>
   </section>
 
@@ -74,13 +75,16 @@
 </script>
 <script>
   try {
+    const storedLanguage = localStorage.getItem("aurora.language");
     const direction = localStorage.getItem("aurora.direction") || "auto";
-    document.documentElement.dir = direction;
-    document.documentElement.lang = direction === "rtl" ? "ar" : "en";
+    const language = storedLanguage || (direction === "rtl" ? "ar" : "en");
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   } catch (_) {}
 </script>
 <script src="assets/shell.js"></script>
 <script src="assets/apps.js"></script>
+<script src="assets/voiceconnect-transport.js"></script>
 <script src="assets/apps-voiceconnect.js"></script>
 <script src="assets/apps-network.js"></script>
 <script src="assets/apps-gadgets-system.js"></script>

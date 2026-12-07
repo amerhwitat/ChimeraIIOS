@@ -202,20 +202,21 @@
           }
         } else if (section === "direction") {
           panel.appendChild(el("h3", "", "Language & text direction"));
-          panel.appendChild(el("p", "", "Choose the layout direction used by desktop windows and panels. Arabic glyphs use the free-font fallback catalog; full application translations remain a separate localization task."));
+          panel.appendChild(el("p", "", "Switch the desktop between English (LTR) and العربية (RTL). The taskbar button mirrors the same choice, and the selection is stored per user."));
           const select = document.createElement("select");
-          select.setAttribute("aria-label", "Desktop text direction");
-          [["auto", "Automatic"], ["ltr", "Left to right"], ["rtl", "Right to left (Arabic)"]].forEach(([value, label]) => {
+          select.setAttribute("aria-label", "Desktop language");
+          [["en", "English (LTR)"], ["ar", "العربية (RTL)"], ["auto", "Automatic from browser"]].forEach(([value, label]) => {
             const option = document.createElement("option"); option.value = value; option.textContent = label; select.appendChild(option);
           });
-          select.value = localStorage.getItem("aurora.direction") || "auto";
+          select.value = localStorage.getItem("aurora.language") || "auto";
           select.addEventListener("change", () => {
-            localStorage.setItem("aurora.direction", select.value);
-            document.documentElement.dir = select.value;
-            document.documentElement.lang = select.value === "rtl" ? "ar" : "en";
-            A.toast("Desktop text direction: " + select.value);
+            A.applyLanguage(select.value).then((resolved) => {
+              A.toast(resolved === "ar" ? "لغة سطح المكتب: العربية" : "Desktop language: English");
+            });
           });
           panel.appendChild(select);
+          const taskbarNote = el("p", "sub", "The taskbar language button toggles English and العربية without opening Settings.");
+          panel.appendChild(taskbarNote);
         } else if (section === "system") {
           panel.appendChild(el("h3", "", "System"));
           Object.entries(SYSTEM_INFO).forEach(([k, v]) => panel.appendChild(row(k, v)));

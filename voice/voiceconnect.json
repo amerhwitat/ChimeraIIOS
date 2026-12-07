@@ -1,14 +1,58 @@
 {
-  "$schema":"CHM-VOICECONNECT-1",
-  "name":"Chimera VoiceConnect",
-  "compatibility":"DirectPlay Voice concept, not binary-compatible",
-  "transport":"UDP",
-  "codec":"PCM16",
-  "sample_rate":48000,
-  "channels":1,
-  "frame_samples":960,
-  "default_port":43000,
-  "audio_backends":["PipeWire","ALSA","WASAPI","CoreAudio","external"],
-  "directx_dependency":false,
-  "directplay_dependency":false
+  "$schema": "CHM-VOICECONNECT-1",
+  "name": "Chimera VoiceConnect",
+  "compatibility": "DirectPlay Voice concept, not binary-compatible",
+  "transport": "UDP",
+  "codec": "PCM16",
+  "sample_rate": 48000,
+  "channels": 1,
+  "frame_samples": 960,
+  "default_port": 43000,
+  "audio_backends": ["PipeWire", "ALSA", "WASAPI", "CoreAudio", "external"],
+  "directx_dependency": false,
+  "directplay_dependency": false,
+  "p2p_transport": "webrtc",
+  "signaling": {
+    "schema": "chm-vc-signal-1",
+    "url": "",
+    "protocols": ["chm-vc-signal-1"],
+    "auto_connect": false,
+    "requires_explicit_connect": true,
+    "handshake_timeout_ms": 15000,
+    "note": "An operator must provision a signalling endpoint. No public relay is bundled and no connection is attempted until the user presses Connect."
+  },
+  "ice": {
+    "ice_transport_policy": "all",
+    "ice_servers": [],
+    "turn_only_profile": {
+      "ice_transport_policy": "relay",
+      "ice_servers": []
+    },
+    "note": "Populate ice_servers (STUN/TURN) from your own coturn deployment. turn_only_profile is used for independent TURN-only qualification."
+  },
+  "media": {
+    "audio": true,
+    "video": false,
+    "echo_cancellation": true,
+    "noise_suppression": true
+  },
+  "identity": {
+    "storage_key": "aurora.voiceconnect.identity.v1",
+    "node_id_prefix": "vc-"
+  },
+  "persistence": {
+    "storage_key": "aurora.voiceconnect.state.v1",
+    "format": "CHM-VOICECONNECT-STATE-1",
+    "exports_json": true
+  },
+  "model_exchange": {
+    "requires_consent": true,
+    "default_consent": false,
+    "fields": ["name", "version", "family", "parameters", "capabilities", "policy"]
+  },
+  "node_map": {
+    "api_base": "https://127.0.0.1:9443/api/node-fabric/v1",
+    "scope": "same system nodes as the Trusted Node Fabric panel",
+    "requires_approved_trust": true
+  }
 }

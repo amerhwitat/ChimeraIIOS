@@ -1,0 +1,62 @@
+{
+  "host": "nic-first-ci",
+  "nics": [
+    {
+      "name": "enp3s0",
+      "mac": "52:54:00:12:34:56",
+      "driver": "e1000e",
+      "operstate": "up",
+      "speed_mbps": "1000",
+      "physical": true,
+      "wireless": false,
+      "virtual": false
+    },
+    {
+      "name": "lo",
+      "mac": "00:00:00:00:00:00",
+      "driver": "unknown",
+      "operstate": "unknown",
+      "physical": false,
+      "wireless": false,
+      "virtual": true
+    }
+  ],
+  "disks": [
+    {
+      "id": "/dev/disk/by-id/ata-CHIMERA_TEST_TARGET",
+      "kernel_name": "sdz",
+      "size_bytes": 34359738368,
+      "model": "QEMU HARDDISK",
+      "serial": "CHIMERA-TEST-0001",
+      "removable": false,
+      "read_only": false,
+      "rotational": false,
+      "is_running_root": false,
+      "partitions": []
+    },
+    {
+      "id": "/dev/disk/by-id/ata-RUNNING_ROOT",
+      "kernel_name": "sda",
+      "size_bytes": 68719476736,
+      "model": "SYSTEM DISK",
+      "serial": "ROOT-0001",
+      "removable": false,
+      "read_only": false,
+      "rotational": true,
+      "is_running_root": true,
+      "partitions": [{"name": "sda1", "sectors": 204800}]
+    },
+    {
+      "id": "/dev/disk/by-id/usb-REMOVABLE",
+      "kernel_name": "sdb",
+      "size_bytes": 17179869184,
+      "model": "USB STICK",
+      "serial": "USB-0001",
+      "removable": true,
+      "read_only": false,
+      "rotational": false,
+      "is_running_root": false,
+      "partitions": []
+    }
+  ]
+}

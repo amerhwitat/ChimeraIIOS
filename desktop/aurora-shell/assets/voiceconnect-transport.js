@@ -1,0 +1,591 @@
+/* VoiceConnect transport — explicit, consent-gated WebRTC with a standards-based
+ * signalling socket. Nothing here connects on its own: a signalling endpoint and
+ * ICE servers must be provisioned by the operator, and the user must press
+ * Connect. "connected" is reported only after RTCPeerConnection itself reaches
+ * the connected state; a socket handshake alone is never treated as a call.
+ */
+(function (global) {
+  "use strict";
+
+  const SCHEMA = "CHM-VOICECONNECT-STATE-1";
+  const CONFIG_CANDIDATES = [
+    "../../../voice/voiceconnect.json",
+    "../../voice/voiceconnect.json",
+    "../voice/voiceconnect.json",
+    "/voice/voiceconnect.json",
+    "voice/voiceconnect.json"
+  ];
+  const SIGNAL_TIMEOUT = 15000;
+
+  class VoiceConnectError extends Error {
+    constructor(code, message) {
+      super(message);
+      this.name = "VoiceConnectError";
+      this.code = code;
+    }
+  }
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function makeId(prefix) {
+    if (global.crypto && typeof global.crypto.randomUUID === "function") {
+      return prefix + global.crypto.randomUUID();
+    }
+    const bytes = new Uint8Array(16);
+    if (global.crypto && global.crypto.getRandomValues) {
+      global.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return prefix + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function readJson(key, fallback) {
+    try {
+      const raw = global.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try {
+      global.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function normaliseServer(server) {
+    if (!server || typeof server !== "object") return null;
+    const urls = typeof server.urls === "string" ? [server.urls] : server.urls;
+    if (!Array.isArray(urls) || !urls.length) return null;
+    const clean = urls.filter((url) => /^(stun|stuns|turn|turns):/i.test(String(url)));
+    if (!clean.length) return null;
+    const result = { urls: clean };
+    if (server.username) result.username = String(server.username);
+    if (server.credential) result.credential = String(server.credential);
+    return result;
+  }
+
+  function publicServer(server) {
+    return { urls: server.urls, has_credentials: Boolean(server.username || server.credential) };
+  }
+
+  class Transport extends EventTarget {
+    constructor() {
+      super();
+      this.config = null;
+      this.configSource = "none";
+      this.identity = null;
+      this.state = "idle";
+      this.peer = null;
+      this.error = null;
+      this.nodes = [];
+      this.log = [];
+      this.models = {};
+      this.modelConsent = false;
+      this.pc = null;
+      this.ws = null;
+      this.stream = null;
+      this.pending = null;
+      this.stats = { connectedAt: 0, bytesSent: 0, bytesReceived: 0, lastIceState: "new" };
+    }
+
+    emit(type, detail) {
+      this.dispatchEvent(new CustomEvent(type, { detail }));
+    }
+
+    setState(next, detail) {
+      this.state = next;
+      this.emit("state", Object.assign({ state: next, peer: this.peer, error: this.error }, detail || {}));
+    }
+
+    async init() {
+      this.identity = readJson("aurora.voiceconnect.identity.v1", null);
+      if (!this.identity || !this.identity.node_id) {
+        this.identity = {
+          node_id: makeId("vc-"),
+          display_name: "Aurora node",
+          created_at: nowIso()
+        };
+        writeJson("aurora.voiceconnect.identity.v1", this.identity);
+      }
+      const saved = readJson("aurora.voiceconnect.state.v1", null);
+      if (saved && saved.schema === SCHEMA) {
+        this.log = Array.isArray(saved.log) ? saved.log.slice(0, 100) : [];
+        this.models = saved.models && typeof saved.models === "object" ? saved.models : {};
+        this.modelConsent = Boolean(saved.modelConsent);
+        if (saved.config) this.configOverride = saved.config;
+      }
+      await this.loadConfig();
+      this.emit("ready", { identity: this.identity, config: this.publicConfig() });
+      return this;
+    }
+
+    async loadConfig() {
+      const override = readJson("aurora.voiceconnect.config.v1", null);
+      let loaded = null;
+      for (const url of CONFIG_CANDIDATES) {
+        try {
+          const response = await fetch(url, { cache: "no-store" });
+          if (!response.ok) continue;
+          loaded = await response.json();
+          this.configSource = url;
+          break;
+        } catch (_) {
+          /* try the next candidate */
+        }
+      }
+      if (!loaded) {
+        this.configSource = "embedded-defaults";
+        loaded = {
+          signaling: { url: "", auto_connect: false, requires_explicit_connect: true, handshake_timeout_ms: SIGNAL_TIMEOUT },
+          ice: { ice_transport_policy: "all", ice_servers: [], turn_only_profile: { ice_transport_policy: "relay", ice_servers: [] } },
+          media: { audio: true, video: false, echo_cancellation: true, noise_suppression: true },
+          identity: { storage_key: "aurora.voiceconnect.identity.v1", node_id_prefix: "vc-" },
+          persistence: { storage_key: "aurora.voiceconnect.state.v1", format: SCHEMA },
+          model_exchange: { requires_consent: true, default_consent: false },
+          node_map: { api_base: "https://127.0.0.1:9443/api/node-fabric/v1", requires_approved_trust: true }
+        };
+      }
+      if (override && typeof override === "object") {
+        loaded = Object.assign({}, loaded, override, {
+          signaling: Object.assign({}, loaded.signaling, override.signaling || {}),
+          ice: Object.assign({}, loaded.ice, override.ice || {})
+        });
+        this.configSource = "local-override";
+      }
+      const signaling = loaded.signaling || {};
+      if (signaling.auto_connect) {
+        /* Refuse an unsafe config rather than silently starting a call. */
+        signaling.auto_connect = false;
+        signaling.warning = "auto_connect was disabled: VoiceConnect never connects without an explicit user action.";
+      }
+      this.config = loaded;
+      return loaded;
+    }
+
+    async configure(patch) {
+      const next = Object.assign({}, this.config || {}, patch || {});
+      this.config = next;
+      writeJson("aurora.voiceconnect.config.v1", {
+        signaling: next.signaling,
+        ice: next.ice
+      });
+      this.emit("config", this.publicConfig());
+      return this.publicConfig();
+    }
+
+    publicConfig() {
+      const config = this.config || {};
+      const signalingUrl = (config.signaling && config.signaling.url) || "";
+      const allServers = ((config.ice && config.ice.ice_servers) || []).map(normaliseServer).filter(Boolean);
+      const turnServers = ((config.ice && config.ice.turn_only_profile && config.ice.turn_only_profile.ice_servers) || [])
+        .map(normaliseServer)
+        .filter(Boolean);
+      return {
+        source: this.configSource,
+        signaling_url_configured: Boolean(signalingUrl),
+        signaling_url: signalingUrl,
+        auto_connect: Boolean(config.signaling && config.signaling.auto_connect),
+        ice_server_count: allServers.length,
+        ice_servers: allServers.map(publicServer),
+        turn_only_server_count: turnServers.length,
+        turn_only_servers: turnServers.map(publicServer),
+        stun_configured: allServers.some((server) => server.urls.some((url) => /^stuns?:/i.test(url))),
+        turn_configured: allServers.some((server) => server.urls.some((url) => /^turns?:/i.test(url))),
+        secure_context: Boolean(global.isSecureContext),
+        webrtc_available: typeof global.RTCPeerConnection === "function",
+        media_api_available: Boolean(global.navigator && global.navigator.mediaDevices && global.navigator.mediaDevices.getUserMedia),
+        model_consent_required: !(config.model_exchange && config.model_exchange.requires_consent === false)
+      };
+    }
+
+    async refreshNodes() {
+      const base = (this.config && this.config.node_map && this.config.node_map.api_base)
+        || global.CHIMERA_NODE_FABRIC_API
+        || "https://127.0.0.1:9443/api/node-fabric/v1";
+      try {
+        const response = await fetch(base + "/nodes", { credentials: "include", cache: "no-store" });
+        if (!response.ok) throw new VoiceConnectError("node_fabric_http", "node fabric HTTP " + response.status);
+        const data = await response.json();
+        this.nodes = Array.isArray(data.nodes) ? data.nodes : [];
+        this.emit("nodes", { source: "native", nodes: this.nodes, api: base });
+        return { source: "native", nodes: this.nodes, api: base };
+      } catch (error) {
+        this.nodes = [];
+        this.emit("nodes", { source: "unavailable", nodes: [], api: base, error: error.message });
+        return { source: "unavailable", nodes: [], api: base, error: error.message };
+      }
+    }
+
+    async _openSocket(url, protocols) {
+      if (!this.config.ice || !Array.isArray(this.config.ice.ice_servers) || !this.config.ice.ice_servers.length) {
+        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add your own STUN/TURN entries to voice/voiceconnect.json (ice.ice_servers).");
+      }
+      if (typeof global.RTCPeerConnection !== "function") {
+        throw new VoiceConnectError("webrtc_unavailable", "This image does not expose RTCPeerConnection.");
+      }
+      return new Promise((resolve, reject) => {
+        let socket;
+        try {
+          socket = protocols && protocols.length ? new WebSocket(url, protocols) : new WebSocket(url);
+        } catch (error) {
+          reject(new VoiceConnectError("signaling_open_failed", "Signalling socket could not be created: " + error.message));
+          return;
+        }
+        const timer = setTimeout(() => {
+          try { socket.close(); } catch (_) {}
+          reject(new VoiceConnectError("signaling_timeout", "Signalling handshake timed out after " + SIGNAL_TIMEOUT + " ms."));
+        }, SIGNAL_TIMEOUT);
+        socket.addEventListener("open", () => { clearTimeout(timer); resolve(socket); });
+        socket.addEventListener("error", () => {
+          clearTimeout(timer);
+          reject(new VoiceConnectError("signaling_unreachable", "Signalling endpoint is unreachable: " + url));
+        });
+        socket.addEventListener("close", () => {
+          clearTimeout(timer);
+          if (this.state === "connecting") reject(new VoiceConnectError("signaling_closed", "Signalling socket closed before the call was established."));
+        });
+      });
+    }
+
+    _iceConfig(turnOnly) {
+      const ice = this.config.ice || {};
+      if (turnOnly) {
+        const profile = ice.turn_only_profile || {};
+        const servers = (profile.ice_servers || []).map(normaliseServer).filter(Boolean);
+        if (!servers.length || !servers.some((server) => server.urls.some((url) => /^turns?:/i.test(url)))) {
+          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification needs at least one turn:/turns: server in ice.turn_only_profile.ice_servers.");
+        }
+        return { iceServers: servers, iceTransportPolicy: "relay" };
+      }
+      const servers = (ice.ice_servers || []).map(normaliseServer).filter(Boolean);
+      if (!servers.length) {
+        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers to ice.ice_servers.");
+      }
+      return { iceServers: servers, iceTransportPolicy: ice.ice_transport_policy === "relay" ? "relay" : "all" };
+    }
+
+    async connect(node, options) {
+      const opts = options || {};
+      if (this.state === "connecting" || this.state === "connected") {
+        throw new VoiceConnectError("already_connected", "Disconnect the current call before starting another.");
+      }
+      const url = this.config && this.config.signaling && this.config.signaling.url;
+      if (!url) {
+        throw new VoiceConnectError("signaling_not_configured", "No signalling endpoint is provisioned. Set signaling.url in voice/voiceconnect.json (or the local override) before connecting.");
+      }
+      if (!/^wss?:\/\//i.test(url)) {
+        throw new VoiceConnectError("signaling_insecure", "The signalling URL must start with wss:// (or ws:// on an isolated test bench).");
+      }
+      const target = node && node.node_id;
+      if (!target) throw new VoiceConnectError("target_missing", "Choose a system node before connecting.");
+      if (this.config.node_map && this.config.node_map.requires_approved_trust && node.trust_state !== "approved") {
+        throw new VoiceConnectError("target_untrusted", "The node has not been approved in the Trusted Node Fabric panel.");
+      }
+      if (!global.navigator.mediaDevices || !global.navigator.mediaDevices.getUserMedia) {
+        throw new VoiceConnectError("media_unavailable", "No microphone API is available in this image.");
+      }
+
+      let ice;
+      try {
+        ice = this._iceConfig(Boolean(opts.turnOnly));
+      } catch (error) {
+        this.error = error;
+        this.peer = null;
+        this.setState("idle", { error: error.message });
+        throw error;
+      }
+      this.error = null;
+      this.peer = node;
+      this.setState("connecting");
+      let pc = null;
+      let ws = null;
+      try {
+        this.stream = await global.navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: this.config.media.echo_cancellation !== false,
+            noiseSuppression: this.config.media.noise_suppression !== false
+          },
+          video: false
+        });
+      } catch (error) {
+        this.error = new VoiceConnectError("media_denied", "Microphone permission was not granted: " + error.message);
+        this.peer = null;
+        this.setState("idle", { error: this.error.message });
+        throw this.error;
+      }
+
+      try {
+        pc = new RTCPeerConnection(ice);
+        this.pc = pc;
+        this.stream.getTracks().forEach((track) => pc.addTrack(track, this.stream));
+        pc.addEventListener("icecandidate", (event) => {
+          if (event.candidate && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ v: 1, type: "ice", candidate: event.candidate }));
+          }
+        });
+        pc.addEventListener("iceconnectionstatechange", () => {
+          this.stats.lastIceState = pc.iceConnectionState;
+          this.emit("ice", { state: pc.iceConnectionState });
+        });
+        pc.addEventListener("connectionstatechange", () => {
+          if (pc.connectionState === "connected") {
+            this.stats.connectedAt = Date.now();
+            this.state = "connected";
+            this.setState("connected", { transport: "webrtc", ice_policy: ice.iceTransportPolicy });
+          } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+            this.error = new VoiceConnectError("peer_failed", "Peer connection state: " + pc.connectionState);
+            this.setState("failed", { error: this.error.message });
+          }
+        });
+
+        ws = await this._openSocket(url, (this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]);
+        this.ws = ws;
+        const connected = new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new VoiceConnectError("call_timeout", "The peer did not reach a connected state within " + SIGNAL_TIMEOUT + " ms.")), SIGNAL_TIMEOUT);
+          const onState = () => {
+            if (pc.connectionState === "connected") {
+              clearTimeout(timer);
+              this.removeEventListener("state", onState);
+              resolve(true);
+            }
+            if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+              clearTimeout(timer);
+              this.removeEventListener("state", onState);
+              reject(new VoiceConnectError("peer_failed", "Peer connection failed."));
+            }
+          };
+          this.addEventListener("state", onState);
+        });
+
+        ws.addEventListener("message", (event) => this._onSignal(event, pc, target).catch((error) => {
+          this.error = error;
+          this.emit("error", { code: error.code || "signal_error", message: error.message });
+        }));
+        ws.addEventListener("close", () => {
+          if (this.state === "connected") {
+            this.error = new VoiceConnectError("signaling_closed", "Signalling socket closed; the media path may still be active until disconnected.");
+            this.emit("error", { code: this.error.code, message: this.error.message });
+          }
+        });
+
+        ws.send(JSON.stringify({
+          v: 1,
+          type: "hello",
+          schema: "chm-vc-signal-1",
+          from: this.identity.node_id,
+          display_name: this.identity.display_name,
+          target,
+          capabilities: ["audio", "chat", "smart-model"],
+          model_consent: this.modelConsent
+        }));
+
+        await connected;
+        this.addLog({ kind: "outgoing", peer: target, name: node.name || target, at: nowIso(), ice_policy: ice.iceTransportPolicy });
+        return { state: this.state, peer: target, ice_policy: ice.iceTransportPolicy };
+      } catch (error) {
+        this.error = error instanceof VoiceConnectError ? error : new VoiceConnectError("connect_failed", error.message);
+        this._cleanup();
+        this.peer = null;
+        this.setState("idle", { error: this.error.message });
+        throw this.error;
+      }
+    }
+
+    async _onSignal(event, pc, target) {
+      let message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (_) {
+        return;
+      }
+      if (!message || message.v !== 1) return;
+      if (message.from && message.from !== target) return;
+      if (message.type === "answer" && message.sdp) {
+        await pc.setRemoteDescription({ type: "answer", sdp: message.sdp });
+        return;
+      }
+      if (message.type === "offer" && message.sdp) {
+        await pc.setRemoteDescription({ type: "offer", sdp: message.sdp });
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        this.ws.send(JSON.stringify({ v: 1, type: "answer", sdp: answer.sdp }));
+        return;
+      }
+      if (message.type === "ice" && message.candidate) {
+        try { await pc.addIceCandidate(message.candidate); } catch (error) {
+          this.emit("error", { code: "ice_candidate", message: error.message });
+        }
+        return;
+      }
+      if (message.type === "smart-model" && message.model) {
+        this.recordModel(message.from || target, message.model);
+        return;
+      }
+      if (message.type === "chat" && typeof message.text === "string") {
+        this.addLog({ kind: "message", peer: message.from || target, text: message.text.slice(0, 2000), at: nowIso() });
+        this.emit("chat", { peer: message.from || target, text: message.text });
+        return;
+      }
+      if (message.type === "bye") {
+        this.error = new VoiceConnectError("peer_closed", "The peer ended the call.");
+        this._cleanup();
+        this.setState("idle", { error: this.error.message });
+      }
+    }
+
+    async _sendOffer(pc) {
+      const offer = await pc.createOffer({ offerToReceiveAudio: true });
+      await pc.setLocalDescription(offer);
+      this.ws.send(JSON.stringify({ v: 1, type: "offer", sdp: offer.sdp }));
+    }
+
+    async startOffer() {
+      if (!this.pc || this.ws.readyState !== WebSocket.OPEN) return;
+      await this._sendOffer(this.pc);
+    }
+
+    sendChat(text) {
+      const clean = String(text || "").trim().slice(0, 2000);
+      if (!clean) return false;
+      if (this.state !== "connected" || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
+        throw new VoiceConnectError("not_connected", "Chat requires an established peer connection.");
+      }
+      this.ws.send(JSON.stringify({ v: 1, type: "chat", text: clean }));
+      this.addLog({ kind: "message", peer: this.peer && this.peer.node_id, text: clean, at: nowIso() });
+      return true;
+    }
+
+    setModelConsent(value) {
+      this.modelConsent = Boolean(value);
+      this.save();
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send(JSON.stringify({ v: 1, type: "consent", model_exchange: this.modelConsent }));
+      }
+      this.emit("consent", { model_exchange: this.modelConsent });
+    }
+
+    requestSmartModel() {
+      if (this.state !== "connected" || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
+        throw new VoiceConnectError("not_connected", "Smart-model exchange requires an established peer connection.");
+      }
+      if (!this.modelConsent) {
+        throw new VoiceConnectError("consent_required", "Grant model-information consent before requesting peer model details.");
+      }
+      this.ws.send(JSON.stringify({ v: 1, type: "smart-model-request" }));
+      return true;
+    }
+
+    recordModel(peer, model) {
+      const clean = {};
+      ["name", "version", "family", "parameters", "capabilities", "policy"].forEach((key) => {
+        if (model[key] !== undefined) clean[key] = model[key];
+      });
+      this.models[peer] = Object.assign({ received_at: nowIso() }, clean);
+      this.save();
+      this.emit("model", { peer, model: clean });
+    }
+
+    addLog(entry) {
+      this.log.unshift(entry);
+      this.log = this.log.slice(0, 100);
+      this.save();
+      this.emit("log", entry);
+    }
+
+    save() {
+      const persisted = {
+        schema: SCHEMA,
+        saved_at: nowIso(),
+        log: this.log,
+        models: this.models,
+        modelConsent: this.modelConsent
+      };
+      writeJson("aurora.voiceconnect.state.v1", persisted);
+    }
+
+    snapshot() {
+      const config = this.publicConfig();
+      return {
+        schema: SCHEMA,
+        exported_at: nowIso(),
+        identity: this.identity,
+        state: this.state,
+        peer: this.peer ? { node_id: this.peer.node_id, name: this.peer.name || null } : null,
+        config: {
+          source: config.source,
+          signaling_url: config.signaling_url,
+          auto_connect: config.auto_connect,
+          ice_servers: config.ice_servers,
+          turn_only_servers: config.turn_only_servers
+        },
+        modelConsent: this.modelConsent,
+        models: this.models,
+        log: this.log
+      };
+    }
+
+    exportJson() {
+      return JSON.stringify(this.snapshot(), null, 2);
+    }
+
+    importJson(text) {
+      const data = JSON.parse(text);
+      if (!data || data.schema !== SCHEMA) throw new VoiceConnectError("bad_import", "Expected " + SCHEMA + ".");
+      if (data.identity && data.identity.node_id) {
+        this.identity = data.identity;
+        writeJson("aurora.voiceconnect.identity.v1", this.identity);
+      }
+      this.log = Array.isArray(data.log) ? data.log.slice(0, 100) : [];
+      this.models = data.models && typeof data.models === "object" ? data.models : {};
+      this.modelConsent = Boolean(data.modelConsent);
+      this.save();
+      this.emit("imported", this.snapshot());
+      return this.snapshot();
+    }
+
+    _cleanup() {
+      if (this.ws) {
+        try { this.ws.close(); } catch (_) {}
+        this.ws = null;
+      }
+      if (this.pc) {
+        try { this.pc.close(); } catch (_) {}
+        this.pc = null;
+      }
+      if (this.stream) {
+        this.stream.getTracks().forEach((track) => track.stop());
+        this.stream = null;
+      }
+      this.pending = null;
+    }
+
+    disconnect() {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        try { this.ws.send(JSON.stringify({ v: 1, type: "bye" })); } catch (_) {}
+      }
+      const peer = this.peer;
+      this._cleanup();
+      this.peer = null;
+      this.error = null;
+      this.setState("idle");
+      if (peer) this.emit("disconnected", { peer: peer.node_id });
+    }
+  }
+
+  const transport = new Transport();
+  global.VoiceConnectTransport = transport;
+  global.VoiceConnectError = VoiceConnectError;
+  global.VoiceConnect = {
+    version: "3.0",
+    transport,
+    init: () => transport.init()
+  };
+})(window);
