@@ -55,7 +55,10 @@ class App(tk.Tk):
  def validate(self):
   p=ROOT/"build/mobile/last-build.json"
   if not p.exists(): messagebox.showerror("Validation","Build first."); return
-  r=json.loads(p.read_text()); self.put(self.info,json.dumps({"ROM":r["rom"],"ROM_SHA256":r["rom_sha256"],"ISO":r["iso"],"ISO_SHA256":r["iso_sha256"],"profile":r["profile"]["id"],"target":r["target"],"flashable":r.get("flashable",False),"payload_kind":r.get("payload_kind","unknown"),"flashability_reason":r.get("flashability_reason","")},indent=2,ensure_ascii=False))
+  r=json.loads(p.read_text())
+  if r.get("flashable") is True: self.flash_button.state(["!disabled"])
+  else: self.flash_button.state(["disabled"])
+  self.put(self.info,json.dumps({"ROM":r["rom"],"ROM_SHA256":r["rom_sha256"],"ISO":r["iso"],"ISO_SHA256":r["iso_sha256"],"profile":r["profile"]["id"],"target":r["target"],"flashable":r.get("flashable",False),"payload_kind":r.get("payload_kind","unknown"),"flashability_reason":r.get("flashability_reason","")},indent=2,ensure_ascii=False))
  def flash(self):
   if not (ROOT/"build/mobile/last-build.json").exists(): messagebox.showerror("Flash","Build the exact-device package first."); return
   report=json.loads((ROOT/"build/mobile/last-build.json").read_text())
