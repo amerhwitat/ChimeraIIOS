@@ -61,6 +61,7 @@ case "$COMMAND" in
 import hashlib,json,subprocess,sys
 from pathlib import Path
 r=json.load(open(sys.argv[1],encoding="utf-8")); target=r.get("target",{}); serial=target.get("serial")
+if r.get("flashable") is not True: raise SystemExit("This build is a research package, not a verified vendor-authorized flash image. Refusing all partition writes.")
 if not serial: raise SystemExit("No exact Android serial in build report.")
 q=subprocess.run(["adb","devices"],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 live=[x.split()[0] for x in q.stdout.splitlines()[1:] if len(x.split())>=2 and x.split()[1]=="device"]
