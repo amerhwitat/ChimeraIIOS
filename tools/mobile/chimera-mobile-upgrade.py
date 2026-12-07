@@ -125,6 +125,10 @@ def load_plan(path: Path) -> dict[str, Any]:
     if not serial:
         raise UpgradeError("plan must name the exact target serial")
     plan["serial"] = serial
+    expected_fingerprint = str(plan.get("expected_fingerprint", "")).strip()
+    if not expected_fingerprint:
+        raise UpgradeError("plan must pin the exact expected_fingerprint from the connected Android build")
+    plan["expected_fingerprint"] = expected_fingerprint
     seen: set[str] = set()
     resolved: list[dict[str, Any]] = []
     for entry in images:
@@ -164,7 +168,7 @@ def preflight(plan: dict[str, Any], facts: dict[str, str]) -> None:
             "Verified Boot is out of scope."
         )
     expected = str(plan.get("expected_fingerprint", "")).strip()
-    if expected and facts.get("fingerprint") != expected:
+    if facts.get("fingerprint") != expected:
         raise UpgradeError(
             "current fingerprint does not match expected_fingerprint: "
             f"{facts.get('fingerprint')} != {expected}"
