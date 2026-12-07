@@ -132,11 +132,11 @@ class MobileUpgradePlanTests(unittest.TestCase):
         upgrade.apply_plan("ABC123", plan, self.root / "backup")
         self.assertEqual(events, ["backup", "fastboot", "write", "reboot"])
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_expected_fingerprint_is_required(self):
         with self.assertRaises(SystemExit) as exc:
             upgrade.load_plan(self.plan(expected_fingerprint=""))
         self.assertIn("expected_fingerprint", str(exc.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()
