@@ -24,7 +24,8 @@ def test_planner_refuses_bypass_and_protected_partitions():
         assert partition in source
     assert "flash_locked" in source
     assert "official owner-authorized OEM unlock" in source
-    assert "bypassing OEM authorization or Verified Boot is out of scope" in source
+    assert "disables Verified Boot" in source
+    assert "Verified Boot is out of scope" in source
     assert "SHA-256 mismatch" in source
     assert "--accept-owner-authorization" in source
     # There is no code path that unlocks, wipes FRP or writes userdata.
