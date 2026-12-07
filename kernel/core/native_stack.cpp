@@ -1,5 +1,6 @@
 #include "chimera/native_stack.h"
 #include "chimera/multiboot_modules.h"
+#include "chimera/process.h"
 
 /* Native block/VFS/PID 1 acceptance stack.
  *
@@ -294,56 +295,81 @@ static bool vfs_read_marker_() {
     return true;
 }
 
-enum ProcessState : uint32_t { PROCESS_EMPTY = 0, PROCESS_READY = 1, PROCESS_RUNNING = 2, PROCESS_EXITED = 3 };
 struct SupervisedProcess {
     uint32_t pid;
     uint32_t parent;
-    uint32_t state;
-    uint32_t exit_code;
     uint32_t progress;
-    void (*work)(SupervisedProcess *);
 };
 
-static SupervisedProcess processes_[8];
-static uint32_t child_progress_ = 0;
-static uint32_t supervisor_pass_ = 0;
+alignas(16) static uint8_t process_test_elf_[8192];
+
+static bool build_process_test_elf_() {
+    memory_set_(process_test_elf_, 0, sizeof(process_test_elf_));
+    auto *header = reinterpret_cast<koronos_elf64_ehdr *>(process_test_elf_);
+    header->e_ident[0]=0x7Fu; header->e_ident[1]='E'; header->e_ident[2]='L'; header->e_ident[3]='F';
+    header->e_ident[4]=2u; header->e_ident[5]=1u;
+    header->e_type=KORONOS_ET_DYN; header->e_machine=KORONOS_EM_X86_64;
+    header->e_version=1u; header->e_entry=0x400100u;
+    header->e_ehsize=sizeof(*header); header->e_phoff=sizeof(*header);
+    header->e_phentsize=sizeof(koronos_elf64_phdr); header->e_phnum=1u;
+    auto *segment = reinterpret_cast<koronos_elf64_phdr *>(process_test_elf_ + header->e_phoff);
+    segment->p_type=1u; segment->p_flags=5u; segment->p_offset=0x1000u;
+    segment->p_vaddr=0x400000u; segment->p_filesz=16u; segment->p_memsz=0x2000u;
+    segment->p_align=4096u;
+    memory_set_(process_test_elf_ + 0x1000u, 0x90u, 16u);
+    return koronos_elf64_validate(process_test_elf_,sizeof(process_test_elf_),KORONOS_EM_X86_64);
+}
 
 static void child_work_(SupervisedProcess *process) {
     for (volatile uint32_t i = 0; i < 1000u; ++i) process->progress = i + 1u;
-    process->state = PROCESS_EXITED;
-    process->exit_code = 7u;
+    (void)chimera_process_exit(process->pid, 7);
 }
 
 static bool supervisor_selftest_() {
-    memory_set_(reinterpret_cast<uint8_t *>(processes_), 0, sizeof(processes_));
+    /* Exercise the real kernel process table and its parent/child wait/reap
+     * API. Work is still invoked synchronously here; this is not scheduler
+     * execution or a blocking wait/wakeup test. */
+    chimera_process_init();
     reaped_pid_ = 0;
     reaped_status_ = 0;
     zombies_after_reap_ = 0;
+    child_progress_ = 0;
+    if (!build_process_test_elf_()) return false;
 
-    processes_[0].pid = 1u;
-    processes_[0].parent = 0u;
-    processes_[0].state = PROCESS_RUNNING;
-    processes_[1].pid = 2u;
-    processes_[1].parent = 1u;
-    processes_[1].state = PROCESS_READY;
-    processes_[1].work = &child_work_;
-
-    processes_[1].work(&processes_[1]);
-    child_progress_ = processes_[1].progress;
-
-    for (uint32_t i = 0; i < 8u; ++i) {
-        if (processes_[i].parent == 1u && processes_[i].state == PROCESS_EXITED) {
-            reaped_pid_ = processes_[i].pid;
-            reaped_status_ = processes_[i].exit_code;
-            processes_[i].state = PROCESS_EMPTY;
-        }
+    chimera_process_image parent{}, child{};
+    const int parent_pid=chimera_process_admit_elf(process_test_elf_,
+        sizeof(process_test_elf_),KORONOS_EM_X86_64,0x800000u,&parent);
+    if (parent_pid!=1 || chimera_process_set_state(parent.pid,CHIMERA_PROCESS_READY)!=0 ||
+        chimera_process_set_state(parent.pid,CHIMERA_PROCESS_RUNNING)!=0) {
+        chimera_process_init();
+        return false;
     }
-    for (uint32_t i = 0; i < 8u; ++i) {
-        if (processes_[i].parent == 1u && processes_[i].state == PROCESS_EXITED) ++zombies_after_reap_;
+    const int child_pid=chimera_process_admit_child_elf(parent.pid,process_test_elf_,
+        sizeof(process_test_elf_),KORONOS_EM_X86_64,0x800000u,&child);
+    if (child_pid!=2 || chimera_process_set_state(child.pid,CHIMERA_PROCESS_READY)!=0 ||
+        chimera_process_set_state(child.pid,CHIMERA_PROCESS_RUNNING)!=0) {
+        chimera_process_init();
+        return false;
     }
-    supervisor_pass_ = (reaped_pid_ == 2u && reaped_status_ == 7u &&
-                        zombies_after_reap_ == 0u && child_progress_ == 1000u) ? 1u : 0u;
-    return supervisor_pass_ != 0;
+
+    SupervisedProcess child_task{child.pid,parent.pid,0u};
+    child_work_(&child_task);
+    child_progress_=child_task.progress;
+    int32_t status=-1;
+    const int wait_rc=chimera_process_try_wait(parent.pid,child.pid,&status);
+    reaped_pid_=wait_rc==0 ? child.pid : 0u;
+    reaped_status_=wait_rc==0 ? static_cast<uint32_t>(status) : UINT32_MAX;
+    chimera_process_image stale{};
+    zombies_after_reap_=chimera_process_get(child.pid,&stale)==0 ? 1u : 0u;
+    const bool pass=(child_progress_==1000u && reaped_pid_==2u &&
+        reaped_status_==7u && zombies_after_reap_==0u &&
+        chimera_process_count()==1u);
+    (void)chimera_process_exit(parent.pid,0);
+    /* This isolated boot selftest runs before target init admission. Restore
+     * an empty process table so the real target still receives PID 1. */
+    chimera_process_init();
+    supervisor_pass_=pass ? 1u : 0u;
+    return pass;
 }
 
 static void machine_reset_() {
