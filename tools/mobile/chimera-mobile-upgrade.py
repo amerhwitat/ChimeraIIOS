@@ -4,8 +4,8 @@
 This tool is deliberately narrow:
 
 * It never unlocks a bootloader, disables Verified Boot, clears FRP, or uses an
-  OEM service credential.  It refuses to write when the live device reports a
-  locked bootloader.
+  OEM service credential.  It refuses to write unless the live device explicitly reports an unlocked
+  bootloader and Fastboot independently confirms unlocked=yes.
 * It treats ``userdata`` and ``metadata`` as inviolable.  A plan that names
   either partition is rejected before any fastboot command runs.
 * Every image is checked against an explicit SHA-256 before flashing.
