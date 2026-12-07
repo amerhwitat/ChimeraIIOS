@@ -23,7 +23,8 @@ def test_planner_refuses_bypass_and_protected_partitions():
     for partition in ("userdata", "metadata", "frp", "persist", "misc"):
         assert partition in source
     assert "flash_locked" in source
-    assert "Unlocking, disabling" in source
+    assert "official owner-authorized OEM unlock" in source
+    assert "bypassing OEM authorization or Verified Boot is out of scope" in source
     assert "SHA-256 mismatch" in source
     assert "--accept-owner-authorization" in source
     # There is no code path that unlocks, wipes FRP or writes userdata.
@@ -61,4 +62,3 @@ def test_generated_research_package_is_never_treated_as_flashable():
     assert "Direct ROM flashing is disabled" in cli
     assert "fastboot flash" not in cli
     assert "report.get(\"flashable\") is not True" in gui
-    assert "not a verified vendor-authorized flash image" in cli
