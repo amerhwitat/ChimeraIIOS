@@ -100,3 +100,10 @@ class MobileUpgradePlanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_unknown_bootloader_state_is_refused(self):
+        plan = upgrade.load_plan(self.plan())
+        with self.assertRaises(SystemExit) as exc:
+            upgrade.preflight(plan, {"flash_locked": "", "fingerprint": "vendor/build"})
+        self.assertIn("does not explicitly report flash_locked=0", str(exc.exception))
