@@ -91,6 +91,20 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME chimera_scheduler_runtime COMMAND chimera_scheduler_runtime_test)
 
+add_executable(chimera_thread_lifecycle_test
+  thread_lifecycle.cpp
+  ../../kernel/core/scheduler.cpp
+  ../../kernel/core/thread.cpp
+)
+target_include_directories(chimera_thread_lifecycle_test PRIVATE
+  ${CMAKE_SOURCE_DIR}/kernel/include
+)
+target_compile_features(chimera_thread_lifecycle_test PRIVATE cxx_std_20)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(chimera_thread_lifecycle_test PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME chimera_thread_lifecycle COMMAND chimera_thread_lifecycle_test)
+
 
 add_executable(chimera_compat_syscall_translation_test
   compat_syscall_translation_test.cpp
