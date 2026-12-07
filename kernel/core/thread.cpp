@@ -4,9 +4,30 @@ extern "C" int chimera_thread_create(chimera_task_fn entry, void *argument,
                                       uint32_t priority, uint32_t affinity_mask,
                                       chimera_thread_id *out_id) {
     if (!entry || !out_id) return -1;
+
+    /* UINT32_MAX is the public "all online CPUs" sentinel used by callers.
+       The scheduler API accepts only bits for configured CPUs, so normalize
+       the sentinel before submitting the task. Validate every other mask
+       before submission: an invalid affinity must not leave an unreachable
+       READY task behind when creation reports failure. */
+    uint32_t effective_affinity = affinity_mask;
+    if (affinity_mask != 0) {
+        const uint32_t online_cpus = chimera_sched_cpu_count();
+        if (online_cpus == 0) return -2;
+        const uint32_t online_mask = online_cpus >= 32u
+            ? UINT32_MAX
+            : ((1u << online_cpus) - 1u);
+        if (affinity_mask == UINT32_MAX) {
+            effective_affinity = online_mask;
+        } else if ((affinity_mask & ~online_mask) != 0) {
+            return -3;
+        }
+    }
+
     int id = chimera_sched_submit(entry, argument, priority);
     if (id < 0) return id;
-    if (affinity_mask != 0 && chimera_sched_set_affinity((uint32_t)id, affinity_mask) != 0) {
+    if (effective_affinity != 0 &&
+        chimera_sched_set_affinity((uint32_t)id, effective_affinity) != 0) {
         return -3;
     }
     *out_id = (chimera_thread_id)id;
