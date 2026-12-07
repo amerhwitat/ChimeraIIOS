@@ -3,17 +3,27 @@
 # --- Chimera II OS standard help ---
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   cat <<'CHIMERA_HELP'
-Chimera II OS script: tools/mobile/chimera-mobile-flash.sh
+Chimera II OS Mobile Edition Flash Tool
 
 Usage:
-  tools/mobile/chimera-mobile-flash.sh [options] [arguments]
+  tools/mobile/chimera-mobile-flash.sh [gui|ports|detect|power-on|rom-discover|build|flash|--dry-run]
 
-Options:
-  -h, --help    Show this help and exit successfully.
+Commands:
+  gui             Launch the Tkinter mobile device GUI (default).
+  ports           Scan USB, ADB/Fastboot, Apple usbmux, MTP, serial and USB4.
+  detect          Inspect the connected Android device and hardware/software facts.
+  power-on        Request a normal wake/reboot operation; no security bypass.
+  rom-discover    Discover public firmware/ROM/security metadata for a detected target.
+  build           Create a device-aware research package only for an exact device profile.
+  flash           Disabled until exact vendor-authorized partition images are available.
+  --dry-run       Build/verify the research package without writing a phone.
 
-Notes:
-  This help entry is provided consistently across Chimera II OS shell tools.
-  The script's existing command-line interface and environment variables remain unchanged.
+Safety:
+  Generic partition flashing is disabled. No OEM authorization, bootloader,
+  Verified Boot, Activation Lock, FRP or MDM bypass is implemented.
+  For owner-authorized upgrades, use the GUI's plan/backup/apply workflow with
+  exact-device manifests and vendor-approved images. The official OEM unlock
+  flow is required before Fastboot writes.
 CHIMERA_HELP
   exit 0
 fi
@@ -72,7 +82,7 @@ Chimera II OS Mobile Edition Flash Tool
   power-on            Reboot a detected Fastboot phone into Android, then inspect it
   rom-discover        Discover exact-device public ROM/firmware/security metadata
   build               Build only for an exact matched Chimera device profile
-  flash               Profiled, exact-device flashing with hash verification
+  flash               Disabled until exact vendor-authorized partition images exist
   generic-flash       Disabled: generic partition writes are not supported
   --dry-run            Build/verify without writing a phone
 
