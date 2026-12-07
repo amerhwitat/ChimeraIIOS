@@ -98,8 +98,9 @@ static uint32_t linux_canonical(uint32_t n, uint32_t bits) {
             case 1: return 1;
             case 3: return 8;
             case 4: return 9;
-            case 5: return 5;
-            case 6: return 6;
+            case 5: return 17;
+            case 6: return 18;
+            case 19: return 19;
             case 20: return 2;
             case 45: return 12;
             case 90: return 10;
@@ -111,8 +112,9 @@ static uint32_t linux_canonical(uint32_t n, uint32_t bits) {
     switch (n) {
         case 0: return 8;
         case 1: return 9;
-        case 2: return 5;
-        case 3: return 6;
+        case 2: return 17;
+        case 3: return 18;
+        case 8: return 19;
         case 9: return 10;
         case 11: return 11;
         case 12: return 12;
@@ -123,7 +125,7 @@ static uint32_t linux_canonical(uint32_t n, uint32_t bits) {
         case 60: return 1;
         case 61: return 14;
         case 158: return 15;
-        case 257: return 5; // openat (AT_FDCWD only in bootstrap VFS)
+        case 257: return 17; // openat (AT_FDCWD only in bootstrap VFS)
         case 231: return 16;
         default: return 0xFFFFFFFFu;
     }
