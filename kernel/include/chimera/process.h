@@ -4,7 +4,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define CHIMERA_PROCESS_ABI 2u
+#define CHIMERA_PROCESS_ABI 1u
 #define CHIMERA_PROCESS_MAX 128u
 #define CHIMERA_PROCESS_LOAD_PLAN_ONLY 1u
 typedef enum chimera_process_state {
