@@ -6,6 +6,7 @@
 #include "chimera/timer.h"
 #include "chimera/initramfs_fs.h"
 #include "chimera/console_input.h"
+#include "chimera/process.h"
 
 namespace {
 static volatile uint32_t g_initialized = 0;
@@ -97,12 +98,30 @@ extern "C" uint32_t koronos_target_active_pid(void);
 extern "C" uint32_t koronos_target_validate_syscall_context(uint64_t user_rip);
 namespace {
 struct InitramfsFd { uint32_t node; uint64_t offset; uint8_t used; uint8_t writable; };
-static InitramfsFd initramfs_fds[16];
-static uint32_t initramfs_fd_owner = 0;
-static void reset_initramfs_fds(uint32_t pid) {
-    if (pid == initramfs_fd_owner) return;
-    for (uint32_t i=0;i<16u;i++) initramfs_fds[i] = {};
-    initramfs_fd_owner = pid;
+struct InitramfsFdTable { uint32_t owner_pid; InitramfsFd fds[16]; };
+static InitramfsFdTable initramfs_fd_tables[CHIMERA_PROCESS_MAX];
+static InitramfsFdTable *fd_table_for(uint32_t pid, bool create) {
+    if (!pid) return nullptr;
+    for (uint32_t i=0;i<CHIMERA_PROCESS_MAX;i++)
+        if (initramfs_fd_tables[i].owner_pid==pid) return &initramfs_fd_tables[i];
+    if (!create) return nullptr;
+    for (uint32_t i=0;i<CHIMERA_PROCESS_MAX;i++) {
+        if (!initramfs_fd_tables[i].owner_pid) {
+            initramfs_fd_tables[i] = {};
+            initramfs_fd_tables[i].owner_pid = pid;
+            return &initramfs_fd_tables[i];
+        }
+    }
+    return nullptr;
+}
+extern "C" void koronos_syscall_release_process_fds(uint32_t pid) {
+    if (!pid) return;
+    for (uint32_t i=0;i<CHIMERA_PROCESS_MAX;i++) {
+        if (initramfs_fd_tables[i].owner_pid==pid) {
+            initramfs_fd_tables[i] = {};
+            return;
+        }
+    }
 }
 static uint64_t active_cr3_root() {
     uint64_t root=0;
@@ -142,20 +161,22 @@ static int open_initramfs_file(uint64_t path_address,uint64_t flags,uint64_t roo
         if (koronos_initramfs_lookup(path,&node)!=0 ||
             koronos_initramfs_stat_node(node,&st)!=0 || st.type!=2u) return -2;
     }
-    reset_initramfs_fds(pid);
-    for (uint32_t fd=3;fd<16u;fd++) if (!initramfs_fds[fd].used) {
-        initramfs_fds[fd].node=node;
-        initramfs_fds[fd].offset=0;
-        initramfs_fds[fd].used=1;
-        initramfs_fds[fd].writable=writable?1u:0u;
+    InitramfsFdTable *table=fd_table_for(pid,true);
+    if (!table) return -24;
+    for (uint32_t fd=3;fd<16u;fd++) if (!table->fds[fd].used) {
+        table->fds[fd].node=node;
+        table->fds[fd].offset=0;
+        table->fds[fd].used=1;
+        table->fds[fd].writable=writable?1u:0u;
         return static_cast<int>(fd);
     }
     return -24;
 }
 static int64_t read_initramfs_file(uint64_t fd,uint64_t buffer,uint64_t length,uint64_t root,uint32_t pid) {
     if (fd<3u || fd>=16u || length>65536u) return -22;
-    reset_initramfs_fds(pid);
-    InitramfsFd &entry=initramfs_fds[fd];
+    InitramfsFdTable *table=fd_table_for(pid,false);
+    if (!table) return -9;
+    InitramfsFd &entry=table->fds[fd];
     if (!entry.used || entry.writable) return -9;
     if (!length) return 0;
     if (!buffer || !root ||
@@ -168,9 +189,9 @@ static int64_t read_initramfs_file(uint64_t fd,uint64_t buffer,uint64_t length,u
 }
 static int close_initramfs_file(uint64_t fd,uint32_t pid) {
     if (fd<3u || fd>=16u) return -9;
-    reset_initramfs_fds(pid);
-    if (!initramfs_fds[fd].used) return -9;
-    initramfs_fds[fd]={};
+    InitramfsFdTable *table=fd_table_for(pid,false);
+    if (!table || !table->fds[fd].used) return -9;
+    table->fds[fd]={};
     return 0;
 }
 }
@@ -267,8 +288,9 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
             }
             if (fd>=16u || length>4096u) return static_cast<uint64_t>(-22ll);
             if (!length) return 0;
-            reset_initramfs_fds(pid);
-            InitramfsFd &entry=initramfs_fds[fd];
+            InitramfsFdTable *table=fd_table_for(pid,false);
+            if (!table) return static_cast<uint64_t>(-9ll);
+            InitramfsFd &entry=table->fds[fd];
             const uint64_t root=active_cr3_root();
             if (!entry.used || !entry.writable) return static_cast<uint64_t>(-9ll);
             if (!root || koronos_address_space_validate_user_range(root,address,length,0u)!=0)
