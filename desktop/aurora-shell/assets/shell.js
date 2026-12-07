@@ -56,7 +56,12 @@
     ]
   };
 
-  const INIT_SEQUENCE_URLS = ["file:///usr/share/chimera/aurora/assets/Init.mp4", "../aurora/assets/Init.mp4"];
+  // The live image serves the shell from /opt/aurora and stages the boot film
+  // under /usr/share; a browser checkout must not probe file:// URLs (the
+  // request is blocked and only pollutes the console).
+  const INIT_SEQUENCE_URLS = location.protocol === "file:"
+    ? ["file:///usr/share/chimera/aurora/assets/Init.mp4", "../aurora/assets/Init.mp4"]
+    : ["../aurora/assets/Init.mp4"];
   let initOverlay = null;
   let initSequenceBusy = false;
   const initSequenceQueue = [];
@@ -423,7 +428,14 @@
   }
 
   async function loadWallpapers() {
-    const candidates = ["../../repo/wallpapers/index.json", "../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
+    // The live image stages the shell at /opt/aurora/desktop with the artwork
+    // catalog in /opt/aurora/repo; a browser checkout keeps it at the repo root.
+    // Probe the layout that matches the running copy first so the working URL
+    // does not sit behind a guaranteed 404.
+    const liveLayout = location.protocol === "file:" || location.pathname.includes("/opt/aurora/");
+    const candidates = liveLayout
+      ? ["../../repo/wallpapers/index.json", "../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"]
+      : ["../../wallpapers/index.json", "../../repo/wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
     for (const url of candidates) {
       try {
         const response = await fetch(url);
