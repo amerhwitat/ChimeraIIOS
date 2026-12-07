@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Python syntax
-        run: python3 -m py_compile tools/mobile/chimera-device-port-scan.py tools/mobile/chimera-mobile-build.py tools/mobile/chimera-mobile-flash-gui.py tools/mobile/chimera-mobile-rom-discovery.py
+        run: python3 -m py_compile tools/mobile/chimera-device-port-scan.py tools/mobile/chimera-mobile-build.py tools/mobile/chimera-mobile-flash-gui.py tools/mobile/chimera-mobile-rom-discovery.py tools/mobile/chimera-mobile-upgrade.py
       - name: Shell syntax
         run: bash -n tools/mobile/chimera-mobile-flash.sh tools/mobile/chimera-mobile-probe.sh tools/mobile/build-chimera-mobile-flash-gui.sh mobile/flash/mobile-flash-tool.sh
       - name: Validate standalone GUI bundle builder
@@ -32,6 +32,10 @@ jobs:
           path: build/mobile/flash-tool/chimera-mobile-flash-tool-source.zip
           if-no-files-found: error
           retention-days: 30
+      - name: Install mobile contract test runner
+        run: python3 -m pip install --user --disable-pip-version-check pytest
+      - name: Run mobile flash and upgrade safety tests
+        run: python3 -m pytest tests/mobile -v
       - name: Scanner smoke test
         run: |
           python3 tools/mobile/chimera-device-port-scan.py --json > /tmp/chimera-port-inventory.json
@@ -44,10 +48,13 @@ jobs:
           PY
       - name: Flash safety contract
         run: |
-          grep -q "Live device set changed" tools/mobile/chimera-mobile-flash.sh
-          grep -q "FLASH CHIMERA" tools/mobile/chimera-mobile-flash.sh
-          grep -q "fastboot-profiled" tools/mobile/chimera-mobile-flash.sh
-          ! grep -q "oem unlock" tools/mobile/chimera-mobile-flash.sh
+          grep -q "Direct ROM flashing is disabled" tools/mobile/chimera-mobile-flash.sh
           grep -q "Generic partition flashing is disabled" tools/mobile/chimera-mobile-flash.sh
+          grep -q "def profile_matches" tools/mobile/chimera-mobile-build.py
+          grep -q 'required=("manufacturer","model","device","architecture")' tools/mobile/chimera-mobile-build.py
+          grep -q "flash_locked" tools/mobile/chimera-mobile-upgrade.py
+          grep -q "enter_authorized_fastboot" tools/mobile/chimera-mobile-upgrade.py
+          grep -q "userdata" tools/mobile/chimera-mobile-upgrade.py
+          ! grep -q "oem unlock" tools/mobile/chimera-mobile-flash.sh
           ! grep -q "generic_flash()" tools/mobile/chimera-mobile-flash.sh
           ! grep -q "Advanced Generic Flash" tools/mobile/chimera-mobile-flash-gui.py
