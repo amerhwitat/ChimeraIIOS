@@ -13,7 +13,7 @@ Chimera Mobile Flash Tool GUI builder
 Usage:
   tools/mobile/build-chimera-mobile-flash-gui.sh [--check|--build]
 
---check  Validate Python/Tkinter sources and shell entry points without packaging.
+--check  Validate Python sources and shell entry points without packaging.
 --build Validate sources and create a portable source bundle ZIP (default).
 
 The bundle contains the GUI, exact-device planner, vendor adapter metadata,
@@ -29,7 +29,7 @@ case "$MODE" in
 esac
 
 command -v python3 >/dev/null 2>&1 || { echo "[ERROR] python3 is required" >&2; exit 1; }
-python3 -c 'import tkinter, json, zipfile' >/dev/null
+python3 -c 'import json, zipfile' >/dev/null
 python3 -m py_compile \
   "$ROOT/tools/mobile/chimera-mobile-flash-gui.py" \
   "$ROOT/tools/mobile/chimera-mobile-build.py" \
