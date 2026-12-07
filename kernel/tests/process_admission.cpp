@@ -26,8 +26,6 @@ int main(){
   assert(chimera_process_set_state(pid,CHIMERA_PROCESS_READY)==0);
   chimera_process_image q{};
   assert(chimera_process_get(pid,&q)==0 && q.state==CHIMERA_PROCESS_READY);
-  /* Process state changes follow a lifecycle; invalid and terminal transitions
-     must be rejected rather than silently resurrecting a dead process. */
   assert(chimera_process_set_state(pid,CHIMERA_PROCESS_EXITED)==-3);
   assert(chimera_process_set_state(pid,CHIMERA_PROCESS_RUNNING)==0);
   assert(chimera_process_set_state(pid,CHIMERA_PROCESS_BLOCKED)==0);
@@ -36,6 +34,32 @@ int main(){
   assert(chimera_process_set_state(pid,CHIMERA_PROCESS_EXITED)==0);
   assert(chimera_process_set_state(pid,CHIMERA_PROCESS_READY)==-3);
   assert(chimera_process_get(pid,&q)==0 && q.state==CHIMERA_PROCESS_EXITED);
+
+  /* Parent/child bookkeeping and nonblocking wait/reap contract. */
+  chimera_process_image parent{}, child{};
+  assert(chimera_process_admit_elf(image,sizeof(image),KORONOS_EM_X86_64,0x800000,&parent)>0);
+  assert(chimera_process_set_state(parent.pid,CHIMERA_PROCESS_READY)==0);
+  assert(chimera_process_set_state(parent.pid,CHIMERA_PROCESS_RUNNING)==0);
+  assert(chimera_process_admit_child_elf(parent.pid,image,sizeof(image),KORONOS_EM_X86_64,
+                                         0x800000,&child)>0);
+  assert(chimera_process_set_state(child.pid,CHIMERA_PROCESS_READY)==0);
+  assert(chimera_process_set_state(child.pid,CHIMERA_PROCESS_RUNNING)==0);
+  int32_t status=0x12345678;
+  assert(chimera_process_try_wait(parent.pid,child.pid,&status)==1);
+  assert(status==0x12345678);
+  assert(chimera_process_exit(child.pid,23)==0);
+  assert(chimera_process_try_wait(parent.pid,child.pid,&status)==0);
+  assert(status==23);
+  assert(chimera_process_get(child.pid,&q)==-2);
+
+  chimera_process_image faulted{};
+  assert(chimera_process_admit_child_elf(parent.pid,image,sizeof(image),KORONOS_EM_X86_64,
+                                         0x800000,&faulted)>0);
+  assert(chimera_process_fault(faulted.pid,-14)==0);
+  assert(chimera_process_try_wait(parent.pid,faulted.pid,&status)==0);
+  assert(status==-14);
+  assert(chimera_process_count()==2);
+
   make_elf(image,true);
   assert(chimera_process_admit_elf(image,sizeof(image),KORONOS_EM_X86_64,0x800000,&q)<0);
   return 0;
