@@ -117,11 +117,12 @@ class MobileUpgradePlanTests(unittest.TestCase):
         self.assertEqual(run_mock.call_args_list[1].args[0], ["fastboot", "-s", "ABC123", "getvar", "unlocked"])
         devices_mock.assert_called_once()
 
+    @patch.object(upgrade, "require_tool")
     @patch.object(upgrade, "fastboot_devices", return_value=["ABC123"])
     @patch.object(upgrade, "enter_authorized_fastboot")
     @patch.object(upgrade, "backup")
     @patch.object(upgrade, "run")
-    def test_backup_occurs_before_fastboot_write(self, run_mock, backup_mock, enter_mock, devices_mock):
+    def test_backup_occurs_before_fastboot_write(self, run_mock, backup_mock, enter_mock, devices_mock, require_mock):
         events = []
         backup_mock.side_effect = lambda serial, folder: events.append("backup") or {"archive":"backup.ab","archive_bytes":1}
         enter_mock.side_effect = lambda serial: events.append("fastboot")
