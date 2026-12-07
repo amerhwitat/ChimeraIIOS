@@ -11,6 +11,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -102,6 +104,31 @@ class MobileUpgradePlanTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as exc:
             upgrade.preflight(plan, {"flash_locked": "", "fingerprint": "vendor/build"})
         self.assertIn("does not explicitly report flash_locked=0", str(exc.exception))
+
+    @patch.object(upgrade, "fastboot_devices", return_value=["ABC123"])
+    @patch.object(upgrade, "run")
+    def test_authorized_fastboot_transition_reboots_and_checks_unlock(self, run_mock, devices_mock):
+        run_mock.side_effect = [
+            subprocess.CompletedProcess(["adb"], 0, ""),
+            subprocess.CompletedProcess(["fastboot"], 0, "unlocked: yes"),
+        ]
+        upgrade.enter_authorized_fastboot("ABC123", timeout=1)
+        self.assertEqual(run_mock.call_args_list[0].args[0], ["adb", "-s", "ABC123", "reboot", "bootloader"])
+        self.assertEqual(run_mock.call_args_list[1].args[0], ["fastboot", "-s", "ABC123", "getvar", "unlocked"])
+        devices_mock.assert_called_once()
+
+    @patch.object(upgrade, "fastboot_devices", return_value=["ABC123"])
+    @patch.object(upgrade, "enter_authorized_fastboot")
+    @patch.object(upgrade, "backup")
+    @patch.object(upgrade, "run")
+    def test_backup_occurs_before_fastboot_write(self, run_mock, backup_mock, enter_mock, devices_mock):
+        events = []
+        backup_mock.side_effect = lambda serial, folder: events.append("backup") or {"archive":"backup.ab","archive_bytes":1}
+        enter_mock.side_effect = lambda serial: events.append("fastboot")
+        run_mock.side_effect = lambda args, timeout=None: events.append("write" if "flash" in args else "reboot") or subprocess.CompletedProcess(args,0,"")
+        plan = upgrade.load_plan(self.plan())
+        upgrade.apply_plan("ABC123", plan, self.root / "backup")
+        self.assertEqual(events, ["backup", "fastboot", "write", "reboot"])
 
 
 if __name__ == "__main__":
