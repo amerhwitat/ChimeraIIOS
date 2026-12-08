@@ -1,0 +1,36 @@
+import json
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = (ROOT / "mobile-maintenance/flash_gui.py").read_text(encoding="utf-8")
+TRUST = json.loads((ROOT / "mobile-maintenance/trust/approved-keys.json").read_text(encoding="utf-8"))
+
+class SafetyContract(unittest.TestCase):
+    def test_flashing_disabled_without_pinned_oem_key(self):
+        self.assertEqual(TRUST["approved_key_sha256"], [])
+
+    def test_explicit_partition_allowlist_excludes_security_and_userdata(self):
+        m = re.search(r"ALLOWED\s*=\s*\{([^}]+)\}", SRC)
+        self.assertIsNotNone(m)
+        allowed = set(re.findall(r'"([^"]+)"', m.group(1)))
+        self.assertTrue({"boot", "system", "vendor"}.issubset(allowed))
+        self.assertTrue({"vbmeta", "frp", "bootloader", "userdata", "persist", "modem"}.isdisjoint(allowed))
+
+    def test_flash_requires_unlocked_matching_fastboot_device(self):
+        self.assertIn('self.device.get("mode")=="fastboot"', SRC)
+        self.assertIn('self.device.get("product")==self.manifest.get("product")', SRC)
+        self.assertIn('"yes","true","1"', SRC)
+
+    def test_oem_signature_and_hash_are_verified(self):
+        self.assertIn('["openssl","dgst","-sha256","-verify"', SRC)
+        self.assertIn('sha(img)!=item.get("sha256","").lower()', SRC)
+        self.assertIn('"Verified OK"', SRC)
+
+    def test_no_unlock_or_security_bypass_command(self):
+        for forbidden in ("fastboot flashing unlock", "fastboot oem unlock", "--disable-verity", "--disable-verification"):
+            self.assertNotIn(forbidden, SRC)
+
+if __name__ == "__main__":
+    unittest.main()
