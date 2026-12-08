@@ -29,7 +29,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__(); self.title("Koronos Mobile Maintenance")
         self.geometry("900x620"); self.minsize(760,520)
-        self.device=None; self.manifest=None; self.package=None; self.verified=None
+        self.device=None; self.devices=[]; self.manifest=None; self.package=None; self.verified=None
         self.ui(); self.log("Ready. Connect an Android device; install platform-tools.")
     def ui(self):
         f=ttk.Frame(self,padding=14); f.pack(fill="both",expand=True)
@@ -39,6 +39,7 @@ class App(tk.Tk):
         ttk.Button(bar,text="Refresh devices",command=self.refresh).pack(side="left")
         ttk.Button(bar,text="Select firmware manifest",command=self.select).pack(side="left",padx=8)
         self.dlabel=ttk.Label(f,text="Device: not detected"); self.dlabel.pack(anchor="w",pady=8)
+        self.device_select=ttk.Combobox(f,state="readonly"); self.device_select.pack(fill="x"); self.device_select.bind("<<ComboboxSelected>>",self.choose_device)
         self.plabel=ttk.Label(f,text="Package: none"); self.plabel.pack(anchor="w")
         actions=ttk.Frame(f); actions.pack(fill="x",pady=10)
         ttk.Button(actions,text="Verify package",command=self.verify).pack(side="left")
@@ -69,10 +70,19 @@ class App(tk.Tk):
                     _,p=run(["fastboot","-s",serial,"getvar","product"])
                     _,u=run(["fastboot","-s",serial,"getvar","unlocked"])
                     found.append({"serial":serial,"mode":"fastboot","product":var(p,"product"),"unlocked":var(u,"unlocked")})
+        self.devices=found
+        self.device_select.configure(values=[d["serial"]+" ("+d["mode"]+") "+d.get("model",d.get("product","")) for d in found])
         if found:
-            self.device=found[0]; self.dlabel.configure(text="Device: "+json.dumps(self.device))
-            self.log("Selected first device; confirm serial and model on the physical device.")
-        else:self.dlabel.configure(text="Device: none")
+            self.device_select.current(0); self.choose_device()
+        else:
+            self.device=None; self.dlabel.configure(text="Device: none")
+        self.state()
+    def choose_device(self,event=None):
+        i=self.device_select.current()
+        if 0 <= i < len(self.devices):
+            self.device=self.devices[i]
+            self.dlabel.configure(text="Device: "+json.dumps(self.device))
+            self.log("Selected device; confirm serial and model on the physical device.")
         self.state()
     def select(self):
         p=filedialog.askopenfilename(filetypes=[("Firmware manifest","*.json")])
