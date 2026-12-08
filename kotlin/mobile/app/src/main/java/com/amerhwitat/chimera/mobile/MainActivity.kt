@@ -1,6 +1,197 @@
 package com.amerhwitat.chimera.mobile
+
 import android.app.Activity
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.*
-class MainActivity:Activity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(32,32,32,32)};val t=TextView(this).apply{text="Chimera II OS — Kotlin Mobile";textSize=24f;gravity=Gravity.CENTER};val s=TextView(this).apply{text="Mobile Microkernel boundary: ready\nKoronos mobile services: ready\n128D state: ready\nTrusted P2P: opt-in only";textSize=16f;gravity=Gravity.CENTER;setPadding(0,24,0,24)};val b=Button(this).apply{text="Start mobile runtime";setOnClickListener{s.text="Spit Fire mobile gate: ready\nKoronos services: active\n128D state: active\nTrusted P2P: awaiting peer"}};r.addView(t);r.addView(s);r.addView(b);setContentView(r)}}
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * Functional mobile control surface. Network diagnostics are opt-in and disclose
+ * the public IP only to ipinfo.io over HTTPS when the user taps the diagnostic.
+ * VPN/proxy controls open Android's own settings; this app never silently routes
+ * traffic or installs a VPN profile.
+ */
+class MainActivity : Activity() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private lateinit var output: TextView
+    private lateinit var status: TextView
+    private var nsd: NsdManager? = null
+    private var discovery: NsdManager.DiscoveryListener? = null
+    private val peers = linkedSetOf<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        nsd = getSystemService(NSD_SERVICE) as NsdManager
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 24, 24, 24)
+        }
+        val scroller = ScrollView(this)
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val heading = TextView(this).apply {
+            text = "Chimera II OS — Mobile"
+            textSize = 25f
+            setPadding(0, 0, 0, 12)
+        }
+        status = TextView(this).apply {
+            text = "Ready • Network tools run only when requested"
+            textSize = 14f
+            setPadding(0, 0, 0, 16)
+        }
+        output = TextView(this).apply {
+            text = "Choose a control below. Internet diagnostics query the public IP/ISP provider only after you press the button."
+            textSize = 14f
+            setTextIsSelectable(true)
+            setPadding(12, 12, 12, 12)
+        }
+        page.addView(heading)
+        page.addView(status)
+        addButton(page, "Check internet + public IP / ISP", ::checkInternet)
+        addButton(page, "Search the web", ::webSearch)
+        addButton(page, "Open browser", ::openBrowser)
+        addButton(page, "Discover nearby Chimera nodes (LAN)", ::startDiscovery)
+        addButton(page, "Stop node discovery", ::stopDiscovery)
+        addButton(page, "Android network settings", { openSettings(Settings.ACTION_WIRELESS_SETTINGS) })
+        addButton(page, "Wi-Fi / proxy settings", { openSettings(Settings.ACTION_WIFI_SETTINGS) })
+        addButton(page, "VPN settings", { openSettings(Settings.ACTION_VPN_SETTINGS) })
+        addButton(page, "System settings", { openSettings(Settings.ACTION_SETTINGS) })
+        page.addView(output)
+        scroller.addView(page)
+        root.addView(scroller)
+        setContentView(root)
+    }
+
+    private fun addButton(parent: LinearLayout, label: String, action: () -> Unit) {
+        val button = Button(this).apply {
+            text = label
+            isAllCaps = false
+            setOnClickListener { action() }
+        }
+        parent.addView(button, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = 6 })
+    }
+
+    private fun show(message: String) {
+        main.post {
+            output.text = message
+            status.text = "Updated • " + java.text.DateFormat.getTimeInstance().format(java.util.Date())
+        }
+    }
+
+    private fun openSettings(action: String) {
+        try {
+            startActivity(Intent(action))
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
+    private fun webSearch() {
+        val intent = Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, "internet connectivity diagnostics")
+        try { startActivity(intent) }
+        catch (_: Exception) { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q=internet+connectivity+diagnostics"))) }
+    }
+
+    private fun openBrowser() {
+        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/")))
+    }
+
+    private fun checkInternet() {
+        status.text = "Checking connectivity, public IP and ISP…"
+        output.text = "Testing Android network state and HTTPS reachability…"
+        worker.execute {
+            val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork
+            val caps = if (network != null) cm.getNetworkCapabilities(network) else null
+            val transport = when {
+                caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
+                caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "Cellular"
+                caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> "Ethernet"
+                caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true -> "VPN"
+                else -> "Unknown / offline"
+            }
+            val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+            val captive = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true
+            val reachability = try {
+                val c = URL("https://connectivitycheck.gstatic.com/generate_204").openConnection() as HttpURLConnection
+                c.connectTimeout = 7000
+                c.readTimeout = 7000
+                c.requestMethod = "GET"
+                val code = c.responseCode
+                c.disconnect()
+                "HTTPS reachability: HTTP $code"
+            } catch (e: Exception) { "HTTPS reachability failed: ${e.javaClass.simpleName}: ${e.message}" }
+            val isp = try {
+                val c = URL("https://ipinfo.io/json").openConnection() as HttpURLConnection
+                c.connectTimeout = 8000
+                c.readTimeout = 8000
+                c.setRequestProperty("Accept", "application/json")
+                val body = c.inputStream.bufferedReader().use { it.readText() }
+                c.disconnect()
+                val json = org.json.JSONObject(body)
+                val ip = json.optString("ip", "unavailable")
+                val org = json.optString("org", "ISP/ASN unavailable")
+                val city = json.optString("city", "")
+                val region = json.optString("region", "")
+                val country = json.optString("country", "")
+                "Public IP: $ip\nISP / ASN: $org\nApproximate region: ${listOf(city, region, country).filter { it.isNotBlank() }.joinToString(", ")}"
+            } catch (e: Exception) { "Public IP / ISP lookup failed: ${e.javaClass.simpleName}: ${e.message}" }
+            show("Transport: $transport\nAndroid validated internet: $validated\nCaptive portal reported: $captive\n$reachability\n$isp\n\nISP blocking is not proven by a failed request. Compare DNS, HTTPS reachability and a second network; VPN/proxy settings are available above. The IP/ISP lookup shares your public IP with ipinfo.io.")
+        }
+    }
+
+    private fun startDiscovery() {
+        stopDiscovery()
+        peers.clear()
+        val manager = nsd ?: return
+        val listener = object : NsdManager.DiscoveryListener {
+            override fun onDiscoveryStarted(type: String) { show("Scanning local network for advertised _chimera-node._tcp services…") }
+            override fun onServiceFound(info: NsdServiceInfo) {
+                manager.resolveService(info, object : NsdManager.ResolveListener {
+                    override fun onResolveFailed(service: NsdServiceInfo, errorCode: Int) {}
+                    override fun onServiceResolved(service: NsdServiceInfo) {
+                        val address = service.host?.hostAddress ?: "address unavailable"
+                        synchronized(peers) { peers.add("${service.serviceName} — $address:${service.port}") }
+                        show("Local advertised nodes:\n" + synchronized(peers) { peers.joinToString("\n").ifBlank { "None found yet" } } +
+                            "\n\nDiscovery is LAN-only and opt-in. Internet peers require a configured rendezvous/signaling service.")
+                    }
+                })
+            }
+            override fun onServiceLost(info: NsdServiceInfo) {}
+            override fun onDiscoveryStopped(type: String) {}
+            override fun onStartDiscoveryFailed(type: String, errorCode: Int) { show("LAN discovery failed to start (code $errorCode).") ; stopDiscovery() }
+            override fun onStopDiscoveryFailed(type: String, errorCode: Int) { show("LAN discovery stop failed (code $errorCode).") }
+        }
+        discovery = listener
+        try { manager.discoverServices("_chimera-node._tcp.", NsdManager.PROTOCOL_DNS_SD, listener) }
+        catch (e: Exception) { show("LAN discovery unavailable: ${e.message}") }
+    }
+
+    private fun stopDiscovery() {
+        val listener = discovery ?: return
+        try { nsd?.stopServiceDiscovery(listener) } catch (_: Exception) {}
+        discovery = null
+    }
+
+    override fun onDestroy() {
+        stopDiscovery()
+        worker.shutdownNow()
+        super.onDestroy()
+    }
+}
