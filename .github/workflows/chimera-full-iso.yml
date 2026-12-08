@@ -424,3 +424,97 @@ jobs:
               --title "Chimera II OS ISO candidate (${GITHUB_SHA::7})" \
               --notes "$notes"
           fi
+
+  canonical-comprehensive-builder:
+    name: Canonical clean-state comprehensive ISO build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      CHIMERA_VERBOSE: "1"
+      CHIMERA_CAPTURE_CONSOLE: "1"
+      CHIMERA_PUSH: "0"
+      CHIMERA_FETCH_SOURCES: "0"
+      CHIMERA_ARCH_DISCOVERY_ONLINE: "0"
+      CHIMERA_QEMU_BOOT_TIMEOUT: "30"
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v4
+
+      - name: Install host ISO, boot and validation dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes \
+            cpio busybox-static squashfs-tools xorriso grub-common grub2-common \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools nasm \
+            qemu-system-x86 gcc g++ clang cmake ninja-build binutils \
+            python3 python3-pip python3-venv git curl wget rsync jq zstd \
+            ffmpeg librsvg2-bin openjdk-21-jdk
+
+      - name: Validate host, Docker and builder syntax
+        run: |
+          set -euo pipefail
+          bash -n build-chimera-iso.sh
+          test -s Dockerfile.comprehensive
+          command -v docker
+          command -v cpio
+          command -v grub-mkrescue
+          command -v xorriso
+          command -v mksquashfs
+          command -v qemu-system-x86_64
+          docker info
+          df -hT / "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+
+      - name: Run requested clean, automatic-storage full ISO build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo -E ./build-chimera-iso.sh --clean-state --storage-auto 2>&1 | tee "$RUNNER_TEMP/chimera-comprehensive-build.log"
+
+      - name: Stage and independently verify the produced ISO
+        if: success()
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          iso="$(sudo find / -type f -name 'ChimeraIIOS-comprehensive-1.0.0-x86_64.iso' -print -quit 2>/dev/null)"
+          test -n "$iso" && sudo test -s "$iso"
+          sudo cp -- "$iso" dist/ChimeraIIOS-comprehensive-1.0.0-x86_64.iso
+          sudo chown -R "$(id -u):$(id -g)" dist
+          (
+            cd dist
+            sha256sum ChimeraIIOS-comprehensive-1.0.0-x86_64.iso > ChimeraIIOS-comprehensive-1.0.0-x86_64.iso.sha256
+            sha256sum --check ChimeraIIOS-comprehensive-1.0.0-x86_64.iso.sha256
+          )
+          file dist/ChimeraIIOS-comprehensive-1.0.0-x86_64.iso
+          xorriso -indev dist/ChimeraIIOS-comprehensive-1.0.0-x86_64.iso \
+            -report_el_torito plain -report_system_area plain -print '' \
+            | tee dist/ISO-BOOT-REPORT.txt
+          grep -qi 'BIOS' dist/ISO-BOOT-REPORT.txt
+          grep -qi 'UEFI' dist/ISO-BOOT-REPORT.txt
+
+      - name: Collect build logs and storage diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p dist/logs
+          cp -f "$RUNNER_TEMP/chimera-comprehensive-build.log" dist/logs/ 2>/dev/null
+          sudo find / -type f \( -name 'chimera-build.log' -o -name 'docker-build.log' -o \
+            -name 'grub-mkrescue.log' -o -name 'mksquashfs.log' -o \
+            -name 'iso-el-torito.log' -o -name 'qemu-firmware-probe.log' \) \
+            -print0 2>/dev/null | while IFS= read -r -d '' f; do
+              sudo cp --parents "$f" dist/logs/ 2>/dev/null
+            done
+          df -hT > dist/logs/storage-final.txt 2>&1
+          sudo chown -R "$(id -u):$(id -g)" dist 2>/dev/null || true
+
+      - name: Upload canonical ISO candidate and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-comprehensive-iso-candidate
+          path: dist/
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 30
