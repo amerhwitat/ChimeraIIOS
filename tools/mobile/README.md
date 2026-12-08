@@ -43,7 +43,13 @@ tools/mobile/chimera-mobile-flash.sh build
 tools/mobile/chimera-mobile-flash.sh flash
 ```
 
-The GUI is launched with:
+Launch the GUI directly from a full checkout with:
+
+```bash
+python3 tools/mobile/chimera-mobile-flash-gui.py
+```
+
+Build a portable source bundle with:
 
 ```bash
 tools/mobile/build-mobile-flash-tool.sh
