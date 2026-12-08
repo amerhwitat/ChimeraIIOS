@@ -10,6 +10,7 @@ assert manifest["arabic_aliases"]["count"] >= 10
 assert manifest["isa"]["architecture_count"] >= 50
 assert manifest["isa"]["instruction_form_count"] > 0
 assert {x["id"] for x in manifest["desktops"]["profiles"]} >= {"aurora","marine","freexp","freewin11"}
+assert len(manifest["desktops"]["profiles"]) == 4
 assert all(x["status"] != "implemented" for x in manifest["commands"]["rows"] if x["name"] not in {"pwd","echo","ls","cp","mv","touch","mkdir","rm","cat","clear","whoami","hostname","date","true","false"})
 with tempfile.TemporaryDirectory() as tmp:
     mod.build(Path(tmp))
