@@ -65,7 +65,7 @@ manifest = {
     "image_builder": "tools/mobile/chimera-mobile-build.py",
 }
 (out / "PACKAGE-MANIFEST.json").write_text(
-    json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+    json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
 )
 PY
 if command -v sha256sum >/dev/null 2>&1; then
