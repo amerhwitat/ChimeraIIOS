@@ -16,7 +16,7 @@ command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required to writ
 rm -rf -- "$OUT"
 mkdir -p -- "$OUT"
 ffmpeg -hide_banner -loglevel error -nostdin -y -i "$SRC" \
-  -vf "fps=$FPS,scale=$WIDTH:$HEIGHT:force_original_aspect_ratio=decrease,pad=$WIDTH:$HEIGHT:(ow-iw)/2:(oh-ih)/2:color=black,format=rgb24" \
+  -vf "tpad=stop_mode=clone:stop_duration=12,fps=$FPS,scale=$WIDTH:$HEIGHT:force_original_aspect_ratio=decrease,pad=$WIDTH:$HEIGHT:(ow-iw)/2:(oh-ih)/2:color=black,format=rgb24" \
   -frames:v "$COUNT" -start_number 1 "$OUT/frame-%02d.png"
 python3 - "$OUT" "$SRC" "$FPS" "$WIDTH" "$HEIGHT" <<'PY'
 import hashlib,json,os,sys
