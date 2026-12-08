@@ -11,6 +11,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,6 +39,7 @@ class MobileUpgradePlanTests(unittest.TestCase):
             "schema": upgrade.SCHEMA,
             "serial": "ABC123",
             "profile": "test-device",
+            "expected_fingerprint": "vendor/build",
             "preserve_userdata": True,
             "images": [
                 {"partition": "boot", "path": str(self.image), "sha256": self.sha},
@@ -86,7 +89,7 @@ class MobileUpgradePlanTests(unittest.TestCase):
         plan = upgrade.load_plan(self.plan())
         with self.assertRaises(SystemExit) as exc:
             upgrade.preflight(plan, {"flash_locked": "1", "fingerprint": ""})
-        self.assertIn("Unlocking", str(exc.exception))
+        self.assertIn("official owner-authorized OEM unlock", str(exc.exception))
 
     def test_unlocked_bootloader_passes_preflight(self):
         plan = upgrade.load_plan(self.plan())
@@ -96,6 +99,43 @@ class MobileUpgradePlanTests(unittest.TestCase):
         plan = upgrade.load_plan(self.plan(expected_fingerprint="other/build"))
         with self.assertRaises(SystemExit):
             upgrade.preflight(plan, {"flash_locked": "0", "fingerprint": "vendor/build"})
+
+    def test_unknown_bootloader_state_is_refused(self):
+        plan = upgrade.load_plan(self.plan())
+        with self.assertRaises(SystemExit) as exc:
+            upgrade.preflight(plan, {"flash_locked": "", "fingerprint": "vendor/build"})
+        self.assertIn("does not explicitly report flash_locked=0", str(exc.exception))
+
+    @patch.object(upgrade, "fastboot_devices", return_value=["ABC123"])
+    @patch.object(upgrade, "run")
+    def test_authorized_fastboot_transition_reboots_and_checks_unlock(self, run_mock, devices_mock):
+        run_mock.side_effect = [
+            subprocess.CompletedProcess(["adb"], 0, ""),
+            subprocess.CompletedProcess(["fastboot"], 0, "unlocked: yes"),
+        ]
+        upgrade.enter_authorized_fastboot("ABC123", timeout=1)
+        self.assertEqual(run_mock.call_args_list[0].args[0], ["adb", "-s", "ABC123", "reboot", "bootloader"])
+        self.assertEqual(run_mock.call_args_list[1].args[0], ["fastboot", "-s", "ABC123", "getvar", "unlocked"])
+        devices_mock.assert_called_once()
+
+    @patch.object(upgrade, "require_tool")
+    @patch.object(upgrade, "fastboot_devices", return_value=["ABC123"])
+    @patch.object(upgrade, "enter_authorized_fastboot")
+    @patch.object(upgrade, "backup")
+    @patch.object(upgrade, "run")
+    def test_backup_occurs_before_fastboot_write(self, run_mock, backup_mock, enter_mock, devices_mock, require_mock):
+        events = []
+        backup_mock.side_effect = lambda serial, folder: events.append("backup") or {"archive":"backup.ab","archive_bytes":1}
+        enter_mock.side_effect = lambda serial: events.append("fastboot")
+        run_mock.side_effect = lambda args, timeout=None: events.append("write" if "flash" in args else "reboot") or subprocess.CompletedProcess(args,0,"")
+        plan = upgrade.load_plan(self.plan())
+        upgrade.apply_plan("ABC123", plan, self.root / "backup")
+        self.assertEqual(events, ["backup", "fastboot", "write", "reboot"])
+
+    def test_expected_fingerprint_is_required(self):
+        with self.assertRaises(SystemExit) as exc:
+            upgrade.load_plan(self.plan(expected_fingerprint=""))
+        self.assertIn("expected_fingerprint", str(exc.exception))
 
 
 if __name__ == "__main__":

@@ -56,3 +56,32 @@ userdata is never reformatted, so contacts and installed apps remain in place.
 A plan is only valid for the live serial it names. Changing the device, image
 hash, partition list or expected fingerprint invalidates the reviewed plan.
 
+
+## Build the portable GUI bundle
+
+Run the separate GUI source-bundle builder from the repository root:
+
+```bash
+bash tools/mobile/build-chimera-mobile-flash-gui.sh --check
+bash tools/mobile/build-chimera-mobile-flash-gui.sh --build
+```
+
+The resulting source archive is written to
+`build/mobile/flash-tool/chimera-mobile-flash-tool-source.zip`. It contains
+the GUI, device-aware build and upgrade helpers, vendor adapter metadata and
+device profiles; firmware images and signing credentials are not included.
+The GUI requires Python Tkinter at runtime. The build check is headless-safe.
+
+Unprofiled generic partition flashing and its old example manifest have been
+removed. Use only an exact device profile with vendor-authorized firmware.
+
+## Current device-profile acceptance boundary
+
+The shipped MediaTek, Qualcomm, Samsung and reference AArch64 files are
+hardware-family templates, not exact device profiles. The detector reports
+hardware and Android build properties, but ROM generation refuses to select a
+template without explicit manufacturer, model, device and architecture matches.
+The generated research ZIP/ISO is not a flashable OEM firmware image. A real
+flashable profile requires vendor-authorized partition images, verified hashes,
+and an owner-authorized unlocked bootloader; the direct generic flash command
+remains disabled.
