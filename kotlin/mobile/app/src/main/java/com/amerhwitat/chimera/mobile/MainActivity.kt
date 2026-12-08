@@ -137,6 +137,14 @@ class MainActivity : Activity() {
                 c.disconnect()
                 "HTTPS reachability: HTTP $code"
             } catch (e: Exception) { "HTTPS reachability failed: ${e.javaClass.simpleName}: ${e.message}" }
+            val secondaryHttps = try {
+                val c = URL("https://www.cloudflare.com/cdn-cgi/trace").openConnection() as HttpURLConnection
+                c.connectTimeout = 7000
+                c.readTimeout = 7000
+                val code = c.responseCode
+                c.disconnect()
+                "Cloudflare HTTPS: HTTP $code"
+            } catch (e: Exception) { "Cloudflare HTTPS failed: ${e.javaClass.simpleName}: ${e.message}" }
             val isp = try {
                 val c = URL("https://ipinfo.io/json").openConnection() as HttpURLConnection
                 c.connectTimeout = 8000
