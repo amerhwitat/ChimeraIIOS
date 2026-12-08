@@ -130,12 +130,12 @@ if command -v ffmpeg >/dev/null 2>&1; then
     -frames:v 12 "$OUT/init-frames/frame-%02d.png"
   frame_count="$(find "$OUT/init-frames" -maxdepth 1 -type f -name 'frame-*.png' | wc -l | tr -d ' ')"
   if [ "$frame_count" -ne 12 ]; then
-    printf '[ERROR] Expected 12 Init.mp4 fallback frames, got %s\\n' "$frame_count" >&2
+    printf '[ERROR] Expected 12 Init.mp4 fallback frames, got %s\n' "$frame_count" >&2
     exit 1
   fi
   echo "[INFO] Generated 12 SVGA fallback frames at 800x600."
 else
-  printf '%s\\n' '[WARN] ffmpeg unavailable; Init.mp4 is staged but SVGA PNG fallback frames were not generated.' >&2
+  printf '%s\n' '[WARN] ffmpeg unavailable; Init.mp4 is staged but SVGA PNG fallback frames were not generated.' >&2
 fi
 
 echo "[INFO] Aurora Init.mp4 ready: $OUT/Init.mp4"
