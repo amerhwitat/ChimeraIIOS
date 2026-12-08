@@ -114,9 +114,9 @@ jobs:
           set +e
           mkdir -p dist/logs
           cp -f "$RUNNER_TEMP/chimera-comprehensive-build.log" dist/logs/ 2>/dev/null
-          sudo find / -type f \\( -name 'chimera-build.log' -o -name 'docker-build.log' -o \
+          sudo find / -type f \( -name 'chimera-build.log' -o -name 'docker-build.log' -o \
             -name 'grub-mkrescue.log' -o -name 'mksquashfs.log' -o \
-            -name 'iso-el-torito.log' -o -name 'qemu-firmware-probe.log' \\) \
+            -name 'iso-el-torito.log' -o -name 'qemu-firmware-probe.log' \) \
             -print0 2>/dev/null | while IFS= read -r -d '' f; do
               sudo cp --parents "$f" dist/logs/ 2>/dev/null
             done
