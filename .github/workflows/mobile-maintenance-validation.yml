@@ -12,7 +12,11 @@ on:
       - 'tests/test_mobile_maintenance_contract.py'
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,13 +25,15 @@ jobs:
       - name: Compile GUI source
         run: python -m py_compile mobile-maintenance/flash_gui.py
       - name: Check build script syntax
+        shell: bash
         run: bash -n mobile-maintenance/build-gui.sh
       - name: Verify fail-closed flashing policy
         run: python -m unittest discover -s tests -p 'test_mobile_maintenance_contract.py' -v
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
       - name: Build standalone maintenance GUI
-        run: |
-          python -m pip install --upgrade pip pyinstaller
-          bash mobile-maintenance/build-gui.sh
+        shell: bash
+        run: bash mobile-maintenance/build-gui.sh
       - name: Upload standalone GUI
         uses: actions/upload-artifact@v4
         with:
