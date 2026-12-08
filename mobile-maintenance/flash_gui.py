@@ -22,7 +22,7 @@ def child(base,name):
     if base.resolve() not in p.parents: raise ValueError("Package path escapes its directory")
     return p
 def var(out,key):
-    m=re.search(r"(?im)^\\s*(?:\\(bootloader\\)\\s*)?"+re.escape(key)+r":\\s*(\\S+)",out)
+    m=re.search(r"(?im)^\s*(?:\\(bootloader\\)\s*)?"+re.escape(key)+r":\s*(\S+)",out)
     return m.group(1) if m else "unknown"
 
 class App(tk.Tk):
