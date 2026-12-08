@@ -782,10 +782,11 @@ static int cmd_nl(int argc, char **argv)
             putchar('\n');
     }
 
+    int read_error = ferror(f);
     free(line);
-    if (f != stdin)
-        fclose(f);
-    return ferror(f) ? 1 : 0;
+    if (f != stdin && fclose(f) != 0)
+        read_error = 1;
+    return read_error ? 1 : 0;
 }
 
 static int cmp_str(const void *a, const void *b)
@@ -880,11 +881,12 @@ static int cmd_uniq(int argc, char **argv)
         }
     }
 
+    int read_error = ferror(f);
     free(line);
     free(previous);
-    if (f != stdin)
-        fclose(f);
-    return rc || ferror(f) ? 1 : 0;
+    if (f != stdin && fclose(f) != 0)
+        read_error = 1;
+    return rc || read_error ? 1 : 0;
 }
 
 static int cmd_tee(int argc, char **argv)
@@ -1763,6 +1765,112 @@ static int cmd_chimera_native(void)
     return 0;
 }
 
+
+static int parse_long_arg(const char *text, long *value)
+{
+    char *end = NULL;
+    errno = 0;
+    long parsed = strtol(text, &end, 10);
+    if (errno || !end || *end) return -1;
+    *value = parsed;
+    return 0;
+}
+
+static int cmd_which(int argc, char **argv)
+{
+    if (argc < 2) { fprintf(stderr, "usage: which COMMAND...\n"); return 2; }
+    const char *path = getenv("PATH");
+    if (!path) path = "/bin:/usr/bin";
+    int rc = 0;
+    for (int i = 1; i < argc; ++i) {
+        int found = 0;
+        const char *part = path;
+        while (!found) {
+            const char *end = strchr(part, ':');
+            size_t dirlen = end ? (size_t)(end - part) : strlen(part);
+            char candidate[PATH_MAX];
+            const char *dir = part;
+            if (dirlen == 0) { dir = "."; dirlen = 1; }
+            int n = snprintf(candidate, sizeof(candidate), "%.*s/%s",
+                             (int)dirlen, dir, argv[i]);
+            if (n > 0 && (size_t)n < sizeof(candidate) &&
+                access(candidate, X_OK) == 0) {
+                puts(candidate);
+                found = 1;
+            }
+            if (!end) break;
+            part = end + 1;
+        }
+        if (!found) rc = 1;
+    }
+    return rc;
+}
+
+static int cmd_fold(int argc, char **argv)
+{
+    long width = 80;
+    int i = 1;
+    if (i + 1 < argc && !strcmp(argv[i], "-w")) {
+        if (parse_long_arg(argv[i + 1], &width) != 0 || width < 1 || width > 1000000) {
+            fprintf(stderr, "fold: invalid width\n");
+            return 2;
+        }
+        i += 2;
+    }
+    int rc = 0;
+    int files = i < argc ? argc - i : 1;
+    for (int fidx = 0; fidx < files; ++fidx) {
+        FILE *input = i < argc ? fopen(argv[i + fidx], "rb") : stdin;
+        if (!input) { perror(argv[i + fidx]); rc = 1; continue; }
+        long column = 0;
+        int ch;
+        while ((ch = fgetc(input)) != EOF) {
+            if (ch == '\n') {
+                if (putchar(ch) == EOF) rc = 1;
+                column = 0;
+                continue;
+            }
+            if (column >= width) {
+                if (putchar('\n') == EOF) rc = 1;
+                column = 0;
+            }
+            if (putchar(ch) == EOF) rc = 1;
+            ++column;
+        }
+        if (ferror(input)) rc = 1;
+        if (input != stdin) fclose(input);
+    }
+    return rc || ferror(stdout) ? 1 : 0;
+}
+
+static int cmd_cmp(int argc, char **argv)
+{
+    if (argc != 3) { fprintf(stderr, "usage: cmp FILE1 FILE2\n"); return 2; }
+    FILE *left = fopen(argv[1], "rb");
+    if (!left) { perror(argv[1]); return 2; }
+    FILE *right = fopen(argv[2], "rb");
+    if (!right) { perror(argv[2]); fclose(left); return 2; }
+    unsigned long long offset = 1;
+    int rc = 0;
+    for (;;) {
+        int a = fgetc(left), b = fgetc(right);
+        if (a != b) {
+            if (a == EOF || b == EOF)
+                printf("cmp: files differ at byte %llu (EOF)\n", offset);
+            else
+                printf("cmp: files differ at byte %llu\n", offset);
+            rc = 1;
+            break;
+        }
+        if (a == EOF) break;
+        ++offset;
+    }
+    if (ferror(left) || ferror(right)) rc = 2;
+    fclose(left);
+    fclose(right);
+    return rc;
+}
+
 int main(int argc, char **argv)
 {
     const char *cmd = progname(argv[0]);
@@ -1916,6 +2024,15 @@ int main(int argc, char **argv)
 
     if (!strcmp(cmd, "expr"))
         return cmd_expr(argc, argv);
+
+    if (!strcmp(cmd, "cmp"))
+        return cmd_cmp(argc, argv);
+
+    if (!strcmp(cmd, "fold"))
+        return cmd_fold(argc, argv);
+
+    if (!strcmp(cmd, "which"))
+        return cmd_which(argc, argv);
 
     /* Route unknown command names through the shared runtime dispatcher.
        Preserve argv exactly and never parse command text through a shell. */

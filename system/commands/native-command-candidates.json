@@ -8338,6 +8338,20 @@
       "status": "candidate-only"
     },
     {
+      "arabic_label": null,
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
+      "name": "[",
+      "normalized_name": "[",
+      "platforms": [
+        "chimera-native-implemented",
+        "common-command-candidate"
+      ],
+      "source_urls": [],
+      "status": "native-implemented"
+    },
+    {
       "arabic_label": "خطأ ([MS-ERREF]: Windows Error Codes)",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -11703,6 +11717,20 @@
       "status": "candidate-only"
     },
     {
+      "arabic_label": null,
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
+      "name": "arch",
+      "normalized_name": "arch",
+      "platforms": [
+        "chimera-native-implemented",
+        "common-command-candidate"
+      ],
+      "source_urls": [],
+      "status": "native-implemented"
+    },
+    {
       "arabic_label": "أمر نظام — Archimedes",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -13577,17 +13605,15 @@
     },
     {
       "arabic_label": "أمر نظام — basename",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "basename",
       "normalized_name": "basename",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -13601,7 +13627,7 @@
         "https://ss64.com/bash/basename.html",
         "https://ss64.com/mac/basename.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — basename ()",
@@ -21281,17 +21307,15 @@
     },
     {
       "arabic_label": "أمر نظام — cmp",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "cmp",
       "normalized_name": "cmp",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -21306,7 +21330,7 @@
         "https://ss64.com/bash/cmp.html",
         "https://ss64.com/mac/cmp.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — cmstp",
@@ -24999,17 +25023,14 @@
     },
     {
       "arabic_label": "أمر نظام — cut",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "cut",
       "normalized_name": "cut",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -25024,7 +25045,7 @@
         "https://ss64.com/bash/cut.html",
         "https://ss64.com/mac/cut.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — CVar",
@@ -27876,17 +27897,15 @@
     },
     {
       "arabic_label": "اعرض — dirname",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "dirname",
       "normalized_name": "dirname",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -27899,7 +27918,7 @@
         "https://ss64.com/bash/dirname.html",
         "https://ss64.com/mac/dirname.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اعرض — dirname ()",
@@ -32179,17 +32198,14 @@
     },
     {
       "arabic_label": "أمر نظام — env",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "env",
       "normalized_name": "env",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -32204,7 +32220,7 @@
         "https://ss64.com/bash/env.html",
         "https://ss64.com/mac/env.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Env. Variables",
@@ -33756,17 +33772,15 @@
     },
     {
       "arabic_label": "أمر نظام — expr",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "expr",
       "normalized_name": "expr",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -33779,7 +33793,7 @@
         "https://ss64.com/bash/expr.html",
         "https://ss64.com/mac/expr.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — expression",
@@ -34799,17 +34813,15 @@
     },
     {
       "arabic_label": "أمر نظام — fold",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "fold",
       "normalized_name": "fold",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -34822,7 +34834,7 @@
         "https://ss64.com/bash/fold.html",
         "https://ss64.com/mac/fold.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Foliot",
@@ -43360,17 +43372,14 @@
     },
     {
       "arabic_label": "أمر نظام — head",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "head",
       "normalized_name": "head",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -43384,7 +43393,7 @@
         "https://ss64.com/bash/head.html",
         "https://ss64.com/mac/head.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Health",
@@ -44472,17 +44481,14 @@
     },
     {
       "arabic_label": "أمر نظام — id",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "id",
       "normalized_name": "id",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -44496,7 +44502,7 @@
         "https://ss64.com/bash/id.html",
         "https://ss64.com/mac/id.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — IDictionary",
@@ -49135,17 +49141,15 @@
     },
     {
       "arabic_label": "أمر نظام — ln",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "ln",
       "normalized_name": "ln",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -49159,7 +49163,7 @@
         "https://ss64.com/bash/ln.html",
         "https://ss64.com/mac/ln.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — load metadata",
@@ -49813,17 +49817,15 @@
     },
     {
       "arabic_label": "أمر نظام — logname",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "logname",
       "normalized_name": "logname",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -49836,7 +49838,7 @@
         "https://ss64.com/bash/logname.html",
         "https://ss64.com/mac/logname.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — LOGOFF",
@@ -52651,17 +52653,15 @@
     },
     {
       "arabic_label": "أمر نظام — mktemp",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "mktemp",
       "normalized_name": "mktemp",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -52672,7 +52672,7 @@
         "https://ss64.com/bash/mktemp.html",
         "https://ss64.com/mac/mktemp.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — MLI",
@@ -55940,17 +55940,15 @@
     },
     {
       "arabic_label": "أمر نظام — nl",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "nl",
       "normalized_name": "nl",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -55963,7 +55961,7 @@
         "https://ss64.com/bash/nl.html",
         "https://ss64.com/mac/nl.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — nlbmgr",
@@ -56143,6 +56141,20 @@
         "https://ss64.com/vb/now.html"
       ],
       "status": "candidate-only"
+    },
+    {
+      "arabic_label": null,
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
+      "name": "nproc",
+      "normalized_name": "nproc",
+      "platforms": [
+        "chimera-native-implemented",
+        "common-command-candidate"
+      ],
+      "source_urls": [],
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — nslookup",
@@ -60677,17 +60689,15 @@
     },
     {
       "arabic_label": "أمر نظام — printenv",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "printenv",
       "normalized_name": "printenv",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -60697,21 +60707,18 @@
         "https://ss64.com/bash/printenv.html",
         "https://ss64.com/mac/printenv.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اطبع نصاً منسقاً",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "printf",
       "normalized_name": "printf",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -60725,7 +60732,7 @@
         "https://ss64.com/bash/printf.html",
         "https://ss64.com/mac/printf.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Printing",
@@ -63112,23 +63119,21 @@
     },
     {
       "arabic_label": "أمر نظام — readlink",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "readlink",
       "normalized_name": "readlink",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "posix"
       ],
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/readlink.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — readonly",
@@ -63179,17 +63184,15 @@
     },
     {
       "arabic_label": "أمر نظام — realpath",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "realpath",
       "normalized_name": "realpath",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "macos",
         "posix"
       ],
@@ -63197,7 +63200,7 @@
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/realpath.html",
         "https://ss64.com/mac/realpath.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — realpath ()",
@@ -66702,17 +66705,15 @@
     },
     {
       "arabic_label": "احذف مجلداً",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "rmdir",
       "normalized_name": "rmdir",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -66730,7 +66731,7 @@
         "https://ss64.com/mac/rmdir.html",
         "https://ss64.com/nt/rd.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "احذف — rmmod",
@@ -68974,17 +68975,15 @@
     },
     {
       "arabic_label": "أمر نظام — seq",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "seq",
       "normalized_name": "seq",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -68995,7 +68994,7 @@
         "https://ss64.com/bash/seq.html",
         "https://ss64.com/mac/seq.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Serveez",
@@ -72000,17 +71999,15 @@
     },
     {
       "arabic_label": "أمر نظام — sleep",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "sleep",
       "normalized_name": "sleep",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -72024,7 +72021,7 @@
         "https://ss64.com/bash/sleep.html",
         "https://ss64.com/mac/sleep.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — SLMGR",
@@ -72280,17 +72277,14 @@
     },
     {
       "arabic_label": "أمر نظام — sort",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "sort",
       "normalized_name": "sort",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -72312,7 +72306,7 @@
         "https://ss64.com/nt/sort.html",
         "https://ss64.com/ps/sort-object.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Sort-Object",
@@ -73415,17 +73409,15 @@
     },
     {
       "arabic_label": "أمر نظام — stat",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "stat",
       "normalized_name": "stat",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -73437,7 +73429,7 @@
         "https://ss64.com/bash/stat.html",
         "https://ss64.com/mac/stat.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — stat ()",
@@ -74936,17 +74928,15 @@
     },
     {
       "arabic_label": "مزامنة (sync)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "sync",
       "normalized_name": "sync",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells"
@@ -74955,7 +74945,7 @@
         "https://ss64.com/bash/",
         "https://ss64.com/bash/sync.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "خطأ (Syntax - error codes)",
@@ -75660,17 +75650,14 @@
     },
     {
       "arabic_label": "أمر نظام — tail",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tail",
       "normalized_name": "tail",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -75684,7 +75671,7 @@
         "https://ss64.com/bash/tail.html",
         "https://ss64.com/mac/tail.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — TAKEOWN",
@@ -75968,17 +75955,15 @@
     },
     {
       "arabic_label": "أمر نظام — tee",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tee",
       "normalized_name": "tee",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -75992,7 +75977,7 @@
         "https://ss64.com/bash/tee.html",
         "https://ss64.com/mac/tee.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Tee-Object",
@@ -76302,17 +76287,14 @@
     },
     {
       "arabic_label": "اختبار (test)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "test",
       "normalized_name": "test",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -76326,7 +76308,7 @@
         "https://ss64.com/bash/test.html",
         "https://ss64.com/mac/test.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اختبر أو تحقّق من — Test-ComputerSecureChannel",
@@ -77282,17 +77264,14 @@
     },
     {
       "arabic_label": "أمر نظام — tr",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tr",
       "normalized_name": "tr",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -77307,7 +77286,7 @@
         "https://ss64.com/bash/tr.html",
         "https://ss64.com/mac/tr.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Trace Flags",
@@ -77986,17 +77965,15 @@
     },
     {
       "arabic_label": "أمر نظام — tty",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tty",
       "normalized_name": "tty",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -78009,7 +77986,7 @@
         "https://ss64.com/bash/tty.html",
         "https://ss64.com/mac/tty.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اعرض محتوى الملف",
@@ -78379,17 +78356,14 @@
     },
     {
       "arabic_label": "معلومات النظام",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "uname",
       "normalized_name": "uname",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -78406,7 +78380,7 @@
         "https://ss64.com/mac/uname.html",
         "https://ss64.com/vb/syntax-username.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "ملف (Unblock-File)",
@@ -78699,17 +78673,15 @@
     },
     {
       "arabic_label": "أمر نظام — uniq",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "uniq",
       "normalized_name": "uniq",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -78722,7 +78694,7 @@
         "https://ss64.com/bash/uniq.html",
         "https://ss64.com/mac/uniq.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — uniqueid",
@@ -78816,23 +78788,21 @@
     },
     {
       "arabic_label": "أمر نظام — unlink",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "unlink",
       "normalized_name": "unlink",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "posix"
       ],
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/unlink.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — unlink ()",
@@ -79320,17 +79290,15 @@
     },
     {
       "arabic_label": "أمر نظام — uptime",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "uptime",
       "normalized_name": "uptime",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "linux_bash",
         "macos",
         "macos_core"
@@ -79339,7 +79307,7 @@
         "https://ss64.com/bash/",
         "https://ss64.com/mac/uptime.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Uri",
@@ -81329,17 +81297,14 @@
     },
     {
       "arabic_label": "أمر نظام — wc",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "wc",
       "normalized_name": "wc",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -81354,7 +81319,7 @@
         "https://ss64.com/bash/wc.html",
         "https://ss64.com/mac/wc.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Wdiff",
@@ -81864,17 +81829,14 @@
     },
     {
       "arabic_label": "أمر نظام — which",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "which",
       "normalized_name": "which",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "gnu_linux",
@@ -81889,7 +81851,7 @@
         "https://ss64.com/mac/which.html",
         "https://www.gnu.org/software/which/"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — while",
@@ -84232,17 +84194,15 @@
     },
     {
       "arabic_label": "أمر نظام — yes",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "yes",
       "normalized_name": "yes",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -84254,7 +84214,7 @@
         "https://ss64.com/bash/yes.html",
         "https://ss64.com/mac/yes.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — yt-DLP",
@@ -84546,26 +84506,33 @@
     }
   ],
   "common_candidates": [
+    "[",
     "alias",
+    "arch",
+    "basename",
     "bash",
     "cat",
     "cd",
     "chmod",
     "chown",
     "clear",
+    "cmp",
     "command",
     "cp",
     "curl",
     "cut",
     "date",
     "df",
+    "dirname",
     "du",
     "echo",
     "env",
     "exit",
     "export",
+    "expr",
     "false",
     "find",
+    "fold",
     "git",
     "grep",
     "gzip",
@@ -84575,55 +84542,112 @@
     "hostname",
     "id",
     "kill",
+    "ln",
+    "logname",
     "ls",
     "man",
     "mkdir",
+    "mktemp",
     "mount",
     "mv",
+    "nl",
+    "nproc",
+    "printenv",
     "printf",
     "ps",
     "pwd",
     "python3",
     "read",
+    "readlink",
+    "realpath",
     "rm",
+    "rmdir",
+    "seq",
     "sh",
     "sha256sum",
+    "sleep",
     "sort",
+    "stat",
+    "sync",
     "tail",
     "tar",
+    "tee",
     "test",
     "touch",
     "tr",
     "true",
+    "tty",
     "umount",
     "uname",
+    "uniq",
+    "unlink",
+    "uptime",
     "wc",
     "wget",
     "which",
-    "whoami"
+    "whoami",
+    "yes"
   ],
   "counts": {
-    "candidate_only": 4069,
-    "native_implemented": 15,
-    "total": 4084
+    "candidate_only": 4034,
+    "native_implemented": 53,
+    "total": 4087
   },
   "generated_by": "tools/commands/import_command_candidates.py",
   "native_allowlist": [
+    "[",
+    "arch",
+    "basename",
     "cat",
     "clear",
+    "cmp",
     "cp",
+    "cut",
     "date",
+    "dirname",
     "echo",
+    "env",
+    "expr",
     "false",
+    "fold",
+    "head",
     "hostname",
+    "id",
+    "ln",
+    "logname",
     "ls",
     "mkdir",
+    "mktemp",
     "mv",
+    "nl",
+    "nproc",
+    "printenv",
+    "printf",
     "pwd",
+    "readlink",
+    "realpath",
     "rm",
+    "rmdir",
+    "seq",
+    "sleep",
+    "sort",
+    "stat",
+    "sync",
+    "tail",
+    "tee",
+    "test",
     "touch",
+    "tr",
     "true",
-    "whoami"
+    "tty",
+    "uname",
+    "uniq",
+    "unlink",
+    "uptime",
+    "wc",
+    "which",
+    "whoami",
+    "yes"
   ],
   "policy": "Catalog import is discovery only. Only the explicit native allowlist is executable here. Candidate entries remain unresolved until a provider is installed and behavior is tested.",
   "schema": "CHM-NATIVE-COMMAND-CANDIDATES-1"
