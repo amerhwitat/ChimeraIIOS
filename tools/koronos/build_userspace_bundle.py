@@ -100,19 +100,36 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
     for namespace in ("linux_bash", "macos_core", "windows_cmd_core", "powershell_core",
                       "vbscript_core", "sql_server_core", "native_chimera"):
         known.update(commands.get(namespace, []))
-    alias_source = aliases.get("aliases", [])
-    if isinstance(alias_source, dict):
-        alias_source = [{"name": alias, "command": command, "description": "Imported Arabic command alias"}
-                        for command, alias in alias_source.items()]
-    elif alias_source and isinstance(alias_source[0], dict) and "command" not in alias_source[0]:
-        alias_source = [{"name": alias, "command": command, "description": "Imported Arabic command alias"}
-                        for alias, command in alias_source[0].items()]
-    for row in alias_source:
-        name = row["name"]
-        target = row["command"]
-        command = re.split(r"\s+", target.strip(), maxsplit=1)[0]
+    alias_inputs = [(aliases_path, aliases)]
+    for candidate in ["system/commands/chimera-arabic.json",
+                      "vendor/chimera-ii-os/source/system/commands/chimera-arabic.json"]:
+        path = source_root / candidate
+        if path.is_file() and path != aliases_path:
+            alias_inputs.append((path, read(path)))
+    merged_aliases = {}
+    for alias_path, alias_data in alias_inputs:
+        alias_source = alias_data.get("aliases", [])
+        if isinstance(alias_source, dict):
+            alias_source = [{"name": alias, "command": command,
+                             "description": "Imported Arabic command alias"}
+                            for command, alias in alias_source.items()]
+        elif alias_source and isinstance(alias_source[0], dict) and "command" not in alias_source[0]:
+            alias_source = [{"name": alias, "command": command,
+                             "description": "Imported Arabic command alias"}
+                            for alias, command in alias_source[0].items()]
+        for row in alias_source:
+            name, target = row["name"], row["command"]
+            previous = merged_aliases.get(name)
+            if previous and previous["command"] != target:
+                raise ValueError(f"Conflicting Arabic alias {name!r}: {previous['command']!r} vs {target!r}")
+            merged_aliases[name] = {"name": name, "command": target,
+                                    "description": row.get("description", ""),
+                                    "source": str(alias_path.relative_to(source_root))}
+    for row in sorted(merged_aliases.values(), key=lambda item: item["name"]):
+        name, target = row["name"], row["command"]
+        command = re.split(r"\\s+", target.strip(), maxsplit=1)[0]
         alias_rows.append({"name": name, "command": target,
-                           "description": row.get("description", ""),
+                           "description": row["description"], "source": row["source"],
                            "target_command": command,
                            "target_status": "catalogued" if command in known else
                                             "external-provider-required-or-unavailable"})
@@ -173,6 +190,7 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             "rows":command_rows
         },
         "arabic_aliases":{
+            "sources":[str(path.relative_to(source_root)) for path, _ in alias_inputs],
             "source":str(aliases_path.relative_to(source_root)),
             "opt_in":aliases.get("opt_in","CHIMERA_ARABIC_COMMANDS=1"),
             "count":len(alias_rows),"rows":alias_rows
