@@ -6,7 +6,7 @@ spec=importlib.util.spec_from_file_location("koronos_bundle",ROOT/"tools/koronos
 mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 manifest=mod.build(None)
 assert manifest["commands"]["linux_bash_catalogue_count"] >= 250
-assert manifest["arabic_aliases"]["count"] >= 10
+assert manifest["arabic_aliases"]["count"] >= 100
 assert manifest["isa"]["architecture_count"] >= 50
 assert manifest["isa"]["instruction_form_count"] > 0
 assert {x["id"] for x in manifest["desktops"]["profiles"]} >= {"aurora","marine","freexp","freewin11"}
