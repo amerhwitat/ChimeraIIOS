@@ -95,6 +95,7 @@
       this.pending = null;
       this.pendingCandidates = [];
       this.remoteAudio = null;
+      this.isOfferer = false;
       this.stats = { connectedAt: 0, bytesSent: 0, bytesReceived: 0, lastIceState: "new" };
     }
 
@@ -306,6 +307,9 @@
       }
       this.error = null;
       this.peer = node;
+      // Both endpoints may press Connect. Derive a stable offerer from the
+      // node IDs so the peers do not create simultaneous competing offers.
+      this.isOfferer = String(this.identity.node_id) < String(target);
       this.setState("connecting");
       let pc = null;
       let ws = null;
@@ -418,7 +422,7 @@
         // This client is the explicit offerer. Without createOffer/setLocalDescription
         // neither peer can establish a media path, even though the signalling socket
         // and ICE gathering appear healthy.
-        await this._sendOffer(pc);
+        if (this.isOfferer) await this._sendOffer(pc);
         await connected;
         this.addLog({ kind: "outgoing", peer: target, name: node.name || target, at: nowIso(), ice_policy: ice.iceTransportPolicy });
         return { state: this.state, peer: target, ice_policy: ice.iceTransportPolicy };
@@ -498,7 +502,7 @@
     }
 
     async startOffer() {
-      if (!this.pc || this.ws.readyState !== WebSocket.OPEN) return;
+      if (!this.isOfferer || !this.pc || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
       await this._sendOffer(this.pc);
     }
 
@@ -621,6 +625,7 @@
         this.remoteAudio = null;
       }
       this.pendingCandidates = [];
+      this.isOfferer = false;
       this.pending = null;
     }
 
