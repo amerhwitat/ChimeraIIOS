@@ -110,7 +110,8 @@ GtkWidget* app_card(const char* glyph, const char* title, const char* detail,
       gtk_widget_set_tooltip_text(icon, semantic_icon);
     }
   } else {
-    ++semantic_icon_failures;
+    // Missing optional artwork uses the designed glyph fallback. It is not a
+    // load failure; self-test fails only when a present SVG cannot be decoded.
     icon = gtk_label_new(glyph);
     gtk_widget_set_tooltip_text(icon, "Semantic icon unavailable; text fallback");
   }
