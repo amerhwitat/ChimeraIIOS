@@ -225,8 +225,8 @@ cp "$ROOT/boot/livecd/live-manifest.json" "$DIST/boot/live-manifest.json"
 if [[ -d "$ROOT/build/live-boot/boot/live" ]]; then cp -a "$ROOT/build/live-boot/boot/live" "$DIST/boot/"; fi
 
 cat > "$DIST/boot/jasper/recovery.cfg" <<'EOF'
-# Keep recovery selection interactive for five minutes.
-set timeout=300
+# Keep recovery selection interactive for 120 seconds.
+set timeout=120
 set timeout_style=menu
 set default=0
 insmod normal

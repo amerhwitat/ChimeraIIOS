@@ -31,6 +31,10 @@
   },
   "handoff": "Spit Fire -> Jasper/Gates -> Multiboot2/CHMBOOT1 -> Koronos -> hardware/driver discovery -> Aurora session",
   "linux_vmlinuz": false,
-  "menu_input_grace_seconds": 300,
-  "auto_select_default_after_seconds": 300
+  "menu_input_grace_seconds": 120,
+  "auto_select_default_after_seconds": 120,
+  "require_explicit_selection": true,
+  "gates_idle_timeout_seconds": 300,
+  "gates_idle_timeout_action": "return_to_open_menu",
+  "gates_reset_idle_timeout_on_input": true
 }
