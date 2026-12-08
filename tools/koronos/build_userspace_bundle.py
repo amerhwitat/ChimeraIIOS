@@ -50,6 +50,13 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
     ])
     commands = read(commands_path)
     aliases = read(aliases_path)
+    command_registry_path = None
+    for candidate in ["config/linux-command-registry.json",
+                      "vendor/chimera-ii-os/source/config/linux-command-registry.json"]:
+        if (source_root / candidate).is_file():
+            command_registry_path = source_root / candidate
+            break
+    command_registry = read(command_registry_path) if command_registry_path else {"groups": {}}
     isa = read(isa_path)
     backends = read(backend_path)
     native_path = None
@@ -86,6 +93,10 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
                              "status": status, "provider": provider})
     alias_rows = []
     known = set(native)
+    registry_commands = set()
+    for group in command_registry.get("groups", {}).values():
+        registry_commands.update(group)
+    known.update(registry_commands)
     for namespace in ("linux_bash", "macos_core", "windows_cmd_core", "powershell_core",
                       "vbscript_core", "sql_server_core", "native_chimera"):
         known.update(commands.get(namespace, []))
@@ -154,6 +165,9 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             "source":str(commands_path.relative_to(source_root)),
             "linux_bash_catalogue_count":len(linux),
             "native_multicall_source_list_count":len(native),
+            "registry_source":str(command_registry_path.relative_to(source_root)) if command_registry_path else None,
+            "registry_group_counts":{name:len(values) for name,values in command_registry.get("groups",{}).items()},
+            "registry_unique_command_count":len(registry_commands),
             "rows":command_rows
         },
         "arabic_aliases":{
