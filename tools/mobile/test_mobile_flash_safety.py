@@ -33,5 +33,5 @@ def test_upgrade_never_writes_user_data_or_security_partitions():
 
 def test_no_security_bypass_commands_are_exposed():
     lower = GUI.lower() + CLI.lower() + UPGRADE.lower()
-    for forbidden in ("fastboot oem unlock", "fastboot flashing unlock", "frp bypass", "disable-verity"):
+    for forbidden in ("fastboot oem unlock", "fastboot flashing unlock", "fastboot oem frp", "disable-verity"):
         assert forbidden not in lower
