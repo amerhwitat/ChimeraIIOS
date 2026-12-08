@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const js=fs.readFileSync("desktop/aurora-shell/assets/shell.js","utf8");
+const css=fs.readFileSync("desktop/aurora-shell/assets/shell.css","utf8");
+assert.match(css,/\.window \.body\s*\{[^}]*overflow:\s*auto/s);
+assert.match(css,/#desktopIcons\s*\{[^}]*overflow:\s*auto/s);
+assert.match(css,/scrollbar-width:\s*thin/);
+assert.match(js,/const sizes = \{ large: 96, medium: 56, small: 32 \}/);
+assert.match(js,/event\.ctrlKey[\s\S]{0,200}applyIconSize/);
+assert.match(js,/clickCount === 2[\s\S]{0,120}openApp/);
+assert.match(js,/iconProperties\(icon\)/);
+assert.match(js,/application\/x-chimera-icon/);
+assert.match(js,/application\/x-chimera-shortcut/);
+assert.match(js,/function moveDesktopIcon/);
+assert.match(js,/function addDesktopShortcut/);
+assert.match(js,/title\.draggable = true/);
+console.log("CHIMERA_DESKTOP_INTERACTION_CONTRACT_OK");
