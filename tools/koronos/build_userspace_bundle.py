@@ -127,7 +127,7 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
                                     "source": str(alias_path.relative_to(source_root))}
     for row in sorted(merged_aliases.values(), key=lambda item: item["name"]):
         name, target = row["name"], row["command"]
-        command = re.split(r"\\s+", target.strip(), maxsplit=1)[0]
+        command = re.split(r"\s+", target.strip(), maxsplit=1)[0]
         alias_rows.append({"name": name, "command": target,
                            "description": row["description"], "source": row["source"],
                            "target_command": command,
