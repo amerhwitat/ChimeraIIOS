@@ -17,7 +17,9 @@ class App(tk.Tk):
   buttons=[("Scan All Ports",self.port_scan),("Detect / Inspect",self.detect),("Wake / Power-On",self.wake),("Find ROMs + Security",self.discover_roms),("Build device package + ISO",self.build),("Validate",self.validate),("Flash ROM",self.flash)]
   for label,fn in buttons:
    button=ttk.Button(b,text=label,command=fn)
-   if label=="Flash ROM": self.flash_button=button
+   if label=="Flash ROM":
+    self.flash_button=button
+    button.state(["disabled"])
    button.pack(side="left",padx=3)
   u=ttk.LabelFrame(r,text="Data-preserving upgrade — owner-authorized devices only (no unlock / Verified Boot / FRP bypass)",padding=8); u.pack(fill="x",pady=(8,0))
   upgrade_buttons=[("Device facts",lambda:self.upgrade("facts")),("Review upgrade plan",lambda:self.upgrade("plan")),("Backup apps + shared storage",lambda:self.upgrade("backup")),("Restore backup",lambda:self.upgrade("restore")),("Apply upgrade (userdata untouched)",lambda:self.upgrade("apply"))]
