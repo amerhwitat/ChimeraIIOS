@@ -303,6 +303,7 @@ def main():
     print("Koronos userspace integration inventory:")
     print(f"  Linux commands catalogued: {result['commands']['linux_bash_catalogue_count']}")
     print(f"  Arabic aliases: {result['arabic_aliases']['count']}")
+    print(f"  Script sources inventoried: {result['script_runtimes']['source_inventory_count']}")
     print(f"  ISA architectures: {result['isa']['architecture_count']}")
     print(f"  ISA instruction forms: {result['isa']['instruction_form_count']}")
     print(f"  Desktop profiles: {len(result['desktops']['profiles'])}")
