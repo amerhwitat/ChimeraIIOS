@@ -82,6 +82,27 @@ jobs:
           # timer-preemption, native-stack and installer/recovery gates remain
           # separate Outstanding runtime checks and are not claimed here.
           grep -Fq "[KRN ] KORONOS READY" qemu-debug.log
+      - name: QEMU VMware-compatible NIC identity smoke tests
+        run: |
+          set -euo pipefail
+          for nic in vmxnet3 e1000; do
+            log="qemu-nic-${nic}.log"
+            set +e
+            timeout 10s qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 1024 \
+              -cdrom build/koronos-qemu-smoke.iso -boot d \
+              -debugcon "file:${log}" -global isa-debugcon.iobase=0xe9 \
+              -display none -no-reboot \
+              -netdev user,id=net0 -device "${nic},netdev=net0"
+            qemu_rc=$?
+            set -e
+            [[ "$qemu_rc" -eq 0 || "$qemu_rc" -eq 124 ]]
+            if [[ "$nic" == "vmxnet3" ]]; then
+              grep -Fq "[NIC ] VMware VMXNET3" "$log"
+            else
+              grep -Fq "[NIC ] Intel 82540EM / VMware E1000" "$log"
+            fi
+            grep -Fq "[NIC ] PCI network adapters detected:" "$log"
+          done
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
