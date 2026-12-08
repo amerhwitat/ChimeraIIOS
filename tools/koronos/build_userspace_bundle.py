@@ -270,10 +270,12 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (share / "commands/linux-bash-provider-ledger.json").write_text(
             json.dumps(manifest["commands"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (share / "commands/script-provider-ledger.json").write_text(
+            json.dumps(manifest["script_runtimes"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (share / "isa/architecture-provider-ledger.json").write_text(
             json.dumps(manifest["isa"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         lines = [
-            "# Generated from config/i18n/arabic-command-aliases.json.",
+            "# Generated from all imported Koronos Arabic alias catalogues.",
             "# Opt in per interactive shell: CHIMERA_ARABIC_COMMANDS=1",
             'if [ "${CHIMERA_ARABIC_COMMANDS:-0}" = "1" ]; then'
         ]
