@@ -59,7 +59,9 @@ rm -rf "$OUT"/*.iso "$OUT"/*.log "$OUT"/iso.sha256 "$OUT/disk.raw" "$RESULT"
 mkdir -p "$OUT/isoroot/boot/grub"
 
 echo "== Building native Koronos kernel =="
-make -C "$ROOT/kernel" -j2
+LINK="${TMPDIR:-/tmp}/koronos-ins-src-$$"
+ln -sfn "$ROOT" "$LINK"
+make -C "$LINK/kernel" ROOT="$LINK" -j2
 [[ -f "$KERNEL" ]] || fail "kernel ELF not produced at $KERNEL"
 grub-file --is-x86-multiboot2 "$KERNEL" || fail "kernel is not Multiboot2"
 install -m 0644 "$KERNEL" "$OUT/isoroot/boot/koronos.elf"
@@ -69,6 +71,10 @@ done
 
 build_iso() {
   local phase="$1"
+  local extra=""
+  if [ "$phase" = "installer" ]; then
+    extra=" nic=offline"
+  fi
   cat > "$OUT/isoroot/boot/grub/grub.cfg" <<GRUB
 set timeout=0
 set default=0
@@ -78,7 +84,7 @@ terminal_input serial
 terminal_output serial
 menuentry "Koronos native install stack: $phase" {
   multiboot2 /boot/koronos.elf
-  module2 /boot/$phase.mode "koronos-install-stack mode=$phase"
+  module2 /boot/$phase.mode "koronos-install-stack mode=$phase$extra"
   boot
 }
 GRUB

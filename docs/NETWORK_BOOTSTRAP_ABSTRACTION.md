@@ -65,11 +65,17 @@ CHIMERA_VM_NIC=e1000e  tools/vmware/chimera-vmware.sh   # fallback
 
 `CHIMERA_VM_NIC_CONNECTION` selects `nat`, `bridged`, `hostonly` or `custom`.
 
-Honest status: this is the Linux-hosted media/installer/recovery/installed
-implementation. The freestanding Koronos ring-3 targets still boot without a
-native NIC driver, and the probe artifact records
-`native_kernel_nic.implemented = false`. Do not read this section as a claim
-that the microkernel itself has E1000/vmxnet3/virtio networking.
+Honest status: Linux-hosted media/installer/recovery/installed NIC detection and
+bootstrap are implemented. The freestanding Koronos kernel now also has a native
+bring-up path for Intel E1000 (82540EM/82545EM/82574L) and legacy virtio-net PCI
+(`disable-modern=on`): the kernel probes PCI, initializes rings, sends/receives
+Ethernet frames, completes DHCP, and performs a DNS A query. This is verified by
+`tools/runtime/check-koronos-native-net.sh` under QEMU user networking (serial
+tokens, `result.txt`, ISO SHA-256). The probe artifact's `native_kernel_nic`
+field is the Linux-hosted detector's view and is not a runtime driver claim.
+VMXNET3 is detected but not implemented as a native kernel driver yet; physical
+Ethernet/Wi-Fi adapters and real VMware guest VMXNET3 networking remain
+unverified.
 
 ## Safety and fallback
 
