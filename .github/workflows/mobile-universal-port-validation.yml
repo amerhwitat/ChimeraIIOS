@@ -27,6 +27,13 @@ jobs:
         run: python3 -m pytest -q tools/mobile/test_mobile_flash_safety.py
       - name: Build mobile flash GUI source bundle
         run: bash tools/mobile/build-mobile-flash-tool.sh --package-only
+      - name: Upload mobile flash GUI source bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-mobile-flash-tool-${{ github.sha }}
+          path: dist/mobile-flash-tool/
+          if-no-files-found: error
+          retention-days: 30
       - name: Scanner smoke test
         run: |
           python3 tools/mobile/chimera-device-port-scan.py --json > /tmp/chimera-port-inventory.json
