@@ -1,346 +1,6 @@
 {
   "commands": [
     {
-      "arabic_label": null,
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "!!",
-      "normalized_name": "!!",
-      "platforms": [
-        "linux_bash"
-      ],
-      "source_urls": [
-        "https://ss64.com/bash/"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — #requires",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "#requires",
-      "normalized_name": "#requires",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-requires.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $$",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$$",
-      "normalized_name": "$$",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-automatic-variables.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $_",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$_",
-      "normalized_name": "$_",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-automatic-variables.html",
-        "https://ss64.com/ps/syntax-pipeline.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $Args",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$Args",
-      "normalized_name": "$args",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-args.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $env",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$env",
-      "normalized_name": "$env",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-env.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $myinvocation",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$myinvocation",
-      "normalized_name": "$myinvocation",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-myinvocation.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $Profile",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$Profile",
-      "normalized_name": "$profile",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-profile.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — $SHELL",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "$SHELL",
-      "normalized_name": "$shell",
-      "platforms": [
-        "arabic-command-catalog",
-        "macos"
-      ],
-      "source_urls": [
-        "https://ss64.com/mac/syntax-variables.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — % vs %%",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "% vs %%",
-      "normalized_name": "% vs %%",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/syntax-percent.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — %0",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "%0",
-      "normalized_name": "%0",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/syntax-args.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — %1-%9",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "%1-%9",
-      "normalized_name": "%1-%9",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/syntax-args.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — %Errorlevel%",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "%Errorlevel%",
-      "normalized_name": "%errorlevel%",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/errorlevel.html",
-        "https://ss64.com/nt/if.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": null,
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "&",
-      "normalized_name": "&",
-      "platforms": [
-        "linux_bash"
-      ],
-      "source_urls": [
-        "https://ss64.com/bash/"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — &&",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "&&",
-      "normalized_name": "&&",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/syntax-redirection.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — ' Remark",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "' Remark",
-      "normalized_name": "' remark",
-      "platforms": [
-        "arabic-command-catalog",
-        "vbscript"
-      ],
-      "source_urls": [
-        "https://ss64.com/vb/rem.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — (dir)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "(dir)",
-      "normalized_name": "(dir)",
-      "platforms": [
-        "arabic-command-catalog",
-        "gnu_linux"
-      ],
-      "source_urls": [
-        "https://www.gnu.org/manual"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "أمر نظام — - Expand",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -457,6 +117,45 @@
       ],
       "source_urls": [
         "https://ss64.com/ps/syntax-methods.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — ::",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "::",
+      "normalized_name": "::",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/rem.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": null,
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "!!",
+      "normalized_name": "!!",
+      "platforms": [
+        "linux_bash"
+      ],
+      "source_urls": [
+        "https://ss64.com/bash/"
       ],
       "status": "candidate-only"
     },
@@ -2473,6 +2172,960 @@
       ],
       "source_urls": [
         "https://ss64.com/ps/where-method.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — ' Remark",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "' Remark",
+      "normalized_name": "' remark",
+      "platforms": [
+        "arabic-command-catalog",
+        "vbscript"
+      ],
+      "source_urls": [
+        "https://ss64.com/vb/rem.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — (dir)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "(dir)",
+      "normalized_name": "(dir)",
+      "platforms": [
+        "arabic-command-catalog",
+        "gnu_linux"
+      ],
+      "source_urls": [
+        "https://www.gnu.org/manual"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": null,
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
+      "name": "[",
+      "normalized_name": "[",
+      "platforms": [
+        "chimera-native-implemented"
+      ],
+      "source_urls": [],
+      "status": "native-implemented"
+    },
+    {
+      "arabic_label": "خطأ ([MS-ERREF]: Windows Error Codes)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "[MS-ERREF]: Windows Error Codes",
+      "normalized_name": "[ms-erref]: windows error codes",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows"
+      ],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/1bc92ddf-b79e-413c-bbaa-99a5281a6c90"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — [u]Common C++",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "[u]Common C++",
+      "normalized_name": "[u]common c++",
+      "platforms": [
+        "arabic-command-catalog",
+        "gnu_linux"
+      ],
+      "source_urls": [
+        "https://www.gnu.org/software/commoncpp/commoncpp.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — [Undocumented] CHCP",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "[Undocumented] CHCP",
+      "normalized_name": "[undocumented] chcp",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/forum/chcp.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — @(...)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "@(...)",
+      "normalized_name": "@(...)",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-operators.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": null,
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "&",
+      "normalized_name": "&",
+      "platforms": [
+        "linux_bash"
+      ],
+      "source_urls": [
+        "https://ss64.com/bash/"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — &&",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "&&",
+      "normalized_name": "&&",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/syntax-redirection.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — #requires",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "#requires",
+      "normalized_name": "#requires",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-requires.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — % vs %%",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "% vs %%",
+      "normalized_name": "% vs %%",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/syntax-percent.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — %0",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "%0",
+      "normalized_name": "%0",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/syntax-args.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — %1-%9",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "%1-%9",
+      "normalized_name": "%1-%9",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/syntax-args.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — %Errorlevel%",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "%Errorlevel%",
+      "normalized_name": "%errorlevel%",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/errorlevel.html",
+        "https://ss64.com/nt/if.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — `r`n",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "`r`n",
+      "normalized_name": "`r`n",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-esc.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <aio.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<aio.h>",
+      "normalized_name": "<aio.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/aio.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <arpa/inet.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<arpa/inet.h>",
+      "normalized_name": "<arpa/inet.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/arpa_inet.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <complex.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<complex.h>",
+      "normalized_name": "<complex.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/complex.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <fcntl.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<fcntl.h>",
+      "normalized_name": "<fcntl.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/fcntl.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <fenv.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<fenv.h>",
+      "normalized_name": "<fenv.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/fenv.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <limits.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<limits.h>",
+      "normalized_name": "<limits.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/limits.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <math.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<math.h>",
+      "normalized_name": "<math.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/math.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <mqueue.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<mqueue.h>",
+      "normalized_name": "<mqueue.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/mqueue.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <net/if.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<net/if.h>",
+      "normalized_name": "<net/if.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/net_if.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <netdb.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<netdb.h>",
+      "normalized_name": "<netdb.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/netdb.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <netinet/in.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<netinet/in.h>",
+      "normalized_name": "<netinet/in.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/netinet_in.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <nl_types.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<nl_types.h>",
+      "normalized_name": "<nl_types.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/nl_types.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <pthread.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<pthread.h>",
+      "normalized_name": "<pthread.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/pthread.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <sched.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<sched.h>",
+      "normalized_name": "<sched.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sched.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <semaphore.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<semaphore.h>",
+      "normalized_name": "<semaphore.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/semaphore.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <signal.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<signal.h>",
+      "normalized_name": "<signal.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/signal.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <spawn.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<spawn.h>",
+      "normalized_name": "<spawn.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/spawn.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <sys/mman.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<sys/mman.h>",
+      "normalized_name": "<sys/mman.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_mman.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <sys/socket.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<sys/socket.h>",
+      "normalized_name": "<sys/socket.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_socket.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <threads.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<threads.h>",
+      "normalized_name": "<threads.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/threads.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "وقت (<time.h>)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<time.h>",
+      "normalized_name": "<time.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/time.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — <unistd.h>",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "<unistd.h>",
+      "normalized_name": "<unistd.h>",
+      "platforms": [
+        "arabic-command-catalog",
+        "posix"
+      ],
+      "source_urls": [
+        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/unistd.h.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — >> redirection",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": ">> redirection",
+      "normalized_name": ">> redirection",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/syntax-redirection.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — ~/.bash_aliases",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "~/.bash_aliases",
+      "normalized_name": "~/.bash_aliases",
+      "platforms": [
+        "arabic-command-catalog",
+        "macos"
+      ],
+      "source_urls": [
+        "https://ss64.com/mac/syntax-profile.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — ~/.zshrc, .zprofile",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "~/.zshrc, .zprofile",
+      "normalized_name": "~/.zshrc, .zprofile",
+      "platforms": [
+        "arabic-command-catalog",
+        "macos"
+      ],
+      "source_urls": [
+        "https://ss64.com/mac/syntax-profile.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — ❤️ Donate",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "❤️ Donate",
+      "normalized_name": "❤️ donate",
+      "platforms": [
+        "arabic-command-catalog",
+        "freebsd_unix"
+      ],
+      "source_urls": [
+        "https://www.FreeBSD.org/donations"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $_",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$_",
+      "normalized_name": "$_",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-automatic-variables.html",
+        "https://ss64.com/ps/syntax-pipeline.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $$",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$$",
+      "normalized_name": "$$",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-automatic-variables.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $Args",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$Args",
+      "normalized_name": "$args",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-args.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $env",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$env",
+      "normalized_name": "$env",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-env.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $myinvocation",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$myinvocation",
+      "normalized_name": "$myinvocation",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-myinvocation.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $Profile",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$Profile",
+      "normalized_name": "$profile",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-profile.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — $SHELL",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "$SHELL",
+      "normalized_name": "$shell",
+      "platforms": [
+        "arabic-command-catalog",
+        "macos"
+      ],
+      "source_urls": [
+        "https://ss64.com/mac/syntax-variables.html"
       ],
       "status": "candidate-only"
     },
@@ -7838,586 +8491,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "أمر نظام — ::",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "::",
-      "normalized_name": "::",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/rem.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <aio.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<aio.h>",
-      "normalized_name": "<aio.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/aio.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <arpa/inet.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<arpa/inet.h>",
-      "normalized_name": "<arpa/inet.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/arpa_inet.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <complex.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<complex.h>",
-      "normalized_name": "<complex.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/complex.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <fcntl.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<fcntl.h>",
-      "normalized_name": "<fcntl.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/fcntl.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <fenv.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<fenv.h>",
-      "normalized_name": "<fenv.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/fenv.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <limits.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<limits.h>",
-      "normalized_name": "<limits.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/limits.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <math.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<math.h>",
-      "normalized_name": "<math.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/math.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <mqueue.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<mqueue.h>",
-      "normalized_name": "<mqueue.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/mqueue.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <net/if.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<net/if.h>",
-      "normalized_name": "<net/if.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/net_if.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <netdb.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<netdb.h>",
-      "normalized_name": "<netdb.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/netdb.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <netinet/in.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<netinet/in.h>",
-      "normalized_name": "<netinet/in.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/netinet_in.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <nl_types.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<nl_types.h>",
-      "normalized_name": "<nl_types.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/nl_types.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <pthread.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<pthread.h>",
-      "normalized_name": "<pthread.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/pthread.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <sched.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<sched.h>",
-      "normalized_name": "<sched.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sched.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <semaphore.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<semaphore.h>",
-      "normalized_name": "<semaphore.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/semaphore.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <signal.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<signal.h>",
-      "normalized_name": "<signal.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/signal.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <spawn.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<spawn.h>",
-      "normalized_name": "<spawn.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/spawn.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <sys/mman.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<sys/mman.h>",
-      "normalized_name": "<sys/mman.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_mman.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <sys/socket.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<sys/socket.h>",
-      "normalized_name": "<sys/socket.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_socket.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <threads.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<threads.h>",
-      "normalized_name": "<threads.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/threads.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "وقت (<time.h>)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<time.h>",
-      "normalized_name": "<time.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/time.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — <unistd.h>",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "<unistd.h>",
-      "normalized_name": "<unistd.h>",
-      "platforms": [
-        "arabic-command-catalog",
-        "posix"
-      ],
-      "source_urls": [
-        "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/unistd.h.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — >> redirection",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": ">> redirection",
-      "normalized_name": ">> redirection",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/syntax-redirection.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — @(...)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "@(...)",
-      "normalized_name": "@(...)",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-operators.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "خطأ ([MS-ERREF]: Windows Error Codes)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "[MS-ERREF]: Windows Error Codes",
-      "normalized_name": "[ms-erref]: windows error codes",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows"
-      ],
-      "source_urls": [
-        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/1bc92ddf-b79e-413c-bbaa-99a5281a6c90"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — [u]Common C++",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "[u]Common C++",
-      "normalized_name": "[u]common c++",
-      "platforms": [
-        "arabic-command-catalog",
-        "gnu_linux"
-      ],
-      "source_urls": [
-        "https://www.gnu.org/software/commoncpp/commoncpp.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — [Undocumented] CHCP",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "[Undocumented] CHCP",
-      "normalized_name": "[undocumented] chcp",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/forum/chcp.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — `r`n",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "`r`n",
-      "normalized_name": "`r`n",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-esc.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "أمر نظام — A",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -11347,26 +11420,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "أمر نظام — AND/OR Logic",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "AND/OR Logic",
-      "normalized_name": "and/or logic",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/syntax-conditional.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "أمر نظام — and/or ~/.bash_profile",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -11383,6 +11436,26 @@
       ],
       "source_urls": [
         "https://ss64.com/mac/syntax-profile.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — AND/OR Logic",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "AND/OR Logic",
+      "normalized_name": "and/or logic",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/syntax-conditional.html"
       ],
       "status": "candidate-only"
     },
@@ -11701,6 +11774,19 @@
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ar.html"
       ],
       "status": "candidate-only"
+    },
+    {
+      "arabic_label": null,
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
+      "name": "arch",
+      "normalized_name": "arch",
+      "platforms": [
+        "chimera-native-implemented"
+      ],
+      "source_urls": [],
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Archimedes",
@@ -13577,17 +13663,14 @@
     },
     {
       "arabic_label": "أمر نظام — basename",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "basename",
       "normalized_name": "basename",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -13601,7 +13684,7 @@
         "https://ss64.com/bash/basename.html",
         "https://ss64.com/mac/basename.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — basename ()",
@@ -20676,6 +20759,25 @@
       "status": "native-implemented"
     },
     {
+      "arabic_label": null,
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "clear_console",
+      "normalized_name": "clear_console",
+      "platforms": [
+        "linux_bash"
+      ],
+      "source_urls": [
+        "https://ss64.com/bash/"
+      ],
+      "status": "candidate-only"
+    },
+    {
       "arabic_label": "أزل أو احذف — Clear-adAccountExpiration",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -20878,25 +20980,6 @@
       ],
       "source_urls": [
         "https://ss64.com/ps/clear-variable.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": null,
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "clear_console",
-      "normalized_name": "clear_console",
-      "platforms": [
-        "linux_bash"
-      ],
-      "source_urls": [
-        "https://ss64.com/bash/"
       ],
       "status": "candidate-only"
     },
@@ -24999,17 +25082,14 @@
     },
     {
       "arabic_label": "أمر نظام — cut",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "cut",
       "normalized_name": "cut",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -25024,7 +25104,7 @@
         "https://ss64.com/bash/cut.html",
         "https://ss64.com/mac/cut.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — CVar",
@@ -25323,26 +25403,6 @@
       "status": "native-implemented"
     },
     {
-      "arabic_label": "تاريخ وقت (Date&Time)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "Date&Time",
-      "normalized_name": "date&time",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/syntax-dateformats.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "تاريخ وقت تنسيق (Date/Time format)",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -25359,6 +25419,26 @@
       ],
       "source_urls": [
         "https://ss64.com/access/acdateformats.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "تاريخ وقت (Date&Time)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "Date&Time",
+      "normalized_name": "date&time",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/syntax-dateformats.html"
       ],
       "status": "candidate-only"
     },
@@ -27876,17 +27956,14 @@
     },
     {
       "arabic_label": "اعرض — dirname",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "dirname",
       "normalized_name": "dirname",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -27899,7 +27976,7 @@
         "https://ss64.com/bash/dirname.html",
         "https://ss64.com/mac/dirname.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اعرض — dirname ()",
@@ -29153,26 +29230,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "أمر نظام — dot-sourced",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "dot-sourced",
-      "normalized_name": "dot-sourced",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/source.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "أمر نظام — dot_clean",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -29189,6 +29246,26 @@
       ],
       "source_urls": [
         "https://ss64.com/mac/dot_clean.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — dot-sourced",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "dot-sourced",
+      "normalized_name": "dot-sourced",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/source.html"
       ],
       "status": "candidate-only"
     },
@@ -32179,17 +32256,14 @@
     },
     {
       "arabic_label": "أمر نظام — env",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "env",
       "normalized_name": "env",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -32204,7 +32278,7 @@
         "https://ss64.com/bash/env.html",
         "https://ss64.com/mac/env.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Env. Variables",
@@ -33756,17 +33830,14 @@
     },
     {
       "arabic_label": "أمر نظام — expr",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "expr",
       "normalized_name": "expr",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -33779,7 +33850,7 @@
         "https://ss64.com/bash/expr.html",
         "https://ss64.com/mac/expr.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — expression",
@@ -41600,26 +41671,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "أمر نظام — GNU'S WHO?",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "GNU'S WHO?",
-      "normalized_name": "gnu's who?",
-      "platforms": [
-        "arabic-command-catalog",
-        "gnu_linux"
-      ],
-      "source_urls": [
-        "https://www.gnu.org/people/people.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "أمر نظام — GNU-pw-mgr",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -41636,6 +41687,26 @@
       ],
       "source_urls": [
         "https://www.gnu.org/software/gnu-pw-mgr/"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — GNU'S WHO?",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "GNU'S WHO?",
+      "normalized_name": "gnu's who?",
+      "platforms": [
+        "arabic-command-catalog",
+        "gnu_linux"
+      ],
+      "source_urls": [
+        "https://www.gnu.org/people/people.html"
       ],
       "status": "candidate-only"
     },
@@ -43360,17 +43431,14 @@
     },
     {
       "arabic_label": "أمر نظام — head",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "head",
       "normalized_name": "head",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -43384,7 +43452,7 @@
         "https://ss64.com/bash/head.html",
         "https://ss64.com/mac/head.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Health",
@@ -44472,17 +44540,14 @@
     },
     {
       "arabic_label": "أمر نظام — id",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "id",
       "normalized_name": "id",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -44496,7 +44561,7 @@
         "https://ss64.com/bash/id.html",
         "https://ss64.com/mac/id.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — IDictionary",
@@ -49135,17 +49200,14 @@
     },
     {
       "arabic_label": "أمر نظام — ln",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "ln",
       "normalized_name": "ln",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -49159,7 +49221,7 @@
         "https://ss64.com/bash/ln.html",
         "https://ss64.com/mac/ln.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — load metadata",
@@ -49813,17 +49875,14 @@
     },
     {
       "arabic_label": "أمر نظام — logname",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "logname",
       "normalized_name": "logname",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -49836,7 +49895,7 @@
         "https://ss64.com/bash/logname.html",
         "https://ss64.com/mac/logname.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — LOGOFF",
@@ -52651,17 +52710,14 @@
     },
     {
       "arabic_label": "أمر نظام — mktemp",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "mktemp",
       "normalized_name": "mktemp",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -52672,7 +52728,7 @@
         "https://ss64.com/bash/mktemp.html",
         "https://ss64.com/mac/mktemp.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — MLI",
@@ -53097,26 +53153,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "اربط — Mount-DiskImage",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "Mount-DiskImage",
-      "normalized_name": "mount-diskimage",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/mount-diskimage.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "اربط — mount_nfs",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -53153,6 +53189,26 @@
       ],
       "source_urls": [
         "https://ss64.com/mac/mount_smbfs.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "اربط — Mount-DiskImage",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "Mount-DiskImage",
+      "normalized_name": "mount-diskimage",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/mount-diskimage.html"
       ],
       "status": "candidate-only"
     },
@@ -55940,17 +55996,14 @@
     },
     {
       "arabic_label": "أمر نظام — nl",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "nl",
       "normalized_name": "nl",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -55963,7 +56016,7 @@
         "https://ss64.com/bash/nl.html",
         "https://ss64.com/mac/nl.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — nlbmgr",
@@ -56143,6 +56196,19 @@
         "https://ss64.com/vb/now.html"
       ],
       "status": "candidate-only"
+    },
+    {
+      "arabic_label": null,
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
+      "name": "nproc",
+      "normalized_name": "nproc",
+      "platforms": [
+        "chimera-native-implemented"
+      ],
+      "source_urls": [],
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — nslookup",
@@ -60677,17 +60743,14 @@
     },
     {
       "arabic_label": "أمر نظام — printenv",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "printenv",
       "normalized_name": "printenv",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -60697,21 +60760,18 @@
         "https://ss64.com/bash/printenv.html",
         "https://ss64.com/mac/printenv.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اطبع نصاً منسقاً",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "printf",
       "normalized_name": "printf",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -60725,7 +60785,7 @@
         "https://ss64.com/bash/printf.html",
         "https://ss64.com/mac/printf.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Printing",
@@ -63112,23 +63172,20 @@
     },
     {
       "arabic_label": "أمر نظام — readlink",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "readlink",
       "normalized_name": "readlink",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "posix"
       ],
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/readlink.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — readonly",
@@ -63179,17 +63236,14 @@
     },
     {
       "arabic_label": "أمر نظام — realpath",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "realpath",
       "normalized_name": "realpath",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "macos",
         "posix"
       ],
@@ -63197,7 +63251,7 @@
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/realpath.html",
         "https://ss64.com/mac/realpath.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — realpath ()",
@@ -66702,17 +66756,14 @@
     },
     {
       "arabic_label": "احذف مجلداً",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "rmdir",
       "normalized_name": "rmdir",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -66730,7 +66781,7 @@
         "https://ss64.com/mac/rmdir.html",
         "https://ss64.com/nt/rd.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "احذف — rmmod",
@@ -68974,17 +69025,14 @@
     },
     {
       "arabic_label": "أمر نظام — seq",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "seq",
       "normalized_name": "seq",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -68995,7 +69043,7 @@
         "https://ss64.com/bash/seq.html",
         "https://ss64.com/mac/seq.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Serveez",
@@ -69356,26 +69404,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "ضبط (SET /P)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "SET /P",
-      "normalized_name": "set /p",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/set.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "ضبط محلي متغير (SET @local_variable)",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -69392,6 +69420,26 @@
       ],
       "source_urls": [
         "https://ss64.com/sql/set_var.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "ضبط (SET /P)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "SET /P",
+      "normalized_name": "set /p",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/set.html"
       ],
       "status": "candidate-only"
     },
@@ -71362,6 +71410,26 @@
       "status": "candidate-only"
     },
     {
+      "arabic_label": "مجلد (Shell: folder)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "Shell: folder",
+      "normalized_name": "shell: folder",
+      "platforms": [
+        "arabic-command-catalog",
+        "windows_cmd"
+      ],
+      "source_urls": [
+        "https://ss64.com/nt/shell.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
       "arabic_label": "أمر نظام — Shell.Application",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -71379,26 +71447,6 @@
       "source_urls": [
         "https://ss64.com/vb/application.html",
         "https://ss64.com/vb/shell.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "مجلد (Shell: folder)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "Shell: folder",
-      "normalized_name": "shell: folder",
-      "platforms": [
-        "arabic-command-catalog",
-        "windows_cmd"
-      ],
-      "source_urls": [
-        "https://ss64.com/nt/shell.html"
       ],
       "status": "candidate-only"
     },
@@ -72000,17 +72048,14 @@
     },
     {
       "arabic_label": "أمر نظام — sleep",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "sleep",
       "normalized_name": "sleep",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -72024,7 +72069,7 @@
         "https://ss64.com/bash/sleep.html",
         "https://ss64.com/mac/sleep.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — SLMGR",
@@ -72280,17 +72325,14 @@
     },
     {
       "arabic_label": "أمر نظام — sort",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "sort",
       "normalized_name": "sort",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -72312,7 +72354,7 @@
         "https://ss64.com/nt/sort.html",
         "https://ss64.com/ps/sort-object.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Sort-Object",
@@ -72533,26 +72575,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "أمر نظام — Split()",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "Split()",
-      "normalized_name": "split()",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://ss64.com/ps/split.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "مسار (Split-Path)",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -72570,6 +72592,26 @@
       ],
       "source_urls": [
         "https://ss64.com/ps/split-path.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "أمر نظام — Split()",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "Split()",
+      "normalized_name": "split()",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://ss64.com/ps/split.html"
       ],
       "status": "candidate-only"
     },
@@ -73415,17 +73457,14 @@
     },
     {
       "arabic_label": "أمر نظام — stat",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "stat",
       "normalized_name": "stat",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -73437,7 +73476,7 @@
         "https://ss64.com/bash/stat.html",
         "https://ss64.com/mac/stat.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — stat ()",
@@ -74936,17 +74975,14 @@
     },
     {
       "arabic_label": "مزامنة (sync)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "sync",
       "normalized_name": "sync",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells"
@@ -74955,7 +74991,7 @@
         "https://ss64.com/bash/",
         "https://ss64.com/bash/sync.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "خطأ (Syntax - error codes)",
@@ -75360,26 +75396,6 @@
       "status": "candidate-only"
     },
     {
-      "arabic_label": "النظام نتيجة (System.Management.Automation.CompletionResult)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "System.Management.Automation.CompletionResult",
-      "normalized_name": "system.management.automation.completionresult",
-      "platforms": [
-        "arabic-command-catalog",
-        "powershell"
-      ],
-      "source_urls": [
-        "https://learn.microsoft.com/en-us/dotnet/api/system.management.automation.completionresult"
-      ],
-      "status": "candidate-only"
-    },
-    {
       "arabic_label": "النظام (system_profiler)",
       "dispatch": "defer-to-runtime-learning",
       "execution_allowed": false,
@@ -75397,6 +75413,26 @@
       ],
       "source_urls": [
         "https://ss64.com/mac/system_profiler.html"
+      ],
+      "status": "candidate-only"
+    },
+    {
+      "arabic_label": "النظام نتيجة (System.Management.Automation.CompletionResult)",
+      "dispatch": "defer-to-runtime-learning",
+      "execution_allowed": false,
+      "learning": {
+        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
+        "queue": "runtime-rnn-command-candidates",
+        "state": "unresolved"
+      },
+      "name": "System.Management.Automation.CompletionResult",
+      "normalized_name": "system.management.automation.completionresult",
+      "platforms": [
+        "arabic-command-catalog",
+        "powershell"
+      ],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/dotnet/api/system.management.automation.completionresult"
       ],
       "status": "candidate-only"
     },
@@ -75660,17 +75696,14 @@
     },
     {
       "arabic_label": "أمر نظام — tail",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tail",
       "normalized_name": "tail",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -75684,7 +75717,7 @@
         "https://ss64.com/bash/tail.html",
         "https://ss64.com/mac/tail.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — TAKEOWN",
@@ -75968,17 +76001,14 @@
     },
     {
       "arabic_label": "أمر نظام — tee",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tee",
       "normalized_name": "tee",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -75992,7 +76022,7 @@
         "https://ss64.com/bash/tee.html",
         "https://ss64.com/mac/tee.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Tee-Object",
@@ -76302,17 +76332,14 @@
     },
     {
       "arabic_label": "اختبار (test)",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "test",
       "normalized_name": "test",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -76326,7 +76353,7 @@
         "https://ss64.com/bash/test.html",
         "https://ss64.com/mac/test.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اختبر أو تحقّق من — Test-ComputerSecureChannel",
@@ -77282,17 +77309,14 @@
     },
     {
       "arabic_label": "أمر نظام — tr",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tr",
       "normalized_name": "tr",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -77307,7 +77331,7 @@
         "https://ss64.com/bash/tr.html",
         "https://ss64.com/mac/tr.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Trace Flags",
@@ -77986,17 +78010,14 @@
     },
     {
       "arabic_label": "أمر نظام — tty",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "tty",
       "normalized_name": "tty",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -78009,7 +78030,7 @@
         "https://ss64.com/bash/tty.html",
         "https://ss64.com/mac/tty.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "اعرض محتوى الملف",
@@ -78379,17 +78400,14 @@
     },
     {
       "arabic_label": "معلومات النظام",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "uname",
       "normalized_name": "uname",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -78406,7 +78424,7 @@
         "https://ss64.com/mac/uname.html",
         "https://ss64.com/vb/syntax-username.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "ملف (Unblock-File)",
@@ -78699,17 +78717,14 @@
     },
     {
       "arabic_label": "أمر نظام — uniq",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "uniq",
       "normalized_name": "uniq",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -78722,7 +78737,7 @@
         "https://ss64.com/bash/uniq.html",
         "https://ss64.com/mac/uniq.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — uniqueid",
@@ -78816,23 +78831,20 @@
     },
     {
       "arabic_label": "أمر نظام — unlink",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "unlink",
       "normalized_name": "unlink",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "posix"
       ],
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/unlink.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — unlink ()",
@@ -79320,17 +79332,14 @@
     },
     {
       "arabic_label": "أمر نظام — uptime",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "uptime",
       "normalized_name": "uptime",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "linux_bash",
         "macos",
         "macos_core"
@@ -79339,7 +79348,7 @@
         "https://ss64.com/bash/",
         "https://ss64.com/mac/uptime.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Uri",
@@ -81329,17 +81338,14 @@
     },
     {
       "arabic_label": "أمر نظام — wc",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "wc",
       "normalized_name": "wc",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
@@ -81354,7 +81360,7 @@
         "https://ss64.com/bash/wc.html",
         "https://ss64.com/mac/wc.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Wdiff",
@@ -84232,17 +84238,14 @@
     },
     {
       "arabic_label": "أمر نظام — yes",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "yes",
       "normalized_name": "yes",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -84254,7 +84257,7 @@
         "https://ss64.com/bash/yes.html",
         "https://ss64.com/mac/yes.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — yt-DLP",
@@ -84483,66 +84486,6 @@
         "https://ss64.com/mac/enable-zsh.html"
       ],
       "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — ~/.bash_aliases",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "~/.bash_aliases",
-      "normalized_name": "~/.bash_aliases",
-      "platforms": [
-        "arabic-command-catalog",
-        "macos"
-      ],
-      "source_urls": [
-        "https://ss64.com/mac/syntax-profile.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — ~/.zshrc, .zprofile",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "~/.zshrc, .zprofile",
-      "normalized_name": "~/.zshrc, .zprofile",
-      "platforms": [
-        "arabic-command-catalog",
-        "macos"
-      ],
-      "source_urls": [
-        "https://ss64.com/mac/syntax-profile.html"
-      ],
-      "status": "candidate-only"
-    },
-    {
-      "arabic_label": "أمر نظام — ❤️ Donate",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
-      "name": "❤️ Donate",
-      "normalized_name": "❤️ donate",
-      "platforms": [
-        "arabic-command-catalog",
-        "freebsd_unix"
-      ],
-      "source_urls": [
-        "https://www.FreeBSD.org/donations"
-      ],
-      "status": "candidate-only"
     }
   ],
   "common_candidates": [
@@ -84603,27 +84546,62 @@
     "whoami"
   ],
   "counts": {
-    "candidate_only": 4069,
-    "native_implemented": 15,
-    "total": 4084
+    "candidate_only": 4037,
+    "native_implemented": 50,
+    "total": 4087
   },
   "generated_by": "tools/commands/import_command_candidates.py",
   "native_allowlist": [
+    "[",
+    "arch",
+    "basename",
     "cat",
     "clear",
     "cp",
+    "cut",
     "date",
+    "dirname",
     "echo",
+    "env",
+    "expr",
     "false",
+    "head",
     "hostname",
+    "id",
+    "ln",
+    "logname",
     "ls",
     "mkdir",
+    "mktemp",
     "mv",
+    "nl",
+    "nproc",
+    "printenv",
+    "printf",
     "pwd",
+    "readlink",
+    "realpath",
     "rm",
+    "rmdir",
+    "seq",
+    "sleep",
+    "sort",
+    "stat",
+    "sync",
+    "tail",
+    "tee",
+    "test",
     "touch",
+    "tr",
     "true",
-    "whoami"
+    "tty",
+    "uname",
+    "uniq",
+    "unlink",
+    "uptime",
+    "wc",
+    "whoami",
+    "yes"
   ],
   "policy": "Catalog import is discovery only. Only the explicit native allowlist is executable here. Candidate entries remain unresolved until a provider is installed and behavior is tested.",
   "schema": "CHM-NATIVE-COMMAND-CANDIDATES-1"
