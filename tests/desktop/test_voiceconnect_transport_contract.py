@@ -69,6 +69,8 @@ def test_app_requires_confirmation_and_honest_failure():
 def test_offer_audio_and_early_ice_runtime_contract():
     source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
     assert "await this._sendOffer(pc);" in source
+    assert 'this.isOfferer = String(this.identity.node_id) < String(target)' in source
+    assert 'if (this.isOfferer) await this._sendOffer(pc);' in source
     assert "pc.addEventListener(\"track\"" in source
     assert "this.remoteAudio.play()" in source
     assert "this._flushRemoteCandidates(pc)" in source
