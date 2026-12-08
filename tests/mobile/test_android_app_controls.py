@@ -15,6 +15,8 @@ def test_both_android_entry_points_have_live_control_handlers():
             assert label.lower() in source.lower(), (path, label)
         assert "ipinfo.io/json" in source
         assert "connectivitycheck.gstatic.com/generate_204" in source
+        assert "www.cloudflare.com" in source
+        assert "getAllByName" in source
         assert "ACTION_VPN_SETTINGS" in source
         assert "ACTION_WIFI_SETTINGS" in source
 
