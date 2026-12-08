@@ -167,7 +167,8 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
                 "acceptance": data.get("acceptance", [])
             })
     script_sources = []
-    script_extensions = {".sh", ".bash", ".py", ".pl", ".rb", ".ps1", ".cmd", ".bat"}
+    script_extensions = {".sh", ".bash", ".py", ".pl", ".rb", ".ps1", ".cmd", ".bat",
+                         ".awk", ".lua", ".tcl", ".sql", ".js", ".mjs", ".php", ".r"}
     excluded_parts = {".git", ".github", ".chimera-fix-backups", "build", "dist",
                       "node_modules", "__pycache__", "vendor"}
     for root_name in ("scripts", "tools", "boot", "installer", "system", "rootfs"):
@@ -194,6 +195,20 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
                 interpreter = "ruby"
             elif path.suffix.lower() in {".cmd", ".bat"}:
                 interpreter = "cmd.exe"
+            elif path.suffix.lower() == ".awk":
+                interpreter = "awk"
+            elif path.suffix.lower() == ".lua":
+                interpreter = "lua"
+            elif path.suffix.lower() == ".tcl":
+                interpreter = "tclsh"
+            elif path.suffix.lower() == ".sql":
+                interpreter = "database-client-required"
+            elif path.suffix.lower() in {".js", ".mjs"}:
+                interpreter = "node"
+            elif path.suffix.lower() == ".php":
+                interpreter = "php"
+            elif path.suffix.lower() == ".r":
+                interpreter = "Rscript"
             else:
                 interpreter = "sh"
             script_sources.append({
@@ -211,6 +226,12 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
         {"id":"perl","interpreters":["/usr/bin/env perl"],"status":"optional-provider-required"},
         {"id":"ruby","interpreters":["/usr/bin/env ruby"],"status":"optional-provider-required"},
         {"id":"node","interpreters":["/usr/bin/env node"],"status":"optional-provider-required"},
+        {"id":"awk","interpreters":["awk"],"status":"provider-required"},
+        {"id":"lua","interpreters":["lua"],"status":"optional-provider-required"},
+        {"id":"tcl","interpreters":["tclsh"],"status":"optional-provider-required"},
+        {"id":"php","interpreters":["php"],"status":"optional-provider-required"},
+        {"id":"r","interpreters":["Rscript"],"status":"optional-provider-required"},
+        {"id":"sql","interpreters":["sqlite3","psql"],"status":"database-client-required"},
         {"id":"powershell","interpreters":["pwsh","powershell"],"status":"foreign-runtime-required"}
     ]
     manifest = {
