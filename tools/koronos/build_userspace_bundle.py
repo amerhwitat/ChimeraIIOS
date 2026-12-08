@@ -107,6 +107,7 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
         if path.is_file() and path != aliases_path:
             alias_inputs.append((path, read(path)))
     merged_aliases = {}
+    alias_conflicts = []
     for alias_path, alias_data in alias_inputs:
         alias_source = alias_data.get("aliases", [])
         if isinstance(alias_source, dict):
@@ -121,7 +122,11 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             name, target = row["name"], row["command"]
             previous = merged_aliases.get(name)
             if previous and previous["command"] != target:
-                raise ValueError(f"Conflicting Arabic alias {name!r}: {previous['command']!r} vs {target!r}")
+                alias_conflicts.append({"name": name, "preferred": previous["command"],
+                                        "alternate": target,
+                                        "preferred_source": previous["source"],
+                                        "alternate_source": str(alias_path.relative_to(source_root))})
+                continue
             merged_aliases[name] = {"name": name, "command": target,
                                     "description": row.get("description", ""),
                                     "source": str(alias_path.relative_to(source_root))}
@@ -228,7 +233,7 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             "sources":[str(path.relative_to(source_root)) for path, _ in alias_inputs],
             "source":str(aliases_path.relative_to(source_root)),
             "opt_in":aliases.get("opt_in","CHIMERA_ARABIC_COMMANDS=1"),
-            "count":len(alias_rows),"rows":alias_rows
+            "count":len(alias_rows),"conflicts":alias_conflicts,"rows":alias_rows
         },
         "script_runtimes":{"policy":"Interpreter presence is required; script catalogue presence is not execution evidence.",
                            "source_inventory_count":len(script_sources),
