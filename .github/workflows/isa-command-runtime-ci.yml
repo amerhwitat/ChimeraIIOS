@@ -177,7 +177,7 @@ jobs:
           d=json.loads(Path("system/commands/command-runtime-capabilities.json").read_text(encoding="utf-8"))
           assert d["command_count"] == len(d["commands"]) and d["command_count"] >= 800
           # The 15 C-native built-ins remain present; the new native dispatcher adds its own registered entry.
-          assert d["mode_counts"].get("native", 0) >= 15
+          assert d["mode_counts"].get("native", 0) == len([x for x in Path("system/commands/native-multicall-commands.txt").read_text().splitlines() if x.strip() and not x.lstrip().startswith("#")])
           assert all(c.get("provider") and c.get("mode") for c in d["commands"])
           print("Command capability inventory valid:", d["command_count"], d["mode_counts"])
           PY
@@ -195,14 +195,14 @@ jobs:
           python3 tools/isa/isa_candidate_router.py "riscv add" --limit 10
           python3 tools/commands/import_command_candidates.py
           python3 -m py_compile tools/commands/import_command_candidates.py tools/commands/command_candidate_router.py tools/commands/test_import_command_candidates.py tools/commands/test_command_candidate_router.py
-          python3 -m unittest tools.commands.test_import_command_candidates tools.commands.test_command_candidate_router -v
+          python3 -m unittest tools.commands.test_import_command_candidates tools.commands.test_command_candidate_router tools.commands.test_native_command_manifest -v
           python3 tools/commands/command_candidate_router.py "list files" --limit 10
           python3 - <<'PY'
           import json
           from pathlib import Path
           p=json.loads(Path("system/commands/native-command-candidates.json").read_text(encoding="utf-8"))
           assert p["counts"]["total"] == len(p["commands"])
-          assert p["counts"]["native_implemented"] == 15
+          assert p["counts"]["native_implemented"] == len([x for x in Path("system/commands/native-multicall-commands.txt").read_text().splitlines() if x.strip() and not x.lstrip().startswith("#")])
           assert p["counts"]["candidate_only"] > 1000
           assert all((c["execution_allowed"] is False and c["learning"]["state"] == "unresolved") for c in p["commands"] if c["status"] == "candidate-only")
           print("Imported native/candidate command inventory:", p["counts"])
