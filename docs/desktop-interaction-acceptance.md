@@ -41,3 +41,7 @@ For each desktop profile and each OS, capture:
 8. Reboot persistence and recovery fallback.
 
 LinuxKoronos remains a Linux-hosted process adapter. This contract does not turn it into a freestanding Koronos kernel or native compositor.
+
+## Windows 2000 shell reference notes
+
+The supplied W2K-ASM PDF was reviewed as a behavioral reference, not copied as source code. Its VFLAT.ASM notes list multiple SVGA/VGA modes including 800x600; its shell drag/drop notes describe taskbar hover-to-switch and Start-button shortcut creation. Implement these behaviors with original Koronos code and documented interfaces; do not import proprietary Windows implementation code.
