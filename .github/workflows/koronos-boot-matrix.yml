@@ -90,8 +90,8 @@ jobs:
             set +e
             timeout 10s qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 1024 \
               -cdrom build/koronos-qemu-smoke.iso -boot d \
-              -debugcon "file:${log}" -global isa-debugcon.iobase=0xe9 \
-              -display none -no-reboot \
+              -serial "file:${log}" -debugcon "file:qemu-nic-${nic}-debug.log" \
+              -global isa-debugcon.iobase=0xe9 -display none -no-reboot \
               -netdev user,id=net0 -device "${nic},netdev=net0"
             qemu_rc=$?
             set -e
