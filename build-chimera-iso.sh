@@ -1624,6 +1624,10 @@ build_command_runtime(){
   install -D -m 0644 "$SCRIPT_DIR/config/i18n/arabic-command-aliases.json" "$ROOTFS_DIR/usr/share/chimera/i18n/arabic-command-aliases.json"
   python3 "$SCRIPT_DIR/tools/i18n/build_arabic_commands.py" --destdir "$ROOTFS_DIR" || { log_error "Arabic command launcher generation failed"; return 1; }
   [[ -x "$ROOTFS_DIR/usr/bin/عرض" && -x "$ROOTFS_DIR/usr/bin/حذف" ]] || { log_error "Arabic command launchers were not staged"; return 1; }
+  python3 "$SCRIPT_DIR/tools/koronos/build_userspace_bundle.py" --rootfs "$ROOTFS_DIR" || { log_error "Koronos Linux-command/ISA/desktop integration bundle failed"; return 1; }
+  [[ -s "$ROOTFS_DIR/usr/share/koronos/koronos-userspace-integration.json" ]] || { log_error "Koronos userspace integration manifest missing"; return 1; }
+  [[ -s "$ROOTFS_DIR/etc/profile.d/koronos-arabic-aliases.sh" ]] || { log_error "Koronos Arabic aliases profile missing"; return 1; }
+  log_info "Koronos Linux command inventory, script runtimes, Arabic aliases, ISA and desktop provider ledgers staged";
   bash -n "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh" || { log_error "UTF-8/Arabic shell profiles failed bash syntax validation"; return 1; }
   dash -n "$ROOTFS_DIR/etc/profile.d/chimera-utf8-profile.sh" "$ROOTFS_DIR/etc/profile.d/chimera-arabic-commands.sh" || { log_error "UTF-8/Arabic shell profiles failed POSIX shell syntax validation"; return 1; }
   python3 -m json.tool "$ROOTFS_DIR/usr/share/chimera/fonts/free-fonts.json" >/dev/null
