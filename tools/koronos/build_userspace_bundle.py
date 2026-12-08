@@ -85,7 +85,10 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
         command_rows.append({"name": name, "namespace": "linux_bash",
                              "status": status, "provider": provider})
     alias_rows = []
-    known = set(linux) | native
+    known = set(native)
+    for namespace in ("linux_bash", "macos_core", "windows_cmd_core", "powershell_core",
+                      "vbscript_core", "sql_server_core", "native_chimera"):
+        known.update(commands.get(namespace, []))
     alias_source = aliases.get("aliases", [])
     if isinstance(alias_source, dict):
         alias_source = [{"name": alias, "command": command, "description": "Imported Arabic command alias"}
