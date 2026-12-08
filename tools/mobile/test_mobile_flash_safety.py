@@ -17,7 +17,10 @@ def test_gui_exposes_only_profiled_flash_and_owner_authorized_upgrade():
 def test_cli_refuses_profile_free_generic_flash():
     assert 'generic-flash)' in CLI
     assert "Generic profile-free flashing is disabled" in CLI
-    assert "fastboot.*flash" not in CLI
+    generic = CLI.split("generic-flash)", 1)[1].split(";;", 1)[0]
+    assert "Generic profile-free flashing is disabled" in generic
+    assert "fastboot" not in generic
+    assert "subprocess.run" not in generic
 
 
 def test_upgrade_never_writes_user_data_or_security_partitions():
