@@ -4,6 +4,7 @@ on:
     paths:
       - 'kotlin/mobile/**'
       - 'mobile/android/**'
+      - 'tests/mobile/test_android_app_controls.py'
       - '.github/workflows/mobile-apk-controls.yml'
   push:
     paths:
