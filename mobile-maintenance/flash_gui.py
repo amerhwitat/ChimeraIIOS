@@ -118,6 +118,19 @@ class App(tk.Tk):
         if self.verified and not ok:self.log("Flash disabled: exact product match and already-unlocked fastboot device are required.")
     def flash(self):
         if not self.verified:return
+        # Revalidate package bytes and the live USB device immediately before writes.
+        self.verify()
+        if not self.verified:return
+        try:
+            rc,listed=run(["fastboot","devices"])
+            if self.device["serial"] not in [line.split()[0] for line in listed.splitlines() if line.split()]:
+                raise RuntimeError("Selected fastboot device is no longer connected")
+            _,product_out=run(["fastboot","-s",self.device["serial"],"getvar","product"])
+            _,unlock_out=run(["fastboot","-s",self.device["serial"],"getvar","unlocked"])
+            if var(product_out,"product")!=self.manifest["product"] or var(unlock_out,"unlocked").lower() not in ("yes","true","1"):
+                raise RuntimeError("Device product/unlock state changed; refusing to flash")
+        except Exception as e:
+            self.log("PRE-FLASH CHECK FAILED: "+str(e)); messagebox.showerror("Pre-flash check failed",str(e)); return
         if not messagebox.askyesno("Confirm","Flashing can erase data. Confirm OEM-authorized unlock and verified backup. Continue?"):return
         self.flashbtn.configure(state="disabled")
         def work():
