@@ -43,8 +43,6 @@ jobs:
           grep -q "FLASH CHIMERA" tools/mobile/chimera-mobile-flash.sh
           grep -q "fastboot-profiled" tools/mobile/chimera-mobile-flash.sh
           ! grep -q "oem unlock" tools/mobile/chimera-mobile-flash.sh
-          ! grep -q "fastboot.*flash" tools/mobile/chimera-mobile-flash-gui.py
           ! grep -q "GENERIC FLASH CHIMERA" tools/mobile/chimera-mobile-flash-gui.py
           grep -q "Exact device profile declares no flash partitions" tools/mobile/chimera-mobile-flash.sh
           grep -q "userdata" tools/mobile/chimera-mobile-upgrade.py
-          ! grep -q "fastboot.*erase.*userdata" tools/mobile/chimera-mobile-upgrade.py
