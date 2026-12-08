@@ -30,7 +30,7 @@ constexpr uintptr_t AP_TRAMPOLINE_PHYS = 0x7000u;
 constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
 constexpr uint64_t BOOT_DELAY = 5000000ull;
-constexpr uint64_t ONLINE_TIMEOUT = 50000000ull;
+constexpr uint64_t ONLINE_TIMEOUT = 5000000ull;
 constexpr uint64_t ROUND_TIMEOUT = 500000ull;
 
 struct SharedState {
@@ -208,7 +208,7 @@ static void xapic_init() {
 
 static void xapic_send_all_except_self(uint32_t icr_low) {
     uint64_t wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 2000000ull) pause_cpu();
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
     wait = 0;
