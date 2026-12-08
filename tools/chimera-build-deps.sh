@@ -25,7 +25,7 @@ try_provider(){
     pacman)
       "${SUDO[@]}" pacman -Sy --needed --noconfirm docker cpio grub xorriso squashfs-tools busybox ffmpeg ;;
     zypper)
-      "${SUDO[@]}" zypper --non-interactive refresh && "${SUDO[@]}" zypper --non-interactive install docker cpio grub2 xorriso squashfs ;;
+      "${SUDO[@]}" zypper --non-interactive refresh && "${SUDO[@]}" zypper --non-interactive install docker cpio grub2 xorriso squashfs ffmpeg ;;
     apk)
       "${SUDO[@]}" apk update && "${SUDO[@]}" apk add docker-cli cpio grub xorriso squashfs-tools busybox ffmpeg ;;
     xbps)
