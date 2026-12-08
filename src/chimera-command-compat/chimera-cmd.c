@@ -782,10 +782,11 @@ static int cmd_nl(int argc, char **argv)
             putchar('\n');
     }
 
+    int read_error = ferror(f);
     free(line);
-    if (f != stdin)
-        fclose(f);
-    return ferror(f) ? 1 : 0;
+    if (f != stdin && fclose(f) != 0)
+        read_error = 1;
+    return read_error ? 1 : 0;
 }
 
 static int cmp_str(const void *a, const void *b)
@@ -880,11 +881,12 @@ static int cmd_uniq(int argc, char **argv)
         }
     }
 
+    int read_error = ferror(f);
     free(line);
     free(previous);
-    if (f != stdin)
-        fclose(f);
-    return rc || ferror(f) ? 1 : 0;
+    if (f != stdin && fclose(f) != 0)
+        read_error = 1;
+    return rc || read_error ? 1 : 0;
 }
 
 static int cmd_tee(int argc, char **argv)
