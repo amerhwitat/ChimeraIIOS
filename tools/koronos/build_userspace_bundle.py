@@ -20,14 +20,49 @@ def norm(value: str) -> str:
 def quote(value: str) -> str:
     return "'" + value.replace("'", "'\\''") + "'"
 
-def build(rootfs: Path | None = None):
-    commands = read(ROOT / "system/commands/chimera-command-list.json")
-    aliases = read(ROOT / "config/i18n/arabic-command-aliases.json")
-    isa = read(ROOT / "isa/isa_database.json")
-    backends = read(ROOT / "tools/isa/architecture-backends.json")
-    native_path = ROOT / "system/commands/native-multicall-commands.txt"
+def first_existing(root: Path, candidates: list[str]) -> Path:
+    for candidate in candidates:
+        path = root / candidate
+        if path.is_file():
+            return path
+    raise FileNotFoundError("none of the source files exist: " + ", ".join(candidates))
+
+def build(rootfs: Path | None = None, source_root: Path = ROOT):
+    commands_path = first_existing(source_root, [
+        "system/commands/chimera-command-list.json",
+        "runtime/catalogues/commands/chimera-command-list.json",
+        "vendor/chimera-ii-os/source/system/commands/chimera-command-list.json"
+    ])
+    aliases_path = first_existing(source_root, [
+        "config/i18n/arabic-command-aliases.json",
+        "runtime/catalogues/commands/arabic-command-aliases.json",
+        "system/commands/chimera-arabic.json",
+        "vendor/chimera-ii-os/source/system/commands/chimera-arabic.json",
+        "vendor/chimera-ii-os/source/config/i18n/arabic-command-aliases.json"
+    ])
+    isa_path = first_existing(source_root, [
+        "isa/isa_database.json", "runtime/catalogues/isa/isa_database.json",
+        "vendor/chimera-ii-os/source/isa/isa_database.json"
+    ])
+    backend_path = first_existing(source_root, [
+        "tools/isa/architecture-backends.json",
+        "vendor/chimera-ii-os/source/tools/isa/architecture-backends.json"
+    ])
+    commands = read(commands_path)
+    aliases = read(aliases_path)
+    isa = read(isa_path)
+    backends = read(backend_path)
+    native_path = None
+    for candidate in [
+        "system/commands/native-multicall-commands.txt",
+        "runtime/catalogues/commands/native-multicall-commands.txt",
+        "vendor/chimera-ii-os/source/system/commands/native-multicall-commands.txt"
+    ]:
+        if (source_root / candidate).is_file():
+            native_path = source_root / candidate
+            break
     native = set()
-    if native_path.exists():
+    if native_path is not None:
         native = {line.strip() for line in native_path.read_text(encoding="utf-8").splitlines()
                   if line.strip() and not line.lstrip().startswith("#")}
     linux = sorted(set(commands.get("linux_bash", [])), key=lambda x: (x.lower(), x))
@@ -51,7 +86,14 @@ def build(rootfs: Path | None = None):
                              "status": status, "provider": provider})
     alias_rows = []
     known = set(linux) | native
-    for row in aliases.get("aliases", []):
+    alias_source = aliases.get("aliases", [])
+    if isinstance(alias_source, dict):
+        alias_source = [{"name": alias, "command": command, "description": "Imported Arabic command alias"}
+                        for command, alias in alias_source.items()]
+    elif alias_source and isinstance(alias_source[0], dict) and "command" not in alias_source[0]:
+        alias_source = [{"name": alias, "command": command, "description": "Imported Arabic command alias"}
+                        for alias, command in alias_source[0].items()]
+    for row in alias_source:
         name = row["name"]
         target = row["command"]
         command = re.split(r"\s+", target.strip(), maxsplit=1)[0]
@@ -106,20 +148,20 @@ def build(rootfs: Path | None = None):
             "LinuxKoronos":{"role":"Linux-hosted-runtime-adapter","status":"host-kernel-services;not-freestanding"}
         },
         "commands":{
-            "source":"system/commands/chimera-command-list.json",
+            "source":str(commands_path.relative_to(source_root)),
             "linux_bash_catalogue_count":len(linux),
             "native_multicall_source_list_count":len(native),
             "rows":command_rows
         },
         "arabic_aliases":{
-            "source":"config/i18n/arabic-command-aliases.json",
+            "source":str(aliases_path.relative_to(source_root)),
             "opt_in":aliases.get("opt_in","CHIMERA_ARABIC_COMMANDS=1"),
             "count":len(alias_rows),"rows":alias_rows
         },
         "script_runtimes":{"policy":"Interpreter presence is required; script catalogue presence is not execution evidence.",
                            "runtimes":script_runtimes},
         "isa":{
-            "source":"isa/isa_database.json","architecture_count":len(arch_rows),
+            "source":str(isa_path.relative_to(source_root)),"architecture_count":len(arch_rows),
             "instruction_form_count":len(isa.get("instructions",[])),
             "execution_candidate_count":isa.get("execution_model",{}).get("candidate_count",0),
             "policy":"Catalog and candidate rows are not proof of complete encoder, decoder, emulator or native execution support.",
@@ -172,9 +214,10 @@ def build(rootfs: Path | None = None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rootfs", type=Path)
+    parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument("--check-only", action="store_true")
     args = parser.parse_args()
-    result = build(None if args.check_only else args.rootfs)
+    result = build(None if args.check_only else args.rootfs, args.source_root.resolve())
     print("Koronos userspace integration inventory:")
     print(f"  Linux commands catalogued: {result['commands']['linux_bash_catalogue_count']}")
     print(f"  Arabic aliases: {result['arabic_aliases']['count']}")
