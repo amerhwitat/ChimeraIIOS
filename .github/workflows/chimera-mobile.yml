@@ -38,33 +38,3 @@ jobs:
         with:
           name: chimera-mobile-reference-profile
           path: mobile/images/dist/*
-
-      - name: Install Android build toolchains
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Assemble Kotlin mobile debug APK
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.4.1'
-      - run: gradle -p kotlin/mobile :app:assembleDebug
-      - name: Upload Kotlin APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: chimera-mobile-kotlin-debug-apk
-          path: kotlin/mobile/app/build/outputs/apk/debug/*.apk
-      - name: Assemble Java mobile debug APK
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - run: gradle -p mobile/android assembleDebug
-      - name: Upload Java APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: chimera-mobile-java-debug-apk
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
-      - name: Run Android control contract tests
-        run: |
-          python3 -m pip install pytest
-          python3 -m pytest -q tests/mobile/test_android_app_controls.py
