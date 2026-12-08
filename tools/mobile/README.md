@@ -1,58 +1,84 @@
 # Chimera Mobile Flash / Recovery
 
-Chimera Mobile provides an owner-authorized, device-detection and firmware-recovery framework for Android and iOS-class devices.
+Chimera Mobile provides an owner-authorized device inventory, compatibility
+review, Android ADB/Fastboot and data-preserving upgrade workflow. It is not a
+universal firmware writer: a device must have an exact supported profile and
+the requested operation must be permitted by the device vendor.
 
 ## Supported workflow
 
-- USB device detection
-- Android ADB/fastboot information
-- OEM-supported bootloader-unlock handoff
-- Explicit-partition Android flashing
-- Android bootloader/recovery reboot
-- iOS device identification when `libimobiledevice` is installed
-- Handoff to Apple's supported recovery/restore workflow
-- Vendor recovery workflows where authorization is available
+- USB, udev/sysfs, ADB, Fastboot, Apple usbmux, MTP, serial and Thunderbolt/USB4
+  host inventory where the corresponding host tools are installed
+- Android manufacturer/model/board/SoC/architecture, OS build, bootloader and
+  Verified Boot property inspection
+- Public firmware/ROM metadata discovery for the exact detected target
+- Device-profiled ROM package and ISO staging, when the ARM64 Koronos build,
+  media tools and exact device profile are present
+- Exact-profile Fastboot flashing with a single live serial, explicit
+  partition list, SHA-256 verification and a final typed confirmation
+- Owner-authorized Android backup/restore and upgrade planning
+- iOS device identification where libimobiledevice is installed; this tool
+  does not flash iOS firmware or bypass Apple's recovery/signing flow
 
-The framework is designed for Samsung, Xiaomi/Redmi, Huawei/Honor, Oppo/OnePlus/Realme, Vivo/iQOO, Meizu, ZTE, TCL, Lenovo/Motorola, Google Pixel, Sony, LG and other devices **only where their documented interfaces permit the requested operation**. Device-specific protocols and signed firmware must not be guessed.
+The framework contains profiles for selected vendors/models. It must not infer
+partition layouts, firmware compatibility or signed-image acceptance from CPU
+architecture alone. Unknown devices fail closed.
 
 ## Security boundary
 
-The tool does not bypass or remove FRP, Google account protection, Apple Activation Lock/iCloud lock, MDM/enterprise controls, carrier restrictions, stolen-device protections, OEM authorization servers, or signed-firmware verification. Those controls require the owner's/vendor's authorization.
+The tool does not bypass FRP, Google account protection, Apple Activation
+Lock/iCloud lock, MDM/enterprise controls, carrier restrictions, stolen-device
+protections, OEM authorization servers, bootloader locks, Secure Boot, Android
+Verified Boot or signed-firmware verification. It does not perform generic
+profile-free partition flashing. Use the device maker's authorized unlock or
+recovery procedure when required.
 
-Android's documented bootloader model distinguishes LOCKED and UNLOCKED states, and state transitions can wipe user data. citeturn0search6turn0search2 Xiaomi's current documentation likewise warns that unlocking can erase data and requires account/device authorization. citeturn0search0 Samsung documents Smart Switch Emergency Software Recovery for failed software updates. citeturn0search1 Apple documents supported backup and restore workflows rather than an unlock bypass. citeturn0search5
-
-## Examples
+## Commands
 
 ```bash
-./tools/mobile/chimera-mobile-flash.sh detect
-./tools/mobile/chimera-mobile-flash.sh android-info
-./tools/mobile/chimera-mobile-flash.sh android-unlock
-./tools/mobile/chimera-mobile-flash.sh android-flash boot.img boot
-./tools/mobile/chimera-mobile-flash.sh ios-info
+tools/mobile/chimera-mobile-flash.sh ports
+tools/mobile/chimera-mobile-flash.sh detect
+tools/mobile/chimera-mobile-flash.sh rom-discover
+tools/mobile/chimera-mobile-flash.sh build
+tools/mobile/chimera-mobile-flash.sh flash
 ```
 
-Always verify model, region, bootloader state, firmware version, partition layout and signed-image compatibility before flashing. Backup first.
-
-## Data-preserving upgrade (contacts and apps stay)
-
-The GUI and CLI share `chimera-mobile-upgrade.py`. It plans and applies only an
-owner-authorized, data-preserving image set:
+Launch the GUI directly from a full checkout with:
 
 ```bash
-python3 tools/mobile/chimera-mobile-flash-gui.py     # GUI: facts, plan, backup, restore, apply
+python3 tools/mobile/chimera-mobile-flash-gui.py
+```
+
+Build a portable source bundle with:
+
+```bash
+tools/mobile/build-mobile-flash-tool.sh
+```
+
+The package is staged in dist/mobile-flash-tool/; launch it with
+dist/mobile-flash-tool/launch-mobile-flash-tool.sh. This is a portable
+source bundle, not a signed native installer. The separate image builder is
+tools/mobile/chimera-mobile-build.py --build; a real device-specific image
+requires the matching profile and a built build/koronos/arm64/koronos.elf.
+
+## Data-preserving upgrade
+
+The GUI and CLI share chimera-mobile-upgrade.py:
+
+```bash
 python3 tools/mobile/chimera-mobile-upgrade.py --facts
 python3 tools/mobile/chimera-mobile-upgrade.py --plan upgrade-plan.json
 python3 tools/mobile/chimera-mobile-upgrade.py --backup build/mobile/backups
 python3 tools/mobile/chimera-mobile-upgrade.py --apply upgrade-plan.json --accept-owner-authorization
 ```
 
-The plan uses schema `CHM-UPGRADE-MANIFEST-1`, names the exact device serial,
-requires a SHA-256 for every image and refuses any entry that names `userdata`,
-`metadata`, `frp`, `persist` or `misc`. It refuses `flash_locked=1`; it does not
-unlock a bootloader, disable Verified Boot, clear FRP or contact an OEM
-authorization service. An ADB backup is taken by default before writes, but
-userdata is never reformatted, so contacts and installed apps remain in place.
+The CHM-UPGRADE-MANIFEST-1 plan names the exact device serial, requires a
+SHA-256 for every image and rejects writes to userdata, metadata, frp,
+persist and misc. It refuses locked-bootloader states and never unlocks
+the bootloader or disables Verified Boot. Since the upgrade leaves userdata
+untouched, contacts and installed apps remain in place on compatible upgrades.
+An optional ADB backup is supplementary: Android apps can opt out of backup,
+so it is not a universal copy of every app's private data.
 
-A plan is only valid for the live serial it names. Changing the device, image
-hash, partition list or expected fingerprint invalidates the reviewed plan.
-
+A plan is valid only for the live serial and image hashes it names. Changing
+the device, image, partition list or expected fingerprint invalidates the plan.

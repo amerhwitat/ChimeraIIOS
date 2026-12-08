@@ -17,10 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install test dependency
+        run: python3 -m pip install pytest
       - name: Python syntax
-        run: python3 -m py_compile tools/mobile/chimera-device-port-scan.py tools/mobile/chimera-mobile-build.py tools/mobile/chimera-mobile-flash-gui.py tools/mobile/chimera-mobile-rom-discovery.py
+        run: python3 -m py_compile tools/mobile/chimera-device-port-scan.py tools/mobile/chimera-mobile-build.py tools/mobile/chimera-mobile-flash-gui.py tools/mobile/chimera-mobile-rom-discovery.py tools/mobile/chimera-mobile-upgrade.py
       - name: Shell syntax
-        run: bash -n tools/mobile/chimera-mobile-flash.sh tools/mobile/chimera-mobile-probe.sh mobile/flash/mobile-flash-tool.sh
+        run: bash -n tools/mobile/chimera-mobile-flash.sh tools/mobile/chimera-mobile-probe.sh tools/mobile/build-mobile-flash-tool.sh mobile/flash/mobile-flash-tool.sh
+      - name: Mobile flash safety tests
+        run: python3 -m pytest -q tools/mobile/test_mobile_flash_safety.py
+      - name: Build mobile flash GUI source bundle
+        run: bash tools/mobile/build-mobile-flash-tool.sh --package-only
+      - name: Upload mobile flash GUI source bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-mobile-flash-tool-${{ github.sha }}
+          path: dist/mobile-flash-tool/
+          if-no-files-found: error
+          retention-days: 30
       - name: Scanner smoke test
         run: |
           python3 tools/mobile/chimera-device-port-scan.py --json > /tmp/chimera-port-inventory.json
@@ -37,3 +50,6 @@ jobs:
           grep -q "FLASH CHIMERA" tools/mobile/chimera-mobile-flash.sh
           grep -q "fastboot-profiled" tools/mobile/chimera-mobile-flash.sh
           ! grep -q "oem unlock" tools/mobile/chimera-mobile-flash.sh
+          ! grep -q "GENERIC FLASH CHIMERA" tools/mobile/chimera-mobile-flash-gui.py
+          grep -q "Exact device profile declares no flash partitions" tools/mobile/chimera-mobile-flash.sh
+          grep -q "userdata" tools/mobile/chimera-mobile-upgrade.py

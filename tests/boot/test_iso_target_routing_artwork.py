@@ -126,5 +126,22 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn("Aurora desktop readiness is separate", builder)
 
 
+    def test_svga_boot_and_init_mp4_frame_fallback_contract(self):
+        media_builder = (ROOT / "tools/generate-aurora-media.sh").read_text()
+        aurora_builder = (ROOT / "tools/aurora/build-visual-assets.sh").read_text()
+        iso_builder = (ROOT / "boot/iso/build-iso.sh").read_text()
+        self.assertIn("set gfxmode=800x600,1024x768", GRUB)
+        self.assertIn("set gfxpayload=keep", GRUB)
+        self.assertIn("terminal_output gfxterm serial", GRUB)
+        self.assertIn("chm.log=verbose", GRUB)
+        self.assertIn("/boot/visual/init-frames/frame-$f.png", GRUB)
+        self.assertIn("for f in 01 02 03 04 05 06 07 08 09 10 11 12", GRUB)
+        self.assertIn('-stream_loop -1 -i "$OUT/Init.mp4"', media_builder)
+        self.assertIn("scale=800:600", media_builder)
+        self.assertIn("-frames:v 12", media_builder)
+        self.assertIn('"init_frames_count":12', aurora_builder)
+        self.assertIn('cp -f "$MEDIA"/init-frames/frame-*.png "$VISUAL_OUT/init-frames/"', iso_builder)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
