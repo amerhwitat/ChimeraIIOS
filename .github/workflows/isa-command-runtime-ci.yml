@@ -230,14 +230,11 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror src/chimera-command-compat/chimera-cmd.c -o /tmp/chimera-cmd
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
-          ln -s /tmp/chimera-cmd "$tmp/echo"
+          while IFS= read -r command; do
+            [[ -z "$command" || "$command" == \\#* ]] && continue
+            ln -s /tmp/chimera-cmd "$tmp/$command"
+          done < <(sed -e 's/#.*$//' -e '/^[[:space:]]*$/d' system/commands/native-multicall-commands.txt)
           test "$("$tmp/echo" Chimera-native-ok)" = "Chimera-native-ok"
-          ln -s /tmp/chimera-cmd "$tmp/pwd"
-          ln -s /tmp/chimera-cmd "$tmp/true"
-          ln -s /tmp/chimera-cmd "$tmp/false"
-          ln -s /tmp/chimera-cmd "$tmp/mv"
-          ln -s /tmp/chimera-cmd "$tmp/cp"
-          ln -s /tmp/chimera-cmd "$tmp/cat"
           "$tmp/true"
           if "$tmp/false"; then echo 'false command returned success' >&2; exit 1; fi
           printf 'move-test\n' > "$tmp/from"
@@ -246,6 +243,7 @@ jobs:
           test "$("$tmp/cat" "$tmp/to")" = "move-test"
           "$tmp/cp" "$tmp/to" "$tmp/copy"
           test "$("$tmp/cat" "$tmp/copy")" = "move-test"
+          python3 tools/commands/native-command-conformance.py --bin-dir "$tmp" --arch x86_64 --output /tmp/chimera-native-command-conformance.json
       - name: Exercise full native command compatibility builder
         run: |
           CHIMERA_ROOTFS_DIR=/tmp/chimera-command-rootfs CC=cc bash tools/build-chimera-command-compat.sh
