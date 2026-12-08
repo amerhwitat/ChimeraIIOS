@@ -63,10 +63,21 @@ public final class MainActivity extends Activity {
                 result.append("Android validated internet: ").append(c!=null&&c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
                 result.append("\nCaptive portal reported: ").append(c!=null&&c.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL));
             } catch(Exception e) { result.append("Network state: ").append(e.getMessage()); }
+            for (String host : new String[]{"ipinfo.io","connectivitycheck.gstatic.com","www.cloudflare.com"}) {
+                try {
+                    StringBuilder addresses=new StringBuilder();
+                    for (java.net.InetAddress address : java.net.InetAddress.getAllByName(host)) { if (addresses.length()>0) addresses.append(", "); addresses.append(address.getHostAddress()); }
+                    result.append("\\nDNS ").append(host).append(": ").append(addresses);
+                } catch(Exception e) { result.append("\\nDNS ").append(host).append(" failed: ").append(e.getClass().getSimpleName()); }
+            }
             try {
                 HttpURLConnection c=(HttpURLConnection)new URL("https://connectivitycheck.gstatic.com/generate_204").openConnection();
                 c.setConnectTimeout(7000); c.setReadTimeout(7000); result.append("\nHTTPS reachability: HTTP ").append(c.getResponseCode()); c.disconnect();
             } catch(Exception e) { result.append("\nHTTPS reachability failed: ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()); }
+            try {
+                HttpURLConnection c=(HttpURLConnection)new URL("https://www.cloudflare.com/cdn-cgi/trace").openConnection();
+                c.setConnectTimeout(7000); c.setReadTimeout(7000); result.append("\\nCloudflare HTTPS: HTTP ").append(c.getResponseCode()); c.disconnect();
+            } catch(Exception e) { result.append("\\nCloudflare HTTPS failed: ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()); }
             try {
                 HttpURLConnection c=(HttpURLConnection)new URL("https://ipinfo.io/json").openConnection();
                 c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setRequestProperty("Accept","application/json");
