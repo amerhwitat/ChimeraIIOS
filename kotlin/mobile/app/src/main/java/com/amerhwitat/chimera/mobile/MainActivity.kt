@@ -164,7 +164,7 @@ class MainActivity : Activity() {
                 val country = json.optString("country", "")
                 "Public IP: $ip\nISP / ASN: $org\nApproximate region: ${listOf(city, region, country).filter { it.isNotBlank() }.joinToString(", ")}"
             } catch (e: Exception) { "Public IP / ISP lookup failed: ${e.javaClass.simpleName}: ${e.message}" }
-            show("Transport: $transport\nAndroid validated internet: $validated\nCaptive portal reported: $captive\n$reachability\n$isp\n\nISP blocking is not proven by a failed request. Compare DNS, HTTPS reachability and a second network; VPN/proxy settings are available above. The IP/ISP lookup shares your public IP with ipinfo.io.")
+            show("Transport: $transport\nAndroid validated internet: $validated\nCaptive portal reported: $captive\n$dns\n$reachability\n$secondaryHttps\n$isp\n\nISP blocking is not proven by a failed request. Compare DNS, HTTPS reachability and a second network; VPN/proxy settings are available above. The IP/ISP lookup shares your public IP with ipinfo.io.")
         }
     }
 
