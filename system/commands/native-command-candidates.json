@@ -21307,17 +21307,15 @@
     },
     {
       "arabic_label": "أمر نظام — cmp",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "cmp",
       "normalized_name": "cmp",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -21332,7 +21330,7 @@
         "https://ss64.com/bash/cmp.html",
         "https://ss64.com/mac/cmp.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — cmstp",
@@ -34815,17 +34813,15 @@
     },
     {
       "arabic_label": "أمر نظام — fold",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "fold",
       "normalized_name": "fold",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
+        "common-command-candidate",
         "compatibility_commands",
         "linux_bash",
         "linux_posix_shells",
@@ -34838,7 +34834,7 @@
         "https://ss64.com/bash/fold.html",
         "https://ss64.com/mac/fold.html"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — Foliot",
@@ -81833,17 +81829,14 @@
     },
     {
       "arabic_label": "أمر نظام — which",
-      "dispatch": "defer-to-runtime-learning",
-      "execution_allowed": false,
-      "learning": {
-        "policy": "RNN may rank documented providers and request tests; it must not execute unknown commands or invent implementation claims.",
-        "queue": "runtime-rnn-command-candidates",
-        "state": "unresolved"
-      },
+      "dispatch": "chimera-cmd",
+      "execution_allowed": true,
+      "learning": null,
       "name": "which",
       "normalized_name": "which",
       "platforms": [
         "arabic-command-catalog",
+        "chimera-native-implemented",
         "common-command-candidate",
         "compatibility_commands",
         "gnu_linux",
@@ -81858,7 +81851,7 @@
         "https://ss64.com/mac/which.html",
         "https://www.gnu.org/software/which/"
       ],
-      "status": "candidate-only"
+      "status": "native-implemented"
     },
     {
       "arabic_label": "أمر نظام — while",
@@ -84523,6 +84516,7 @@
     "chmod",
     "chown",
     "clear",
+    "cmp",
     "command",
     "cp",
     "curl",
@@ -84538,6 +84532,7 @@
     "expr",
     "false",
     "find",
+    "fold",
     "git",
     "grep",
     "gzip",
@@ -84594,8 +84589,8 @@
     "yes"
   ],
   "counts": {
-    "candidate_only": 4037,
-    "native_implemented": 50,
+    "candidate_only": 4034,
+    "native_implemented": 53,
     "total": 4087
   },
   "generated_by": "tools/commands/import_command_candidates.py",
@@ -84605,6 +84600,7 @@
     "basename",
     "cat",
     "clear",
+    "cmp",
     "cp",
     "cut",
     "date",
@@ -84613,6 +84609,7 @@
     "env",
     "expr",
     "false",
+    "fold",
     "head",
     "hostname",
     "id",
@@ -84648,6 +84645,7 @@
     "unlink",
     "uptime",
     "wc",
+    "which",
     "whoami",
     "yes"
   ],
