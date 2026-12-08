@@ -4,7 +4,7 @@
   "counts": {
     "unique_commands": 853,
     "isa_architectures": 104,
-    "native_source_commands": 50
+    "native_source_commands": 53
   },
   "native_source_commands": [
     "[",
@@ -12,6 +12,7 @@
     "basename",
     "cat",
     "clear",
+    "cmp",
     "cp",
     "cut",
     "date",
@@ -20,6 +21,7 @@
     "env",
     "expr",
     "false",
+    "fold",
     "head",
     "hostname",
     "id",
@@ -55,6 +57,7 @@
     "unlink",
     "uptime",
     "wc",
+    "which",
     "whoami",
     "yes"
   ],
