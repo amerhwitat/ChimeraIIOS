@@ -177,7 +177,8 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
         for path in sorted(scan_root.rglob("*")):
             if not path.is_file() or path.suffix.lower() not in script_extensions:
                 continue
-            if excluded_parts.intersection(path.parts):
+            relative_path = path.relative_to(source_root)
+            if excluded_parts.intersection(relative_path.parts):
                 continue
             raw = path.read_bytes()
             first_line = raw.splitlines()[0].decode("utf-8", errors="replace") if raw else ""
@@ -196,7 +197,7 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             else:
                 interpreter = "sh"
             script_sources.append({
-                "path": str(path.relative_to(source_root)),
+                "path": str(relative_path),
                 "interpreter": interpreter,
                 "sha256": hashlib.sha256(raw).hexdigest(),
                 "status": "source-present; target-runtime-and-execution-unverified"
