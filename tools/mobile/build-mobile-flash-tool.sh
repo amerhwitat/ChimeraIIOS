@@ -13,7 +13,26 @@ command -v "$PYTHON" >/dev/null 2>&1 || { echo "Python 3 is required" >&2; exit 
 if [[ "${1:-}" == "--package-only" ]]; then shift; else
   command -v sha256sum >/dev/null 2>&1 || { echo "sha256sum is required" >&2; exit 2; }
 fi
-mkdir -p "$OUT/tools/mobile"
+mkdir -p "$OUT/tools/mobile" "$OUT/mobile/device-profiles" "$OUT/tools/aurora" "$OUT/desktop/aurora/assets/library"
+cp -a "$ROOT/mobile/device-profiles/." "$OUT/mobile/device-profiles/"
+cp -a "$ROOT/tools/aurora/." "$OUT/tools/aurora/"
+install -m 0644 "$ROOT/tools/generate-aurora-media.sh" "$OUT/tools/generate-aurora-media.sh"
+if [[ -d "$ROOT/desktop/aurora/assets/library" ]]; then
+  cp -a "$ROOT/desktop/aurora/assets/library/." "$OUT/desktop/aurora/assets/library/"
+fi
+if [[ -s "$ROOT/desktop/aurora/assets/Init.mp4" ]]; then
+  install -m 0644 "$ROOT/desktop/aurora/assets/Init.mp4" "$OUT/desktop/aurora/assets/Init.mp4"
+fi
+if [[ -s "$ROOT/boot/jasper/background.jpg" ]]; then
+  mkdir -p "$OUT/boot/jasper"
+  install -m 0644 "$ROOT/boot/jasper/background.jpg" "$OUT/boot/jasper/background.jpg"
+fi
+if [[ -s "$ROOT/build/koronos/arm64/koronos.elf" ]]; then
+  mkdir -p "$OUT/build/koronos/arm64"
+  install -m 0644 "$ROOT/build/koronos/arm64/koronos.elf" "$OUT/build/koronos/arm64/koronos.elf"
+else
+  echo "NOTE: ARM64 Koronos kernel not present; ROM/ISO build remains disabled until supplied." >&2
+fi
 for f in chimera-mobile-flash-gui.py chimera-mobile-build.py chimera-device-port-scan.py chimera-mobile-rom-discovery.py chimera-mobile-upgrade.py chimera-mobile-flash.sh; do
   install -m 0644 "$ROOT/tools/mobile/$f" "$OUT/tools/mobile/$f"
 done
