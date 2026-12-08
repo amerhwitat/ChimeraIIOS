@@ -212,7 +212,7 @@ static void xapic_send_all_except_self(uint32_t icr_low) {
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
     wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 2000000ull) pause_cpu();
 }
 
 static void x2apic_init() {
@@ -317,7 +317,7 @@ extern "C" int koronos_smp_selftest(void) {
         /* Give the AP time to complete every round it acknowledged. */
         uint64_t final_wait = 0;
         while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
-               final_wait++ < 200000000ull) pause_cpu();
+               final_wait++ < 2000000ull) pause_cpu();
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
         state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
@@ -326,7 +326,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.stop_ap = 1;
         fence();
         uint64_t stop_wait = 0;
-        while (!state.ap_stopped && stop_wait++ < 200000000ull) pause_cpu();
+        while (!state.ap_stopped && stop_wait++ < 2000000ull) pause_cpu();
         fence();
 
         /* QEMU TCG keeps a per-vCPU TSC, not a shared wall clock, so a raw
