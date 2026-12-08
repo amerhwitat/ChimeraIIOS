@@ -136,6 +136,7 @@ test -s "$DIST/iso/payload/MANIFEST.json" || { echo "ERROR: payload manifest mis
 test -s "$DIST/iso/payload/SHA256SUMS" || { echo "ERROR: payload checksums missing" >&2; exit 2; }
 
 printf '%s\n' '[4/7] Stage complete Aurora artwork, Init.mp4 and professional progress UI'
+command -v ffmpeg >/dev/null 2>&1 || { echo 'ERROR: ffmpeg is required for the SVGA frame fallback.' >&2; exit 2; }
 VISUAL_OUT="$DIST/iso/boot/visual"
 mkdir -p "$VISUAL_OUT"
 bash "$ROOT/tools/aurora/build-visual-assets.sh" "$ROOT/build/aurora-media"
