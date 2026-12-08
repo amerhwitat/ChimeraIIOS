@@ -9,7 +9,10 @@ DEFAULT_SOURCE = ROOT / "system/commands/chimera-command-list.json"
 DEFAULT_SS64 = ROOT / "system/commands/ss64-command-catalog.json"
 DEFAULT_ARABIC = ROOT / "system/commands/ss64-command-catalog.ar.json"
 DEFAULT_OUT = ROOT / "system/commands/native-command-candidates.json"
-NATIVE = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
+NATIVE_MANIFEST = ROOT / "system/commands/native-multicall-commands.txt"
+def native_names():
+    return {line.split("#", 1)[0].strip() for line in NATIVE_MANIFEST.read_text(encoding="utf-8").splitlines() if line.split("#", 1)[0].strip()}
+NATIVE = native_names()
 COMMON = {"pwd","echo","ls","cp","mv","touch","mkdir","rm","cat","clear","whoami","hostname","date","true","false","printf","grep","find","head","tail","sort","wc","cut","tr","env","uname","id","ps","kill","chmod","chown","df","du","mount","umount","tar","gzip","sha256sum","curl","wget","git","python3","sh","bash","test","help","man","history","cd","exit","read","export","alias","which","command"}
 def names(items):
     if not isinstance(items, list): return
