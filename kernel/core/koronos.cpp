@@ -638,6 +638,22 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     console_progress(55, "Hardware inventory enumerated");
     console_u32(devices < 0 ? 0 : (uint32_t)devices);
 
+    /* Shared early-boot NIC inventory is consumed by every native target.
+     * Detection is not binding: inventory-only adapters must never be
+     * reported as carrying packets until a real driver is active. */
+    chimera_nic_inventory nics{};
+    const int nic_count = chimera_hardware_enumerate_nics(&nics);
+    console_write("[NIC ] PCI network adapters detected: ");
+    console_u32(nic_count < 0 ? 0 : (uint32_t)nic_count);
+    for (uint32_t i = 0; i < nics.count; ++i) {
+        console_write("[NIC ] ");
+        console_write(nics.devices[i].name);
+        console_write(" family=");
+        console_u32((uint32_t)nics.devices[i].family);
+        console_write(" driver_state=");
+        console_u32((uint32_t)nics.devices[i].driver_state);
+    }
+
     int bound = chimera_driver_probe_all();
     console_write("[DRV ] Native/compatible bindings: ");
     console_u32(bound);
