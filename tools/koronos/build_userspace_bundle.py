@@ -134,6 +134,8 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
     session_dir = ROOT / "desktop/sessions"
     if session_dir.exists():
         for path in sorted(session_dir.glob("*.json")):
+            if path.name.endswith("schema.json"):
+                continue
             data = read(path)
             sessions.append({
                 "id": data.get("id", path.stem), "name": data.get("name", path.stem),
