@@ -1,0 +1,26 @@
+name: Mobile maintenance GUI safety validation
+on:
+  pull_request:
+    paths:
+      - 'mobile-maintenance/**'
+      - 'tests/test_mobile_maintenance_contract.py'
+      - '.github/workflows/mobile-maintenance-validation.yml'
+  push:
+    branches: [main, master]
+    paths:
+      - 'mobile-maintenance/**'
+      - 'tests/test_mobile_maintenance_contract.py'
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile GUI source
+        run: python -m py_compile mobile-maintenance/flash_gui.py
+      - name: Check build script syntax
+        run: bash -n mobile-maintenance/build-gui.sh
+      - name: Verify fail-closed flashing policy
+        run: python -m unittest discover -s tests -p 'test_mobile_maintenance_contract.py' -v
