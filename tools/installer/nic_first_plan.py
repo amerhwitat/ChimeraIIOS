@@ -27,6 +27,16 @@ VERSION = 1
 SKIP_BLOCK_PREFIXES = ("loop", "ram", "zram", "dm-", "md", "sr")
 CONFIRMATION_MINUTES = 15
 
+# NIC detection is shared with tools/network/nic_probe.py so the installer,
+# live, recovery and installed targets cannot drift into different definitions.
+_NETWORK_TOOLS = Path(__file__).resolve().parents[1] / "network"
+if str(_NETWORK_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_NETWORK_TOOLS))
+try:  # pragma: no cover - exercised by every normal checkout
+    import nic_probe  # type: ignore  # noqa: E402
+except Exception:  # pragma: no cover - standalone fallback
+    nic_probe = None
+
 
 class PlanError(SystemExit):
     def __init__(self, message: str, code: int = 2) -> None:
@@ -60,7 +70,28 @@ def read_text(path: Path, default: str = "") -> str:
 # ------------------------------------------------------------------ inventory
 
 
-def scan_nics(base: Path = Path("/sys/class/net")) -> list[dict[str, Any]]:
+def scan_nics(
+    base: Path = Path("/sys/class/net"),
+    dmi_base: Path = Path("/sys/class/dmi/id"),
+) -> list[dict[str, Any]]:
+    """Return NICs with driver, bus, PCI ids, hypervisor and VMware classification."""
+    if nic_probe is not None:
+        try:
+            config = nic_probe.load_config()
+            platform_info = nic_probe.detect_platform(config, dmi_base)
+            raw = nic_probe.scan_interfaces(base)
+            if platform_info["hypervisor"] == "bare_metal":
+                inferred = nic_probe.infer_hypervisor(raw, config)
+                if inferred != "bare_metal":
+                    platform_info["hypervisor"] = inferred
+                    platform_info["inferred_from"] = "pci"
+            return [nic_probe.classify_nic(nic, config, platform_info) for nic in raw]
+        except Exception:
+            pass
+    return _legacy_scan_nics(base)
+
+
+def _legacy_scan_nics(base: Path) -> list[dict[str, Any]]:
     nics: list[dict[str, Any]] = []
     if not base.is_dir():
         return nics
@@ -84,9 +115,31 @@ def scan_nics(base: Path = Path("/sys/class/net")) -> list[dict[str, Any]]:
                 "physical": (entry / "device").exists(),
                 "wireless": (entry / "wireless").exists() or (entry / "phy80211").exists(),
                 "virtual": not (entry / "device").exists(),
+                "bus": "unknown",
+                "pci": {"vendor": "", "device": "", "id": "", "subsystem": ""},
+                "adapter": None,
+                "hypervisor": "bare_metal",
+                "vmware_adapter": None,
+                "install_usable": (entry / "device").exists() and bool(driver),
             }
         )
     return nics
+
+
+def detect_platform_info(dmi_base: Path = Path("/sys/class/dmi/id")) -> dict[str, Any] | None:
+    if nic_probe is None:
+        return None
+    try:
+        config = nic_probe.load_config()
+        info = nic_probe.detect_platform(config, dmi_base)
+        if info["hypervisor"] == "bare_metal":
+            inferred = nic_probe.infer_hypervisor(nic_probe.scan_interfaces(), config)
+            if inferred != "bare_metal":
+                info["hypervisor"] = inferred
+                info["inferred_from"] = "pci"
+        return info
+    except Exception:
+        return None
 
 
 def _by_id(block: Path) -> str:
@@ -166,15 +219,29 @@ def load_inventory(fixture: str | None) -> dict[str, Any]:
         return {
             "source": "fixture:" + str(Path(fixture).name),
             "host": data.get("host", platform.node()),
+            "platform": data.get("platform"),
             "nics": data.get("nics", []),
             "disks": data.get("disks", []),
         }
     return {
         "source": "sysfs",
         "host": platform.node(),
+        "platform": detect_platform_info(),
         "nics": scan_nics(),
         "disks": scan_disks(),
     }
+
+
+def _usable_nic(nic: dict[str, Any]) -> bool:
+    """A NIC is install-usable when it has a real device binding and a driver.
+
+    Hypervisor paravirtual/emulated adapters (vmxnet3, e1000e, virtio-net,
+    hv_netvsc) are installed on a device and are therefore usable even though
+    they are marked virtual. Container-only interfaces have no device binding.
+    """
+    if "install_usable" in nic:
+        return bool(nic["install_usable"])
+    return bool(nic.get("physical")) and nic.get("driver", "unknown") not in ("", "unknown")
 
 
 # ---------------------------------------------------------------------- plan
@@ -201,7 +268,7 @@ def build_plan(
     errors: list[str] = []
     disk = _choose_disk(disks, disk_selector)
 
-    physical = [nic for nic in nics if nic.get("physical") and not nic.get("virtual")]
+    physical = [nic for nic in nics if _usable_nic(nic)]
     if not physical and not offline:
         errors.append("nic_missing: no physical network interface was detected; use --offline to plan an offline install explicitly")
     if disk is None:
@@ -223,6 +290,13 @@ def build_plan(
             "driver": nic.get("driver"),
             "operstate": nic.get("operstate"),
             "wireless": bool(nic.get("wireless")),
+            "bus": nic.get("bus", "unknown"),
+            "pci": nic.get("pci", {}),
+            "virtual": bool(nic.get("virtual")),
+            "adapter": nic.get("adapter"),
+            "hypervisor": nic.get("hypervisor"),
+            "vmware_adapter": nic.get("vmware_adapter"),
+            "install_usable": _usable_nic(nic),
         }
         for nic in physical
     ]
@@ -244,9 +318,9 @@ def build_plan(
         {
             "order": 1,
             "id": "nic_inventory_and_firmware",
-            "description": "Enumerate physical NICs and resolve firmware/driver packages before touching storage.",
+            "description": "Enumerate physical and hypervisor NICs (including VMware vmxnet3/e1000e and virtio-net) and resolve firmware/driver packages before touching storage.",
             "mutates_disk": False,
-            "evidence": "nic inventory with MAC/driver/operstate",
+            "evidence": "nic inventory with MAC/driver/bus/PCI id/hypervisor and operstate",
             "rollback": None,
         },
         {
@@ -312,6 +386,7 @@ def build_plan(
         "version": VERSION,
         "created_at": iso(),
         "host": inventory.get("host"),
+        "platform": inventory.get("platform"),
         "inventory_source": inventory.get("source"),
         "offline": offline,
         "allow_removable": allow_removable,
@@ -321,6 +396,7 @@ def build_plan(
         "policy": {
             "nic_first": True,
             "storage_after_network": True,
+            "hypervisor_nic_supported": True,
             "destructive_writes_require_exact_token": True,
             "planner_writes_no_disk": True,
             "rollback_journal_required": True,

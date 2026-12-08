@@ -4,19 +4,31 @@ on:
   pull_request:
     paths:
       - "installer/gui/aurora-installer.sh"
+      - "config/network/**"
+      - "tools/network/**"
       - "tools/installer/nic_first_plan.py"
+      - "tools/vmware/chimera-vmware.sh"
+      - "tools/boot/chimera-recovery-console.sh"
+      - "tools/build-full-iso.sh"
       - "tests/installer/fixtures/nic_first_inventory.json"
       - "tests/installer/test_nic_first_plan.py"
       - "tests/installer/test_nic_first_contract.sh"
+      - "tests/network/**"
       - ".github/workflows/installer-nic-first.yml"
   push:
     branches: [main]
     paths:
       - "installer/gui/aurora-installer.sh"
+      - "config/network/**"
+      - "tools/network/**"
       - "tools/installer/nic_first_plan.py"
+      - "tools/vmware/chimera-vmware.sh"
+      - "tools/boot/chimera-recovery-console.sh"
+      - "tools/build-full-iso.sh"
       - "tests/installer/fixtures/nic_first_inventory.json"
       - "tests/installer/test_nic_first_plan.py"
       - "tests/installer/test_nic_first_contract.sh"
+      - "tests/network/**"
       - ".github/workflows/installer-nic-first.yml"
   workflow_dispatch:
 
@@ -33,7 +45,14 @@ jobs:
           python-version: "3.x"
       - name: Install test dependency
         run: python -m pip install pytest
+      - name: NIC boot-target and probe unit tests
+        run: python -m pytest -q tests/network
       - name: NIC-first planner unit and contract tests
         run: python -m pytest -q tests/installer/test_nic_first_plan.py
       - name: NIC-first installer shell contract
         run: bash tests/installer/test_nic_first_contract.sh
+      - name: Real-host probe produces a valid definition
+        run: |
+          python tools/network/nic_probe.py validate-config
+          python tools/network/nic_probe.py probe --target live --out /tmp/nic-live.json --quiet
+          python -c "import json; d=json.load(open('/tmp/nic-live.json')); assert d['schema']=='CHIMERA-NIC-DEFINITION-1'; assert d['native_kernel_nic']['implemented'] is False"

@@ -228,6 +228,15 @@ cp -a "$DRIVERS" "$STAGE/drivers/" 2>/dev/null || true
 cp -a "$ROOT/build/toolchains" "$STAGE/toolchains/" 2>/dev/null || true
 cp -a "$ROOT/build/network-tools" "$STAGE/network-tools/" 2>/dev/null || true
 cp -a "$ROOT/network" "$STAGE/system/network" 2>/dev/null || true
+# NIC definition/detection is shared by Live, Installer, Recovery and Installed.
+# Stage the single-source config and probe next to the network payload so each
+# target runs the same detector instead of carrying a divergent copy.
+mkdir -p "$STAGE/system/network/config" "$STAGE/system/network/tools"
+cp -a "$ROOT/config/network/." "$STAGE/system/network/config/" 2>/dev/null || true
+cp -a "$ROOT/tools/network/." "$STAGE/system/network/tools/" 2>/dev/null || true
+mkdir -p "$STAGE/install/network/config" "$STAGE/install/network/tools"
+cp -a "$ROOT/config/network/." "$STAGE/install/network/config/" 2>/dev/null || true
+cp -a "$ROOT/tools/network/." "$STAGE/install/network/tools/" 2>/dev/null || true
 cp -a "$ROOT/desktop/aurora/route-manager.desktop.json" "$STAGE/system/desktop/" 2>/dev/null || true
 cp -a "$ROOT/desktop/aurora/networking_panel.json" "$STAGE/system/desktop/" 2>/dev/null || true
 cp -a "$ROOT/desktop/aurora/wallpaper-service.json" "$STAGE/system/desktop/" 2>/dev/null || true
