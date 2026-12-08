@@ -1010,6 +1010,18 @@ prepare_branding(){
     cp -f "$visual/backgrounds/boot.png" "$ISO_DIR/boot/koronos/aurora-boot.png"
   fi
 
+  # Stage the SVGA frame-sequence fallback for firmware/GRUB environments
+  # that cannot decode MP4. The native video remains available to Aurora.
+  [[ -s "$visual/init-frames/manifest.json" ]] || {
+    log_error "SVGA Init.mp4 frame fallback was not generated."
+    return 1
+  }
+  mkdir -p "$ISO_DIR/boot/visual/init-frames" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames"
+  cp -f "$visual/init-frames/"*.png "$ISO_DIR/boot/visual/init-frames/"
+  cp -f "$visual/init-frames/manifest.json" "$ISO_DIR/boot/visual/init-frames/"
+  cp -f "$visual/init-frames/"*.png "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames/"
+  cp -f "$visual/init-frames/manifest.json" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames/"
+
   # One machine-readable contract consumed by Aurora desktop, installer and
   # boot-progress UI. Progress remains independent of the media player.
   cat > "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-video.json" <<'EOF_INIT_VIDEO'
