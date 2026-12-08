@@ -42,7 +42,12 @@
   "named_view_small_is_32": true,
   "opacity_control_is_live": true,
   "launcher_scrolls_vertically": true,
-  "icon_surface_scrolls_horizontally": true
+  "icon_surface_scrolls_horizontally": true,
+  "gadget_rail_mounts": true,
+  "gadget_clock_ticks": true,
+  "weather_never_auto_requests_location": true,
+  "weather_click_requests_location": true,
+  "geolocation_request_is_bounded": true
  },
  "all_checks_passed": true,
  "observations": {
@@ -145,20 +150,61 @@
    "overflowY": 1125,
    "overflowYStyle": "auto",
    "scrollTop": 1125
-  }
+  },
+  "desktop_gadgets": {
+   "first": {
+    "cards": 3,
+    "clock": "Dec 7, 2026, 8:26:38 PM",
+    "session": null,
+    "weather": "Choose location to request local forecast",
+    "place": "Not shared",
+    "button": "Use my location for weather",
+    "geo": 0,
+    "dir": "ltr"
+   },
+   "later": {
+    "clock": "Dec 7, 2026, 8:26:39 PM",
+    "geo": 0
+   },
+   "clicked": {
+    "geo": 1,
+    "options": {
+     "maximumAge": 300000,
+     "timeout": 10000
+    },
+    "weather": "Waiting for permission…"
+   },
+   "at": {
+    "x": 1132,
+    "y": 263,
+    "rect": {
+     "left": 1002,
+     "top": 248.640625,
+     "width": 260,
+     "height": 28
+    },
+    "hit": "BUTTON.btn small",
+    "isButton": true
+   },
+   "clockChanged": true,
+   "noAutoGeo": true,
+   "clickRequestsGeo": true,
+   "optionsHaveTimeout": true
+  },
+  "gadget_language": null
  },
  "screenshots": {
   "desktop": {
    "path": "evidence/clicks-chimera.png",
    "filename": "clicks-chimera.png",
-   "bytes": 1316185,
-   "sha256": "8bedf676733c88eda4a18145deec1ac4a92561f8333f218d1867aba8cfe4c2af"
+   "bytes": 1378446,
+   "sha256": "e600503fb98a3715261b889f26d448a852923c0354e014f16aa346fbe5f7d661"
   },
   "compact_scrollbars": {
    "path": "evidence/clicks-chimera-compact.png",
    "filename": "clicks-chimera-compact.png",
-   "bytes": 333109,
-   "sha256": "2c7e4d8092d0dfe1dbf628c2b2755bb0e581c43bd544cef2d74ebfe35e49c5ff"
+   "bytes": 332494,
+   "sha256": "4680a2ce2dd489254757f2d147c715198d092e90fa5f081324a5b86b7025dd0b"
   }
  }
 }
