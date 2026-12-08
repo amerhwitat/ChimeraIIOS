@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
 const js=fs.readFileSync("desktop/aurora-shell/assets/shell.js","utf8");
 const css=fs.readFileSync("desktop/aurora-shell/assets/shell.css","utf8");
 assert.match(css,/\.window \.body\s*\{[^}]*overflow:\s*auto/s);
@@ -15,3 +17,18 @@ assert.match(js,/function moveDesktopIcon/);
 assert.match(js,/function addDesktopShortcut/);
 assert.match(js,/title\.draggable = true/);
 console.log("CHIMERA_DESKTOP_INTERACTION_CONTRACT_OK");
+
+const iconDir="desktop/aurora-shell/assets/icons/sliced";
+const iconManifest=JSON.parse(fs.readFileSync(path.join(iconDir,"manifest.json"),"utf8"));
+assert.ok(iconManifest.icons.length >= 40,"expected full sliced icon library");
+for (const icon of iconManifest.icons) {
+  const file=path.join(iconDir,icon.png);
+  assert.ok(fs.existsSync(file),"missing icon: "+icon.png);
+  const bytes=fs.readFileSync(file);
+  assert.deepEqual([...bytes.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+  const dimensions=[bytes.readUInt32BE(16),bytes.readUInt32BE(20)];
+  assert.deepEqual(dimensions,icon.png_size,"icon dimensions mismatch: "+icon.png);
+  assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),icon.png_sha256,"icon hash mismatch: "+icon.png);
+  assert.ok(dimensions[0] >= 96 && dimensions[1] >= 96,"icon is too small for large-icon mode: "+icon.png);
+}
+console.log("ICON_LIBRARY_PIXEL_AND_SHA256_CHECK_OK",iconManifest.icons.length);
