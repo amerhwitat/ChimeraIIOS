@@ -36,6 +36,6 @@ manifest={
  "playback":"ordered image sequence; graphical boot only; serial/text boot is never delayed"
 }
 with open(os.path.join(out,"manifest.json"),"w",encoding="utf-8") as f:
- json.dump(manifest,f,ensure_ascii=False,indent=2); f.write("\\n")
+ json.dump(manifest,f,ensure_ascii=False,indent=2); f.write("\n")
 print(f"[BOOT-ART] generated {len(frames)} SVGA frames at {w}x{h}")
 PY
