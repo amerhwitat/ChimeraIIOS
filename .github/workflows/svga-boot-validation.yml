@@ -1,0 +1,43 @@
+name: SVGA boot animation validation
+on:
+  pull_request:
+    paths:
+      - 'tools/aurora/prepare-init-frame-sequence.sh'
+      - 'tools/artwork/prepare-init-frame-sequence.sh'
+      - 'boot/svga-boot-contract.json'
+      - 'boot/iso/build-iso.sh'
+      - 'boot/iso/grub.cfg'
+      - 'desktop/aurora/assets/Init.mp4'
+      - '.github/workflows/svga-boot-validation.yml'
+  push:
+    branches: [main, master]
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate fallback frames
+        run: |
+          if [ -f tools/aurora/prepare-init-frame-sequence.sh ]; then
+            bash tools/aurora/prepare-init-frame-sequence.sh desktop/aurora/assets/Init.mp4 "$RUNNER_TEMP/init-frames"
+          else
+            bash tools/artwork/prepare-init-frame-sequence.sh desktop/aurora/assets/Init.mp4 "$RUNNER_TEMP/init-frames"
+          fi
+      - name: Verify contiguous 800x600 frame sequence
+        run: |
+          python3 - "$RUNNER_TEMP/init-frames" <<'PY'
+          import json,struct,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]); m=json.loads((p/'manifest.json').read_text())
+          assert m['width']==800 and m['height']==600
+          assert m['frame_count']==12 and len(m['frames'])==12
+          for i,n in enumerate(m['frames'],1):
+              b=(p/n).read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n'
+              w,h=struct.unpack('>II',b[16:24])
+              assert (w,h)==(800,600),(n,w,h)
+              assert n==f'frame-{i:02d}.png'
+          print('SVGA_FRAME_SEQUENCE_OK',m['frame_count'],m['width'],m['height'])
+          PY
