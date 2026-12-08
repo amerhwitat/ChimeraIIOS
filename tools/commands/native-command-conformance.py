@@ -109,6 +109,10 @@ def build_cases(bin_dir: Path):
     case("sync", ["sync"], rc=0)
     case("uptime", ["uptime"], predicate=lambda r, c: r.stdout.startswith(b"up "))
     case("expr", ["expr", "2", "+", "3"], equals=b"5\n")
+    case("cmp-equal", ["cmp", "src.txt", "src.txt"], rc=0)
+    case("cmp-different", ["cmp", "src.txt", "different.txt"], rc=1, contains=(b"cmp: files differ",))
+    case("fold-width", ["fold", "-w", "4"], stdin=b"abcdefghij\n", equals=b"abcd\nefgh\nij\n")
+    case("which-shell", ["which", "sh"], predicate=lambda r, c: r.stdout.strip().startswith(b"/"))
 
 
 class Result:
@@ -121,6 +125,7 @@ class Result:
 
 def prepare(tmp: Path):
     (tmp / "src.txt").write_text("payload\n")
+    (tmp / "different.txt").write_text("not-the-same\n")
     (tmp / "gone.txt").write_text("bye\n")
     (tmp / "unlink-me.txt").write_text("bye\n")
     (tmp / "mv-a.txt").write_text("move\n")
