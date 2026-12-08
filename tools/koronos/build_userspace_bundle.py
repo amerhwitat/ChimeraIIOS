@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Build an evidence-preserving Koronos userspace integration bundle.
+
+This imports Linux command names, script runtimes, Arabic aliases, ISA metadata,
+and desktop session contracts. It never upgrades catalogue membership into a
+claim that an executable, ISA backend, or native desktop is working.
+"""
+from __future__ import annotations
+import argparse, json, re, shlex
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+def read(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def norm(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
+
+def quote(value: str) -> str:
+    return "'" + value.replace("'", "'\\''") + "'"
+
+def build(rootfs: Path | None = None):
+    commands = read(ROOT / "system/commands/chimera-command-list.json")
+    aliases = read(ROOT / "config/i18n/arabic-command-aliases.json")
+    isa = read(ROOT / "isa/isa_database.json")
+    backends = read(ROOT / "tools/isa/architecture-backends.json")
+    native_path = ROOT / "system/commands/native-multicall-commands.txt"
+    native = set()
+    if native_path.exists():
+        native = {line.strip() for line in native_path.read_text(encoding="utf-8").splitlines()
+                  if line.strip() and not line.lstrip().startswith("#")}
+    linux = sorted(set(commands.get("linux_bash", [])), key=lambda x: (x.lower(), x))
+    command_rows = []
+    for name in linux:
+        if name in native:
+            status = "native-multicall-source-listed; runtime-conformance-not-implied"
+            provider = "chimera-cmd"
+        elif name in {"alias", "bg", "bind", "break", "builtin", "case", "cd", "command",
+                      "continue", "declare", "dirs", "eval", "exec", "exit", "export",
+                      "fg", "function", "getopts", "hash", "history", "jobs", "local",
+                      "logout", "popd", "pushd", "read", "readonly", "return", "set",
+                      "shift", "shopt", "source", "suspend", "times", "trap", "type",
+                      "ulimit", "umask", "unalias", "unset", "wait", "while", "for"}:
+            status = "shell-builtin-or-syntax; shell-provider-required"
+            provider = "posix-shell-or-bash-provider"
+        else:
+            status = "catalogued; provider-required-or-unavailable"
+            provider = "not-selected"
+        command_rows.append({"name": name, "namespace": "linux_bash",
+                             "status": status, "provider": provider})
+    alias_rows = []
+    known = set(linux) | native
+    for row in aliases.get("aliases", []):
+        name = row["name"]
+        target = row["command"]
+        command = re.split(r"\s+", target.strip(), maxsplit=1)[0]
+        if command not in known:
+            raise ValueError(f"Arabic alias {name!r} targets unknown command {command!r}")
+        alias_rows.append({"name": name, "command": target,
+                           "description": row.get("description", ""),
+                           "target_command": command})
+    arch_rows = []
+    for row in isa.get("architectures", []):
+        if not isinstance(row, list) or len(row) < 8:
+            continue
+        arch_id, cls, family, bits, status, encoding, source, forms = row[:8]
+        backend_key = norm(str(arch_id)).replace("-", "_")
+        backend = backends.get("architectures", {}).get(backend_key)
+        backend_status = "backend-not-listed"
+        if backend:
+            execution = backend.get("execution", "provider-required")
+            backend_status = "provider-required" if "provider" in execution else execution
+        arch_rows.append({"id": arch_id, "class": cls, "family": family,
+                          "word_bits": bits, "catalog_status": status,
+                          "instruction_forms": forms, "backend_status": backend_status})
+    sessions = []
+    session_dir = ROOT / "desktop/sessions"
+    if session_dir.exists():
+        for path in sorted(session_dir.glob("*.json")):
+            data = read(path)
+            sessions.append({
+                "id": data.get("id", path.stem), "name": data.get("name", path.stem),
+                "status": data.get("status", "unavailable"),
+                "host_preview": data.get("host_preview", {}),
+                "target": data.get("target", {}),
+                "acceptance": data.get("acceptance", [])
+            })
+    script_runtimes = [
+        {"id":"posix-sh","interpreters":["/bin/sh","sh"],"status":"runtime-required"},
+        {"id":"bash","interpreters":["/bin/bash","bash"],"status":"runtime-required"},
+        {"id":"dash","interpreters":["dash"],"status":"runtime-required"},
+        {"id":"zsh","interpreters":["zsh"],"status":"optional-provider-required"},
+        {"id":"python3","interpreters":["/usr/bin/env python3"],"status":"optional-provider-required"},
+        {"id":"perl","interpreters":["/usr/bin/env perl"],"status":"optional-provider-required"},
+        {"id":"ruby","interpreters":["/usr/bin/env ruby"],"status":"optional-provider-required"},
+        {"id":"node","interpreters":["/usr/bin/env node"],"status":"optional-provider-required"},
+        {"id":"powershell","interpreters":["pwsh","powershell"],"status":"foreign-runtime-required"}
+    ]
+    manifest = {
+        "schema":"KORONOS-USERSPACE-INTEGRATION-1",
+        "product":"Koronos",
+        "targets":{
+            "ChimeraIIOS":{"role":"freestanding-kernel-and-native-userspace","status":"native-user-runtime-incomplete"},
+            "OctavianOS":{"role":"native-ISO-distribution-and-desktop-packaging","status":"native-desktop-acceptance-pending"},
+            "LinuxKoronos":{"role":"Linux-hosted-runtime-adapter","status":"host-kernel-services;not-freestanding"}
+        },
+        "commands":{
+            "source":"system/commands/chimera-command-list.json",
+            "linux_bash_catalogue_count":len(linux),
+            "native_multicall_source_list_count":len(native),
+            "rows":command_rows
+        },
+        "arabic_aliases":{
+            "source":"config/i18n/arabic-command-aliases.json",
+            "opt_in":aliases.get("opt_in","CHIMERA_ARABIC_COMMANDS=1"),
+            "count":len(alias_rows),"rows":alias_rows
+        },
+        "script_runtimes":{"policy":"Interpreter presence is required; script catalogue presence is not execution evidence.",
+                           "runtimes":script_runtimes},
+        "isa":{
+            "source":"isa/isa_database.json","architecture_count":len(arch_rows),
+            "instruction_form_count":len(isa.get("instructions",[])),
+            "execution_candidate_count":isa.get("execution_model",{}).get("candidate_count",0),
+            "policy":"Catalog and candidate rows are not proof of complete encoder, decoder, emulator or native execution support.",
+            "architectures":arch_rows
+        },
+        "desktops":{
+            "source":"desktop/sessions/*.json",
+            "profiles":sessions,
+            "policy":"Host GTK/web previews are not native Koronos compositor acceptance."
+        },
+        "resolution_policy":[
+            "Koronos native implementation with passing target conformance",
+            "licensed source-built provider for target architecture",
+            "explicitly installed ABI-compatible foreign runtime",
+            "documented host adapter",
+            "fail closed with command-not-found or unsupported-option"
+        ],
+        "security":{
+            "privileged_operations_require_capability":True,
+            "never_shell_interpolate_arguments":True,
+            "never_execute_unknown_isa_bytes":True,
+            "catalogue_membership_does_not_grant_execution":True
+        }
+    }
+    if rootfs is not None:
+        share = rootfs / "usr/share/koronos"
+        profile = rootfs / "etc/profile.d"
+        (share / "commands").mkdir(parents=True, exist_ok=True)
+        (share / "isa").mkdir(parents=True, exist_ok=True)
+        profile.mkdir(parents=True, exist_ok=True)
+        (share / "koronos-userspace-integration.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (share / "commands/linux-bash-provider-ledger.json").write_text(
+            json.dumps(manifest["commands"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (share / "isa/architecture-provider-ledger.json").write_text(
+            json.dumps(manifest["isa"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        lines = [
+            "# Generated from config/i18n/arabic-command-aliases.json.",
+            "# Opt in per interactive shell: CHIMERA_ARABIC_COMMANDS=1",
+            'if [ "${CHIMERA_ARABIC_COMMANDS:-0}" = "1" ]; then'
+        ]
+        for row in alias_rows:
+            lines.append("  alias " + quote(row["name"]) + "=" + quote(row["command"]))
+        lines.append("fi")
+        (profile / "koronos-arabic-aliases.sh").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (share / "desktop-session-provider-ledger.json").write_text(
+            json.dumps(manifest["desktops"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rootfs", type=Path)
+    parser.add_argument("--check-only", action="store_true")
+    args = parser.parse_args()
+    result = build(None if args.check_only else args.rootfs)
+    print("Koronos userspace integration inventory:")
+    print(f"  Linux commands catalogued: {result['commands']['linux_bash_catalogue_count']}")
+    print(f"  Arabic aliases: {result['arabic_aliases']['count']}")
+    print(f"  ISA architectures: {result['isa']['architecture_count']}")
+    print(f"  ISA instruction forms: {result['isa']['instruction_form_count']}")
+    print(f"  Desktop profiles: {len(result['desktops']['profiles'])}")
+    print("  Status: inventory/package integration only; runtime acceptance remains separate")
+if __name__ == "__main__":
+    main()
