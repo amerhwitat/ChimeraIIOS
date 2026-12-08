@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Authorized Android maintenance GUI. No security-control bypasses."""
-import hashlib,json,re,shutil,subprocess,threading
+import hashlib,json,re,shutil,subprocess,threading,queue
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog,messagebox,ttk
@@ -30,6 +30,8 @@ class App(tk.Tk):
         super().__init__(); self.title("Koronos Mobile Maintenance")
         self.geometry("900x620"); self.minsize(760,520)
         self.device=None; self.devices=[]; self.manifest=None; self.package=None; self.verified=None
+        self.ui_queue=queue.Queue()
+        self.after(50,self._drain_ui_queue)
         self.ui(); self.log("Ready. Connect an Android device; install platform-tools.")
     def ui(self):
         f=ttk.Frame(self,padding=14); f.pack(fill="both",expand=True)
@@ -140,9 +142,9 @@ class App(tk.Tk):
                     rc,out=run(["fastboot","-s",self.device["serial"],"flash",x["partition"],x["image"]]); self.log(out)
                     if rc:raise RuntimeError("fastboot failed: "+x["partition"])
                 self.log("Flash commands completed. Reboot and verify the device.")
-                self.after(0,lambda:messagebox.showinfo("Complete","Commands completed; verify boot and data on device."))
-            except Exception as e:self.log("FLASH ERROR: "+str(e)); self.after(0,lambda:messagebox.showerror("Flash error",str(e)))
-            finally:self.after(0,self.refresh)
+                self.post_ui(lambda:messagebox.showinfo("Complete","Commands completed; verify boot and data on device."))
+            except Exception as e:self.log("FLASH ERROR: "+str(e)); self.post_ui(lambda message=str(e):messagebox.showerror("Flash error",message))
+            finally:self.post_ui(self.refresh)
         threading.Thread(target=work,daemon=True).start()
 
 if __name__=="__main__":App().mainloop()
