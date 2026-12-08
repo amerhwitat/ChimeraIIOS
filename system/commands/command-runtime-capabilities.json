@@ -4,9 +4,9 @@
   "native_binary": "rootfs/usr/bin/chimera-cmd",
   "command_count": 4147,
   "mode_counts": {
-    "compatibility-provider-required": 3897,
-    "native": 50,
-    "native-provider-required": 149,
+    "compatibility-provider-required": 3896,
+    "native": 53,
+    "native-provider-required": 147,
     "shell-builtin": 51
   },
   "commands": [
@@ -12869,14 +12869,15 @@
       "name": "cmp",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix",
         "windows_cmd"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — cmp",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cmp.html",
@@ -21086,13 +21087,14 @@
     {
       "name": "fold",
       "platforms": [
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "darwin-or-posix-provider",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — fold",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/fold.html",
@@ -49909,13 +49911,14 @@
       "name": "which",
       "platforms": [
         "busybox",
+        "chimera_native",
         "gnu_linux",
         "linux_bash",
         "linux_posix_shells",
         "macos"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — which",
       "source_urls": [
         "https://ss64.com/bash/which.html",
