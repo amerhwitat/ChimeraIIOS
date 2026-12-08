@@ -66,6 +66,16 @@ def test_app_requires_confirmation_and_honest_failure():
     assert "Export JSON" in app and "Import JSON" in app
 
 
+def test_offer_audio_and_early_ice_runtime_contract():
+    source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
+    assert "await this._sendOffer(pc);" in source
+    assert "pc.addEventListener(\"track\"" in source
+    assert "this.remoteAudio.play()" in source
+    assert "this._flushRemoteCandidates(pc)" in source
+    assert "this.pendingCandidates.push(message.candidate)" in source
+    assert "this.remoteAudio.srcObject = null" in source
+
+
 def test_desktop_loads_transport_before_app():
     html = read(DESKTOP / "index.html")
     assert html.index("voiceconnect-transport.js") < html.index("apps-voiceconnect.js")
