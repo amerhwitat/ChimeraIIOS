@@ -128,7 +128,7 @@ class MainActivity : Activity() {
             }
             val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
             val captive = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true
-            val reachability = try {
+            val dns = listOf("ipinfo.io", "connectivitycheck.gstatic.com", "www.cloudflare.com").joinToString("\n") { host ->\n                try { "DNS $host: " + java.net.InetAddress.getAllByName(host).joinToString { it.hostAddress } }\n                catch (e: Exception) { "DNS $host failed: ${e.javaClass.simpleName}" }\n            }\n            val reachability = try {
                 val c = URL("https://connectivitycheck.gstatic.com/generate_204").openConnection() as HttpURLConnection
                 c.connectTimeout = 7000
                 c.readTimeout = 7000
