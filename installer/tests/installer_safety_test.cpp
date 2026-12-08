@@ -7,7 +7,7 @@ namespace fs = std::filesystem;
 using namespace chimera::installer;
 
 static int failures = 0;
-#define CHECK(expr) do { if (!(expr)) { std::cerr << "FAIL " << __FILE__ << ":" << __LINE__ << " " #expr << "\\n"; ++failures; } } while (0)
+#define CHECK(expr) do { if (!(expr)) { std::cerr << "FAIL " << __FILE__ << ":" << __LINE__ << " " #expr << "\n"; ++failures; } } while (0)
 
 int main() {
     const fs::path base = fs::temp_directory_path() / "chimera-installer-safety-test";
@@ -51,6 +51,7 @@ int main() {
     CHECK(contents == "safe payload");
 
     fs::remove_all(base, ec);
+    if (failures != 0) return 1;
     std::cout << "Installer source-tree safety: PASS\n";
     return 0;
 }
