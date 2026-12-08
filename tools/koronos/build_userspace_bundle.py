@@ -100,11 +100,11 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
         name = row["name"]
         target = row["command"]
         command = re.split(r"\s+", target.strip(), maxsplit=1)[0]
-        if command not in known:
-            raise ValueError(f"Arabic alias {name!r} targets unknown command {command!r}")
         alias_rows.append({"name": name, "command": target,
                            "description": row.get("description", ""),
-                           "target_command": command})
+                           "target_command": command,
+                           "target_status": "catalogued" if command in known else
+                                            "external-provider-required-or-unavailable"})
     arch_rows = []
     for row in isa.get("architectures", []):
         if not isinstance(row, list) or len(row) < 8:
