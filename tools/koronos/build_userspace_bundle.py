@@ -6,7 +6,7 @@ and desktop session contracts. It never upgrades catalogue membership into a
 claim that an executable, ISA backend, or native desktop is working.
 """
 from __future__ import annotations
-import argparse, json, re, shlex
+import argparse, hashlib, json, re, shlex
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -161,6 +161,41 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
                 "target": data.get("target", {}),
                 "acceptance": data.get("acceptance", [])
             })
+    script_sources = []
+    script_extensions = {".sh", ".bash", ".py", ".pl", ".rb", ".ps1", ".cmd", ".bat"}
+    excluded_parts = {".git", ".github", ".chimera-fix-backups", "build", "dist",
+                      "node_modules", "__pycache__", "vendor"}
+    for root_name in ("scripts", "tools", "boot", "installer", "system", "rootfs"):
+        scan_root = source_root / root_name
+        if not scan_root.is_dir():
+            continue
+        for path in sorted(scan_root.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in script_extensions:
+                continue
+            if excluded_parts.intersection(path.parts):
+                continue
+            raw = path.read_bytes()
+            first_line = raw.splitlines()[0].decode("utf-8", errors="replace") if raw else ""
+            if first_line.startswith("#!"):
+                interpreter = first_line[2:].strip()
+            elif path.suffix.lower() in {".py"}:
+                interpreter = "python3"
+            elif path.suffix.lower() in {".ps1"}:
+                interpreter = "pwsh"
+            elif path.suffix.lower() in {".pl"}:
+                interpreter = "perl"
+            elif path.suffix.lower() in {".rb"}:
+                interpreter = "ruby"
+            elif path.suffix.lower() in {".cmd", ".bat"}:
+                interpreter = "cmd.exe"
+            else:
+                interpreter = "sh"
+            script_sources.append({
+                "path": str(path.relative_to(source_root)),
+                "interpreter": interpreter,
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "status": "source-present; target-runtime-and-execution-unverified"
+            })
     script_runtimes = [
         {"id":"posix-sh","interpreters":["/bin/sh","sh"],"status":"runtime-required"},
         {"id":"bash","interpreters":["/bin/bash","bash"],"status":"runtime-required"},
@@ -196,6 +231,8 @@ def build(rootfs: Path | None = None, source_root: Path = ROOT):
             "count":len(alias_rows),"rows":alias_rows
         },
         "script_runtimes":{"policy":"Interpreter presence is required; script catalogue presence is not execution evidence.",
+                           "source_inventory_count":len(script_sources),
+                           "source_inventory":script_sources,
                            "runtimes":script_runtimes},
         "isa":{
             "source":str(isa_path.relative_to(source_root)),"architecture_count":len(arch_rows),
