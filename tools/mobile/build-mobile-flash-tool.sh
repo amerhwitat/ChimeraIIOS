@@ -48,7 +48,27 @@ command -v "$PYTHON" >/dev/null 2>&1 || { echo "Python 3 is required" >&2; exit 
 exec "$PYTHON" "$HERE/tools/mobile/chimera-mobile-flash-gui.py" "$@"
 LAUNCH
 chmod 0755 "$OUT/launch-mobile-flash-tool.sh"
+python3 - "$OUT" <<'PY'
+import json, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+kernel = out / "build/koronos/arm64/koronos.elf"
+profiles = list((out / "mobile/device-profiles").glob("*.json"))
+manifest = {
+    "schema": "CHM-MOBILE-FLASH-GUI-PACKAGE-1",
+    "bundle_type": "portable-source",
+    "signed_native_installer": False,
+    "arm64_koronos_kernel_included": kernel.is_file(),
+    "device_profile_count": len(profiles),
+    "launcher": "launch-mobile-flash-tool.sh",
+    "gui": "tools/mobile/chimera-mobile-flash-gui.py",
+    "image_builder": "tools/mobile/chimera-mobile-build.py",
+}
+(out / "PACKAGE-MANIFEST.json").write_text(
+    json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+)
+PY
 if command -v sha256sum >/dev/null 2>&1; then
-  (cd "$OUT" && find tools -type f -print0 | sort -z | xargs -0 sha256sum) > "$OUT/SHA256SUMS"
+  (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum) > "$OUT/SHA256SUMS"
 fi
 echo "Mobile Flash Tool source package staged at: $OUT"
