@@ -120,4 +120,22 @@ if [ ! -s "$OUT/Init.mp4" ]; then
   exit 1
 fi
 
+# Firmware/GRUB cannot be assumed to decode MP4. Extract a deterministic
+# 12-frame 800x600 PNG sequence for the graphical SVGA boot fallback.
+if command -v ffmpeg >/dev/null 2>&1; then
+  mkdir -p "$OUT/init-frames"
+  rm -f "$OUT/init-frames"/frame-*.png
+  ffmpeg -y -loglevel error -stream_loop -1 -i "$OUT/Init.mp4" -t 12 \
+    -vf "fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,setsar=1" \
+    -frames:v 12 "$OUT/init-frames/frame-%02d.png"
+  frame_count="$(find "$OUT/init-frames" -maxdepth 1 -type f -name 'frame-*.png' | wc -l | tr -d ' ')"
+  if [ "$frame_count" -ne 12 ]; then
+    printf '[ERROR] Expected 12 Init.mp4 fallback frames, got %s\\n' "$frame_count" >&2
+    exit 1
+  fi
+  echo "[INFO] Generated 12 SVGA fallback frames at 800x600."
+else
+  printf '%s\\n' '[WARN] ffmpeg unavailable; Init.mp4 is staged but SVGA PNG fallback frames were not generated.' >&2
+fi
+
 echo "[INFO] Aurora Init.mp4 ready: $OUT/Init.mp4"
