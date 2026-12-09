@@ -38,9 +38,9 @@ public final class MainActivity extends Activity {
         TextView title = new TextView(this); title.setText("Chimera II OS Mobile"); title.setTextSize(25); page.addView(title);
         status = new TextView(this); status.setText("Ready • Network diagnostics are user initiated"); page.addView(status);
         add(page,"Check internet + public IP / ISP",this::checkInternet);
-        searchQuery=new EditText(this); searchQuery.setSingleLine(true); searchQuery.setHint("Search the internet"); page.addView(searchQuery);
+        searchQuery=new EditText(this); searchQuery.setSingleLine(true); searchQuery.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH); searchQuery.setHint("Search the internet"); searchQuery.setOnEditorActionListener((v,actionId,event)->{ if(actionId==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) { searchWeb(); return true; } return false; }); page.addView(searchQuery);
         add(page,"Search the web",this::searchWeb);
-        add(page,"Open browser",()->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.google.com/"))));
+        add(page,"Open browser",()->{ try { startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.google.com/"))); } catch(RuntimeException e) { output.setText("No browser is available: "+e.getMessage()); } });
         add(page,"Discover local Chimera nodes",this::discover);
         add(page,"Stop node discovery",this::stopDiscovery);
         add(page,"Android network settings",()->settings(Settings.ACTION_WIRELESS_SETTINGS));
@@ -51,9 +51,9 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
     }
     private void add(LinearLayout page,String label,Runnable action) {
-        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setOnClickListener(v->action.run()); page.addView(b);
+        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setOnClickListener(v->{ status.setText(label+" …"); try { action.run(); } catch(RuntimeException e) { output.setText(label+" failed: "+e.getClass().getSimpleName()+": "+e.getMessage()); status.setText("Control failed"); } }); page.addView(b);
     }
-    private void settings(String action) { try { startActivity(new Intent(action)); } catch(Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } }
+    private void settings(String action) { try { startActivity(new Intent(action)); } catch(Exception e) { try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch(Exception fallback) { output.setText("Unable to open Android settings: "+fallback.getMessage()); } } }
     private void searchWeb() {
         String query=searchQuery.getText().toString().trim();
         if(query.isEmpty()) { output.setText("Enter a search phrase first."); searchQuery.requestFocus(); return; }
@@ -63,7 +63,8 @@ public final class MainActivity extends Activity {
     }
     private void checkInternet() {
         status.setText("Checking network, public IP and ISP…");
-        worker.execute(()->{
+        try { worker.execute(()->{
+          try {
             StringBuilder result=new StringBuilder();
             try {
                 ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
@@ -98,7 +99,8 @@ public final class MainActivity extends Activity {
             } catch(Exception e) { result.append("\nPublic IP / ISP lookup failed: ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()); }
             result.append("\n\nA failed request alone does not prove ISP blocking. Compare DNS and HTTPS on another network. VPN/proxy configuration is available in Android settings. The lookup shares your public IP with ipinfo.io.");
             runOnUiThread(()->{ output.setText(result.toString()); status.setText("Diagnostics completed"); });
-        });
+          } catch(Exception e) { runOnUiThread(()->{ output.setText("Diagnostics failed: "+e.getClass().getSimpleName()+": "+e.getMessage()); status.setText("Control failed"); }); }
+        }); } catch(RuntimeException e) { output.setText("Could not start diagnostics: "+e.getMessage()); status.setText("Control failed"); }
     }
     private void discover() {
         stopDiscovery();
@@ -122,7 +124,7 @@ public final class MainActivity extends Activity {
             multicastLock.acquire();
             nsd.discoverServices("_chimera-node._tcp.",NsdManager.PROTOCOL_DNS_SD,discovery);
         }
-        catch(Exception e) { output.setText("LAN discovery unavailable: "+e.getMessage()); }
+        catch(Exception e) { if(multicastLock!=null) { try { if(multicastLock.isHeld()) multicastLock.release(); } catch(Exception ignored) {} multicastLock=null; } output.setText("LAN discovery unavailable: "+e.getMessage()); status.setText("Discovery unavailable"); }
     }
     private void stopDiscovery() { if(discovery!=null) { try { nsd.stopServiceDiscovery(discovery); } catch(Exception ignored) {} discovery=null; } if(multicastLock!=null) { try { if(multicastLock.isHeld()) multicastLock.release(); } catch(Exception ignored) {} multicastLock=null; } }
     @Override protected void onDestroy() { stopDiscovery(); worker.shutdownNow(); super.onDestroy(); }
