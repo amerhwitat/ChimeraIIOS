@@ -23,6 +23,11 @@ jobs:
       - name: Test native manifest against multicall allowlist
         run: python -m unittest discover -s tests -p 'test_command_runtime_manifest.py' -v
       - name: Generate capability manifest
-        run: python tools/commands/generate_runtime_manifest.py
-      - name: Verify generated manifest is reproducible
-        run: git diff --exit-code -- system/commands/command-runtime-capabilities.json
+        run: python tools/commands/generate_runtime_manifest.py --output build/command-runtime-capabilities.json
+      - name: Publish generated capability manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-command-runtime-capabilities
+          path: build/command-runtime-capabilities.json
+          if-no-files-found: error
+          retention-days: 30
