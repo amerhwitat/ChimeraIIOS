@@ -76,8 +76,8 @@ public final class MainActivity extends Activity {
                 try {
                     StringBuilder addresses=new StringBuilder();
                     for (java.net.InetAddress address : java.net.InetAddress.getAllByName(host)) { if (addresses.length()>0) addresses.append(", "); addresses.append(address.getHostAddress()); }
-                    result.append("\\nDNS ").append(host).append(": ").append(addresses);
-                } catch(Exception e) { result.append("\\nDNS ").append(host).append(" failed: ").append(e.getClass().getSimpleName()); }
+                    result.append("\nDNS ").append(host).append(": ").append(addresses);
+                } catch(Exception e) { result.append("\nDNS ").append(host).append(" failed: ").append(e.getClass().getSimpleName()); }
             }
             try {
                 HttpURLConnection c=(HttpURLConnection)new URL("https://connectivitycheck.gstatic.com/generate_204").openConnection();
@@ -85,8 +85,8 @@ public final class MainActivity extends Activity {
             } catch(Exception e) { result.append("\nHTTPS reachability failed: ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()); }
             try {
                 HttpURLConnection c=(HttpURLConnection)new URL("https://www.cloudflare.com/cdn-cgi/trace").openConnection();
-                c.setConnectTimeout(7000); c.setReadTimeout(7000); result.append("\\nCloudflare HTTPS: HTTP ").append(c.getResponseCode()); c.disconnect();
-            } catch(Exception e) { result.append("\\nCloudflare HTTPS failed: ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()); }
+                c.setConnectTimeout(7000); c.setReadTimeout(7000); result.append("\nCloudflare HTTPS: HTTP ").append(c.getResponseCode()); c.disconnect();
+            } catch(Exception e) { result.append("\nCloudflare HTTPS failed: ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()); }
             try {
                 HttpURLConnection c=(HttpURLConnection)new URL("https://ipinfo.io/json").openConnection();
                 c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setRequestProperty("Accept","application/json");
