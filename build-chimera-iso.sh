@@ -1621,26 +1621,30 @@ PYISA
   log_info "Reconciling native, shell-builtin, and compatibility-provider command inventory"
   python3 "$SCRIPT_DIR/tools/commands/generate_runtime_manifest.py" || { log_error "Command capability manifest generation failed"; return 1; }
   [[ -s "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" ]] || { log_error "Command capability manifest missing"; return 1; }
-  python3 - "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" <<'PYCOMMANDS'
+  python3 - "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" "$SCRIPT_DIR/system/commands/native-multicall-commands.txt" <<'PYCOMMANDS'
 import json,sys
 from pathlib import Path
 d=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+allowlist=Path(sys.argv[2])
+if not allowlist.is_file(): raise SystemExit(f"Native multicall allowlist missing: {allowlist}")
+expected_native={line.strip().casefold() for line in allowlist.read_text(encoding="utf-8").splitlines()
+                 if line.strip() and not line.lstrip().startswith("#") and line.strip() not in {"[", "]"}}
+if not expected_native: raise SystemExit(f"Native multicall allowlist is empty: {allowlist}")
 rows=d.get("commands",[])
 names=[str(x.get("name","")).casefold() for x in rows]
 if not rows or len(names)!=len(set(names)): raise SystemExit("Command manifest empty or contains duplicate names")
 if any(not x.get("mode") or not x.get("provider") for x in rows): raise SystemExit("Command missing runtime/provider classification")
-expected_native = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
-actual_native = {str(x.get("name", "")).casefold() for x in rows if x.get("mode") == "native"}
+actual_native={str(x.get("name","")).casefold() for x in rows if x.get("mode")=="native"}
 if actual_native != expected_native:
-    missing = sorted(expected_native - actual_native)
-    extra = sorted(actual_native - expected_native)
+    missing=sorted(expected_native-actual_native)
+    extra=sorted(actual_native-expected_native)
     raise SystemExit(
         "Native multicall contract mismatch: "
-        f"expected={len(expected_native)} actual={len(actual_native)} "
+        f"allowlist={len(expected_native)} actual={len(actual_native)} "
         f"missing={missing} extra={extra}"
     )
 if d.get("mode_counts",{}).get("native") != len(expected_native):
-    raise SystemExit("Native command mode_counts does not match the compiled multicall contract")
+    raise SystemExit("Native command mode_counts does not match the compiled multicall allowlist")
 print(f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} compatibility={d['mode_counts'].get('compatibility-provider-required',0)}")
 PYCOMMANDS
 }
