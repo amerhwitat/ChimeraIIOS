@@ -163,6 +163,12 @@ cp -f "$MEDIA/mobile/aurora-mobile.png" "$VISUAL_OUT/aurora-mobile.png"
 cp -f "$MEDIA/manifest.json" "$VISUAL_OUT/aurora-manifest.json"
 cp -f "$MEDIA/progress/"*.json "$VISUAL_OUT/"
 cp -f "$MEDIA/Init.mp4" "$VISUAL_OUT/Init.mp4"
+# GRUB frame fallback uses 800x600 PNGs when firmware cannot decode MP4.
+mkdir -p "$VISUAL_OUT/init-frames"
+for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
+  test -s "$MEDIA/frames/frame-$frame.png" || { echo "ERROR: Init.mp4 fallback frame missing: frame-$frame.png" >&2; exit 2; }
+  cp -f "$MEDIA/frames/frame-$frame.png" "$VISUAL_OUT/init-frames/"
+done
 
 # Hard-stage the same deterministic artwork/media in every native boot namespace.
 # This prevents Spit Fire/Jasper/GRUB from depending on a later rootfs mount.
