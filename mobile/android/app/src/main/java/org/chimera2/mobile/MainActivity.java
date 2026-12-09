@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
     private void searchWeb() {
         String query=searchQuery.getText().toString().trim();
         if(query.isEmpty()) { output.setText("Enter a search phrase first."); searchQuery.requestFocus(); return; }
-        String url="https://www.google.com/search?q="+java.net.URLEncoder.encode(query,java.nio.charset.StandardCharsets.UTF_8);
+        String url="https://www.google.com/search?q="+android.net.Uri.encode(query);
         try { startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url))); }
         catch(Exception e) { output.setText("No browser is available to open the search: "+e.getMessage()); }
     }
