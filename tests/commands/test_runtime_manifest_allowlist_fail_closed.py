@@ -20,14 +20,14 @@ class NativeAllowlistTests(unittest.TestCase):
     def test_empty_allowlist_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             empty = Path(directory) / "native-multicall-commands.txt"
-            empty.write_text("# no native commands declared\\n", encoding="utf-8")
+            empty.write_text("# no native commands declared\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 MODULE.read_native_allowlist(empty)
 
     def test_comments_and_blank_lines_are_ignored(self):
         with tempfile.TemporaryDirectory() as directory:
             allowlist = Path(directory) / "native-multicall-commands.txt"
-            allowlist.write_text("# audited commands\\n\\necho\\nls\\n", encoding="utf-8")
+            allowlist.write_text("# audited commands\n\necho\nls\n", encoding="utf-8")
             self.assertEqual(MODULE.read_native_allowlist(allowlist), {"echo", "ls"})
 
 
