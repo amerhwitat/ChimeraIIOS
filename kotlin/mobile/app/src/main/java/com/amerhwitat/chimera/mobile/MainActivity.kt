@@ -68,7 +68,7 @@ class MainActivity : Activity() {
         addButton(page, "Check internet + public IP / ISP", ::checkInternet)
         searchQuery = EditText(this).apply {
             hint = "Search the internet"
-            singleLine = true
+            setSingleLine(true)
             setTextSize(16f)
         }
         page.addView(searchQuery)
@@ -219,9 +219,15 @@ class MainActivity : Activity() {
     }
 
     private fun stopDiscovery() {
-        val listener = discovery ?: return
-        try { nsd?.stopServiceDiscovery(listener) } catch (_: Exception) {}
-        discovery = null
+        val listener = discovery
+        if (listener != null) {
+            try { nsd?.stopServiceDiscovery(listener) } catch (_: Exception) {}
+            discovery = null
+        }
+        multicastLock?.let { lock ->
+            if (lock.isHeld) lock.release()
+        }
+        multicastLock = null
     }
 
     override fun onDestroy() {
