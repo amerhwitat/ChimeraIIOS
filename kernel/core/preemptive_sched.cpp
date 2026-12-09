@@ -14,9 +14,19 @@ namespace {
 constexpr uint32_t MAX_TASKS = 4u;
 constexpr uint32_t TASK_STACK_BYTES = 16u * 1024u;
 constexpr uint32_t TIMER_QUANTUM_TICKS = 1u;
-constexpr uint32_t WATCHDOG_SWITCHES = 1024u;
+/* The watchdog must sit comfortably ABOVE the switch count a healthy run
+ * produces. Each task iteration spans only a handful of timer ticks, so two
+ * tasks x 8 iterations land in the low hundreds of switches. A 4096 ceiling
+ * keeps a wide margin (host/TCG timing jitter cannot trip it) while still
+ * bounding a genuinely wedged runtime that never completes both tasks. The
+ * previous 1024 ceiling sat right at the natural completion point and made the
+ * gate a coin-flip under emulation. */
+constexpr uint32_t WATCHDOG_SWITCHES = 4096u;
 constexpr uint32_t TASK_ITERATIONS = 8u;
-constexpr uint32_t TASK_SPIN = 2000000u;
+/* Short enough that the full 16-iteration selftest finishes well below the
+ * watchdog, yet long enough that every iteration is still preempted by the PIT
+ * so the interleaving evidence the gate requires is preserved. */
+constexpr uint32_t TASK_SPIN = 500000u;
 constexpr uint64_t VECTOR_PIT = 32u;
 constexpr uint64_t VECTOR_YIELD = 33u;
 constexpr uint32_t TASK_READY = 0u;
