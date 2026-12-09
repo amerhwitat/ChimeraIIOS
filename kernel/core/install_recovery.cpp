@@ -1,4 +1,5 @@
 #include "chimera/native_stack.h"
+#include "chimera/native_net.h"
 #include "chimera/multiboot_modules.h"
 
 /* Native installer / installed-root / recovery acceptance stack.
@@ -97,6 +98,14 @@ static Phase selected_phase_() {
         if (has_token_(module->cmdline, "mode=verify")) return PHASE_VERIFY;
     }
     return PHASE_NONE;
+}
+
+static bool offline_requested_() {
+    for (uint32_t i = 0; i < chimera_multiboot_module_count(); ++i) {
+        const chimera_boot_module *module = chimera_multiboot_module(i);
+        if (module && has_token_(module->cmdline, "nic=offline")) return true;
+    }
+    return false;
 }
 
 static bool write_control_(Phase next) {
@@ -254,6 +263,22 @@ extern "C" int koronos_install_recovery_selftest(void) {
         return -1;
     }
     debug_u32_("[INS ] mode_selected=", static_cast<uint32_t>(phase));
+
+    /* The installer must resolve its network preflight before it writes the
+     * journal or installation image. Offline is an explicit boot argument. */
+    if (phase == PHASE_INSTALLER) {
+        const uint32_t offline = offline_requested_() ? 1u : 0u;
+        struct koronos_net_config nic_config;
+        const int nic_rc = koronos_native_net_preflight(KORONOS_NET_TARGET_INSTALLER,
+                                                        offline, &nic_config);
+        if (nic_rc != 0) {
+            debug_("[INS ] NIC PREFLIGHT BLOCKED");
+            debug_("[INS ] SELFTEST FAIL");
+            return -1;
+        }
+        debug_(offline ? "[INS ] NIC PREFLIGHT PASS offline=1"
+                       : "[INS ] NIC PREFLIGHT PASS offline=0");
+    }
 
     bool pass = false;
     bool reset = false;
