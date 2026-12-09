@@ -10,9 +10,8 @@ class SvgaIntroFallbackTests(unittest.TestCase):
         self.assertIn("tpad=stop_mode=clone:stop_duration=12", script)
         self.assertIn("fps=1,scale=800:600", script)
         self.assertIn("-frames:v 12", script)
-        self.assertIn('frame-%02d.png', script)
-        for frame in range(1, 13):
-            self.assertIn(f'frame="{frame:02d}"', script)
+        self.assertIn("frame-%02d.png", script)
+        self.assertIn("for frame in 01 02 03 04 05 06 07 08 09 10 11 12", script)
 
     def test_iso_stages_every_frame_and_grub_uses_svga_first(self):
         build = (ROOT / "boot/iso/build-iso.sh").read_text(encoding="utf-8")
