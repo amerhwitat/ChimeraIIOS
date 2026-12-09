@@ -124,17 +124,17 @@ fi
 # tpad extends short clips before fps sampling, so a brief intro still yields
 # all twelve frames rather than failing halfway through the sequence.
 if ! command -v ffmpeg >/dev/null 2>&1; then
-  printf '%s\\n' '[ERROR] ffmpeg is required to generate SVGA Init.mp4 fallback frames.' >&2
+  printf '%s\n' '[ERROR] ffmpeg is required to generate SVGA Init.mp4 fallback frames.' >&2
   exit 1
 fi
 mkdir -p "$OUT/frames"
 rm -f "$OUT"/frames/frame-*.png
-ffmpeg -y -loglevel error -i "$OUT/Init.mp4" \\
-  -vf "tpad=stop_mode=clone:stop_duration=12,fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,format=rgb24" \\
+ffmpeg -y -loglevel error -i "$OUT/Init.mp4" \
+  -vf "tpad=stop_mode=clone:stop_duration=12,fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,format=rgb24" \
   -frames:v 12 -start_number 1 "$OUT/frames/frame-%02d.png"
 for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
   test -s "$OUT/frames/frame-$frame.png" || {
-    printf '%s\\n' "[ERROR] SVGA fallback frame missing: frame-$frame.png" >&2
+    printf '%s\n' "[ERROR] SVGA fallback frame missing: frame-$frame.png" >&2
     exit 1
   }
 done
