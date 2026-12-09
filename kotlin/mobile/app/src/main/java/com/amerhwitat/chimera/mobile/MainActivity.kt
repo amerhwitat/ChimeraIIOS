@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -69,9 +70,13 @@ class MainActivity : Activity() {
         searchQuery = EditText(this).apply {
             hint = "Search the internet"
             setSingleLine(true)
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
             setTextSize(16f)
         }
         page.addView(searchQuery)
+        searchQuery.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) { webSearch(); true } else false
+        }
         addButton(page, "Search the web", ::webSearch)
         addButton(page, "Open browser", ::openBrowser)
         addButton(page, "Discover nearby Chimera nodes (LAN)", ::startDiscovery)
@@ -90,7 +95,10 @@ class MainActivity : Activity() {
         val button = Button(this).apply {
             text = label
             isAllCaps = false
-            setOnClickListener { action() }
+            setOnClickListener {
+                status.text = "$label …"
+                try { action() } catch (e: Exception) { show(label + " failed: " + e.javaClass.simpleName + ": " + e.message) }
+            }
         }
         parent.addView(button, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -125,13 +133,15 @@ class MainActivity : Activity() {
     }
 
     private fun openBrowser() {
-        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/")))
+        try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/"))) }
+        catch (e: Exception) { show("No browser is available: " + e.message) }
     }
 
     private fun checkInternet() {
         status.text = "Checking connectivity, public IP and ISP…"
         output.text = "Testing Android network state and HTTPS reachability…"
         worker.execute {
+          try {
             val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
             val network = cm.activeNetwork
             val caps = if (network != null) cm.getNetworkCapabilities(network) else null
@@ -181,6 +191,9 @@ class MainActivity : Activity() {
                 "Public IP: $ip\nISP / ASN: $org\nApproximate region: ${listOf(city, region, country).filter { it.isNotBlank() }.joinToString(", ")}"
             } catch (e: Exception) { "Public IP / ISP lookup failed: ${e.javaClass.simpleName}: ${e.message}" }
             show("Transport: $transport\nAndroid validated internet: $validated\nCaptive portal reported: $captive\n$dns\n$reachability\n$secondaryHttps\n$isp\n\nISP blocking is not proven by a failed request. Compare DNS, HTTPS reachability and a second network; VPN/proxy settings are available above. The IP/ISP lookup shares your public IP with ipinfo.io.")
+          } catch (e: Exception) {
+            show("Diagnostics failed: " + e.javaClass.simpleName + ": " + e.message)
+          }
         }
     }
 
