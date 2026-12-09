@@ -6,8 +6,6 @@ import argparse
 import json
 from pathlib import Path
 
-NATIVE_FALLBACK = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat",
-                   "clear", "whoami", "hostname", "date", "true", "false"}
 SHELL = set("""alias bg break builtin caller case cd command continue declare dirs eval exec
 exit export fc fg for function getopts hash help history if jobs let local logout
 mapfile popd printf pushd read readarray readonly return select set shift shopt
@@ -29,9 +27,9 @@ def names(value):
 
 
 def read_native_allowlist(path: Path) -> set[str]:
-    """Read the exact compiled multicall allowlist; never infer native support from catalog presence."""
+    """Read the exact compiled multicall allowlist; fail closed if it is absent."""
     if not path.is_file():
-        return set(NATIVE_FALLBACK)
+        raise FileNotFoundError(f"native command allowlist is missing: {path}")
     result = set()
     for raw in path.read_text(encoding="utf-8").splitlines():
         value = raw.strip()

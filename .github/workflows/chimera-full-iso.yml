@@ -11,6 +11,7 @@ on:
       - "scripts/**"
       - "tools/terminals/**"
       - "iso/**"
+      - "build-chimera-iso.sh"
       - "tools/build-live-boot-binaries.sh"
       - "tools/build-full-iso.sh"
       - "tools/build-full-iso.*"
