@@ -71,7 +71,7 @@ fi
 if [ -s "$OUT/Init.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
   mkdir -p "$OUT/frames"
   ffmpeg -y -loglevel error -i "$OUT/Init.mp4" \
-    -vf "fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,format=rgb24" \
+    -vf "tpad=stop_mode=clone:stop_duration=12,fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,format=rgb24" \
     -frames:v 12 "$OUT/frames/frame-%02d.png"
   for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
     if [ ! -s "$OUT/frames/frame-$frame.png" ]; then
