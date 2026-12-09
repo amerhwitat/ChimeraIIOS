@@ -13,8 +13,8 @@ class InitVideoFallbackTests(unittest.TestCase):
     def test_iso_stages_frames_at_grub_visible_path(self):
         script = (ROOT / "boot/iso/build-iso.sh").read_text(encoding="utf-8")
         self.assertIn('init-frames', script)
-        for n in range(1, 13):
-            self.assertIn(f'frame-{n:02d}.png', script)
+        self.assertIn('for frame in 01 02 03 04 05 06 07 08 09 10 11 12', script)
+        self.assertIn('frame-$frame.png', script)
 
     def test_grub_references_same_sequence_and_svga_target(self):
         grub = (ROOT / "boot/iso/grub.cfg").read_text(encoding="utf-8")
