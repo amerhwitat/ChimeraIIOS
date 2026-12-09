@@ -12,6 +12,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,6 +30,7 @@ class MainActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var output: TextView
+    private lateinit var searchQuery: EditText
     private lateinit var status: TextView
     private var nsd: NsdManager? = null
     private var discovery: NsdManager.DiscoveryListener? = null
@@ -62,6 +64,12 @@ class MainActivity : Activity() {
         page.addView(heading)
         page.addView(status)
         addButton(page, "Check internet + public IP / ISP", ::checkInternet)
+        searchQuery = EditText(this).apply {
+            hint = "Search the internet"
+            singleLine = true
+            setTextSize(16f)
+        }
+        page.addView(searchQuery)
         addButton(page, "Search the web", ::webSearch)
         addButton(page, "Open browser", ::openBrowser)
         addButton(page, "Discover nearby Chimera nodes (LAN)", ::startDiscovery)
@@ -103,9 +111,15 @@ class MainActivity : Activity() {
     }
 
     private fun webSearch() {
-        val intent = Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, "internet connectivity diagnostics")
-        try { startActivity(intent) }
-        catch (_: Exception) { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q=internet+connectivity+diagnostics"))) }
+        val query = searchQuery.text.toString().trim()
+        if (query.isBlank()) {
+            show("Enter a search phrase first.")
+            searchQuery.requestFocus()
+            return
+        }
+        val url = "https://www.google.com/search?q=" + android.net.Uri.encode(query)
+        try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+        catch (e: Exception) { show("No browser is available to open the search: ${e.message}") }
     }
 
     private fun openBrowser() {
