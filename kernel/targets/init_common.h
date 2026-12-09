@@ -87,6 +87,9 @@ __attribute__((noreturn)) static inline void init_pid1_wait(void) {
 }
 
 static inline void init_emit_readiness(long pid) {
+    /* The kernel release gate requires a hardware-saved CPL3 proof.  The
+     * DPL3 INT 0x80 gate records that proof; SYSCALL alone does not preserve CS. */
+    init_int80();
     char message[96];
     long used = 0;
     long i;
