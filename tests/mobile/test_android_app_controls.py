@@ -13,7 +13,7 @@ def test_both_android_entry_points_have_live_control_handlers():
         for label in ("Check internet", "Search the web", "Open browser",
                       "Discover", "VPN settings", "proxy settings"):
             assert label.lower() in source.lower(), (path, label)
-        assert "ipinfo.io/json" in source
+        assert "Search the internet" in source\n        assert "Enter a search phrase first" in source\n        assert "ipinfo.io/json" in source
         assert "connectivitycheck.gstatic.com/generate_204" in source
         assert "www.cloudflare.com" in source
         assert "getAllByName" in source
