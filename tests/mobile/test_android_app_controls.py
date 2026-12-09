@@ -25,12 +25,12 @@ def test_both_apks_declare_network_permissions():
     for path in (KOTLIN_MANIFEST, JAVA_MANIFEST):
         source = path.read_text(encoding="utf-8")
         assert "android.permission.INTERNET" in source
-        assert "android.permission.ACCESS_NETWORK_STATE" in source
+        assert "android.permission.ACCESS_NETWORK_STATE" in source\n        assert "android.permission.CHANGE_WIFI_MULTICAST_STATE" in source
 
 
 def test_discovery_is_opt_in_lan_service_discovery_not_internet_scanning():
     for path in (KOTLIN, JAVA):
         source = path.read_text(encoding="utf-8")
         assert "_chimera-node._tcp." in source
-        assert "discoverServices" in source
+        assert "discoverServices" in source\n        assert "MulticastLock" in source
         assert "stopServiceDiscovery" in source
