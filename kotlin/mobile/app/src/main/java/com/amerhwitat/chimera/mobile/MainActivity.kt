@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private var nsd: NsdManager? = null
     private var discovery: NsdManager.DiscoveryListener? = null
+    private var multicastLock: WifiManager.MulticastLock? = null
     private val peers = linkedSetOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -205,7 +207,14 @@ class MainActivity : Activity() {
             override fun onStopDiscoveryFailed(type: String, errorCode: Int) { show("LAN discovery stop failed (code $errorCode).") }
         }
         discovery = listener
-        try { manager.discoverServices("_chimera-node._tcp.", NsdManager.PROTOCOL_DNS_SD, listener) }
+        try {
+            val wifi = getSystemService(WIFI_SERVICE) as WifiManager
+            multicastLock = wifi.createMulticastLock("chimera-node-discovery").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+            manager.discoverServices("_chimera-node._tcp.", NsdManager.PROTOCOL_DNS_SD, listener)
+        }
         catch (e: Exception) { show("LAN discovery unavailable: ${e.message}") }
     }
 
