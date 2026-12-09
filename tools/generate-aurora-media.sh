@@ -66,6 +66,22 @@ if [ -n "$INIT_VIDEO" ]; then
   echo "[INFO] Using Aurora Init.mp4: $INIT_VIDEO"
 fi
 
+# Firmware/GRUB implementations may not decode MP4. Extract a deterministic
+# 12-frame SVGA fallback from the same canonical video for the graphical menu.
+if [ -s "$OUT/Init.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
+  mkdir -p "$OUT/frames"
+  ffmpeg -y -loglevel error -i "$OUT/Init.mp4" \
+    -vf "fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,format=rgb24" \
+    -frames:v 12 "$OUT/frames/frame-%02d.png"
+  for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
+    if [ ! -s "$OUT/frames/frame-$frame.png" ]; then
+      printf '%s\\n' "[ERROR] Missing Init.mp4 fallback frame $frame" >&2
+      exit 1
+    fi
+  done
+  echo "[INFO] Generated 12 SVGA fallback frames from Init.mp4"
+fi
+
 if [ -z "$BG" ]; then
   for candidate in \
     "$OUT/backgrounds/boot.jpg" \
