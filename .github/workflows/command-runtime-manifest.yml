@@ -1,0 +1,28 @@
+name: Command runtime manifest
+on:
+  push:
+    paths:
+      - 'system/commands/**'
+      - 'tools/commands/generate_runtime_manifest.py'
+      - 'tests/test_command_runtime_manifest.py'
+      - '.github/workflows/command-runtime-manifest.yml'
+  pull_request:
+    paths:
+      - 'system/commands/**'
+      - 'tools/commands/generate_runtime_manifest.py'
+      - 'tests/test_command_runtime_manifest.py'
+      - '.github/workflows/command-runtime-manifest.yml'
+jobs:
+  verify-runtime-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test native manifest against multicall allowlist
+        run: python -m unittest discover -s tests -p 'test_command_runtime_manifest.py' -v
+      - name: Generate capability manifest
+        run: python tools/commands/generate_runtime_manifest.py
+      - name: Verify generated manifest is reproducible
+        run: git diff --exit-code -- system/commands/command-runtime-capabilities.json
