@@ -75,7 +75,7 @@ if [ -s "$OUT/Init.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
     -frames:v 12 "$OUT/frames/frame-%02d.png"
   for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
     if [ ! -s "$OUT/frames/frame-$frame.png" ]; then
-      printf '%s\\n' "[ERROR] Missing Init.mp4 fallback frame $frame" >&2
+      printf '%s\n' "[ERROR] Missing Init.mp4 fallback frame $frame" >&2
       exit 1
     fi
   done
