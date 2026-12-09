@@ -409,14 +409,26 @@ is_wsl(){ grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null || [[ -n "${WSL_IN
 choose_storage(){
   local need="${1:-20}"; local best="" free path
   if is_wsl; then
-    for path in /mnt/*; do
+    # Prefer Linux-native storage (ext4) over /mnt/<drive> (drvfs/9p). Exporting
+    # a multi-GiB rootfs and running mksquashfs on a Windows bind mount is an
+    # order of magnitude slower and previously made the build look hung.
+    for path in "$HOME" /var/tmp /srv; do
       [[ -d "$path" ]] || continue
       free="$(free_gib "$path")"
       ((free>=need)) || continue
       is_writable_dir "$path" || { log_warning "Skipping non-writable storage candidate: $path"; continue; }
-      [[ "$path" != /mnt/c ]] || continue
       best="$path"; break
     done
+    if [[ -z "$best" ]]; then
+      for path in /mnt/*; do
+        [[ -d "$path" ]] || continue
+        free="$(free_gib "$path")"
+        ((free>=need)) || continue
+        is_writable_dir "$path" || { log_warning "Skipping non-writable storage candidate: $path"; continue; }
+        [[ "$path" != /mnt/c ]] || continue
+        best="$path"; break
+      done
+    fi
   else
     while read -r path; do
       free="$(free_gib "$path")"
@@ -644,6 +656,26 @@ export_rootfs(){
   mkdir -p "$ROOTFS_DIR"/{run,tmp,var/log,var/cache,var/tmp,var/spool}
   chmod 1777 "$ROOTFS_DIR/tmp" "$ROOTFS_DIR/var/tmp" 2>/dev/null || true
   rm -rf -- "$ROOTFS_DIR/var/lib/apt/lists/"* "$ROOTFS_DIR/root/.cache" 2>/dev/null || true
+
+  # Strip build-only scaffolding and host credentials before the rootfs is
+  # packed into SquashFS. The Docker image intentionally clones every upstream
+  # repository under /build/repos and keeps a CMake build tree under /src; those
+  # are compile inputs, not runtime payloads. Shipping them duplicated hundreds
+  # of megabytes, created very deep Joliet paths and copied a host .npmrc/.ssh
+  # into the image. Keep /src source trees, remove only build outputs.
+  local before_bytes after_bytes
+  before_bytes="$(du -sB1 "$ROOTFS_DIR" 2>/dev/null | awk '{print $1}')"
+  rm -rf -- "$ROOTFS_DIR/build/repos" 2>/dev/null || true
+  find "$ROOTFS_DIR/src" -type d -name build -prune -exec rm -rf {} + 2>/dev/null || true
+  find "$ROOTFS_DIR/src" -type d -name .git -prune -exec rm -rf {} + 2>/dev/null || true
+  find "$ROOTFS_DIR/src" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+  rm -rf -- "$ROOTFS_DIR/root/.ssh" "$ROOTFS_DIR/root/.npm" "$ROOTFS_DIR/root/.npmrc" \
+            "$ROOTFS_DIR/root/.cache" "$ROOTFS_DIR/root/.gitconfig" 2>/dev/null || true
+  after_bytes="$(du -sB1 "$ROOTFS_DIR" 2>/dev/null | awk '{print $1}')"
+  if [[ "$before_bytes" =~ ^[0-9]+$ && "$after_bytes" =~ ^[0-9]+$ ]]; then
+    log_info "Rootfs sanitized: removed $(( (before_bytes - after_bytes) / 1024 / 1024 )) MiB of build-only scaffolding."
+  fi
+
   [[ -d "$ROOTFS_DIR/bin" || -d "$ROOTFS_DIR/usr/bin" ]] || {
     log_error 'Rootfs export is incomplete'
     exit 1
