@@ -7,6 +7,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Button;
@@ -27,6 +28,7 @@ public final class MainActivity extends Activity {
     private EditText searchQuery;
     private NsdManager nsd;
     private NsdManager.DiscoveryListener discovery;
+    private WifiManager.MulticastLock multicastLock;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -113,9 +115,15 @@ public final class MainActivity extends Activity {
             @Override public void onStartDiscoveryFailed(String type,int code) { runOnUiThread(()->status.setText("LAN discovery failed: "+code)); stopDiscovery(); }
             @Override public void onStopDiscoveryFailed(String type,int code) { runOnUiThread(()->status.setText("Stop discovery failed: "+code)); }
         };
-        try { nsd.discoverServices("_chimera-node._tcp.",NsdManager.PROTOCOL_DNS_SD,discovery); }
+        try {
+            WifiManager wifi=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
+            multicastLock=wifi.createMulticastLock("chimera-node-discovery");
+            multicastLock.setReferenceCounted(false);
+            multicastLock.acquire();
+            nsd.discoverServices("_chimera-node._tcp.",NsdManager.PROTOCOL_DNS_SD,discovery);
+        }
         catch(Exception e) { output.setText("LAN discovery unavailable: "+e.getMessage()); }
     }
-    private void stopDiscovery() { if(discovery!=null) { try { nsd.stopServiceDiscovery(discovery); } catch(Exception ignored) {} discovery=null; } }
+    private void stopDiscovery() { if(discovery!=null) { try { nsd.stopServiceDiscovery(discovery); } catch(Exception ignored) {} discovery=null; } if(multicastLock!=null) { try { if(multicastLock.isHeld()) multicastLock.release(); } catch(Exception ignored) {} multicastLock=null; } }
     @Override protected void onDestroy() { stopDiscovery(); worker.shutdownNow(); super.onDestroy(); }
 }
