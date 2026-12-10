@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Authorized Android maintenance GUI. No security-control bypasses."""
 import hashlib,json,re,shutil,subprocess,threading,queue
+from datetime import datetime, timezone
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog,messagebox,ttk
@@ -9,8 +10,8 @@ ROOT=Path(__file__).resolve().parent
 TRUST=ROOT/"trust"/"approved-keys.json"
 ALLOWED={"boot","vendor_boot","dtbo","recovery","system","vendor","product","super"}
 
-def run(args):
-    p=subprocess.run(args,capture_output=True,text=True,timeout=25,check=False)
+def run(args,timeout=25):
+    p=subprocess.run(args,capture_output=True,text=True,timeout=timeout,check=False)
     return p.returncode,(p.stdout or "")+"\n"+(p.stderr or "")
 def sha(path):
     h=hashlib.sha256()
@@ -44,6 +45,8 @@ class App(tk.Tk):
         self.device_select=ttk.Combobox(f,state="readonly"); self.device_select.pack(fill="x"); self.device_select.bind("<<ComboboxSelected>>",self.choose_device)
         self.plabel=ttk.Label(f,text="Package: none"); self.plabel.pack(anchor="w")
         actions=ttk.Frame(f); actions.pack(fill="x",pady=10)
+        ttk.Button(actions,text="Back up installed apps",command=self.backup_apps).pack(side="left")
+        ttk.Button(actions,text="Restore APKs",command=self.restore_apps).pack(side="left",padx=6)
         ttk.Button(actions,text="Verify package",command=self.verify).pack(side="left")
         self.flashbtn=ttk.Button(actions,text="Flash verified package",command=self.flash,state="disabled"); self.flashbtn.pack(side="left",padx=8)
         ttk.Label(f,text="Verbose activity log").pack(anchor="w")
@@ -86,6 +89,73 @@ class App(tk.Tk):
             self.dlabel.configure(text="Device: "+json.dumps(self.device))
             self.log("Selected device; confirm serial and model on the physical device.")
         self.state()
+    def backup_apps(self):
+        """Save third-party APK/split APK files and an inventory, not private app data."""
+        if not self.device or self.device.get("mode")!="adb":
+            messagebox.showerror("App backup","Select an authorized ADB device in normal Android mode."); return
+        dest=filedialog.askdirectory(title="Choose app backup destination")
+        if not dest:return
+        device=dict(self.device)
+        def work():
+            try:
+                root=Path(dest)/("koronos-app-backup-"+re.sub(r"[^A-Za-z0-9._-]","_",device["serial"]))
+                apk_root=root/"apks"; apk_root.mkdir(parents=True,exist_ok=True)
+                rc,out=run(["adb","-s",device["serial"],"shell","pm","list","packages","-3"])
+                if rc:raise RuntimeError("Package inventory failed: "+out)
+                packages=sorted({line.strip().removeprefix("package:") for line in out.splitlines() if line.strip().startswith("package:")})
+                entries=[]
+                for package in packages:
+                    safe=re.sub(r"[^A-Za-z0-9._-]","_",package)
+                    folder=apk_root/safe; folder.mkdir(parents=True,exist_ok=True)
+                    rc,paths=run(["adb","-s",device["serial"],"shell","pm","path",package])
+                    remote=[line.split(":",1)[1].strip() for line in paths.splitlines() if line.strip().startswith("package:")]
+                    saved=[]; errors=[]
+                    if rc==0:
+                        for index,remote_path in enumerate(remote):
+                            target=folder/(Path(remote_path).name or ("split-"+str(index)+".apk"))
+                            code,result=run(["adb","-s",device["serial"],"pull",remote_path,str(target)],300)
+                            if code==0 and target.is_file():saved.append(str(target.relative_to(root)).replace("\\","/"))
+                            else:errors.append(result or ("pull failed: "+remote_path))
+                    else:errors.append(paths)
+                    entries.append({"package":package,"apk_files":saved,"status":"complete" if saved and not errors else "partial" if saved else "failed","errors":errors})
+                    self.log(package+": saved "+str(len(saved))+" APK file(s)")
+                manifest={"schema":"KORONOS-ANDROID-APP-BACKUP-1","created_utc":datetime.now(timezone.utc).isoformat(),
+                          "source_device_serial":device["serial"],"scope":"third-party APKs and package inventory only; app-private data and login sessions are not included",
+                          "packages":entries}
+                (root/"app-inventory.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+                self.log("App backup complete: "+str(root)+". Private app data is not included.")
+            except Exception as e:self.log("App backup failed: "+str(e))
+        threading.Thread(target=work,daemon=True).start()
+
+    def restore_apps(self):
+        """Reinstall previously backed-up APKs after validating every package path."""
+        if not self.device or self.device.get("mode")!="adb":
+            messagebox.showerror("Restore apps","Select an authorized ADB device in normal Android mode."); return
+        selected=filedialog.askdirectory(title="Select a Koronos app backup folder")
+        if not selected:return
+        root=Path(selected).resolve()
+        try:
+            manifest=json.loads((root/"app-inventory.json").read_text(encoding="utf-8"))
+            if manifest.get("schema")!="KORONOS-ANDROID-APP-BACKUP-1":raise ValueError("Unsupported app backup manifest")
+        except Exception as e:
+            messagebox.showerror("Restore apps","Invalid backup: "+str(e)); return
+        if not messagebox.askyesno("Restore apps","Reinstall backed-up APKs? App-private data and login sessions are not restored. Continue?"):return
+        serial=self.device["serial"]
+        def work():
+            for item in manifest.get("packages",[]):
+                paths=[]
+                for relative in item.get("apk_files",[]):
+                    candidate=(root/relative).resolve()
+                    if root not in candidate.parents or not candidate.is_file() or candidate.suffix.lower()!=".apk":
+                        self.log(str(item.get("package","?"))+": unsafe or missing APK path; skipped"); paths=[]; break
+                    paths.append(str(candidate))
+                if not paths:continue
+                command=["adb","-s",serial,"install","-r",paths[0]] if len(paths)==1 else ["adb","-s",serial,"install-multiple","-r",*paths]
+                rc,out=run(command,300)
+                self.log(str(item.get("package","?"))+": "+("installed" if rc==0 else "failed")+" "+out)
+            self.log("APK restore pass finished. Import exported Contacts VCF manually; private app data is not restored.")
+        threading.Thread(target=work,daemon=True).start()
+
     def select(self):
         p=filedialog.askopenfilename(filetypes=[("Firmware manifest","*.json")])
         if p:self.package=Path(p).resolve(); self.plabel.configure(text="Package: "+str(self.package)); self.verified=None; self.state()
