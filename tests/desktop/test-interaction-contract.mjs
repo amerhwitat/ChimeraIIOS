@@ -10,7 +10,7 @@ assert.match(css,/scrollbar-width:\s*thin/);
 assert.match(js,/const sizes = \{ large: 96, medium: 56, small: 32 \}/);
 assert.match(js,/event\.ctrlKey[\s\S]{0,200}applyIconSize/);
 assert.match(js,/count === 2[\s\S]{0,120}openApp/);
-assert.match(js,/count === 3[\s\S]{0,120}iconProperties\(icon\)/, "triple click must open icon properties");
+assert.match(js,/else \{\s*select\(icon\.id\);\s*iconProperties\(icon\);\s*\}\s*\}, desktopClickInterval\(\);/, "three-or-more clicks must open icon properties after the disambiguation window");
 assert.match(js,/function desktopClickInterval\(\)[\s\S]{0,320}aurora\.doubleClickMs[\s\S]{0,240}150[\s\S]{0,120}1000/, "double/triple-click sensitivity must be configurable and bounded");
 assert.match(js,/function desktopClickDistance\(\)[\s\S]{0,260}aurora\.doubleClickDistancePx[\s\S]{0,200}2[\s\S]{0,100}16/);
 assert.match(js,/lastClickPoint[\s\S]{0,260}desktopClickDistance\(\)/);
