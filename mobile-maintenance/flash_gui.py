@@ -40,6 +40,7 @@ class App(tk.Tk):
         ttk.Label(f,text="Device discovery • OEM-authorized updates • signed firmware only").pack(anchor="w",pady=(0,10))
         bar=ttk.Frame(f); bar.pack(fill="x")
         ttk.Button(bar,text="Refresh devices",command=self.refresh).pack(side="left")
+        ttk.Button(bar,text="Back up shared storage",command=self.backup_storage).pack(side="left",padx=6)
         ttk.Button(bar,text="Select firmware manifest",command=self.select).pack(side="left",padx=8)
         self.dlabel=ttk.Label(f,text="Device: not detected"); self.dlabel.pack(anchor="w",pady=8)
         self.device_select=ttk.Combobox(f,state="readonly"); self.device_select.pack(fill="x"); self.device_select.bind("<<ComboboxSelected>>",self.choose_device)
@@ -51,7 +52,7 @@ class App(tk.Tk):
         self.flashbtn=ttk.Button(actions,text="Flash verified package",command=self.flash,state="disabled"); self.flashbtn.pack(side="left",padx=8)
         ttk.Label(f,text="Verbose activity log").pack(anchor="w")
         self.out=tk.Text(f,height=22,wrap="word",state="disabled"); self.out.pack(fill="both",expand=True)
-        ttk.Label(f,text="Back up contacts and app data with OEM/cloud tools first; raw flashing may erase data.").pack(anchor="w",pady=(8,0))
+        ttk.Label(f,text="Export Contacts as VCF to Downloads before backup. APK restore does not restore private app data or login sessions; raw flashing may erase data.").pack(anchor="w",pady=(8,0))
     def log(self,s):
         self.out.configure(state="normal"); self.out.insert("end",str(s).rstrip()+"\n"); self.out.see("end"); self.out.configure(state="disabled")
     def refresh(self):
@@ -89,6 +90,30 @@ class App(tk.Tk):
             self.dlabel.configure(text="Device: "+json.dumps(self.device))
             self.log("Selected device; confirm serial and model on the physical device.")
         self.state()
+    def backup_storage(self):
+        """Copy user-accessible shared folders, including a Contacts VCF exported to Downloads."""
+        if not self.device or self.device.get("mode")!="adb":
+            messagebox.showerror("Storage backup","Select an authorized ADB device in normal Android mode."); return
+        dest=filedialog.askdirectory(title="Choose shared-storage backup destination")
+        if not dest:return
+        device=dict(self.device)
+        def work():
+            root=Path(dest)/("koronos-storage-backup-"+re.sub(r"[^A-Za-z0-9._-]","_",device["serial"]))
+            root.mkdir(parents=True,exist_ok=True)
+            results={}
+            for folder in ("DCIM","Pictures","Movies","Music","Documents","Download"):
+                target=root/folder
+                rc,out=run(["adb","-s",device["serial"],"pull","/sdcard/"+folder,str(target)],300)
+                results[folder]={"status":"copied" if rc==0 else "unavailable-or-failed","details":out[-2000:]}
+                self.log(folder+": "+results[folder]["status"])
+            manifest={"schema":"KORONOS-ANDROID-SHARED-BACKUP-1","created_utc":datetime.now(timezone.utc).isoformat(),
+                      "source_device":{k:device.get(k) for k in ("serial","model","product","version")},
+                      "scope":"user-accessible shared storage only; protected app-private data is not included",
+                      "folders":results}
+            (root/"backup-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+            self.log("Shared-storage backup finished: "+str(root)+". Import any exported Contacts VCF manually after upgrade.")
+        threading.Thread(target=work,daemon=True).start()
+
     def backup_apps(self):
         """Save third-party APK/split APK files and an inventory, not private app data."""
         if not self.device or self.device.get("mode")!="adb":
