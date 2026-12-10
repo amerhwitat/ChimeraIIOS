@@ -11,6 +11,8 @@ assert.match(js,/const sizes = \{ large: 96, medium: 56, small: 32 \}/);
 assert.match(js,/event\.ctrlKey[\s\S]{0,200}applyIconSize/);
 assert.match(js,/count === 2[\s\S]{0,120}openApp/);
 assert.match(js,/count === 3[\s\S]{0,120}iconProperties\(icon\)/, "triple click must open icon properties");
+assert.match(js,/function desktopClickInterval\(\)[\s\S]{0,320}aurora\.doubleClickMs[\s\S]{0,240}150[\s\S]{0,120}1000/, "double/triple-click sensitivity must be configurable and bounded");
+assert.match(js,/}, desktopClickInterval\(\)\);/, "icon click disambiguation must use the per-user interval");
 assert.match(js,/let clickCount = 0[\s\S]{0,360}clickCount = 0[\s\S]{0,260}count === 3/, "click sequence must reset after its disambiguation window");
 assert.match(js,/iconProperties\(icon\)/);
 assert.match(js,/application\/x-chimera-icon/);
