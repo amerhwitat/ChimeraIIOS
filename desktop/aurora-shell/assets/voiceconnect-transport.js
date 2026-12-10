@@ -93,6 +93,9 @@
       this.ws = null;
       this.stream = null;
       this.pending = null;
+      this.pendingCandidates = [];
+      this.remoteAudio = null;
+      this.isOfferer = false;
       this.stats = { connectedAt: 0, bytesSent: 0, bytesReceived: 0, lastIceState: "new" };
     }
 
@@ -304,6 +307,9 @@
       }
       this.error = null;
       this.peer = node;
+      // Both endpoints may press Connect. Derive a stable offerer from the
+      // node IDs so the peers do not create simultaneous competing offers.
+      this.isOfferer = String(this.identity.node_id) < String(target);
       this.setState("connecting");
       let pc = null;
       let ws = null;
@@ -325,6 +331,29 @@
       try {
         pc = new RTCPeerConnection(ice);
         this.pc = pc;
+        this.pendingCandidates = [];
+        pc.addEventListener("track", (event) => {
+          const incoming = event.streams && event.streams[0]
+            ? event.streams[0]
+            : new MediaStream([event.track]);
+          if (!this.remoteAudio) {
+            this.remoteAudio = global.document.createElement("audio");
+            this.remoteAudio.autoplay = true;
+            this.remoteAudio.playsInline = true;
+            this.remoteAudio.setAttribute("aria-label", "VoiceConnect remote audio");
+            this.remoteAudio.style.display = "none";
+            (global.document.body || global.document.documentElement).appendChild(this.remoteAudio);
+          }
+          this.remoteAudio.srcObject = incoming;
+          const playback = this.remoteAudio.play();
+          if (playback && typeof playback.catch === "function") {
+            playback.catch((error) => this.emit("error", {
+              code: "remote_audio_playback",
+              message: "Remote audio arrived but playback was blocked: " + error.message
+            }));
+          }
+          this.emit("remote-track", { kind: event.track.kind, stream: incoming });
+        });
         this.stream.getTracks().forEach((track) => pc.addTrack(track, this.stream));
         pc.addEventListener("icecandidate", (event) => {
           if (event.candidate && ws && ws.readyState === WebSocket.OPEN) {
@@ -349,7 +378,6 @@
         ws = await this._openSocket(url, (this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]);
         this.ws = ws;
         const connected = new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new VoiceConnectError("call_timeout", "The peer did not reach a connected state within " + SIGNAL_TIMEOUT + " ms.")), SIGNAL_TIMEOUT);
           const onState = () => {
             if (pc.connectionState === "connected") {
               clearTimeout(timer);
@@ -362,6 +390,10 @@
               reject(new VoiceConnectError("peer_failed", "Peer connection failed."));
             }
           };
+          const timer = setTimeout(() => {
+            this.removeEventListener("state", onState);
+            reject(new VoiceConnectError("call_timeout", "The peer did not reach a connected state within " + SIGNAL_TIMEOUT + " ms."));
+          }, SIGNAL_TIMEOUT);
           this.addEventListener("state", onState);
         });
 
@@ -387,6 +419,10 @@
           model_consent: this.modelConsent
         }));
 
+        // This client is the explicit offerer. Without createOffer/setLocalDescription
+        // neither peer can establish a media path, even though the signalling socket
+        // and ICE gathering appear healthy.
+        if (this.isOfferer) await this._sendOffer(pc);
         await connected;
         this.addLog({ kind: "outgoing", peer: target, name: node.name || target, at: nowIso(), ice_policy: ice.iceTransportPolicy });
         return { state: this.state, peer: target, ice_policy: ice.iceTransportPolicy };
@@ -410,16 +446,22 @@
       if (message.from && message.from !== target) return;
       if (message.type === "answer" && message.sdp) {
         await pc.setRemoteDescription({ type: "answer", sdp: message.sdp });
+        await this._flushRemoteCandidates(pc);
         return;
       }
       if (message.type === "offer" && message.sdp) {
         await pc.setRemoteDescription({ type: "offer", sdp: message.sdp });
+        await this._flushRemoteCandidates(pc);
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         this.ws.send(JSON.stringify({ v: 1, type: "answer", sdp: answer.sdp }));
         return;
       }
       if (message.type === "ice" && message.candidate) {
+        if (!pc.remoteDescription) {
+          this.pendingCandidates.push(message.candidate);
+          return;
+        }
         try { await pc.addIceCandidate(message.candidate); } catch (error) {
           this.emit("error", { code: "ice_candidate", message: error.message });
         }
@@ -441,14 +483,26 @@
       }
     }
 
+    async _flushRemoteCandidates(pc) {
+      const queued = this.pendingCandidates.splice(0);
+      for (const candidate of queued) {
+        try { await pc.addIceCandidate(candidate); } catch (error) {
+          this.emit("error", { code: "ice_candidate", message: error.message });
+        }
+      }
+    }
+
     async _sendOffer(pc) {
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+        throw new VoiceConnectError("signaling_not_ready", "Cannot send an SDP offer before signalling is open.");
+      }
       const offer = await pc.createOffer({ offerToReceiveAudio: true });
       await pc.setLocalDescription(offer);
       this.ws.send(JSON.stringify({ v: 1, type: "offer", sdp: offer.sdp }));
     }
 
     async startOffer() {
-      if (!this.pc || this.ws.readyState !== WebSocket.OPEN) return;
+      if (!this.isOfferer || !this.pc || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
       await this._sendOffer(this.pc);
     }
 
@@ -564,6 +618,14 @@
         this.stream.getTracks().forEach((track) => track.stop());
         this.stream = null;
       }
+      if (this.remoteAudio) {
+        try { this.remoteAudio.pause(); } catch (_) {}
+        this.remoteAudio.srcObject = null;
+        if (this.remoteAudio.parentNode) this.remoteAudio.parentNode.removeChild(this.remoteAudio);
+        this.remoteAudio = null;
+      }
+      this.pendingCandidates = [];
+      this.isOfferer = false;
       this.pending = null;
     }
 
