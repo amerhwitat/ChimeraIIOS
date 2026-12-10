@@ -10,6 +10,8 @@ assert.match(css,/scrollbar-width:\s*thin/);
 assert.match(js,/const sizes = \{ large: 96, medium: 56, small: 32 \}/);
 assert.match(js,/event\.ctrlKey[\s\S]{0,200}applyIconSize/);
 assert.match(js,/count === 2[\s\S]{0,120}openApp/);
+assert.match(js,/count === 3[\s\S]{0,120}iconProperties\(icon\)/, "triple click must open icon properties");
+assert.match(js,/let clickCount = 0[\s\S]{0,360}clickCount = 0[\s\S]{0,260}count === 3/, "click sequence must reset after its disambiguation window");
 assert.match(js,/iconProperties\(icon\)/);
 assert.match(js,/application\/x-chimera-icon/);
 assert.match(js,/application\/x-chimera-shortcut/);
