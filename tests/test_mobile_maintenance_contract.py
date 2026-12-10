@@ -36,6 +36,12 @@ class SafetyContract(unittest.TestCase):
         self.assertIn('app-private data and login sessions are not included', SRC)
         self.assertIn('candidate.parents', SRC)
 
+    def test_shared_storage_and_contacts_vcf_backup_are_available(self):
+        self.assertIn('def backup_storage(self):', SRC)
+        self.assertIn('"DCIM","Pictures","Movies","Music","Documents","Download"', SRC)
+        self.assertIn('Contacts VCF', SRC)
+        self.assertIn('KORONOS-ANDROID-SHARED-BACKUP-1', SRC)
+
     def test_no_unlock_or_security_bypass_command(self):
         for forbidden in ("fastboot flashing unlock", "fastboot oem unlock", "--disable-verity", "--disable-verification"):
             self.assertNotIn(forbidden, SRC)
