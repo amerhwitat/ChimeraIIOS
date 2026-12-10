@@ -1,0 +1,28 @@
+name: Installer source-tree safety
+on:
+  pull_request:
+    paths:
+      - "installer/**"
+      - ".github/workflows/installer-source-tree-safety.yml"
+  push:
+    paths:
+      - "installer/**"
+      - ".github/workflows/installer-source-tree-safety.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure installer safety tests
+        run: cmake -S installer -B build -DBUILD_TESTING=ON
+      - name: Build installer and safety test
+        run: cmake --build build --config Release --parallel
+      - name: Run installer safety tests
+        run: ctest --test-dir build -C Release --output-on-failure
