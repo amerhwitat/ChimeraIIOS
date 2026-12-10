@@ -41,6 +41,7 @@ class App(tk.Tk):
         bar=ttk.Frame(f); bar.pack(fill="x")
         ttk.Button(bar,text="Refresh devices",command=self.refresh).pack(side="left")
         ttk.Button(bar,text="Back up shared storage",command=self.backup_storage).pack(side="left",padx=6)
+        ttk.Button(bar,text="Restore shared storage",command=self.restore_storage).pack(side="left",padx=6)
         ttk.Button(bar,text="Select firmware manifest",command=self.select).pack(side="left",padx=8)
         self.dlabel=ttk.Label(f,text="Device: not detected"); self.dlabel.pack(anchor="w",pady=8)
         self.device_select=ttk.Combobox(f,state="readonly"); self.device_select.pack(fill="x"); self.device_select.bind("<<ComboboxSelected>>",self.choose_device)
@@ -107,6 +108,31 @@ class App(tk.Tk):
             self.dlabel.configure(text="Device: "+json.dumps(self.device))
             self.log("Selected device; confirm serial and model on the physical device.")
         self.state()
+    def restore_storage(self):
+        """Restore known shared folders without deleting unrelated device files."""
+        if not self.device or self.device.get("mode")!="adb":
+            messagebox.showerror("Storage restore","Select an authorized ADB device in normal Android mode."); return
+        selected=filedialog.askdirectory(title="Select a Koronos shared-storage backup folder")
+        if not selected:return
+        root=Path(selected).resolve()
+        try:
+            manifest=json.loads((root/"backup-manifest.json").read_text(encoding="utf-8"))
+            if manifest.get("schema")!="KORONOS-ANDROID-SHARED-BACKUP-1":raise ValueError("Unsupported shared-storage backup manifest")
+        except Exception as e:
+            messagebox.showerror("Storage restore","Invalid backup: "+str(e)); return
+        if not messagebox.askyesno("Restore shared storage","Copy backed-up folders to /sdcard? Same-named files may be overwritten; other files are not deleted. Import Contacts VCF manually afterward. Continue?"):return
+        serial=self.device["serial"]
+        allowed=("DCIM","Pictures","Movies","Music","Documents","Download")
+        def work():
+            for folder in allowed:
+                meta=manifest.get("folders",{}).get(folder,{})
+                source=(root/folder).resolve()
+                if meta.get("status")!="copied" or root not in source.parents or not source.is_dir():continue
+                rc,out=run(["adb","-s",serial,"push",str(source),"/sdcard/"+folder],300)
+                self.log_async(folder+": "+("restored" if rc==0 else "failed")+" "+out)
+            self.log_async("Shared-storage restore pass finished. Import Contacts VCF manually in the Contacts app.")
+        threading.Thread(target=work,daemon=True).start()
+
     def backup_storage(self):
         """Copy user-accessible shared folders, including a Contacts VCF exported to Downloads."""
         if not self.device or self.device.get("mode")!="adb":
