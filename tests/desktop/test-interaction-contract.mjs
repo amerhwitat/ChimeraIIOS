@@ -39,4 +39,4 @@ for (const icon of iconManifest.icons) {
 }
 console.log("ICON_LIBRARY_PIXEL_AND_SHA256_CHECK_OK",iconManifest.icons.length);
 
-# Regression coverage: app/contacts backup is explicit and APK-only restore never claims private-data migration.
+// Regression coverage: app/contacts backup is explicit and APK-only restore never claims private-data migration.
