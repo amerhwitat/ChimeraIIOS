@@ -42,6 +42,13 @@ class SafetyContract(unittest.TestCase):
         self.assertIn('Contacts VCF', SRC)
         self.assertIn('KORONOS-ANDROID-SHARED-BACKUP-1', SRC)
 
+    def test_tk_event_queue_is_implemented_for_runtime_and_worker_callbacks(self):
+        self.assertIn('def post_ui(self, callback):', SRC)
+        self.assertIn('def log_async(self, message):', SRC)
+        self.assertIn('def _drain_ui_queue(self):', SRC)
+        self.assertIn('self.after(50, self._drain_ui_queue)', SRC)
+        self.assertIn('self.ui_queue.get_nowait()', SRC)
+
     def test_no_unlock_or_security_bypass_command(self):
         for forbidden in ("fastboot flashing unlock", "fastboot oem unlock", "--disable-verity", "--disable-verification"):
             self.assertNotIn(forbidden, SRC)
