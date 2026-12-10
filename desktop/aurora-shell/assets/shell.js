@@ -201,6 +201,17 @@
   }
 
   // ------------------------------------------------------------------ storage
+  // W2K-inspired per-user click sensitivity. Clamp persisted values so a
+  // corrupt preference cannot make desktop icons impossible to activate.
+  function desktopClickInterval() {
+    try {
+      const value = Number(localStorage.getItem("aurora.doubleClickMs"));
+      return Number.isFinite(value) && value >= 150 && value <= 1000 ? value : 280;
+    } catch (error) {
+      return 280;
+    }
+  }
+
   function load(key, fallback) {
     try {
       const raw = localStorage.getItem("aurora." + key);
@@ -628,7 +639,7 @@
           select(icon.id);
           iconProperties(icon);
         }
-      }, 280);
+      }, desktopClickInterval());
     });
     node.addEventListener("contextmenu", (event) => {
       event.preventDefault();
