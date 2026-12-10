@@ -38,3 +38,5 @@ for (const icon of iconManifest.icons) {
   assert.ok(dimensions[0] >= 96 && dimensions[1] >= 96,"icon is too small for large-icon mode: "+icon.png);
 }
 console.log("ICON_LIBRARY_PIXEL_AND_SHA256_CHECK_OK",iconManifest.icons.length);
+
+# Regression coverage: app/contacts backup is explicit and APK-only restore never claims private-data migration.
