@@ -28,6 +28,14 @@ class SafetyContract(unittest.TestCase):
         self.assertIn('sha(img)!=item.get("sha256","").lower()', SRC)
         self.assertIn('"Verified OK"', SRC)
 
+    def test_app_backup_inventory_and_restore_are_explicitly_data_limited(self):
+        self.assertIn('"pm","list","packages","-3"', SRC)
+        self.assertIn('"pm","path",package', SRC)
+        self.assertIn('KORONOS-ANDROID-APP-BACKUP-1', SRC)
+        self.assertIn('install-multiple', SRC)
+        self.assertIn('app-private data and login sessions are not included', SRC)
+        self.assertIn('candidate.parents', SRC)
+
     def test_no_unlock_or_security_bypass_command(self):
         for forbidden in ("fastboot flashing unlock", "fastboot oem unlock", "--disable-verity", "--disable-verification"):
             self.assertNotIn(forbidden, SRC)
