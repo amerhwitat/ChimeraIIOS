@@ -14,6 +14,12 @@ Run: bash build-gui.sh
 
 Build separately on each target OS to produce its native executable format.
 
+## Data preservation
+
+- Back up user-accessible shared storage (including Downloads) before an upgrade.
+- Export Contacts to a VCF file in Downloads using the phone's Contacts app; the tool copies it with shared storage and the user imports it manually after upgrading.
+- Back up and reinstall third-party APK/split-APK packages where Android permits access. This does not preserve app-private data, credentials, or login sessions.
+
 ## Firmware manifest
 
 The JSON manifest uses schema KORONOS-OEM-FIRMWARE-1 and includes the exact device product plus a partitions array. Each entry has partition, package-relative image, sha256, detached signature, and public_key fields. The public key fingerprint must already be pinned in trust/approved-keys.json. Hash and OpenSSL signature validation occur before flashing is enabled.
