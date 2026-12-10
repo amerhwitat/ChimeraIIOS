@@ -201,6 +201,26 @@
   }
 
   // ------------------------------------------------------------------ storage
+  // W2K-inspired per-user click sensitivity. Clamp persisted values so a
+  // corrupt preference cannot make desktop icons impossible to activate.
+  function desktopClickInterval() {
+    try {
+      const value = Number(localStorage.getItem("aurora.doubleClickMs"));
+      return Number.isFinite(value) && value >= 150 && value <= 1000 ? value : 280;
+    } catch (error) {
+      return 280;
+    }
+  }
+
+  function desktopClickDistance() {
+    try {
+      const value = Number(localStorage.getItem("aurora.doubleClickDistancePx"));
+      return Number.isFinite(value) && value >= 2 && value <= 16 ? value : 6;
+    } catch (error) {
+      return 6;
+    }
+  }
+
   function load(key, fallback) {
     try {
       const raw = localStorage.getItem("aurora." + key);
@@ -610,13 +630,18 @@
     // the count so the native dblclick event cannot fire an extra action.
     let clickTimer = null;
     let clickCount = 0;
+    let lastClickPoint = null;
     node.addEventListener("click", (event) => {
       event.stopPropagation();
+      const point = { x: event.clientX, y: event.clientY };
+      if (lastClickPoint && Math.hypot(point.x - lastClickPoint.x, point.y - lastClickPoint.y) > desktopClickDistance()) clickCount = 0;
+      lastClickPoint = point;
       clickCount += 1;
       const count = clickCount;
       if (clickTimer) clearTimeout(clickTimer);
       clickTimer = setTimeout(() => {
         clickCount = 0;
+        lastClickPoint = null;
         if (count === 1) {
           const wasSelected = state.selected === icon.id;
           select(icon.id);
@@ -628,7 +653,7 @@
           select(icon.id);
           iconProperties(icon);
         }
-      }, 280);
+      }, desktopClickInterval());
     });
     node.addEventListener("contextmenu", (event) => {
       event.preventDefault();

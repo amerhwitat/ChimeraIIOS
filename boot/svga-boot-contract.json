@@ -1,0 +1,29 @@
+{
+  "schema": "KORONOS-SVGA-BOOT-1",
+  "preferred_mode": "800x600",
+  "firmware_mode_order": ["800x600", "1024x768", "1280x1024", "1440x900", "1600x900", "1920x1080", "auto"],
+  "framebuffer_policy": "prefer 800x600 SVGA; preserve serial output; if graphics initialization fails continue text boot",
+  "animation": {
+    "source": "desktop/aurora/assets/Init.mp4",
+    "grub_video_playback": false,
+    "fallback_directory": "/boot/visual/init-frames",
+    "fallback_manifest": "/boot/visual/init-frames/manifest.json",
+    "frame_pattern": "frame-%02d.png",
+    "fps": 1,
+    "max_frames": 12,
+    "required_dimensions": "800x600",
+    "generated_by": "tools/aurora/prepare-init-frame-sequence.sh"
+  },
+  "verbose_log": {
+    "kernel_command_line": "chm.log=verbose chm.progress=events",
+    "serial": "115200 8N1",
+    "must_remain_available_without_graphics": true
+  },
+  "acceptance": {
+    "svga_selected_when_available": true,
+    "frame_sequence_contiguous": true,
+    "all_frames_png_800x600": true,
+    "serial_text_fallback": true,
+    "animation_failure_must_not_block_boot": true
+  }
+}
