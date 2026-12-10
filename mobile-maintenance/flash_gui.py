@@ -55,6 +55,23 @@ class App(tk.Tk):
         ttk.Label(f,text="Export Contacts as VCF to Downloads before backup. APK restore does not restore private app data or login sessions; raw flashing may erase data.").pack(anchor="w",pady=(8,0))
     def log(self,s):
         self.out.configure(state="normal"); self.out.insert("end",str(s).rstrip()+"\n"); self.out.see("end"); self.out.configure(state="disabled")
+    def post_ui(self, callback):
+        self.ui_queue.put(callback)
+
+    def log_async(self, message):
+        self.post_ui(lambda value=str(message): self.log(value))
+
+    def _drain_ui_queue(self):
+        while True:
+            try:
+                callback = self.ui_queue.get_nowait()
+            except queue.Empty:
+                break
+            try:
+                callback()
+            except Exception as error:
+                self.log("UI callback error: " + str(error))
+        self.after(50, self._drain_ui_queue)
     def refresh(self):
         self.device=None; self.verified=None; self.flashbtn.configure(state="disabled"); found=[]
         if shutil.which("adb"):
@@ -105,13 +122,13 @@ class App(tk.Tk):
                 target=root/folder
                 rc,out=run(["adb","-s",device["serial"],"pull","/sdcard/"+folder,str(target)],300)
                 results[folder]={"status":"copied" if rc==0 else "unavailable-or-failed","details":out[-2000:]}
-                self.log(folder+": "+results[folder]["status"])
+                self.log_async(folder+": "+results[folder]["status"])
             manifest={"schema":"KORONOS-ANDROID-SHARED-BACKUP-1","created_utc":datetime.now(timezone.utc).isoformat(),
                       "source_device":{k:device.get(k) for k in ("serial","model","product","version")},
                       "scope":"user-accessible shared storage only; protected app-private data is not included",
                       "folders":results}
             (root/"backup-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
-            self.log("Shared-storage backup finished: "+str(root)+". Import any exported Contacts VCF manually after upgrade.")
+            self.log_async("Shared-storage backup finished: "+str(root)+". Import any exported Contacts VCF manually after upgrade.")
         threading.Thread(target=work,daemon=True).start()
 
     def backup_apps(self):
@@ -143,13 +160,13 @@ class App(tk.Tk):
                             else:errors.append(result or ("pull failed: "+remote_path))
                     else:errors.append(paths)
                     entries.append({"package":package,"apk_files":saved,"status":"complete" if saved and not errors else "partial" if saved else "failed","errors":errors})
-                    self.log(package+": saved "+str(len(saved))+" APK file(s)")
+                    self.log_async(package+": saved "+str(len(saved))+" APK file(s)")
                 manifest={"schema":"KORONOS-ANDROID-APP-BACKUP-1","created_utc":datetime.now(timezone.utc).isoformat(),
                           "source_device_serial":device["serial"],"scope":"third-party APKs and package inventory only; app-private data and login sessions are not included",
                           "packages":entries}
                 (root/"app-inventory.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
-                self.log("App backup complete: "+str(root)+". Private app data is not included.")
-            except Exception as e:self.log("App backup failed: "+str(e))
+                self.log_async("App backup complete: "+str(root)+". Private app data is not included.")
+            except Exception as e:self.log_async("App backup failed: "+str(e))
         threading.Thread(target=work,daemon=True).start()
 
     def restore_apps(self):
@@ -172,13 +189,13 @@ class App(tk.Tk):
                 for relative in item.get("apk_files",[]):
                     candidate=(root/relative).resolve()
                     if root not in candidate.parents or not candidate.is_file() or candidate.suffix.lower()!=".apk":
-                        self.log(str(item.get("package","?"))+": unsafe or missing APK path; skipped"); paths=[]; break
+                        self.log_async(str(item.get("package","?"))+": unsafe or missing APK path; skipped"); paths=[]; break
                     paths.append(str(candidate))
                 if not paths:continue
                 command=["adb","-s",serial,"install","-r",paths[0]] if len(paths)==1 else ["adb","-s",serial,"install-multiple","-r",*paths]
                 rc,out=run(command,300)
-                self.log(str(item.get("package","?"))+": "+("installed" if rc==0 else "failed")+" "+out)
-            self.log("APK restore pass finished. Import exported Contacts VCF manually; private app data is not restored.")
+                self.log_async(str(item.get("package","?"))+": "+("installed" if rc==0 else "failed")+" "+out)
+            self.log_async("APK restore pass finished. Import exported Contacts VCF manually; private app data is not restored.")
         threading.Thread(target=work,daemon=True).start()
 
     def select(self):
@@ -233,12 +250,12 @@ class App(tk.Tk):
         def work():
             try:
                 for x in self.verified:
-                    self.log("fastboot flash "+x["partition"])
-                    rc,out=run(["fastboot","-s",self.device["serial"],"flash",x["partition"],x["image"]]); self.log(out)
+                    self.log_async("fastboot flash "+x["partition"])
+                    rc,out=run(["fastboot","-s",self.device["serial"],"flash",x["partition"],x["image"]]); self.log_async(out)
                     if rc:raise RuntimeError("fastboot failed: "+x["partition"])
-                self.log("Flash commands completed. Reboot and verify the device.")
+                self.log_async("Flash commands completed. Reboot and verify the device.")
                 self.post_ui(lambda:messagebox.showinfo("Complete","Commands completed; verify boot and data on device."))
-            except Exception as e:self.log("FLASH ERROR: "+str(e)); self.post_ui(lambda message=str(e):messagebox.showerror("Flash error",message))
+            except Exception as e:self.log_async("FLASH ERROR: "+str(e)); self.post_ui(lambda message=str(e):messagebox.showerror("Flash error",message))
             finally:self.post_ui(self.refresh)
         threading.Thread(target=work,daemon=True).start()
 
