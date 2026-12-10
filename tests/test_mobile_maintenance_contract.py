@@ -49,6 +49,13 @@ class SafetyContract(unittest.TestCase):
         self.assertIn('self.after(50, self._drain_ui_queue)', SRC)
         self.assertIn('self.ui_queue.get_nowait()', SRC)
 
+    def test_shared_storage_restore_is_scoped_and_non_deleting(self):
+        self.assertIn('def restore_storage(self):', SRC)
+        self.assertIn('KORONOS-ANDROID-SHARED-BACKUP-1', SRC)
+        self.assertIn('"push"', SRC)
+        self.assertIn('Same-named files may be overwritten; other files are not deleted', SRC)
+        self.assertIn('("DCIM","Pictures","Movies","Music","Documents","Download")', SRC)
+
     def test_no_unlock_or_security_bypass_command(self):
         for forbidden in ("fastboot flashing unlock", "fastboot oem unlock", "--disable-verity", "--disable-verification"):
             self.assertNotIn(forbidden, SRC)
