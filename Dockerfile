@@ -85,7 +85,10 @@ ENV DEBIAN_FRONTEND=noninteractive CHIMERA_GUI=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     bash ca-certificates python3 pciutils usbutils dmidecode iproute2 procps \
-    systemd systemd-sysv dosbox xterm \
+    systemd systemd-sysv dosbox xterm locales \
+    fonts-noto-core fonts-noto-extra fonts-noto-ui-core fonts-noto-color-emoji \
+    fonts-dejavu-core fonts-liberation fonts-kacst fonts-kacst-one \
+    fonts-sil-scheherazade fonts-sil-harmattan fonts-sil-lateef \
     samba smbclient cifs-utils winbind libnss-winbind libpam-winbind \
     krb5-user realmd adcli sssd sssd-ad sssd-ldap sssd-tools ldap-utils \
     libsasl2-modules-gssapi-mit avahi-daemon avahi-utils gvfs-backends \
@@ -93,6 +96,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && if apt-cache show wsdd >/dev/null 2>&1; then apt-get install -y --no-install-recommends wsdd || echo "[WARN] wsdd client install failed; DNS-SD remains available"; fi; \
     if apt-cache show dosbox-x >/dev/null 2>&1; then apt-get install -y --no-install-recommends dosbox-x || echo "[WARN] dosbox-x install failed; using DOSBox fallback"; fi \
     && rm -rf /var/lib/apt/lists/*
+
+RUN locale-gen en_US.UTF-8 ar_JO.UTF-8 ar_SA.UTF-8
+ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
 
 WORKDIR /app
 COPY --from=builder /src /app
