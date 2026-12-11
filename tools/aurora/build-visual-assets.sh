@@ -144,7 +144,32 @@ for spec in \
   set -- $spec
   convert_svg "$DEFAULTS/$2" "$OUT/$1" || {
     printf '[WARN] SVG rasterization unavailable for %s; generating deterministic PNG fallback.\\n' "$2" >&2
-    generate_png_fallback "$OUT/$1" "CHIMERA II OS" "$(basename "$2" .svg | tr '-' ' ' | tr '[:lower:]' '[:upper:]')"
+    generate_png_fallback "$OUT/$1" "CHIMERA II OS" "$(basename "$2" .svg | tr '-' ' ' | tr '[:lower:]' '[:upper:]')" || true
+  }
+done
+
+# Hard surface contract: every consumer (GRUB/Jasper/Spitfire/installer/live,
+# verify_iso, boot/iso/build-iso.sh) requires these files to exist. Never let a
+# partially rasterized preview ship: fall back to the generated boot artwork.
+for spec in \
+  "splash/aurora-splash.png AURORA SPLASH" \
+  "installer/aurora-installer.png AURORA INSTALLER" \
+  "recovery/aurora-recovery.png AURORA RECOVERY" \
+  "diagnostics/aurora-diagnostics.png AURORA DIAGNOSTICS" \
+  "live/aurora-live.png AURORA LIVE" \
+  "mobile/aurora-mobile.png AURORA MOBILE"; do
+  set -- $spec
+  if [[ ! -s "$OUT/$1" ]]; then
+    printf '[WARN] Aurora surface missing after rasterization; generating fallback: %s\n' "$1" >&2
+    generate_png_fallback "$OUT/$1" "CHIMERA II OS" "$2" || true
+  fi
+  if [[ ! -s "$OUT/$1" ]] && [[ -s "$OUT/backgrounds/boot.png" ]]; then
+    printf '[WARN] Deterministic generator unavailable; reusing boot artwork for: %s\n' "$1" >&2
+    cp -f "$OUT/backgrounds/boot.png" "$OUT/$1"
+  fi
+  [[ -s "$OUT/$1" ]] || {
+    printf '[ERROR] Required Aurora surface could not be produced: %s\n' "$OUT/$1" >&2
+    exit 1
   }
 done
 
