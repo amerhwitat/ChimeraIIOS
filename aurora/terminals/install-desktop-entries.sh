@@ -44,6 +44,11 @@ for spec in \
   'ghostty|Ghostty|ghostty' \
   'contour|Contour|contour'; do
   IFS='|' read -r id name bin <<< "$spec"
+  found=""
+  for candidate in "$ROOTFS/usr/bin/$bin" "$ROOTFS/bin/$bin" "$ROOTFS/usr/local/bin/$bin"; do
+    [[ -x "$candidate" ]] && { found="$candidate"; break; }
+  done
+  [[ -n "$found" ]] || continue
   cat > "$APPS/chimera-terminal-$id.desktop" <<EOF
 [Desktop Entry]
 Type=Application

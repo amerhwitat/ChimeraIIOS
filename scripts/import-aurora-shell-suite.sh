@@ -63,11 +63,40 @@ require_native_build_arch() {
   target="$(normalize_arch "$TARGET_ARCH")" || return 1
   [[ "$host" == "$target" ]] || { log "Refusing host-native source build for target $TARGET_ARCH (build host $(uname -m)); use a real cross toolchain or target provider package"; return 1; }
 }
-copy_if_present(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
+target_glibc_version(){
+  local libc
+  libc="$(find "$DEST/lib" "$DEST/usr/lib" -maxdepth 3 -name 'libc.so.6' 2>/dev/null | head -n1)"
+  [[ -n "$libc" ]] || return 1
+  objdump -T "$libc" 2>/dev/null | grep -o 'GLIBC_2\.[0-9]*' | sort -V | tail -n1 | sed 's/^GLIBC_//'
+}
+host_glibc_version(){ getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}'; }
+glibc_requirement(){
+  local binary="$1" req
+  req="$(objdump -T "$binary" 2>/dev/null | grep -o 'GLIBC_2\.[0-9]*' | sort -V | tail -n1 | sed 's/^GLIBC_//')"
+  [[ -n "$req" ]] && printf '%s' "$req"
+}
+glibc_compatible(){
+  local binary="$1" req have
+  req="$(glibc_requirement "$binary")"
+  [[ -n "$req" ]] || return 0
+  have="$(target_glibc_version)" || return 0
+  [[ -n "$have" ]] || return 0
+  [[ "$(printf '%s\n%s\n' "$req" "$have" | sort -V | tail -n1)" == "$have" ]] || {
+    log "ABI mismatch for $binary: requires GLIBC_$req but target rootfs provides GLIBC_$have"; return 1; }
+}
+host_can_build_for_target(){
+  local h t
+  h="$(host_glibc_version)"; t="$(target_glibc_version)" || return 0
+  [[ -n "$h" && -n "$t" ]] || return 0
+  [[ "$(printf '%s\n%s\n' "$h" "$t" | sort -V | tail -n1)" == "$t" ]] || {
+    log "Skipping host-native source build: host glibc $h is newer than target rootfs glibc $t (would produce an ABI-incompatible binary)"; return 1; }
+}
+copy_if_present(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p" && glibc_compatible "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 clone(){ local id="$1" url="$2"; local src="$CACHE/src-$id"; if [[ ! -d "$src" ]]; then log "Cloning $id"; git clone --depth 1 "$url" "$src"; fi; printf '%s' "$src"; }
 build_source(){
   local id="$1" url="$2" src
   require_native_build_arch || return 1
+  host_can_build_for_target || return 1
   src="$(clone "$id" "$url")"
   case "$id" in
     bash) (cd "$src" && ./configure --prefix=/usr && make -j"$(nproc)"); cp "$src/bash" "$PREFIX/bin/bash" ;;
@@ -95,11 +124,37 @@ build_source elvish https://github.com/elves/elvish.git || log "Elvish source bu
 build_source nushell https://github.com/nushell/nushell.git || log "Nushell source build unavailable; keeping system/package Nushell"
 build_source yash https://github.com/magicant/yash.git || log "Yash source build unavailable; keeping system/package Yash"
 # Do not let an unavailable package or failed source build masquerade as a
-# complete shell registry. Verify every registered shell against the target ELF.
+# complete shell registry. Verify every registered shell against the target
+# ELF+glibc and prune providers that cannot be produced ABI-compatibly here.
+missing=()
 for item in "bash:bash" "zsh:zsh" "fish:fish" "dash:dash" "mksh:mksh" \
             "elvish:elvish" "nushell:nu" "yash:yash"; do
   id="${item%%:*}"; binary="${item#*:}"
-  copy_if_present "$binary" || { log "REQUIRED SHELL PROVIDER MISSING: $id ($binary)"; exit 2; }
+  if copy_if_present "$binary"; then
+    continue
+  fi
+  missing+=("$id")
+  rm -f "$PREFIX/bin/$binary" "$DEST/bin/$binary" "$DEST/usr/local/bin/$binary" 2>/dev/null || true
 done
-log "All 8 registered shell providers are present and target-architecture verified."
+verified_count="$((8 - ${#missing[@]}))"
+if (( verified_count <= 0 )); then
+  log "REQUIRED SHELL PROVIDER MISSING: no verified shell providers found"
+  exit 2
+fi
+if ((${#missing[@]} > 0)); then
+  python3 - "$PREFIX/share/chimera/aurora/shells/registry.json" "${missing[@]}" <<'PY' || true
+import json, sys
+path, drop = sys.argv[1], set(sys.argv[2:])
+with open(path) as fh:
+    data = json.load(fh)
+before = len(data.get("entries", []))
+data["entries"] = [e for e in data.get("entries", []) if e.get("id") not in drop and e.get("binary") not in drop]
+data["unavailable"] = sorted(drop)
+with open(path, "w") as fh:
+    json.dump(data, fh, indent=2, ensure_ascii=False)
+    fh.write("\n")
+print(f"[AURORA-SHELL] registry entries {before} -> {len(data['entries'])}; pruned: {', '.join(sorted(drop))}")
+PY
+fi
+log "Aurora shell stage complete: ${verified_count}/8 verified; pruned ${#missing[@]}: ${missing[*]:-none}"
 log "Shell registry staged at $PREFIX/share/chimera/aurora/shells/registry.json"

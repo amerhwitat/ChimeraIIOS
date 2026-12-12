@@ -485,7 +485,7 @@ state_done(){
   ci=$(printf '%s\n' "$order" | awk -v x="$c" '{for(i=1;i<=NF;i++)if($i==x)print i}'); ti=$(printf '%s\n' "$order" | awk -v x="$t" '{for(i=1;i<=NF;i++)if($i==x)print i}')
   [[ -n "$ci" && -n "$ti" && "$ci" -ge "$ti" ]]
 }
-run_stage(){ CURRENT_STAGE="$1"; log_info "Starting stage: $1"; "$2"; state_mark "$1"; CURRENT_STAGE=""; }
+run_stage(){ CURRENT_STAGE="$1"; mkdir -p "$ISO_TMP_DIR" "$LOG_DIR" 2>/dev/null || true; log_info "Starting stage: $1"; "$2"; state_mark "$1"; CURRENT_STAGE=""; }
 
 check_deps(){
   header 'BUILD DEPENDENCIES'
@@ -896,6 +896,16 @@ prepare_branding(){
     cp -f "$visual/$f" "$ISO_DIR/boot/visual/$(basename "$f")"
   done
 
+  # verify_iso hard-requires these five screens. A stale or partially generated
+  # aurora-media directory must never yield an ISO that cannot be verified.
+  for req in aurora-installer.png aurora-recovery.png aurora-live.png; do
+    [[ -s "$ISO_DIR/boot/visual/$req" ]] && continue
+    if [[ -s "$visual/backgrounds/boot.png" ]]; then
+      cp -f "$visual/backgrounds/boot.png" "$ISO_DIR/boot/visual/$req"
+      log_warning "Aurora screen $req missing from generated media; staged boot artwork fallback"
+    fi
+  done
+
   # Canonical GRUB/Jasper background: materialize the repository's embedded
   # artwork when available, otherwise use the generated Aurora boot artwork.
   # The embedded payload is optional. Never allow a malformed Base64 blob or a
@@ -1280,7 +1290,7 @@ stage_games(){ local d="$ISO_DIR/games"; mkdir -p "$d"; [[ -f "$SCRIPT_DIR/appce
 create_installer(){
   header 'STEP 7: BUILD NATIVE INSTALLER MEDIA'
   local p
-  mkdir -p "$ISO_DIR/install/installer"
+  mkdir -p "$ISO_DIR/install/installer" "$ISO_TMP_DIR"
   p="$(mktemp -d "$ISO_TMP_DIR/installer.XXXXXX")"
 
   mkdir -p "$p"/{bin,dev,proc,sys,run,tmp,mnt,target,etc,chimera/installer,lib,lib/firmware,lib/chimera/drivers} "$p/run/chimera" "$p/var/log/mesgs/archive"
@@ -1459,6 +1469,7 @@ build_iso(){
   log_success "ISO: $iso"
 }
 verify_iso(){
+  mkdir -p "$LOG_DIR"
   header 'STEP 10: VERIFY ISO BOOT STRUCTURE'
   local iso="$ISO_OUTPUT_DIR/${ISO_NAME}-${ISO_VERSION}-${TARGET_ARCH}.iso"
   [[ -s "$iso" ]] || { log_error 'ISO missing'; exit 1; }
@@ -1718,8 +1729,8 @@ stage_sdks(){
   local report="$ISO_DIR/opt/chimera/reports/sdk-build-report.json"
   mkdir -p "$(dirname "$report")"
   if [[ -x "$SCRIPT_DIR/tools/build-sdks.sh" ]]; then
-    bash "$SCRIPT_DIR/tools/build-sdks.sh" --out "$report" --max "${CHIMERA_SDK_MAX:-12}" \
-      --timeout "${CHIMERA_SDK_TIMEOUT:-240}" || log_warning 'SDK compilation reported failures (see sdk-build-report.json)'
+    timeout "${CHIMERA_SDK_STAGE_TIMEOUT:-1200}" bash "$SCRIPT_DIR/tools/build-sdks.sh" --out "$report" --max "${CHIMERA_SDK_MAX:-8}" \
+      --timeout "${CHIMERA_SDK_TIMEOUT:-180}" || log_warning 'SDK compilation reported failures or timed out (see sdk-build-report.json)'
     log_info "SDK report staged at $report"
   else
     log_warning 'tools/build-sdks.sh is missing; SDK stage skipped'

@@ -204,6 +204,11 @@ jobs:
           base=/tmp/chimera-userspace-traces
           mkdir -p "$base"
           accepted=true
+          # Time-to-CPL3 under TCG varies with runner speed. The live probe was
+          # measured at 13.4 s on a 12-vCPU host, so a 12 s cap could fail for
+          # timing alone. Observe longer, but still require QEMU to survive the
+          # whole window (rc 124) as proof that PID 1 keeps running.
+          probe_timeout="${CHIMERA_USERSPACE_PROBE_TIMEOUT:-60}"
           for target in live installer recovery; do
             tree="$base/$target/tree"
             mkdir -p "$tree/boot/grub" "$tree/boot/koronos" "$tree/boot/targets" "$tree/boot/live" "$tree/boot/recovery" "$tree/install/installer"
@@ -260,14 +265,14 @@ jobs:
               continue
             fi
             set +e
-            timeout 12s qemu-system-x86_64 -machine q35 -m 1024 -cdrom "$test_iso" -boot d -display none -serial none -monitor none -no-reboot -no-shutdown -debugcon "file:$trace" -global isa-debugcon.iobase=0xe9 >/dev/null 2>&1
+            timeout "${probe_timeout}s" qemu-system-x86_64 -machine q35 -m 1024 -cdrom "$test_iso" -boot d -display none -serial none -monitor none -no-reboot -no-shutdown -debugcon "file:$trace" -global isa-debugcon.iobase=0xe9 >/dev/null 2>&1
             qemu_rc=$?
             set -e
             # The target init must remain alive after readiness. QEMU is
             # intentionally bounded by timeout; any earlier exit means the
             # target did not demonstrate a persistent PID 1 runtime.
             if [[ "$qemu_rc" -ne 124 ]]; then
-              echo "::warning::$target QEMU ended before the 12s persistence observation window (exit $qemu_rc)"
+              echo "::warning::$target QEMU ended before the ${probe_timeout}s persistence observation window (exit $qemu_rc)"
               accepted=false
             fi
             if [[ ! -s "$trace" ]]; then

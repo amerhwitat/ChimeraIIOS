@@ -172,7 +172,7 @@ for entry in "${FOUND[@]}"; do
       run_step go "$rel" "$dir" go build ./...
       ;;
     python)
-      run_step python "$rel" "$dir" python3 -m compileall -q .
+      run_step python "$rel" "$dir" python3 -m compileall -q -x '(^|/)(build|vendor|node_modules|\.git|\.venv|venv|site-packages|__pycache__)(/|$)' .
       ;;
   esac
   count=$((count + 1))

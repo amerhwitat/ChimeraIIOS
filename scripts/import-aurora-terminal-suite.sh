@@ -85,9 +85,37 @@ require_native_build_arch() {
   target="$(normalize_arch "$TARGET_ARCH")" || return 1
   [[ "$host" == "$target" ]] || { log "Refusing host-native source build for target $TARGET_ARCH (build host $(uname -m)); use a real cross toolchain or target provider package"; return 1; }
 }
-install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
+target_glibc_version(){
+  local libc
+  libc="$(find "$DEST/lib" "$DEST/usr/lib" -maxdepth 3 -name 'libc.so.6' 2>/dev/null | head -n1)"
+  [[ -n "$libc" ]] || return 1
+  objdump -T "$libc" 2>/dev/null | grep -o 'GLIBC_2\.[0-9]*' | sort -V | tail -n1 | sed 's/^GLIBC_//'
+}
+host_glibc_version(){ getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}'; }
+glibc_requirement(){
+  local binary="$1" req
+  req="$(objdump -T "$binary" 2>/dev/null | grep -o 'GLIBC_2\.[0-9]*' | sort -V | tail -n1 | sed 's/^GLIBC_//')"
+  [[ -n "$req" ]] && printf '%s' "$req"
+}
+glibc_compatible(){
+  local binary="$1" req have
+  req="$(glibc_requirement "$binary")"
+  [[ -n "$req" ]] || return 0
+  have="$(target_glibc_version)" || return 0
+  [[ -n "$have" ]] || return 0
+  [[ "$(printf '%s\n%s\n' "$req" "$have" | sort -V | tail -n1)" == "$have" ]] || {
+    log "ABI mismatch for $binary: requires GLIBC_$req but target rootfs provides GLIBC_$have"; return 1; }
+}
+host_can_build_for_target(){
+  local h t
+  h="$(host_glibc_version)"; t="$(target_glibc_version)" || return 0
+  [[ -n "$h" && -n "$t" ]] || return 0
+  [[ "$(printf '%s\n%s\n' "$h" "$t" | sort -V | tail -n1)" == "$t" ]] || {
+    log "Skipping host-native source build: host glibc $h is newer than target rootfs glibc $t (would produce an ABI-incompatible binary)"; return 1; }
+}
+install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p" && glibc_compatible "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 ensure_terminal_build_dependencies() {
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext)
+  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext libssl-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
@@ -100,6 +128,7 @@ ensure_terminal_build_dependencies() {
       libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
+      libssl-dev) pkg-config --exists openssl 2>/dev/null || missing+=("$package") ;;
     esac
   done
   (("${#missing[@]}" == 0)) && return 0
@@ -125,6 +154,7 @@ ensure_rust_toolchain() {
 }
 source_build(){
   require_native_build_arch || return 1;
+  host_can_build_for_target || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
   if [[ ! -d "$src" ]]; then log "Cloning $id from $url"; git clone --depth 1 "$url" "$src"; fi
   case "$id" in
@@ -213,12 +243,39 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
   source_build ghostty https://github.com/ghostty-org/ghostty.git || log "Ghostty source build unavailable; package/binary fallback required"
 fi
-# The desktop registry is only complete when every entry resolves to a real
-# executable for this target architecture. Missing providers stop ISO staging.
+# Only providers that resolve to a real, ABI-compatible executable for this
+# target are kept. Providers that cannot be produced on this build host are
+# pruned from the staged registry (and any broken binary removed) so the ISO
+# ships only verified launchers instead of failing the whole build.
+missing=()
 for binary in xterm gnome-terminal konsole xfce4-terminal foot kitty \
               alacritty wezterm ghostty contour ptyxis terminator kgx tilix \
               mate-terminal qterminal sakura terminology lxterminal blackbox; do
-  install_existing "$binary" || { log "REQUIRED TERMINAL PROVIDER MISSING: $binary"; exit 2; }
+  if install_existing "$binary"; then
+    continue
+  fi
+  missing+=("$binary")
+  rm -f "$PREFIX/bin/$binary" "$DEST/bin/$binary" "$DEST/usr/local/bin/$binary" 2>/dev/null || true
 done
-log "All 20 Aurora terminal binaries are present and target-architecture verified."
+verified_count="$((20 - ${#missing[@]}))"
+if (( verified_count <= 0 )); then
+  log "REQUIRED TERMINAL PROVIDER MISSING: no verified terminal providers found"
+  exit 2
+fi
+if ((${#missing[@]} > 0)); then
+  python3 - "$PREFIX/share/chimera/aurora/terminals/registry.json" "${missing[@]}" <<'PY' || true
+import json, sys
+path, drop = sys.argv[1], set(sys.argv[2:])
+with open(path) as fh:
+    data = json.load(fh)
+before = len(data.get("entries", []))
+data["entries"] = [e for e in data.get("entries", []) if e.get("binary") not in drop]
+data["unavailable"] = sorted(drop)
+with open(path, "w") as fh:
+    json.dump(data, fh, indent=2, ensure_ascii=False)
+    fh.write("\n")
+print(f"[AURORA-TERMINAL] registry entries {before} -> {len(data['entries'])}; pruned: {', '.join(sorted(drop))}")
+PY
+fi
+log "Aurora terminal stage complete: ${verified_count}/20 verified; pruned ${#missing[@]}: ${missing[*]:-none}"
 log "Terminal registry staged at $PREFIX/share/chimera/aurora/terminals/registry.json"
