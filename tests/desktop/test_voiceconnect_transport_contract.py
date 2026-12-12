@@ -120,6 +120,11 @@ def test_authenticated_room_directory_is_opt_in_and_persisted():
     ):
         assert token in source, token
     # Credentials must be passed per request; they are not written to browser storage.
+    app = read(DESKTOP / "assets" / "apps-voiceconnect.js")
+    assert "Discoverable internet rooms" in app
+    assert "T.discoverRooms" in app
+    assert 'directoryToken.type = "password"' in app
+    assert "directoryToken.value = \"\"" in app
     method = source[source.index("async discoverRooms(options)"):source.index("async connect(")]
     assert "bearerToken" in method
     assert "writeJson" in method
