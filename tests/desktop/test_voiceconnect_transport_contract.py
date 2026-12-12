@@ -117,6 +117,7 @@ def test_authenticated_room_directory_is_opt_in_and_persisted():
         "async fetchTurnCredentials(options)",
         "async _fetchSignalingTicket()",
         "signaling_ticket_missing",
+        "signaling_endpoint_mismatch",
         "vc-ticket.",
         "turnCredentials",
         "turn_credentials_invalid",
