@@ -87,6 +87,7 @@
       this.error = null;
       this.nodes = [];
       this.rooms = [];
+      this.turnCredentials = null;
       this.log = [];
       this.models = {};
       this.modelConsent = false;
@@ -266,19 +267,70 @@
 
     _iceConfig(turnOnly) {
       const ice = this.config.ice || {};
+      const dynamic = this.turnCredentials && this.turnCredentials.expiresAt > Math.floor(Date.now() / 1000)
+        ? this.turnCredentials.iceServers : [];
       if (turnOnly) {
         const profile = ice.turn_only_profile || {};
-        const servers = (profile.ice_servers || []).map(normaliseServer).filter(Boolean);
+        const servers = (profile.ice_servers || []).map(normaliseServer).filter(Boolean).concat(dynamic);
         if (!servers.length || !servers.some((server) => server.urls.some((url) => /^turns?:/i.test(url)))) {
-          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification needs at least one turn:/turns: server in ice.turn_only_profile.ice_servers.");
+          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification needs configured or freshly issued TURN credentials.");
         }
         return { iceServers: servers, iceTransportPolicy: "relay" };
       }
-      const servers = (ice.ice_servers || []).map(normaliseServer).filter(Boolean);
+      const servers = (ice.ice_servers || []).map(normaliseServer).filter(Boolean).concat(dynamic);
       if (!servers.length) {
-        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers to ice.ice_servers.");
+        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers or fetch short-lived TURN credentials.");
       }
       return { iceServers: servers, iceTransportPolicy: ice.ice_transport_policy === "relay" ? "relay" : "all" };
+    }
+
+    async fetchTurnCredentials(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const sourceUrl = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let endpoint;
+      try {
+        endpoint = new URL(sourceUrl);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password)
+          throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/turn-credentials";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("turn_endpoint_invalid", "Configure a valid HTTPS rendezvous URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("turn_token_invalid", "A valid bearer token is required.");
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({ clientId: this.identity && this.identity.node_id })
+      });
+      if (!response.ok) throw new VoiceConnectError("turn_credentials_http", "TURN credential service HTTP " + response.status);
+      const declared = Number(response.headers.get("content-length") || 0);
+      if (declared > 65536) throw new VoiceConnectError("turn_credentials_large", "TURN credential response is too large.");
+      const document = await response.json();
+      const now = Math.floor(Date.now() / 1000);
+      if (!Number.isSafeInteger(document.expiresAt) || document.expiresAt <= now ||
+          document.expiresAt > now + 3600 || !Array.isArray(document.iceServers) || !document.iceServers.length) {
+        throw new VoiceConnectError("turn_credentials_invalid", "TURN credential response is invalid or expired.");
+      }
+      const servers = document.iceServers.map(normaliseServer).filter(Boolean);
+      if (!servers.length || !servers.some((server) => server.urls.some((url) => /^turns?:/i.test(url)))) {
+        throw new VoiceConnectError("turn_credentials_invalid", "No TURN relay URL was returned.");
+      }
+      this.turnCredentials = { iceServers: servers, expiresAt: document.expiresAt };
+      this.emit("turn-credentials", { expiresAt: document.expiresAt, serverCount: servers.length });
+      return { expiresAt: document.expiresAt, serverCount: servers.length };
     }
 
     async discoverRooms(options) {
