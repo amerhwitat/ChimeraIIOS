@@ -284,6 +284,50 @@
       return { iceServers: servers, iceTransportPolicy: ice.ice_transport_policy === "relay" ? "relay" : "all" };
     }
 
+    async publishRoom(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const sourceUrl = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      const roomId = String(opts.roomId || "");
+      if (!/^[A-Za-z0-9_.-]{1,64}$/.test(roomId))
+        throw new VoiceConnectError("room_id_invalid", "Room ID must be 1–64 letters, digits, dots, underscores or hyphens.");
+      let endpoint;
+      try {
+        endpoint = new URL(sourceUrl);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password)
+          throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/discovery/rooms";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("directory_https_required", "Room publishing requires a valid HTTPS directory URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({
+          room: roomId,
+          clientId: this.identity && this.identity.node_id,
+          discoverable: opts.discoverable !== false
+        })
+      });
+      if (!response.ok) throw new VoiceConnectError("directory_publish_http", "Room publish service HTTP " + response.status);
+      const result = await response.json();
+      this.emit("room-published", { roomId, discoverable: opts.discoverable !== false, expiresAt: result.expiresAt });
+      return result;
+    }
+
     async fetchTurnCredentials(options) {
       const opts = options || {};
       const configured = (this.config && this.config.directory) || {};
