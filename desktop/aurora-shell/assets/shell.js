@@ -146,6 +146,36 @@
         fill.style.width = Math.round(((index + 1) / stages.length) * 100) + "%";
       }, 900);
       const finish = () => { clearInterval(timer); complete(); };
+      let frameFallbackStarted = false;
+      const playFrameFallback = () => {
+        if (frameFallbackStarted || initOverlay !== overlay) return;
+        frameFallbackStarted = true;
+        video.pause();
+        video.hidden = true;
+        const frames = el("img", "init-sequence-frames");
+        frames.alt = "";
+        frames.setAttribute("aria-hidden", "true");
+        overlay.insertBefore(frames, shade);
+        let frame = 1;
+        const showNextFrame = () => {
+          if (frame > 12 || initOverlay !== overlay) {
+            finish();
+            return;
+          }
+          const number = String(frame).padStart(2, "0");
+          frames.onload = () => {
+            fill.style.width = Math.round((frame / 12) * 100) + "%";
+            frame += 1;
+            setTimeout(showNextFrame, 1000);
+          };
+          frames.onerror = () => {
+            frame += 1;
+            showNextFrame();
+          };
+          frames.src = new URL("init-frames/frame-" + number + ".png", video.src).href;
+        };
+        showNextFrame();
+      };
       const attemptPlay = (onFailure) => {
         try {
           const result = video.play();
@@ -156,15 +186,20 @@
       };
       video.addEventListener("ended", finish, { once: true });
       video.addEventListener("error", () => {
+        if (frameFallbackStarted) return;
         sourceIndex += 1;
         if (sourceIndex < INIT_SEQUENCE_URLS.length) {
           video.src = INIT_SEQUENCE_URLS[sourceIndex];
-          attemptPlay(finish);
+          attemptPlay(playFrameFallback);
         } else {
-          finish();
+          playFrameFallback();
         }
       });
-      attemptPlay(() => { video.dispatchEvent(new Event("error")); });
+      if (!video.canPlayType || !video.canPlayType("video/mp4")) {
+        playFrameFallback();
+      } else {
+        attemptPlay(playFrameFallback);
+      }
       // Never leave the desktop blocked if the media decoder stalls.
       setTimeout(() => { if (initOverlay === overlay) finish(); }, 30000);
     } else {
