@@ -3,6 +3,8 @@
 #include "discovery.h"
 #include "room_policy.h"
 #include "ice_checklist.h"
+#include "crypto.h"
+#include <vector>
 
 int main() {
     vc::DiscoveryCache cache;
@@ -61,5 +63,29 @@ int main() {
     assert(checklist.connected());
     assert(checklist.expireConsent(700, 500) == 1);
     assert(!checklist.connected());
+
+    vc::crypto::IdentityKeyPair alice;
+    vc::crypto::IdentityKeyPair bob;
+    std::string cryptoError;
+    assert(vc::crypto::generateIdentity(alice, &cryptoError));
+    assert(vc::crypto::generateIdentity(bob, &cryptoError));
+    vc::crypto::EphemeralKeyPair aliceEphemeral, bobEphemeral;
+    vc::crypto::HandshakeMessage aliceHello, bobHello;
+    assert(vc::crypto::createHandshake(alice, bob.public_key, aliceEphemeral, aliceHello, &cryptoError));
+    assert(vc::crypto::createHandshake(bob, alice.public_key, bobEphemeral, bobHello, &cryptoError));
+    vc::crypto::SessionKeys aliceKeys, bobKeys;
+    assert(vc::crypto::deriveSessionKeys(alice.public_key, aliceEphemeral, aliceHello, bobHello, true, aliceKeys, &cryptoError));
+    assert(vc::crypto::deriveSessionKeys(bob.public_key, bobEphemeral, bobHello, aliceHello, false, bobKeys, &cryptoError));
+    assert(aliceKeys.tx == bobKeys.rx && aliceKeys.rx == bobKeys.tx);
+    const std::string secretMessage = "authenticated encrypted message";
+    std::vector<uint8_t> plain(secretMessage.begin(), secretMessage.end());
+    std::vector<uint8_t> aad{'r','o','o','m','1'};
+    auto encrypted = vc::crypto::encrypt(aliceKeys.tx, plain, aad, &cryptoError);
+    std::vector<uint8_t> opened;
+    assert(!encrypted.empty());
+    assert(vc::crypto::decrypt(bobKeys.rx, encrypted, aad, opened, &cryptoError));
+    assert(std::string(opened.begin(), opened.end()) == secretMessage);
+    encrypted.back() ^= 1;
+    assert(!vc::crypto::decrypt(bobKeys.rx, encrypted, aad, opened, &cryptoError));
     return 0;
 }
