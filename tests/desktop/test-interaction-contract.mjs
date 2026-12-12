@@ -25,8 +25,10 @@ const doubleClick = js.indexOf("else if (count === 2)", singleClick);
 const tripleClick = js.indexOf("iconProperties(icon)", doubleClick);
 assert.ok(clickStart >= 0 && singleClick > clickStart && doubleClick > singleClick && tripleClick > doubleClick,
   "click sequence must distinguish single, double and triple-or-more clicks");
-assert.ok(js.indexOf("clickCount = 0", singleClick) > singleClick,
-  "click sequence must reset after its disambiguation window");
+const firstReset = js.indexOf("clickCount = 0", clickStart);
+const timerReset = js.indexOf("clickCount = 0", firstReset + 1);
+assert.ok(firstReset > clickStart && timerReset > firstReset && timerReset < singleClick,
+  "click sequence must reset inside its disambiguation timer before dispatching the selected action");
 assert.match(js,/iconProperties\(icon\)/);
 assert.match(js,/application\/x-chimera-icon/);
 assert.match(js,/application\/x-chimera-shortcut/);
