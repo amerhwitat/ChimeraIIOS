@@ -9,7 +9,20 @@ SS64 = ROOT / "system" / "commands" / "ss64-command-catalog.json"
 ARABIC = ROOT / "system" / "commands" / "ss64-command-catalog.ar.json"
 OUT = ROOT / "system" / "commands" / "command-runtime-capabilities.json"
 REGISTRY = ROOT / "tools" / "commands" / "os-command-runtime.json"
-NATIVE = {"pwd","echo","ls","cp","mv","touch","mkdir","rm","cat","clear","whoami","hostname","date","true","false"}
+NATIVE_MANIFEST = ROOT / "system" / "commands" / "native-multicall-commands.txt"
+
+def load_native_commands():
+    """Read the exact allowlist used by the multicall installer."""
+    if not NATIVE_MANIFEST.is_file():
+        raise SystemExit(f"Native multicall manifest missing: {NATIVE_MANIFEST}")
+    result = set()
+    for raw in NATIVE_MANIFEST.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip().strip("[]{} ,\\\"")
+        if line:
+            result.add(line.casefold())
+    if not result:
+        raise SystemExit(f"Native multicall manifest is empty: {NATIVE_MANIFEST}")
+    return result
 SHELL = set("""alias bg break builtin caller case cd command continue declare dirs eval exec exit export fc fg for function getopts hash help history if jobs let local logout mapfile popd printf pushd read readarray readonly return select set shift shopt source suspend test times trap type ulimit umask unalias unset until wait while""".split())
 PLATFORM_ARRAYS = {
     "linux_bash":"linux_bash", "macos":"macos_core", "windows_cmd":"windows_cmd_core",
@@ -23,6 +36,7 @@ def names(value):
         elif isinstance(item, dict) and item.get("name"):
             yield str(item["name"]).strip()
 def main():
+    native_commands = load_native_commands()
     source=json.loads(BASE.read_text(encoding="utf-8"))
     rows={}
     for platform,key in PLATFORM_ARRAYS.items():
@@ -32,7 +46,7 @@ def main():
             if platform not in row["platforms"]: row["platforms"].append(platform)
     # The native multicall contract is authoritative even when a catalog is
     # incomplete or a refresh temporarily drops one of these entries.
-    for name in sorted(NATIVE):
+    for name in sorted(native_commands):
         norm=name.casefold()
         row=rows.setdefault(norm,{"name":name,"platforms":[],"source_urls":[]})
         if "chimera_native" not in row["platforms"]:
@@ -79,7 +93,7 @@ def main():
             print(f"warning: ignoring invalid command runtime registry: {exc}")
     commands=[]
     for key,row in sorted(rows.items()):
-        if key in NATIVE: mode="native"; provider="chimera-cmd"
+        if key in native_commands: mode="native"; provider="chimera-cmd"
         elif key in SHELL: mode="shell-builtin"; provider="chimera-shell"
         elif key in registry_modes:
             declared, runtime=registry_modes[key]
