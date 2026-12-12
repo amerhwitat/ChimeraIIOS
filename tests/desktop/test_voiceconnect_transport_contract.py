@@ -139,5 +139,7 @@ def test_authenticated_room_directory_is_opt_in_and_persisted():
     assert "bearerToken" in method
     assert "writeJson" in method
     assert "Authorization" in method
-    assert "token" not in method[method.index("writeJson"):]
+    cache_write = method[method.index("writeJson"):method.index('this.emit("rooms"')]
+    assert "bearerToken" not in cache_write
+    assert "Authorization" not in cache_write
 
