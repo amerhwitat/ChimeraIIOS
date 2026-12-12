@@ -1,0 +1,7 @@
+# Local build output
+build/
+.gradle/
+
+# Local toolchain copies
+*.keystore
+local.properties
