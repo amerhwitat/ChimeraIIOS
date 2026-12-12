@@ -2,6 +2,7 @@
 #include <string>
 #include "discovery.h"
 #include "room_policy.h"
+#include "ice_checklist.h"
 
 int main() {
     vc::DiscoveryCache cache;
@@ -38,5 +39,27 @@ int main() {
     auto restoredRoom = vc::RoomPolicy::fromJson(vc::Json::parse(room.toJson().dump()));
     assert(restoredRoom.find("alice") != nullptr);
     assert(restoredRoom.find("bob") != nullptr);
+
+    vc::IceCandidate local;
+    local.foundation = "local";
+    local.address = "10.0.0.2";
+    local.port = 43000;
+    local.priority = 2130706431u;
+    vc::IceCandidate remote = local;
+    remote.foundation = "remote";
+    remote.address = "10.0.0.3";
+    remote.port = 43001;
+    remote.priority = 2130706430u;
+    vc::IceChecklist checklist(vc::IceRole::Controlling);
+    assert(checklist.addCandidates({local}, {remote}));
+    checklist.start(100);
+    auto check = checklist.takeNextCheck(110);
+    assert(check.has_value());
+    assert(checklist.onCheckSucceeded(check->id, 120));
+    assert(!checklist.connected());
+    assert(checklist.nominate(check->id, 130));
+    assert(checklist.connected());
+    assert(checklist.expireConsent(700, 500) == 1);
+    assert(!checklist.connected());
     return 0;
 }
