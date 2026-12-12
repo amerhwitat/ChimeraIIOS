@@ -110,6 +110,8 @@ def test_authenticated_room_directory_is_opt_in_and_persisted():
     source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
     for token in (
         "async discoverRooms(options)",
+        "async publishRoom(options)",
+        "directory_publish_http",
         "async fetchTurnCredentials(options)",
         "turnCredentials",
         "turn_credentials_invalid",
@@ -126,6 +128,9 @@ def test_authenticated_room_directory_is_opt_in_and_persisted():
     app = read(DESKTOP / "assets" / "apps-voiceconnect.js")
     assert "Discoverable internet rooms" in app
     assert "T.discoverRooms" in app
+    assert "T.publishRoom" in app
+    assert "Publish room" in app
+    assert "Stop publishing" in app
     assert "T.fetchTurnCredentials" in app
     assert "Fetch TURN credentials" in app
     assert 'directoryToken.type = "password"' in app
