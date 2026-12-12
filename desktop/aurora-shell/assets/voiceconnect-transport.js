@@ -173,9 +173,18 @@
     async configure(patch) {
       const next = Object.assign({}, this.config || {}, patch || {});
       this.config = next;
+      const ice = Object.assign({}, next.ice || {});
+      const stripCredentials = (list) => (Array.isArray(list) ? list : [])
+        .map(normaliseServer).filter(Boolean).map((server) => ({ urls: server.urls }));
+      ice.ice_servers = stripCredentials(ice.ice_servers);
+      if (ice.turn_only_profile) {
+        ice.turn_only_profile = Object.assign({}, ice.turn_only_profile, {
+          ice_servers: stripCredentials(ice.turn_only_profile.ice_servers)
+        });
+      }
       writeJson("aurora.voiceconnect.config.v1", {
         signaling: next.signaling,
-        ice: next.ice
+        ice
       });
       this.emit("config", this.publicConfig());
       return this.publicConfig();
@@ -224,17 +233,46 @@
       }
     }
 
-    async _openSocket(url, protocols) {
-      if (!this.config.ice || !Array.isArray(this.config.ice.ice_servers) || !this.config.ice.ice_servers.length) {
-        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add your own STUN/TURN entries to voice/voiceconnect.json (ice.ice_servers).");
+    async _authToken() {
+      const provider = global.CHIMERA_VOICECONNECT_AUTH_TOKEN;
+      if (typeof provider !== "function") {
+        throw new VoiceConnectError("auth_unavailable", "The OS credential broker did not provide a VoiceConnect session token.");
       }
-      if (typeof global.RTCPeerConnection !== "function") {
-        throw new VoiceConnectError("webrtc_unavailable", "This image does not expose RTCPeerConnection.");
+      const token = await provider();
+      if (typeof token !== "string" || token.length < 32) {
+        throw new VoiceConnectError("auth_invalid", "The VoiceConnect session token is missing or invalid.");
+      }
+      return token;
+    }
+
+    async _openSocket(url, protocols, clientId) {
+      const signaling = this.config.signaling || {};
+      const ticketEndpoint = signaling.ticket_endpoint || "";
+      let socketProtocols = Array.isArray(protocols) && protocols.length ? protocols : ["chm-vc-signal-1"];
+      if (ticketEndpoint) {
+        if (!/^https:\/\//i.test(ticketEndpoint)) {
+          throw new VoiceConnectError("ticket_endpoint_insecure", "The signaling ticket endpoint must use HTTPS.");
+        }
+        const token = await this._authToken();
+        const response = await fetch(ticketEndpoint, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({ clientId })
+        });
+        if (!response.ok) throw new VoiceConnectError("ticket_request_failed", "Signaling ticket request failed: HTTP " + response.status);
+        const data = await response.json();
+        if (!data || typeof data.ticket !== "string" || !data.ticket) {
+          throw new VoiceConnectError("ticket_invalid", "The rendezvous service returned no signaling ticket.");
+        }
+        socketProtocols = [socketProtocols[0] || "chm-vc-signal-1", "vc-ticket." + data.ticket];
+      } else if (signaling.require_ticket) {
+        throw new VoiceConnectError("ticket_endpoint_missing", "This deployment requires signaling tickets but no ticket_endpoint is configured.");
       }
       return new Promise((resolve, reject) => {
         let socket;
         try {
-          socket = protocols && protocols.length ? new WebSocket(url, protocols) : new WebSocket(url);
+          socket = new WebSocket(url, socketProtocols);
         } catch (error) {
           reject(new VoiceConnectError("signaling_open_failed", "Signalling socket could not be created: " + error.message));
           return;
@@ -255,19 +293,44 @@
       });
     }
 
-    _iceConfig(turnOnly) {
+    async _turnCredentials() {
+      const endpoint = (this.config.ice && this.config.ice.credentials_endpoint) || "";
+      if (!endpoint) return [];
+      if (!/^https:\/\//i.test(endpoint)) {
+        throw new VoiceConnectError("turn_endpoint_insecure", "The TURN credential endpoint must use HTTPS.");
+      }
+      const token = await this._authToken();
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ clientId: this.identity.node_id })
+      });
+      if (!response.ok) throw new VoiceConnectError("turn_credentials_failed", "TURN credential request failed: HTTP " + response.status);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.iceServers)) {
+        throw new VoiceConnectError("turn_credentials_invalid", "The rendezvous service returned an invalid ICE server list.");
+      }
+      return data.iceServers.map(normaliseServer).filter(Boolean);
+    }
+
+    async _iceConfig(turnOnly) {
       const ice = this.config.ice || {};
+      const dynamicServers = await this._turnCredentials();
       if (turnOnly) {
         const profile = ice.turn_only_profile || {};
-        const servers = (profile.ice_servers || []).map(normaliseServer).filter(Boolean);
-        if (!servers.length || !servers.some((server) => server.urls.some((url) => /^turns?:/i.test(url)))) {
-          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification needs at least one turn:/turns: server in ice.turn_only_profile.ice_servers.");
+        const configured = (profile.ice_servers || []).map(normaliseServer).filter(Boolean);
+        const servers = configured.concat(dynamicServers).filter((server) =>
+          server.urls.some((url) => /^turns?:/i.test(url)));
+        if (!servers.length) {
+          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification requires valid TURN servers and short-lived credentials.");
         }
         return { iceServers: servers, iceTransportPolicy: "relay" };
       }
-      const servers = (ice.ice_servers || []).map(normaliseServer).filter(Boolean);
+      const configured = (ice.ice_servers || []).map(normaliseServer).filter(Boolean);
+      const servers = configured.concat(dynamicServers);
       if (!servers.length) {
-        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers to ice.ice_servers.");
+        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN/TURN servers or configure the authenticated TURN credential endpoint.");
       }
       return { iceServers: servers, iceTransportPolicy: ice.ice_transport_policy === "relay" ? "relay" : "all" };
     }
@@ -295,7 +358,7 @@
 
       let ice;
       try {
-        ice = this._iceConfig(Boolean(opts.turnOnly));
+        ice = await this._iceConfig(Boolean(opts.turnOnly));
       } catch (error) {
         this.error = error;
         this.peer = null;
@@ -346,7 +409,7 @@
           }
         });
 
-        ws = await this._openSocket(url, (this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]);
+        ws = await this._openSocket(url, (this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"], this.identity.node_id);
         this.ws = ws;
         const connected = new Promise((resolve, reject) => {
           const timer = setTimeout(() => reject(new VoiceConnectError("call_timeout", "The peer did not reach a connected state within " + SIGNAL_TIMEOUT + " ms.")), SIGNAL_TIMEOUT);
