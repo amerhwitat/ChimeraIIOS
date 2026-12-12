@@ -98,17 +98,12 @@ Chimera II OS Mobile Edition Flash Tool
   rom-discover        Discover exact-device public ROM/firmware/security metadata
   build               Build only for an exact matched Chimera device profile
   flash               Profiled, exact-device flashing with hash verification
-  generic-flash       Advanced generic Fastboot partition flashing from an explicit manifest
+  generic-flash       Disabled: profile-free flashing is refused
   --dry-run            Build/verify without writing a phone
 
-GENERIC FLASH SAFETY CONTRACT:
-  GENERIC_SERIAL=<exact-fastboot-serial>
-  GENERIC_MANIFEST=/path/to/manifest.json
-  CHIMERA_GENERIC_FLASH_ACK=I_UNDERSTAND_GENERIC_FLASH_IS_DANGEROUS
-
-Manifest schema:
-  {"schema":"CHM-GENERIC-FLASH-1",
-   "partitions":[{"name":"boot","image":"/path/boot.img","sha256":"..."}]}
+Only the exact-device, owner-authorized profile workflow can write partitions.
+The tool does not bypass OEM authorization, bootloader locks, Verified Boot,
+FRP, anti-rollback protections, or device-specific signing requirements.
 EOF
     ;;
   *) die "unknown command: $COMMAND";;
