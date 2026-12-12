@@ -25,7 +25,7 @@ class NativeMulticallContractTests(unittest.TestCase):
         dispatch = {
             name.casefold(): function
             for name, function in re.findall(
-                r'if\\s*\\(!strcmp\\(cmd,\\s*"([^"]+)"\\)\\)\\s*return\\s+(cmd_[A-Za-z0-9_]+)\\s*\\(',
+                r'if\s*\(!strcmp\(cmd,\s*"([^"]+)"\)\)\s*return\s+(cmd_[A-Za-z0-9_]+)\s*\(',
                 source,
             )
         }
@@ -33,7 +33,7 @@ class NativeMulticallContractTests(unittest.TestCase):
         self.assertGreaterEqual(len(expected), 40)
         self.assertEqual(set(dispatch), expected)
         for name, function in dispatch.items():
-            self.assertRegex(source, rf"static\\s+int\\s+{re.escape(function)}\\s*\\(")
+            self.assertRegex(source, rf"static\s+int\s+{re.escape(function)}\s*\(")
 
     def test_candidate_catalog_uses_the_same_native_allowlist(self):
         from tools.commands.import_command_candidates import build, NATIVE
