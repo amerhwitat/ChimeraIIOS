@@ -1,0 +1,28 @@
+name: VoiceConnect shared core
+on:
+  pull_request:
+    paths:
+      - 'voice/native-core/**'
+      - '.github/workflows/voiceconnect-core.yml'
+  push:
+    paths:
+      - 'voice/native-core/**'
+      - '.github/workflows/voiceconnect-core.yml'
+permissions:
+  contents: read
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lukka/get-cmake@latest
+      - name: Configure
+        run: cmake -S voice/native-core -B build/voiceconnect-core -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/voiceconnect-core --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build/voiceconnect-core -C Release --output-on-failure
