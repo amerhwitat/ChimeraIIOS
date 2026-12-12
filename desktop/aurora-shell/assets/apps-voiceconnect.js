@@ -347,6 +347,38 @@
       main.appendChild(el("div", "status", "No live nodes. Start the system manager / node fabric service, then refresh. No placeholder peers are shown."));
     }
     nodes.forEach((node) => main.appendChild(nodeRow(node)));
+
+    main.appendChild(el("h4", "", "Discoverable internet rooms"));
+    main.appendChild(el("p", "sub", "Only rooms explicitly published by their participants appear. The bearer token is used once and is never saved."));
+    const directoryBar = el("div", "toolbar");
+    const directoryUrl = el("input");
+    directoryUrl.type = "url";
+    directoryUrl.placeholder = "https://host/v1/discovery/rooms";
+    directoryUrl.value = (T.config && T.config.directory && T.config.directory.url) || "";
+    directoryUrl.setAttribute("aria-label", "HTTPS room directory URL");
+    const directoryToken = el("input");
+    directoryToken.type = "password";
+    directoryToken.autocomplete = "off";
+    directoryToken.placeholder = "Bearer token";
+    directoryToken.setAttribute("aria-label", "Room directory bearer token");
+    const discoverRooms = el("button", "btn", "Discover rooms");
+    discoverRooms.addEventListener("click", () => {
+      discoverRooms.disabled = true;
+      T.discoverRooms({ url: directoryUrl.value, bearerToken: directoryToken.value })
+        .then((rooms) => A.toast(rooms.length + " discoverable rooms received", 4500))
+        .catch((error) => A.toast("Room discovery failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          discoverRooms.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    directoryBar.append(directoryUrl, directoryToken, discoverRooms);
+    main.appendChild(directoryBar);
+    const rooms = (T.rooms || []).filter((room) => room.expires_at > Date.now());
+    if (!rooms.length) main.appendChild(el("div", "status", "No discoverable internet rooms cached."));
+    rooms.forEach((room) => main.appendChild(el("div", "node-row",
+      room.room_id + " · " + room.peer_count + " active peers")));
   }
 
   function renderModel(main) {
