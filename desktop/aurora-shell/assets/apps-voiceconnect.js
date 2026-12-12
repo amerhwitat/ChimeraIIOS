@@ -356,6 +356,9 @@
     directoryUrl.placeholder = "https://host/v1/discovery/rooms";
     directoryUrl.value = (T.config && T.config.directory && T.config.directory.url) || "";
     directoryUrl.setAttribute("aria-label", "HTTPS room directory URL");
+    const roomIdInput = el("input");
+    roomIdInput.placeholder = "Room ID to publish";
+    roomIdInput.setAttribute("aria-label", "Room ID to publish");
     const directoryToken = el("input");
     directoryToken.type = "password";
     directoryToken.autocomplete = "off";
@@ -373,6 +376,32 @@
           render(state.body, state.context);
         });
     });
+    const publishRoom = el("button", "btn", "Publish room");
+    publishRoom.addEventListener("click", () => {
+      publishRoom.disabled = true;
+      const request = { url: directoryUrl.value, bearerToken: directoryToken.value, roomId: roomIdInput.value.trim() };
+      T.publishRoom(request).then(async (result) => {
+        await T.discoverRooms({ url: request.url, bearerToken: request.bearerToken });
+        A.toast("Room published until " + new Date(result.expiresAt).toLocaleTimeString(), 5000);
+      }).catch((error) => A.toast("Room publish failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          publishRoom.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const unpublishRoom = el("button", "btn", "Stop publishing");
+    unpublishRoom.addEventListener("click", () => {
+      unpublishRoom.disabled = true;
+      const request = { url: directoryUrl.value, bearerToken: directoryToken.value, roomId: roomIdInput.value.trim(), discoverable: false };
+      T.publishRoom(request).then(() => A.toast("Room is no longer discoverable", 4500))
+        .catch((error) => A.toast("Room update failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          unpublishRoom.disabled = false;
+          render(state.body, state.context);
+        });
+    });
     const fetchTurn = el("button", "btn", "Fetch TURN credentials");
     fetchTurn.addEventListener("click", () => {
       fetchTurn.disabled = true;
@@ -385,7 +414,7 @@
           render(state.body, state.context);
         });
     });
-    directoryBar.append(directoryUrl, directoryToken, discoverRooms, fetchTurn);
+    directoryBar.append(directoryUrl, roomIdInput, directoryToken, discoverRooms, publishRoom, unpublishRoom, fetchTurn);
     main.appendChild(directoryBar);
     const rooms = (T.rooms || []).filter((room) => room.expires_at > Date.now());
     if (!rooms.length) main.appendChild(el("div", "status", "No discoverable internet rooms cached."));
