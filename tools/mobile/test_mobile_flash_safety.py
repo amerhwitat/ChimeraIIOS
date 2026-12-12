@@ -21,6 +21,10 @@ def test_cli_refuses_profile_free_generic_flash():
     assert "Generic profile-free flashing is disabled" in generic
     assert "fastboot" not in generic
     assert "subprocess.run" not in generic
+    help_text = CLI.split('help)', 1)[1]
+    assert "Disabled: profile-free flashing is refused" in help_text
+    assert "GENERIC_MANIFEST" not in help_text
+    assert "Advanced generic Fastboot partition flashing" not in help_text
 
 
 def test_upgrade_never_writes_user_data_or_security_partitions():
