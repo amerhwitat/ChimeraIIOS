@@ -88,6 +88,8 @@
       this.nodes = [];
       this.rooms = [];
       this.turnCredentials = null;
+      this.serviceToken = "";
+      this.directoryUrl = "";
       this.log = [];
       this.models = {};
       this.modelConsent = false;
@@ -305,6 +307,8 @@
       }
       if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
         throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = sourceUrl;
       const response = await fetch(endpoint.href, {
         method: "POST",
         redirect: "error",
@@ -346,6 +350,8 @@
       }
       if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
         throw new VoiceConnectError("turn_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = sourceUrl;
       const response = await fetch(endpoint.href, {
         method: "POST",
         redirect: "error",
@@ -392,6 +398,8 @@
       if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token)) {
         throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required for room discovery.");
       }
+      this.serviceToken = token;
+      this.directoryUrl = parsed.href;
       const response = await fetch(parsed.href, {
         method: "GET",
         redirect: "error",
@@ -438,6 +446,36 @@
       });
       this.emit("rooms", { rooms: this.rooms.slice(), source: "authenticated-directory" });
       return this.rooms.slice();
+    }
+
+    async _fetchSignalingTicket() {
+      if (!this.serviceToken || !this.directoryUrl)
+        throw new VoiceConnectError("signaling_ticket_missing", "Authenticate once in the room directory panel before connecting.");
+      const endpoint = new URL(this.directoryUrl);
+      endpoint.pathname = "/v1/signaling-ticket";
+      endpoint.search = "";
+      endpoint.hash = "";
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + this.serviceToken,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({ clientId: this.identity.node_id })
+      });
+      if (!response.ok) throw new VoiceConnectError("signaling_ticket_http", "Signaling ticket service HTTP " + response.status);
+      const result = await response.json();
+      if (typeof result.ticket !== "string" || !/^[A-Za-z0-9_-]{32,64}$/.test(result.ticket) ||
+          !Number.isSafeInteger(result.expiresAt) || result.expiresAt <= Date.now() ||
+          result.expiresAt > Date.now() + 60000) {
+        throw new VoiceConnectError("signaling_ticket_invalid", "Signaling ticket response is invalid or expired.");
+      }
+      return result.ticket;
     }
 
     async connect(node, options) {
@@ -540,7 +578,11 @@
           }
         });
 
-        ws = await this._openSocket(url, (this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]);
+        const ticket = await this._fetchSignalingTicket();
+        const protocols = ((this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]).slice();
+        if (!protocols.includes("chm-vc-signal-1")) protocols.unshift("chm-vc-signal-1");
+        protocols.push("vc-ticket." + ticket);
+        ws = await this._openSocket(url, protocols);
         this.ws = ws;
         const connected = new Promise((resolve, reject) => {
           const onState = () => {
