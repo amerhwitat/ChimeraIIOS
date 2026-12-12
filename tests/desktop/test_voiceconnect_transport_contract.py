@@ -113,6 +113,8 @@ def test_rendezvous_uses_one_time_tickets_and_ephemeral_turn_credentials():
         "iceTransportPolicy: \"relay\"",
     ]:
         assert token in source, token
-    configure = source[source.index("async configure(patch)"):source.index("publicConfig()")]
+    start = source.index("async configure(patch)")
+    end = source.index("    publicConfig() {", start)
+    configure = source[start:end]
     assert "stripCredentials" in configure
     assert "credential" not in configure.lower() or "stripCredentials" in configure
