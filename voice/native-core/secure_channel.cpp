@@ -1,6 +1,7 @@
 #include "secure_channel.h"
 #include <algorithm>
 #include <limits>
+#include <utility>
 #include "monocypher.h"
 namespace vc::crypto {
 namespace {
