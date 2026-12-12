@@ -556,6 +556,9 @@
       endpoint.pathname = "/v1/signaling-ticket";
       endpoint.search = "";
       endpoint.hash = "";
+      const signalingUrl = new URL(this.config.signaling && this.config.signaling.url || "");
+      if (signalingUrl.hostname !== endpoint.hostname || signalingUrl.port !== endpoint.port)
+        throw new VoiceConnectError("signaling_endpoint_mismatch", "Signaling and discovery endpoints must share the same host and port for ticket validation.");
       const response = await fetch(endpoint.href, {
         method: "POST",
         redirect: "error",
