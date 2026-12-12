@@ -86,6 +86,7 @@
       this.peer = null;
       this.error = null;
       this.nodes = [];
+      this.rooms = [];
       this.log = [];
       this.models = {};
       this.modelConsent = false;
@@ -126,6 +127,10 @@
         if (saved.config) this.configOverride = saved.config;
       }
       await this.loadConfig();
+      const cachedRooms = readJson("aurora.voiceconnect.rooms.v1", null);
+      if (cachedRooms && cachedRooms.schema === "VC-ROOM-CACHE-1" && Array.isArray(cachedRooms.rooms)) {
+        this.rooms = cachedRooms.rooms.filter((room) => room && Number(room.expires_at) > Date.now());
+      }
       this.emit("ready", { identity: this.identity, config: this.publicConfig() });
       return this;
     }
@@ -194,6 +199,7 @@
       return {
         source: this.configSource,
         signaling_url_configured: Boolean(signalingUrl),
+        directory_configured: Boolean(config.directory && config.directory.url),
         signaling_url: signalingUrl,
         auto_connect: Boolean(config.signaling && config.signaling.auto_connect),
         ice_server_count: allServers.length,
@@ -273,6 +279,69 @@
         throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers to ice.ice_servers.");
       }
       return { iceServers: servers, iceTransportPolicy: ice.ice_transport_policy === "relay" ? "relay" : "all" };
+    }
+
+    async discoverRooms(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const url = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let parsed;
+      try { parsed = new URL(url); } catch (_) {
+        throw new VoiceConnectError("directory_url_invalid", "Configure a valid HTTPS room directory URL.");
+      }
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+        throw new VoiceConnectError("directory_https_required", "Room directory must use HTTPS without embedded credentials.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token)) {
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required for room discovery.");
+      }
+      const response = await fetch(parsed.href, {
+        method: "GET",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/json",
+          "Cache-Control": "no-store"
+        }
+      });
+      if (!response.ok) throw new VoiceConnectError("directory_http", "Room directory HTTP " + response.status);
+      const declared = Number(response.headers.get("content-length") || 0);
+      if (declared > 1024 * 1024) throw new VoiceConnectError("directory_too_large", "Room directory response exceeds 1 MiB.");
+      const body = await response.text();
+      if (new TextEncoder().encode(body).length > 1024 * 1024)
+        throw new VoiceConnectError("directory_too_large", "Room directory response exceeds 1 MiB.");
+      let document;
+      try { document = JSON.parse(body); } catch (_) {
+        throw new VoiceConnectError("directory_invalid_json", "Room directory returned invalid JSON.");
+      }
+      if (!document || document.version !== 1 || !Array.isArray(document.rooms) || document.rooms.length > 4096)
+        throw new VoiceConnectError("directory_schema_invalid", "Room directory schema is not supported.");
+      const now = Date.now();
+      const rooms = document.rooms.map((room) => {
+        if (!room || typeof room.room !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(room.room) ||
+            !Number.isSafeInteger(room.updatedAt) || room.updatedAt <= 0 ||
+            !Number.isInteger(room.peerCount) || room.peerCount < 0 || room.peerCount > 65535) {
+          throw new VoiceConnectError("directory_entry_invalid", "Room directory contains an invalid room entry.");
+        }
+        return {
+          room_id: room.room,
+          peer_count: Math.min(64, room.peerCount),
+          updated_at: room.updatedAt,
+          last_seen_at: now,
+          expires_at: now + 300000
+        };
+      });
+      this.rooms = rooms;
+      writeJson("aurora.voiceconnect.rooms.v1", {
+        schema: "VC-ROOM-CACHE-1",
+        updated_at: now,
+        rooms
+      });
+      this.emit("rooms", { rooms: this.rooms.slice(), source: "authenticated-directory" });
+      return this.rooms.slice();
     }
 
     async connect(node, options) {
