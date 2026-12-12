@@ -25,10 +25,11 @@ class NativeMulticallContractTests(unittest.TestCase):
         dispatch = {
             name.casefold(): function
             for name, function in re.findall(
-                r'if\s*\(!strcmp\(cmd,\s*"([^"]+)"\)\)\s*return\s+(cmd_[A-Za-z0-9_]+)\s*\(',
+                r'if\s*\(!strcmp\(cmd,\s*"([^"]+)"\)(?:\s*\|\|\s*!strcmp\(cmd,\s*"[^"]+"\))*\)\s*return\s+(cmd_[A-Za-z0-9_]+)\s*\(',
                 source,
             )
         }
+        dispatch.pop("chimera-cmd", None)  # the multicall executable itself is not a user command alias
         expected = read_allowlist()
         self.assertGreaterEqual(len(expected), 40)
         self.assertEqual(set(dispatch), expected)
