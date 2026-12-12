@@ -373,7 +373,19 @@
           render(state.body, state.context);
         });
     });
-    directoryBar.append(directoryUrl, directoryToken, discoverRooms);
+    const fetchTurn = el("button", "btn", "Fetch TURN credentials");
+    fetchTurn.addEventListener("click", () => {
+      fetchTurn.disabled = true;
+      T.fetchTurnCredentials({ url: directoryUrl.value, bearerToken: directoryToken.value })
+        .then((result) => A.toast("Temporary TURN credentials ready until " + new Date(result.expiresAt * 1000).toLocaleTimeString(), 5000))
+        .catch((error) => A.toast("TURN credentials unavailable: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          fetchTurn.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    directoryBar.append(directoryUrl, directoryToken, discoverRooms, fetchTurn);
     main.appendChild(directoryBar);
     const rooms = (T.rooms || []).filter((room) => room.expires_at > Date.now());
     if (!rooms.length) main.appendChild(el("div", "status", "No discoverable internet rooms cached."));
