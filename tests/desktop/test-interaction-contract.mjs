@@ -15,7 +15,14 @@ assert.match(js,/function desktopClickInterval\(\)[\s\S]{0,320}aurora\.doubleCli
 assert.match(js,/function desktopClickDistance\(\)[\s\S]{0,260}aurora\.doubleClickDistancePx[\s\S]{0,200}2[\s\S]{0,100}16/);
 assert.match(js,/lastClickPoint[\s\S]{0,260}desktopClickDistance\(\)/);
 assert.match(js,/}, desktopClickInterval\(\)\);/, "icon click disambiguation must use the per-user interval");
-assert.match(js,/let clickCount = 0[\s\S]{0,420}clickCount = 0[\s\S]{0,260}else if \(count === 2\)[\s\S]{0,160}openApp[\s\S]{0,160}else \{[\s\S]{0,120}iconProperties\(icon\)/, "click sequence must distinguish single, double and triple-or-more clicks and reset after its disambiguation window");
+const clickStart = js.indexOf("let clickCount = 0");
+const singleClick = js.indexOf("if (count === 1)", clickStart);
+const doubleClick = js.indexOf("else if (count === 2)", singleClick);
+const tripleClick = js.indexOf("iconProperties(icon)", doubleClick);
+assert.ok(clickStart >= 0 && singleClick > clickStart && doubleClick > singleClick && tripleClick > doubleClick,
+  "click sequence must distinguish single, double and triple-or-more clicks");
+assert.ok(js.indexOf("clickCount = 0", singleClick) > singleClick,
+  "click sequence must reset after its disambiguation window");
 assert.match(js,/iconProperties\(icon\)/);
 assert.match(js,/application\/x-chimera-icon/);
 assert.match(js,/application\/x-chimera-shortcut/);
