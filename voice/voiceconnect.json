@@ -8,27 +8,39 @@
   "channels": 1,
   "frame_samples": 960,
   "default_port": 43000,
-  "audio_backends": ["PipeWire", "ALSA", "WASAPI", "CoreAudio", "external"],
+  "audio_backends": [
+    "PipeWire",
+    "ALSA",
+    "WASAPI",
+    "CoreAudio",
+    "external"
+  ],
   "directx_dependency": false,
   "directplay_dependency": false,
   "p2p_transport": "webrtc",
   "signaling": {
     "schema": "chm-vc-signal-1",
     "url": "",
-    "protocols": ["chm-vc-signal-1"],
+    "protocols": [
+      "chm-vc-signal-1"
+    ],
     "auto_connect": false,
     "requires_explicit_connect": true,
     "handshake_timeout_ms": 15000,
-    "note": "An operator must provision a signalling endpoint. No public relay is bundled and no connection is attempted until the user presses Connect."
+    "note": "An operator must provision a signalling endpoint. No public relay is bundled and no connection is attempted until the user presses Connect.",
+    "ticket_endpoint": "",
+    "require_ticket": true
   },
   "ice": {
     "ice_transport_policy": "all",
     "ice_servers": [],
     "turn_only_profile": {
       "ice_transport_policy": "relay",
-      "ice_servers": []
+      "ice_servers": [],
+      "require_relay": true
     },
-    "note": "Populate ice_servers (STUN/TURN) from your own coturn deployment. turn_only_profile is used for independent TURN-only qualification."
+    "note": "Provision operator-owned coturn URLs through the authenticated credentials endpoint; ephemeral credentials are fetched at call setup and are never persisted.",
+    "credentials_endpoint": ""
   },
   "media": {
     "audio": true,
@@ -48,11 +60,24 @@
   "model_exchange": {
     "requires_consent": true,
     "default_consent": false,
-    "fields": ["name", "version", "family", "parameters", "capabilities", "policy"]
+    "fields": [
+      "name",
+      "version",
+      "family",
+      "parameters",
+      "capabilities",
+      "policy"
+    ]
   },
   "node_map": {
     "api_base": "https://127.0.0.1:9443/api/node-fabric/v1",
     "scope": "same system nodes as the Trusted Node Fabric panel",
     "requires_approved_trust": true
+  },
+  "security": {
+    "auth_token_provider": "global.CHIMERA_VOICECONNECT_AUTH_TOKEN",
+    "token_storage": "OS credential broker only; never localStorage or configuration JSON",
+    "persist_turn_credentials": false,
+    "require_explicit_peer_approval": true
   }
 }
