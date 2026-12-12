@@ -7,9 +7,9 @@
   "launcher": "Aurora desktop app and VoiceConnect broker service",
   "entrypoint": "desktop/aurora-shell/assets/apps-voiceconnect.js",
   "assets": {
-    "app_mark": "assets/brand/voiceconnect-app-icon.svg",
-    "feature_icons": "assets/brand/feature-icons.svg",
-    "emoji_avatars": "assets/avatars/avatar-presets.json"
+    "app_mark": "voice/assets/voiceconnect-app-icon.svg",
+    "feature_icons": "voice/assets/voiceconnect-feature-icons.svg",
+    "emoji_avatars": "voice/assets/voiceconnect-avatars.json"
   },
   "capabilities": {
     "present_in_current_frontend": [
