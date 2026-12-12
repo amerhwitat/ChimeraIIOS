@@ -109,6 +109,8 @@ def test_rtl_and_language_switch_contract():
 def test_authenticated_room_directory_is_opt_in_and_persisted():
     source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
     for token in (
+        "async discoverPeers(options)",
+        "async publishPeer(options)",
         "async discoverRooms(options)",
         "async publishRoom(options)",
         "directory_publish_http",
@@ -130,6 +132,10 @@ def test_authenticated_room_directory_is_opt_in_and_persisted():
     # Credentials must be passed per request; they are not written to browser storage.
     app = read(DESKTOP / "assets" / "apps-voiceconnect.js")
     assert "Discoverable internet rooms" in app
+    assert "T.discoverPeers" in app
+    assert "T.publishPeer" in app
+    assert "Discover internet peers" in app
+    assert "Pending approval; identity not verified" in app
     assert "T.discoverRooms" in app
     assert "T.publishRoom" in app
     assert "Publish room" in app
