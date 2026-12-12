@@ -87,6 +87,7 @@
       this.error = null;
       this.nodes = [];
       this.rooms = [];
+      this.discoveredPeers = [];
       this.turnCredentials = null;
       this.serviceToken = "";
       this.directoryUrl = "";
@@ -130,6 +131,10 @@
         if (saved.config) this.configOverride = saved.config;
       }
       await this.loadConfig();
+      const cachedPeers = readJson("aurora.voiceconnect.peers.v1", null);
+      if (cachedPeers && cachedPeers.schema === "VC-PEER-CACHE-1" && Array.isArray(cachedPeers.peers)) {
+        this.discoveredPeers = cachedPeers.peers.filter((peer) => peer && Number(peer.expires_at) > Date.now());
+      }
       const cachedRooms = readJson("aurora.voiceconnect.rooms.v1", null);
       if (cachedRooms && cachedRooms.schema === "VC-ROOM-CACHE-1" && Array.isArray(cachedRooms.rooms)) {
         this.rooms = cachedRooms.rooms.filter((room) => room && Number(room.expires_at) > Date.now());
@@ -381,6 +386,102 @@
       this.turnCredentials = { iceServers: servers, expiresAt: document.expiresAt };
       this.emit("turn-credentials", { expiresAt: document.expiresAt, serverCount: servers.length });
       return { expiresAt: document.expiresAt, serverCount: servers.length };
+    }
+
+    async discoverPeers(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const url = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let endpoint;
+      try {
+        endpoint = new URL(url);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/discovery/peers";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("peer_directory_https_required", "Peer discovery requires a valid HTTPS directory URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = url;
+      const response = await fetch(endpoint.href, {
+        method: "GET",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: { Authorization: "Bearer " + token, Accept: "application/json", "Cache-Control": "no-store" }
+      });
+      if (!response.ok) throw new VoiceConnectError("peer_directory_http", "Peer directory HTTP " + response.status);
+      const body = await response.text();
+      if (new TextEncoder().encode(body).length > 1024 * 1024)
+        throw new VoiceConnectError("peer_directory_large", "Peer directory response exceeds 1 MiB.");
+      const document = JSON.parse(body);
+      if (!document || document.version !== 1 || !Array.isArray(document.peers) || document.peers.length > 10000)
+        throw new VoiceConnectError("peer_directory_schema", "Peer directory schema is invalid.");
+      this.discoveredPeers = document.peers.map((peer) => {
+        if (!peer || !/^[A-Za-z0-9_-]{1,64}$/.test(peer.peerId) ||
+            typeof peer.displayName !== "string" || peer.displayName.length > 128 ||
+            !Number.isSafeInteger(peer.expiresAt) || peer.expiresAt <= Date.now()) {
+          throw new VoiceConnectError("peer_directory_entry", "Peer directory contains an invalid or expired entry.");
+        }
+        return {
+          peer_id: peer.peerId,
+          display_name: peer.displayName,
+          last_seen_at: peer.lastSeenAt,
+          expires_at: peer.expiresAt,
+          trust_state: "pending"
+        };
+      });
+      writeJson("aurora.voiceconnect.peers.v1", {
+        schema: "VC-PEER-CACHE-1",
+        updated_at: Date.now(),
+        peers: this.discoveredPeers.map(({ peer_id, display_name, last_seen_at, expires_at, trust_state }) =>
+          ({ peer_id, display_name, last_seen_at, expires_at, trust_state }))
+      });
+      this.emit("internet-peers", { peers: this.discoveredPeers.slice() });
+      return this.discoveredPeers.slice();
+    }
+
+    async publishPeer(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const sourceUrl = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let endpoint;
+      try {
+        endpoint = new URL(sourceUrl);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/discovery/peers";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("peer_publish_https_required", "Peer publication requires a valid HTTPS directory URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = sourceUrl;
+      const peerId = this.identity.node_id;
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token, Accept: "application/json",
+          "Content-Type": "application/json", "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({
+          peerId, clientId: peerId,
+          displayName: this.identity.display_name || this.identity.nickname || peerId,
+          discoverable: opts.discoverable !== false
+        })
+      });
+      if (!response.ok) throw new VoiceConnectError("peer_publish_http", "Peer publication HTTP " + response.status);
+      return response.json();
     }
 
     async discoverRooms(options) {
