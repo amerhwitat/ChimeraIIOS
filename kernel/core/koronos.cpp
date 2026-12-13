@@ -545,6 +545,18 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     console_progress(5, "Koronos boot context accepted");
     console_write("[HW  ] Initializing hardware...");
     uint32_t modules = chimera_multiboot_scan(ctx->boot_info);
+    const chimera_boot_module *init_frames = chimera_multiboot_find(CHIMERA_MODULE_BOOT_FRAMES);
+    if (koronos_framebuffer_ready() && init_frames) {
+        const int frames_played = koronos_framebuffer_play_sequence(init_frames->base, init_frames->size);
+        if (frames_played > 0) {
+            console_write("[FB  ] Native Init.mp4 fallback frame sequence displayed: ");
+            console_u32(static_cast<uint32_t>(frames_played));
+        } else {
+            console_write("[FB  ] Init.frames module invalid; retained native loading surface");
+        }
+    } else if (koronos_framebuffer_ready()) {
+        console_write("[FB  ] Init.frames module absent; retained native loading surface");
+    }
     {
         uint32_t kb_bytes = 0;
         const uint32_t kb_entries = chimera_ai_kb_scan(&kb_bytes);
