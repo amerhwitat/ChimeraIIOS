@@ -136,6 +136,8 @@ __attribute__((noreturn, used)) void _start(void) {
 
     print("LIVE: native console session banner\n");
     print("LIVE: ring-3 text console active (no graphical session)\n");
+    print("LIVE: PID 1 resident; blocking console read is intentional, not a stale boot.\n");
+    print("LIVE: type a command and press Enter.\n");
 
     repl(pid);
 }
