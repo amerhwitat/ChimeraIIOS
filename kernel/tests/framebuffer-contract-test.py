@@ -11,6 +11,11 @@ kernel = (ROOT / "kernel/core/koronos.cpp").read_text(encoding="utf-8")
 target = (ROOT / "kernel/core/target_launch.cpp").read_text(encoding="utf-8")
 builder = (ROOT / "kernel/build-koronos.sh").read_text(encoding="utf-8")
 kbuild = (ROOT / "kernel/core/Kbuild").read_text(encoding="utf-8")
+modules_h = (ROOT / "kernel/include/chimera/multiboot_modules.h").read_text(encoding="utf-8")
+modules_cpp = (ROOT / "kernel/core/multiboot_modules.cpp").read_text(encoding="utf-8")
+media_builder = (ROOT / "tools/generate-aurora-media.sh").read_text(encoding="utf-8")
+iso_builder = (ROOT / "boot/iso/build-iso.sh").read_text(encoding="utf-8")
+grub = (ROOT / "boot/iso/grub.cfg").read_text(encoding="utf-8")
 
 required = {
     "Multiboot2 framebuffer request": "dw 5" in entry and "dd 800" in entry and "dd 600" in entry and "dd 32" in entry,
@@ -29,6 +34,12 @@ required = {
     "Kbuild links renderer": "obj-y += framebuffer.o" in kbuild,
     "public framebuffer API": all(name in header for name in ("koronos_framebuffer_init","koronos_framebuffer_ready","koronos_framebuffer_console_begin","koronos_framebuffer_console_write")),
     "kernel includes framebuffer API": '#include "chimera/framebuffer.h"' in kernel,
+    "bounded Init.frames RGB24 parser": "CHMIFR1" in renderer and "frame_bytes!=source_frame_bytes" in renderer and "module_size!=header_bytes" in renderer,
+    "kernel plays boot visual module after Multiboot2 scan": "CHIMERA_MODULE_BOOT_FRAMES" in kernel and "koronos_framebuffer_play_sequence(init_frames->base, init_frames->size)" in kernel,
+    "boot visual module kind classified": "CHIMERA_MODULE_BOOT_FRAMES=13" in modules_h and "return CHIMERA_MODULE_BOOT_FRAMES" in modules_cpp,
+    "Init.mp4 is converted and packaged as RGB24 frames": "Init.frames.rgb" in media_builder and "package-init-frame-sequence.py" in media_builder,
+    "ISO stages native Init.frames module": 'Init.frames' in iso_builder and 'VISUAL_OUT/Init.frames' in iso_builder,
+    "all GRUB Koronos entries pass Init.frames": "module2 /boot/visual/Init.frames chimera-boot-frames" in grub,
 }
 failed = [name for name, ok in required.items() if not ok]
 for name, ok in required.items():
