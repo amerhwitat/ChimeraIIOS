@@ -10,7 +10,7 @@ on:
       - 'kernel/tests/multiboot_modules_test.cpp'
       - 'kernel/core/multiboot_modules.cpp'
       - 'kernel/include/chimera/multiboot_modules.h'
-      - 'kernel/tests/process-loader-unit.sh'
+      - 'kernel/tests/process-loader-unit.sh'\n      - 'kernel/tests/live-keyboard-vector-test.py'
       - 'kernel/build-koronos.sh'
       - 'tests/boot/**'
       - '.github/workflows/koronos-process-loader.yml'
@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Compile host-side process loader tests with warnings as errors
+      - name: Verify keyboard IRQ and scheduler vector separation\n        run: python3 kernel/tests/live-keyboard-vector-test.py\n      - name: Compile host-side process loader tests with warnings as errors
         run: bash kernel/tests/process-loader-unit.sh
       - name: Compile and run Multiboot2 live/recovery module classification tests
         run: |
