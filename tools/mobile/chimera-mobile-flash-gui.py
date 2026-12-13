@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Chimera II OS Mobile Edition Flash Tool GUI."""
-import json,queue,subprocess,threading,sys,os
+import json,queue,subprocess,threading,sys
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox,ttk,filedialog
@@ -14,12 +14,18 @@ class App(tk.Tk):
   ttk.Label(r,text="Universal USB/port detection • Android ADB/Fastboot • Apple usbmux • MTP • serial • Thunderbolt/USB4").pack(anchor="w",pady=(3,8))
   self.progressbar=ttk.Progressbar(r,orient="horizontal",mode="determinate",maximum=100); self.progressbar.pack(fill="x"); self.progress_text=tk.StringVar(value="0% — Ready"); ttk.Label(r,textvariable=self.progress_text).pack(anchor="w",pady=4)
   b=ttk.Frame(r); b.pack(fill="x")
-  buttons=[("Scan All Ports",self.port_scan),("Detect / Inspect",self.detect),("Wake / Power-On",self.wake),("Find ROMs + Security",self.discover_roms),("Compile ROM + ISO",self.build),("Validate",self.validate),("Flash ROM",self.flash),("Advanced Generic Flash",self.generic_flash)]
-  for label,fn in buttons: ttk.Button(b,text=label,command=fn).pack(side="left",padx=3)
+  buttons=[("Scan All Ports",self.port_scan),("Detect / Inspect",self.detect),("Wake / Power-On",self.wake),("Find ROMs + Security",self.discover_roms),("Build device package + ISO",self.build),("Validate",self.validate),("Flash ROM",self.flash)]
+  for label,fn in buttons:
+   button=ttk.Button(b,text=label,command=fn)
+   if label=="Flash ROM":
+    self.flash_button=button
+    button.state(["disabled"])
+   button.pack(side="left",padx=3)
   u=ttk.LabelFrame(r,text="Data-preserving upgrade — owner-authorized devices only (no unlock / Verified Boot / FRP bypass)",padding=8); u.pack(fill="x",pady=(8,0))
   upgrade_buttons=[("Device facts",lambda:self.upgrade("facts")),("Review upgrade plan",lambda:self.upgrade("plan")),("Backup apps + shared storage",lambda:self.upgrade("backup")),("Restore backup",lambda:self.upgrade("restore")),("Apply upgrade (userdata untouched)",lambda:self.upgrade("apply"))]
   for label,fn in upgrade_buttons: ttk.Button(u,text=label,command=fn).pack(side="left",padx=3)
   ttk.Label(u,text="Plan schema CHM-UPGRADE-MANIFEST-1 • exact serial + SHA-256 per image • userdata/metadata never written").pack(anchor="w",pady=(6,0))
+  ttk.Label(r,text="Device-aware research package only until an exact vendor-authorized profile and signed partition images are available. No OEM/Verified Boot/FRP bypass.").pack(anchor="w",pady=(4,0))
   p=ttk.Panedwindow(r,orient="horizontal"); p.pack(fill="both",expand=True,pady=12); a=ttk.LabelFrame(p,text="Devices / hardware / software",padding=10); z=ttk.LabelFrame(p,text="Build / flash log",padding=10); p.add(a,weight=1); p.add(z,weight=2)
   self.info=tk.Text(a,state="disabled",wrap="word"); self.info.pack(fill="both",expand=True); self.log=tk.Text(z,state="disabled",wrap="word"); self.log.pack(fill="both",expand=True); self.status=tk.StringVar(value="Ready"); ttk.Label(r,textvariable=self.status).pack(anchor="w")
  def put(self,w,s): w.configure(state="normal"); w.insert("end",str(s)+"\n"); w.see("end"); w.configure(state="disabled")
@@ -54,9 +60,15 @@ class App(tk.Tk):
  def validate(self):
   p=ROOT/"build/mobile/last-build.json"
   if not p.exists(): messagebox.showerror("Validation","Build first."); return
-  r=json.loads(p.read_text()); self.put(self.info,json.dumps({"ROM":r["rom"],"ROM_SHA256":r["rom_sha256"],"ISO":r["iso"],"ISO_SHA256":r["iso_sha256"],"profile":r["profile"]["id"],"target":r["target"]},indent=2,ensure_ascii=False))
+  r=json.loads(p.read_text())
+  self.flash_button.state(["disabled"])  # Direct flash remains disabled; use the owner-authorized Upgrade Apply flow.
+  self.put(self.info,json.dumps({"ROM":r["rom"],"ROM_SHA256":r["rom_sha256"],"ISO":r["iso"],"ISO_SHA256":r["iso_sha256"],"profile":r["profile"]["id"],"target":r["target"],"flashable":r.get("flashable",False),"payload_kind":r.get("payload_kind","unknown"),"flashability_reason":r.get("flashability_reason","")},indent=2,ensure_ascii=False))
  def flash(self):
-  if not (ROOT/"build/mobile/last-build.json").exists(): messagebox.showerror("Flash","Build the exact-device ROM first."); return
+  if not (ROOT/"build/mobile/last-build.json").exists(): messagebox.showerror("Flash","Build the exact-device package first."); return
+  report=json.loads((ROOT/"build/mobile/last-build.json").read_text())
+  if report.get("flashable") is not True:
+   messagebox.showerror("Flash","No verified vendor-authorized partition image set exists for this device profile. This package is not flashable; no phone partitions will be written.")
+   return
   if not messagebox.askyesno("Confirm flash","Exact profile, live serial, partitions and SHA-256 will be rechecked before writing. Continue?"): return
   self.work(lambda:self.cmd(["bash",str(CLI),"flash"]))
  def upgrade(self,mode):
@@ -84,20 +96,5 @@ class App(tk.Tk):
    args=[PYTHON,str(UPGRADE),"--apply",manifest,"--accept-owner-authorization"]+skip
    self.cmd(args,"OWNER-AUTHORIZED DATA-PRESERVING UPGRADE")
   self.work(run)
- def generic_flash(self):
-  if not messagebox.askyesno("DANGEROUS GENERIC FLASH","This bypasses the exact-device Chimera profile and can permanently brick the phone.\n\nYou must provide an exact Fastboot serial and a signed/verified manifest with partition names, image paths and SHA-256 values.\n\nContinue?"): return
-  win=tk.Toplevel(self); win.title("Advanced Generic Fastboot Flash"); win.grab_set(); f=ttk.Frame(win,padding=16); f.pack(fill="both",expand=True)
-  ttk.Label(f,text="Exact Fastboot serial").grid(row=0,column=0,sticky="w"); serial=tk.StringVar(); ttk.Entry(f,textvariable=serial,width=55).grid(row=0,column=1,pady=4)
-  ttk.Label(f,text="Generic manifest JSON").grid(row=1,column=0,sticky="w"); manifest=tk.StringVar(); ttk.Entry(f,textvariable=manifest,width=55).grid(row=1,column=1,pady=4)
-  ack=tk.BooleanVar(); ttk.Checkbutton(f,text="I understand this may brick the device.",variable=ack).grid(row=2,column=0,columnspan=2,sticky="w",pady=8)
-  def go():
-   if not serial.get().strip() or not manifest.get().strip() or not ack.get(): messagebox.showerror("Required","Serial, manifest and acknowledgement are required.",parent=win); return
-   if not Path(manifest.get()).is_file(): messagebox.showerror("Manifest","Manifest file does not exist.",parent=win); return
-   if not messagebox.askyesno("FINAL CONFIRMATION","Type the required acknowledgement in the next prompt to proceed.",parent=win): return
-   win.destroy()
-   def run():
-    env=os.environ.copy(); env["GENERIC_SERIAL"]=serial.get().strip(); env["GENERIC_MANIFEST"]=manifest.get().strip(); env["CHIMERA_GENERIC_FLASH_ACK"]="I_UNDERSTAND_GENERIC_FLASH_IS_DANGEROUS"
-    p=subprocess.run(["bash",str(CLI),"generic-flash"],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,input="GENERIC FLASH CHIMERA\n"); self.q.put(("log",p.stdout)); self.q.put(("info",p.stdout))
-   self.work(run)
-  ttk.Button(f,text="Proceed to final typed confirmation",command=go).grid(row=3,column=0,columnspan=2,pady=10)
+
 if __name__=="__main__": App().mainloop()

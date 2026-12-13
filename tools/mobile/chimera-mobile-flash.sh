@@ -3,17 +3,27 @@
 # --- Chimera II OS standard help ---
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   cat <<'CHIMERA_HELP'
-Chimera II OS script: tools/mobile/chimera-mobile-flash.sh
+Chimera II OS Mobile Edition Flash Tool
 
 Usage:
-  tools/mobile/chimera-mobile-flash.sh [options] [arguments]
+  tools/mobile/chimera-mobile-flash.sh [gui|ports|detect|power-on|rom-discover|build|flash|--dry-run]
 
-Options:
-  -h, --help    Show this help and exit successfully.
+Commands:
+  gui             Launch the Tkinter mobile device GUI (default).
+  ports           Scan USB, ADB/Fastboot, Apple usbmux, MTP, serial and USB4.
+  detect          Inspect the connected Android device and hardware/software facts.
+  power-on        Request a normal wake/reboot operation; no security bypass.
+  rom-discover    Discover public firmware/ROM/security metadata for a detected target.
+  build           Create a device-aware research package only for an exact device profile.
+  flash           Disabled until exact vendor-authorized partition images are available.
+  --dry-run       Build/verify the research package without writing a phone.
 
-Notes:
-  This help entry is provided consistently across Chimera II OS shell tools.
-  The script's existing command-line interface and environment variables remain unchanged.
+Safety:
+  Generic partition flashing is disabled. No OEM authorization, bootloader,
+  Verified Boot, Activation Lock, FRP or MDM bypass is implemented.
+  For owner-authorized upgrades, use the GUI's plan/backup/apply workflow with
+  exact-device manifests and vendor-approved images. The official OEM unlock
+  flow is required before Fastboot writes.
 CHIMERA_HELP
   exit 0
 fi
@@ -27,51 +37,6 @@ SCANNER="$SCRIPT_DIR/chimera-device-port-scan.py"
 die(){ echo "[ERROR] $*" >&2; exit 1; }
 need(){ command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"; }
 COMMAND="${1:-gui}"
-
-generic_flash() {
-  need fastboot
-  local serial="${GENERIC_SERIAL:-}" manifest="${GENERIC_MANIFEST:-}"
-  [[ -n "$serial" ]] || die "Set GENERIC_SERIAL to the exact Fastboot serial."
-  [[ -n "$manifest" && -f "$manifest" ]] || die "Set GENERIC_MANIFEST to a JSON partition manifest."
-  python3 - "$serial" "$manifest" <<'PY'
-import hashlib,json,os,subprocess,sys
-from pathlib import Path
-serial,manifest=sys.argv[1],Path(sys.argv[2])
-try: m=json.loads(manifest.read_text(encoding="utf-8"))
-except Exception as e: raise SystemExit("Invalid generic flash manifest: "+str(e))
-if m.get("schema")!="CHM-GENERIC-FLASH-1":
-    raise SystemExit("Manifest schema must be CHM-GENERIC-FLASH-1")
-parts=m.get("partitions",[])
-if not parts: raise SystemExit("Manifest contains no partitions.")
-if len(parts)>64: raise SystemExit("Refusing more than 64 partition writes in one generic operation.")
-q=subprocess.run(["fastboot","devices"],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-live=[x.split()[0] for x in q.stdout.splitlines() if x.split()]
-if live != [serial]:
-    raise SystemExit(f"Live Fastboot device mismatch: expected only {serial}, found {live}")
-print("\nWARNING: GENERIC PARTITION FLASH MODE")
-print("This mode deliberately does NOT require a Chimera exact-device profile.")
-print("It can erase/overwrite incompatible partitions and may permanently brick a device.")
-print("The manifest must explicitly name every partition and image.")
-print("Device:",serial)
-for x in parts:
-    name=x.get("name",""); image=Path(x.get("image",""))
-    if not name or not image.is_file(): raise SystemExit("Invalid partition/image entry: "+str(x))
-    if "/" in name or "\\" in name or name in {".",".."}: raise SystemExit("Unsafe partition name: "+name)
-    if "sha256" not in x: raise SystemExit("Every generic image must have a SHA-256: "+name)
-    got=hashlib.sha256(image.read_bytes()).hexdigest()
-    if got.lower()!=str(x["sha256"]).lower(): raise SystemExit("SHA-256 mismatch: "+name)
-    print(f"  {name} <- {image}  sha256={got}")
-if m.get("backup_manifest"):
-    Path(m["backup_manifest"]).write_text(json.dumps({"serial":serial,"partitions":[x["name"] for x in parts]},indent=2)+"\n")
-if os.environ.get("CHIMERA_GENERIC_FLASH_ACK")!="I_UNDERSTAND_GENERIC_FLASH_IS_DANGEROUS":
-    raise SystemExit("Set CHIMERA_GENERIC_FLASH_ACK=I_UNDERSTAND_GENERIC_FLASH_IS_DANGEROUS to enable generic writes.")
-answer=input('Type GENERIC FLASH CHIMERA to continue: ')
-if answer!="GENERIC FLASH CHIMERA": raise SystemExit("Cancelled.")
-for x in parts:
-    subprocess.run(["fastboot","-s",serial,"flash",x["name"],x["image"]],check=True)
-print("GENERIC CHIMERA FLASH COMPLETE")
-PY
-}
 
 case "$COMMAND" in
   gui|--gui)
@@ -98,35 +63,10 @@ case "$COMMAND" in
   build)
     need adb; need python3; exec python3 "$BUILDER" --build ;;
   flash)
-    need adb; need fastboot; need python3
-    python3 "$BUILDER" --build
-    REPORT="$ROOT/build/mobile/last-build.json"
-    [[ -s "$REPORT" ]] || die "mobile build report was not generated"
-    python3 - "$REPORT" <<'PY'
-import hashlib,json,subprocess,sys
-from pathlib import Path
-r=json.load(open(sys.argv[1],encoding="utf-8")); target=r.get("target",{}); serial=target.get("serial")
-if not serial: raise SystemExit("No exact Android serial in build report.")
-q=subprocess.run(["adb","devices"],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-live=[x.split()[0] for x in q.stdout.splitlines()[1:] if len(x.split())>=2 and x.split()[1]=="device"]
-if live != [serial]: raise SystemExit(f"Live device set changed; expected only {serial}, found {live}. Refusing to flash.")
-p=r.get("profile",{}); flash=p.get("flash",{})
-if flash.get("method")!="fastboot-profiled": raise SystemExit("No verified flash adapter exists for this exact device profile.")
-parts=flash.get("partitions",[])
-if not parts: raise SystemExit("Exact device profile declares no flash partitions; refusing to write.")
-print("Verified exact device:",serial,p.get("id"),"architecture=",target.get("architecture"))
-print("Partitions:",", ".join(x["name"] for x in parts))
-if input('Type FLASH CHIMERA to continue: ')!="FLASH CHIMERA": raise SystemExit("Cancelled.")
-for item in parts:
-    image=Path(item["image"])
-    if not image.is_file(): raise SystemExit("Missing mapped image: "+str(image))
-    if hashlib.sha256(image.read_bytes()).hexdigest().lower()!=item["sha256"].lower(): raise SystemExit("SHA-256 mismatch: "+str(image))
-    subprocess.run(["fastboot","-s",serial,"flash",item["name"],str(image)],check=True)
-print("CHIMERA FLASH COMPLETE")
-PY
+    die "Direct ROM flashing is disabled: generated packages are research payloads, not vendor-authorized partition images. Use the data-preserving upgrade planner with an exact device manifest and official OEM-authorized firmware."
     ;;
   generic-flash)
-    generic_flash
+    die "Generic partition flashing is disabled. Use a verified exact-device profile and vendor-authorized firmware workflow."
     ;;
   --dry-run)
     need python3; python3 "$BUILDER" --build
@@ -142,18 +82,11 @@ Chimera II OS Mobile Edition Flash Tool
   power-on            Reboot a detected Fastboot phone into Android, then inspect it
   rom-discover        Discover exact-device public ROM/firmware/security metadata
   build               Build only for an exact matched Chimera device profile
-  flash               Profiled, exact-device flashing with hash verification
-  generic-flash       Advanced generic Fastboot partition flashing from an explicit manifest
+  flash               Disabled until exact vendor-authorized partition images exist
+  generic-flash       Disabled: generic partition writes are not supported
   --dry-run            Build/verify without writing a phone
 
-GENERIC FLASH SAFETY CONTRACT:
-  GENERIC_SERIAL=<exact-fastboot-serial>
-  GENERIC_MANIFEST=/path/to/manifest.json
-  CHIMERA_GENERIC_FLASH_ACK=I_UNDERSTAND_GENERIC_FLASH_IS_DANGEROUS
-
-Manifest schema:
-  {"schema":"CHM-GENERIC-FLASH-1",
-   "partitions":[{"name":"boot","image":"/path/boot.img","sha256":"..."}]}
+Generic partition writes are intentionally disabled. Flashing requires a verified exact-device profile.
 EOF
     ;;
   *) die "unknown command: $COMMAND";;

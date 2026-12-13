@@ -1,11 +1,16 @@
 # Chimera II Mobile Device Profiles
 
-Profiles are exact hardware contracts. The builder only generates a ROM when the
-connected phone matches stable vendor identifiers and architecture.
+The checked-in MediaTek, Qualcomm, Samsung and reference AArch64 JSON files are
+**hardware-family templates**, not exact device profiles. They do not match
+arbitrary phones and cannot authorize flashing.
 
-Each profile must define exact boot mode, signed-image requirements, rollback
-metadata, and explicit partition mappings. Generic or guessed mappings are rejected.
+A flash-capable profile must define exact manufacturer, model, device, SoC or
+board identifiers, architecture, boot protocol, signed-image requirements,
+rollback metadata, and explicit partition mappings with image SHA-256 values.
+The builder refuses to generate a device package until the connected phone
+matches explicit manufacturer + model + device + architecture fields.
 
 No FRP, Activation Lock, MDM, carrier-lock, OEM authorization, Secure Boot, or
-Verified Boot bypasses are implemented. Destructive writes require confirmation
-and verified hashes.
+Verified Boot bypasses are implemented. Generic partition writes are disabled.
+Destructive writes require an exact serial, verified images, owner authorization,
+and an officially unlocked bootloader.
