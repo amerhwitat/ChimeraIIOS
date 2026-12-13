@@ -994,11 +994,24 @@ prepare_branding(){
   fi
 
   mkdir -p \
-    "$ISO_DIR/boot/visual" \
+    "$ISO_DIR/boot/visual/init-frames" \
     "$ROOTFS_DIR/usr/share/chimera/aurora/assets" \
     "$ROOTFS_DIR/usr/share/chimera/aurora/assets/library" \
+    "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames" \
     "$ROOTFS_DIR/usr/share/chimera/installer/assets" \
     "$ROOTFS_DIR/usr/share/chimera/installer"
+
+  # Install the checked-in SVGA fallback sequence in the ISO and installed
+  # system. This path is entirely offline and does not depend on MP4 decoding.
+  for frame in "$SCRIPT_DIR"/desktop/aurora/assets/init-frames/frame-*.png; do
+    [[ -s "$frame" ]] || { log_error "Init.mp4 fallback frame missing: $frame"; return 1; }
+    cp -f "$frame" "$ISO_DIR/boot/visual/init-frames/"
+    cp -f "$frame" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames/"
+  done
+  [[ -s "$ISO_DIR/boot/visual/init-frames/frame-01.png" ]] || {
+    log_error "Init.mp4 SVGA fallback sequence is empty."
+    return 1
+  }
 
   cp -f "$init_video" "$ISO_DIR/boot/visual/Init.mp4"
   cp -f "$init_video" "$ISO_DIR/boot/visual/chimera-intro.mp4"
