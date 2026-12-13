@@ -246,7 +246,7 @@ static uint32_t read_le32(const uint8_t *p) {
            (static_cast<uint32_t>(p[3])<<24u);
 }
 extern "C" int koronos_framebuffer_play_sequence(uint64_t module_base,uint64_t module_size) {
-    static const uint8_t magic[8]={'C','H','M','I','F','R','1',0};
+    static const uint8_t magic[8]="CHMIFR1";
     constexpr uint32_t header_bytes=32u;
     constexpr uint32_t source_width=800u, source_height=600u, source_bpp=24u;
     constexpr uint32_t source_frame_bytes=source_width*source_height*3u;
