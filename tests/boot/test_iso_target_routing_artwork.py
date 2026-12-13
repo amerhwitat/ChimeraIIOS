@@ -36,7 +36,7 @@ class IsoTargetRoutingTests(unittest.TestCase):
         # GRUB does not implement the POSIX shell ':' no-op command. It prints
         # "can't find command ':'" and continues, polluting/interrupting boot
         # artwork initialization. Use GRUB's built-in true command instead.
-        self.assertNotRegex(GRUB, r"then\\s*:\\s*;")
+        self.assertNotRegex(GRUB, r"then\s*:\s*;")
         self.assertIn("then true; fi", GRUB)
 
     def test_installer_menu_passes_installer_modules_to_koronos(self):
