@@ -1,0 +1,19 @@
+name: VNC integration contract
+on:
+  push:
+    paths:
+      - "remote/vnc/**"
+      - ".github/workflows/vnc-contract.yml"
+  pull_request:
+    paths:
+      - "remote/vnc/**"
+      - ".github/workflows/vnc-contract.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate VNC service security contract
+        run: python3 remote/vnc/validate_manifest.py
