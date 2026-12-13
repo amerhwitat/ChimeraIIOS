@@ -200,15 +200,26 @@ def main() -> int:
                 if target == "recovery":
                     wait_for(serial_trace, ["Loading dedicated recovery menu"], 60)
                     qmp.press("ret")
+                frame_marker = "Native Init.mp4 fallback frame sequence displayed: 12"
                 wait_for(
                     kernel_trace,
                     [
                         "[KRN ] KORONOS READY",
+                        frame_marker,
                         f"USER INIT SYSCALL: target={target}",
                         f"USERSPACE READY: target={target}",
                     ],
-                    150,
+                    180,
                 )
+                init_frames_rendered = frame_marker in read_text(kernel_trace)
+                ps2_keyboard_echo_ok = None
+                if target == "live":
+                    wait_for(serial_trace, ["koronos:/#"], 45)
+                    for key in "keyboardok":
+                        qmp.press(key)
+                    qmp.press("ret")
+                    wait_for(serial_trace, ["keyboardok"], 30)
+                    ps2_keyboard_echo_ok = True
                 time.sleep(2)
                 status = "PASS"
             except Exception as exc:
@@ -258,6 +269,8 @@ def main() -> int:
             "qemu_command": command_line,
             "qemu_exit_code": exit_code,
             "handoff": handoff,
+            "init_frames_rendered": locals().get("init_frames_rendered", False),
+            "ps2_keyboard_echo_ok": locals().get("ps2_keyboard_echo_ok"),
             "handoff_verifier": {
                 "returncode": verify.returncode,
                 "stdout": verify.stdout.strip(),
