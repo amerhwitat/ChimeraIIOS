@@ -28,7 +28,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # conflict does not abort the whole Docker build.
 RUN set -eux; \
     apt-get update -o Acquire::Retries=5; \
-    core_required="build-essential binutils clang llvm lld nasm cmake cmake-data ninja-build make automake autoconf libtool pkg-config gcc g++ clang llvm llvm-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libxcb-xinerama0-dev libxcb-xkb-dev libxcb-cursor-dev libxcb-image0-dev libxcb-util-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libcairo2-dev libpango1.0-dev python3 python3-dev python3-pip python3-venv python3-setuptools python3-wheel qt6-base-dev qt6-base-dev-tools qt6-tools-dev nodejs npm golang-go rustc cargo openjdk-21-jdk-headless perl perl-modules git curl wget ca-certificates openssl libssl-dev zlib1g-dev libffi-dev libreadline-dev libsqlite3-dev sqlite3 pciutils usbutils dmidecode iproute2 procps net-tools busybox clamav clamav-daemon yara nftables"; \
+    core_required="build-essential binutils clang llvm lld nasm cmake cmake-data ninja-build make automake autoconf libtool pkg-config gcc g++ clang llvm llvm-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libxcb-xinerama0-dev libxcb-xkb-dev libxcb-cursor-dev libxcb-image0-dev libxcb-util-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libgtk-4-dev libadwaita-1-dev libharfbuzz-dev blueprint-compiler libegl1-mesa-dev libdbus-1-dev libsystemd-dev libpulse-dev libasound2-dev libcairo2-dev libpango1.0-dev python3 python3-dev python3-pip python3-venv python3-setuptools python3-wheel qt6-base-dev qt6-base-dev-tools qt6-tools-dev nodejs npm golang-go rustc cargo openjdk-21-jdk-headless perl perl-modules git curl wget ca-certificates openssl libssl-dev zlib1g-dev libffi-dev libreadline-dev libsqlite3-dev sqlite3 pciutils usbutils dmidecode iproute2 procps net-tools busybox clamav clamav-daemon yara nftables"; \
     echo "[Chimera] Installing core build packages..."; \
     apt-get install -y --no-install-recommends $core_required; \
     extras="libboost-all-dev libgtest-dev libc++-dev libc++abi-dev libncurses-dev libxext-dev libxrender-dev libgl1-mesa-dev mesa-common-dev python3-numpy python3-scipy python3-pandas python3-scikit-learn python3-matplotlib postgresql-client apt-transport-https gnupg lsb-release systemd systemd-sysv gdb strace vim nano less grep sed awk unzip tar gzip bzip2 xz-utils doxygen graphviz libsodium-dev librsvg2-bin"; \
@@ -263,10 +263,44 @@ RUN git clone --depth 1 https://github.com/amerhwitat/test.git && \
     mkdir -p $APPS_DIR/test && \
     cp -r test $APPS_DIR/test
 
-RUN git clone --depth 1 https://github.com/amerhwitat/amerhwitat.github.io.git && \
-    cp -r amerhwitat.github.io $SRC_DIR/portfolio && \
-    mkdir -p $APPS_DIR/portfolio && \
-    cp -r amerhwitat.github.io $APPS_DIR/portfolio
+# Fetch the portfolio resiliently: Git smart-HTTP can be interrupted by
+# BuildKit/proxy TLS resets. Retry HTTP/1.1 shallow clone, then use codeload.
+RUN set -eux; \
+    rm -rf amerhwitat.github.io /tmp/portfolio-src /tmp/portfolio.tar.gz; \
+    export GIT_TERMINAL_PROMPT=0; \
+    cloned=0; \
+    for attempt in 1 2 3 4 5; do \
+      echo "[Chimera] Portfolio git clone attempt $attempt/5 (HTTP/1.1)"; \
+      rm -rf amerhwitat.github.io; \
+      if git -c http.version=HTTP/1.1 \
+          -c http.lowSpeedLimit=1 -c http.lowSpeedTime=600 \
+          clone --depth 1 --single-branch \
+          https://github.com/amerhwitat/amerhwitat.github.io.git amerhwitat.github.io; then \
+        cloned=1; break; \
+      fi; \
+      sleep $((attempt * 5)); \
+    done; \
+    if [ "$cloned" -ne 1 ]; then \
+      echo "[Chimera][WARN] Portfolio Git clone failed; using GitHub codeload archive."; \
+      mkdir -p /tmp/portfolio-src; \
+      for attempt in 1 2 3 4 5; do \
+        echo "[Chimera] Portfolio codeload attempt $attempt/5"; \
+        rm -f /tmp/portfolio.tar.gz; \
+        if curl --fail --location --retry 5 --retry-delay 5 \
+            --connect-timeout 30 --max-time 900 \
+            -o /tmp/portfolio.tar.gz \
+            https://codeload.github.com/amerhwitat/amerhwitat.github.io/tar.gz/refs/heads/main; then \
+          tar -xzf /tmp/portfolio.tar.gz -C /tmp/portfolio-src; \
+          src="$(find /tmp/portfolio-src -mindepth 1 -maxdepth 1 -type d -print -quit)"; \
+          if [ -n "$src" ]; then mv "$src" amerhwitat.github.io; cloned=1; break; fi; \
+        fi; \
+        sleep $((attempt * 5)); \
+      done; \
+    fi; \
+    if [ "$cloned" -ne 1 ]; then echo "[Chimera][ERROR] Unable to fetch portfolio after Git and codeload retries."; exit 1; fi; \
+    mkdir -p "$SRC_DIR/portfolio" "$APPS_DIR/portfolio"; \
+    cp -a amerhwitat.github.io/. "$SRC_DIR/portfolio/"; \
+    cp -a amerhwitat.github.io/. "$APPS_DIR/portfolio/"
 
 # =============================================================================
 # Install comprehensive Python dependencies
