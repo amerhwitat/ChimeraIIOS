@@ -1,0 +1,50 @@
+name: Comprehensive Docker Builder Validation
+
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile.comprehensive'
+      - 'scripts/import-aurora-terminal-suite.sh'
+      - 'scripts/import-aurora-terminal-shell-suite.sh'
+      - '.github/workflows/comprehensive-docker-validation.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'Dockerfile.comprehensive'
+      - 'scripts/import-aurora-terminal-suite.sh'
+      - 'scripts/import-aurora-terminal-shell-suite.sh'
+      - '.github/workflows/comprehensive-docker-validation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprehensive-docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  builder:
+    name: Build comprehensive Ubuntu builder image
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate terminal installer shell syntax
+        run: |
+          bash -n scripts/import-aurora-terminal-suite.sh
+          bash -n scripts/import-aurora-terminal-shell-suite.sh
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build comprehensive image (amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.comprehensive
+          target: builder
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=chimera-comprehensive-builder
+          cache-to: type=gha,mode=max,scope=chimera-comprehensive-builder
+          provenance: false
+          sbom: false
