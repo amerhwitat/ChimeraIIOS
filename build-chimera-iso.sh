@@ -1759,7 +1759,9 @@ main(){
     log_info "Appending source-backed ISA discoveries and command references to the local catalogs"
     python3 "$SCRIPT_DIR/tools/catalogs/merge_online_catalogs.py" || { log_error "Online catalog merge failed"; return 1; }
   fi
+  CURRENT_STAGE="catalog-reconciliation"
   scan_isa_and_commands_before_network_crawl
+  CURRENT_STAGE=""
   [[ "$CLEAN_STATE" == 1 ]] && state_reset
   CURRENT_STAGE="preflight"
   preflight
