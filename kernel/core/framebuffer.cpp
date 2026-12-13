@@ -238,3 +238,46 @@ extern "C" void koronos_framebuffer_console_write(const uint8_t *bytes,uint64_t 
         fb.console_x+=6u;
     }
 }
+
+static uint32_t read_le32(const uint8_t *p) {
+    return static_cast<uint32_t>(p[0]) |
+           (static_cast<uint32_t>(p[1])<<8u) |
+           (static_cast<uint32_t>(p[2])<<16u) |
+           (static_cast<uint32_t>(p[3])<<24u);
+}
+extern "C" int koronos_framebuffer_play_sequence(uint64_t module_base,uint64_t module_size) {
+    static const uint8_t magic[8]={'C','H','M','I','F','R','1',0};
+    constexpr uint32_t header_bytes=32u;
+    constexpr uint32_t source_width=800u, source_height=600u, source_bpp=24u;
+    constexpr uint32_t source_frame_bytes=source_width*source_height*3u;
+    if(!fb.ready||module_base==0u||module_base>=0x100000000ull||
+       module_size<header_bytes||module_size>128ull*1024ull*1024ull||
+       module_size>0x100000000ull-module_base) return -1;
+    const uint8_t *module=reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(module_base));
+    for(uint32_t i=0;i<8u;i++) if(module[i]!=magic[i]) return -2;
+    const uint32_t version=read_le32(module+8u);
+    const uint32_t width=read_le32(module+12u);
+    const uint32_t height=read_le32(module+16u);
+    const uint32_t bpp=read_le32(module+20u);
+    const uint32_t count=read_le32(module+24u);
+    const uint32_t frame_bytes=read_le32(module+28u);
+    if(version!=1u||width!=source_width||height!=source_height||bpp!=source_bpp||
+       count==0u||count>12u||frame_bytes!=source_frame_bytes||
+       module_size!=header_bytes+(uint64_t)count*frame_bytes) return -3;
+    const uint8_t *frames=module+header_bytes;
+    for(uint32_t frame=0;frame<count;frame++){
+        const uint8_t *src=frames+(uint64_t)frame*frame_bytes;
+        for(uint32_t y=0;y<fb.height;y++){
+            const uint32_t sy=(y*source_height)/fb.height;
+            for(uint32_t x=0;x<fb.width;x++){
+                const uint32_t sx=(x*source_width)/fb.width;
+                const uint64_t offset=((uint64_t)sy*source_width+sx)*3u;
+                pixel(x,y,rgb(src[offset],src[offset+1u],src[offset+2u]));
+            }
+        }
+        /* Bounded frame hold: no timer or firmware video decoder is required. */
+        for(volatile uint32_t wait=0;wait<20000000u;wait++)
+            __asm__ volatile("pause" ::: "memory");
+    }
+    return static_cast<int>(count);
+}
