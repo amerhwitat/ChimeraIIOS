@@ -21,3 +21,5 @@ jobs:
         run: python3 remote/session/validate_startup.py
       - name: Validate VNC service security contract
         run: python3 remote/vnc/validate_manifest.py
+      - name: Validate SSH service security contract
+        run: python3 remote/ssh/validate_manifest.py
