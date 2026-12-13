@@ -267,16 +267,26 @@ extern "C" int koronos_framebuffer_play_sequence(uint64_t module_base,uint64_t m
     const uint8_t *frames=module+header_bytes;
     for(uint32_t frame=0;frame<count;frame++){
         const uint8_t *src=frames+(uint64_t)frame*frame_bytes;
-        for(uint32_t y=0;y<fb.height;y++){
-            const uint32_t sy=(y*source_height)/fb.height;
-            for(uint32_t x=0;x<fb.width;x++){
-                const uint32_t sx=(x*source_width)/fb.width;
-                const uint64_t offset=((uint64_t)sy*source_width+sx)*3u;
-                pixel(x,y,rgb(src[offset],src[offset+1u],src[offset+2u]));
+        if(fb.width==source_width && fb.height==source_height){
+            for(uint32_t y=0;y<source_height;y++){
+                const uint64_t row=(uint64_t)y*source_width*3u;
+                for(uint32_t x=0;x<source_width;x++){
+                    const uint64_t offset=row+(uint64_t)x*3u;
+                    pixel(x,y,rgb(src[offset],src[offset+1u],src[offset+2u]));
+                }
+            }
+        } else {
+            for(uint32_t y=0;y<fb.height;y++){
+                const uint32_t sy=(y*source_height)/fb.height;
+                for(uint32_t x=0;x<fb.width;x++){
+                    const uint32_t sx=(x*source_width)/fb.width;
+                    const uint64_t offset=((uint64_t)sy*source_width+sx)*3u;
+                    pixel(x,y,rgb(src[offset],src[offset+1u],src[offset+2u]));
+                }
             }
         }
-        /* Bounded frame hold: no timer or firmware video decoder is required. */
-        for(volatile uint32_t wait=0;wait<20000000u;wait++)
+        /* Small bounded hold; GRUB already provides the slower animated fallback. */
+        for(volatile uint32_t wait=0;wait<2000000u;wait++)
             __asm__ volatile("pause" ::: "memory");
     }
     return static_cast<int>(count);
