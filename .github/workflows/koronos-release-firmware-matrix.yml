@@ -10,7 +10,12 @@ on:
       - "iso/**"
       - "tools/build-live-boot-binaries.sh"
       - "tools/build-koronos-targets.sh"
+      - "tools/aurora/**"
+      - "tools/generate-aurora-media.sh"
+      - "tools/chimera-stage-installer-media.sh"
+      - "desktop/aurora/assets/**"
       - "tools/runtime/check-release-firmware-matrix.py"
+      - ".github/workflows/koronos-release-firmware-matrix.yml"
       - "tests/boot/verify-userspace-handoff.py"
       - ".github/workflows/koronos-release-firmware-matrix.yml"
 
@@ -31,7 +36,7 @@ jobs:
       - name: Install ISO and firmware test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf mtools xorriso nasm \
+          sudo apt-get install -y qemu-system-x86 ovmf mtools xorriso nasm ffmpeg imagemagick python3-cairosvg \
             grub-common grub-pc-bin grub-efi-amd64-bin
           OVMF_PATH=""
           for candidate in /usr/share/ovmf/OVMF.fd /usr/share/OVMF/OVMF.fd /usr/share/qemu/OVMF.fd; do
