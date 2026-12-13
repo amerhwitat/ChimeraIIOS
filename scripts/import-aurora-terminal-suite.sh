@@ -200,15 +200,11 @@ source_build(){
       log "Initializing WezTerm recursive submodules"
       (cd "$src" && git submodule update --init --recursive)
       [[ -x "$src/get-deps" ]] || { log "WezTerm get-deps script is missing from the source checkout"; return 1; }
+      # WezTerm's get-deps bootstrap checks for Rust itself, so provision the
+      # stable toolchain before invoking it (not afterward).
+      ensure_rust_toolchain || return 1
       log "Running the upstream WezTerm dependency bootstrap"
       (cd "$src" && ./get-deps)
-      if ! have rustup; then
-        log "Installing official rustup stable toolchain for WezTerm"
-        have curl || { log "curl is required to bootstrap rustup"; return 1; }
-        curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-      fi
-      export PATH="$HOME/.cargo/bin:$PATH"
-      rustup toolchain install stable --profile minimal
       (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log") || {
         log "WezTerm cargo build failed; final build log follows"
         tail -n 100 "$CACHE/wezterm-build.log" || true
