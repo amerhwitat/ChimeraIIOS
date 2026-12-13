@@ -74,11 +74,15 @@ class UserspaceHandoffVerifierTests(unittest.TestCase):
         self.assertIn("for (;;)", live)
         self.assertIn("init_read(0,", live)
         self.assertNotIn("init_exit(0);", live)
-        for target in ("installer", "recovery"):
+        installer = (root / "kernel/targets/installer_init.c").read_text(encoding="utf-8")
+        recovery = (root / "kernel/targets/recovery_init.c").read_text(encoding="utf-8")
+        for target, source in (("installer", installer), ("recovery", recovery)):
             with self.subTest(target=target):
-                source = (root / "kernel/targets" / (target + "_init.c")).read_text(encoding="utf-8")
-                self.assertIn("init_pid1_wait();", source)
+                self.assertIn("init_read(0,", source)
                 self.assertNotIn("init_exit(0);", source)
+        self.assertNotIn("scheduler yield returned", recovery)
+        self.assertIn("RECOVERY STATUS: block-device repair backend unavailable", recovery)
+        self.assertIn("no disk or boot record has been modified", recovery)
 
 if __name__ == "__main__":
     unittest.main()
