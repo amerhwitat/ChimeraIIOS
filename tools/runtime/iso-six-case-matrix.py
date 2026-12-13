@@ -40,12 +40,14 @@ MODES = {
         "ready": b"USERSPACE READY: target=live ",
         "pid1": b"KORONOS PID1 ACTIVE: target=live",
         "payload": [b"koronos:/#"],
+        "frames": b"Native Init.mp4 fallback frame sequence displayed: 12",
     },
     "installer": {
         "downs": 2,
         "ready": b"USERSPACE READY: target=installer ",
         "pid1": b"KORONOS PID1 ACTIVE: target=installer",
         "payload": [b"INSTALLER: storage plan (dry run)"],
+        "frames": b"Native Init.mp4 fallback frame sequence displayed: 12",
     },
     "recovery": {
         "downs": 5,
@@ -53,6 +55,7 @@ MODES = {
         "ready": b"USERSPACE READY: target=recovery ",
         "pid1": b"KORONOS PID1 ACTIVE: target=recovery",
         "payload": [b"RECOVERY: diagnostics report"],
+        "frames": b"Native Init.mp4 fallback frame sequence displayed: 12",
     },
 }
 
@@ -254,6 +257,8 @@ def run_case(iso: Path, iso_hash: str, mode: str, firmware: str, out_dir: Path,
         for marker in spec["payload"]:
             if marker not in reader.buf:
                 failures.append(f"missing target payload marker: {marker.decode()}")
+        if spec["frames"] not in reader.buf:
+            failures.append("native Init.frames module was not rendered by the framebuffer path")
 
         if mode == "live" and not failures:
             # Prove the Live console is still interactive, not just printing.
@@ -272,6 +277,7 @@ def run_case(iso: Path, iso_hash: str, mode: str, firmware: str, out_dir: Path,
         evidence["serial_bytes"] = len(reader.buf)
         serial_log.write_bytes(reader.buf)
         evidence["kernel_pid1"] = spec["pid1"].decode() in reader.buf.decode("utf-8", "replace")
+        evidence["native_init_frames_rendered"] = spec["frames"] in reader.buf
         if failures:
             evidence["result"] = "FAIL"
             evidence["failures"] = failures
