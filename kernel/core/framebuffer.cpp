@@ -30,6 +30,53 @@ static void rect(uint32_t x,uint32_t y,uint32_t w,uint32_t h,uint32_t color) {
         for(uint32_t col=0;col<w;col++) pixel(x+col,y+row,color);
 }
 static uint32_t clamp(uint32_t v) { return v>255u?255u:v; }
+
+static const uint8_t *glyph(char c) {
+    static const uint8_t blank[5]={0,0,0,0,0};
+    static const uint8_t table[36][5]={
+        {0x7E,0x11,0x11,0x11,0x7E}, {0x7F,0x49,0x49,0x49,0x36},
+        {0x3E,0x41,0x41,0x41,0x22}, {0x7F,0x41,0x41,0x22,0x1C},
+        {0x7F,0x49,0x49,0x49,0x41}, {0x7F,0x09,0x09,0x09,0x01},
+        {0x3E,0x41,0x49,0x49,0x7A}, {0x7F,0x08,0x08,0x08,0x7F},
+        {0x00,0x41,0x7F,0x41,0x00}, {0x20,0x40,0x41,0x3F,0x01},
+        {0x7F,0x08,0x14,0x22,0x41}, {0x7F,0x40,0x40,0x40,0x40},
+        {0x7F,0x02,0x0C,0x02,0x7F}, {0x7F,0x04,0x08,0x10,0x7F},
+        {0x3E,0x41,0x41,0x41,0x3E}, {0x7F,0x09,0x09,0x09,0x06},
+        {0x3E,0x41,0x51,0x21,0x5E}, {0x7F,0x09,0x19,0x29,0x46},
+        {0x46,0x49,0x49,0x49,0x31}, {0x01,0x01,0x7F,0x01,0x01},
+        {0x3F,0x40,0x40,0x40,0x3F}, {0x1F,0x20,0x40,0x20,0x1F},
+        {0x3F,0x40,0x38,0x40,0x3F}, {0x63,0x14,0x08,0x14,0x63},
+        {0x07,0x08,0x70,0x08,0x07}, {0x61,0x51,0x49,0x45,0x43},
+        {0x3E,0x51,0x49,0x45,0x3E}, {0x00,0x42,0x7F,0x40,0x00},
+        {0x62,0x51,0x49,0x49,0x46}, {0x22,0x41,0x49,0x49,0x36},
+        {0x18,0x14,0x12,0x7F,0x10}, {0x2F,0x49,0x49,0x49,0x31},
+        {0x3E,0x49,0x49,0x49,0x32}, {0x01,0x71,0x09,0x05,0x03},
+        {0x36,0x49,0x49,0x49,0x36}, {0x26,0x49,0x49,0x49,0x3E}
+    };
+    if(c>='a'&&c<='z') c=static_cast<char>(c-'a'+'A');
+    if(c>='A'&&c<='Z') return table[static_cast<uint32_t>(c-'A')];
+    if(c>='0'&&c<='9') return table[26u+static_cast<uint32_t>(c-'0')];
+    static const uint8_t dash[5]={0x08,0x08,0x08,0x08,0x08};
+    static const uint8_t dot[5]={0,0x60,0x60,0,0};
+    static const uint8_t colon[5]={0,0x36,0x36,0,0};
+    static const uint8_t slash[5]={0x20,0x10,0x08,0x04,0x02};
+    static const uint8_t percent[5]={0x63,0x13,0x08,0x64,0x63};
+    static const uint8_t comma[5]={0,0x50,0x30,0,0};
+    static const uint8_t left[5]={0,0x1C,0x22,0x41,0};
+    static const uint8_t right[5]={0,0x41,0x22,0x1C,0};
+    switch(c){case '-':return dash;case '.':return dot;case ':':return colon;
+      case '/':return slash;case '%':return percent;case ',':return comma;
+      case '(':return left;case ')':return right;default:return blank;}
+}
+static void draw_text(uint32_t x,uint32_t y,const char *text,uint32_t max_chars,uint32_t color) {
+    if(!fb.ready||!text)return;
+    for(uint32_t n=0;n<max_chars&&text[n];n++,x+=6u){
+        const uint8_t *g=glyph(text[n]);
+        for(uint32_t col=0;col<5u;col++)
+            for(uint32_t row=0;row<7u;row++)
+                if(g[col]&(1u<<row)) pixel(x+col,y+row,color);
+    }
+}
 static void paint_splash() {
     /* A native, dependency-free aurora-style loading surface. This is a real
        framebuffer render, not an Xorg/Wayland desktop readiness claim. */
@@ -52,6 +99,8 @@ static void paint_splash() {
     const uint32_t px=(fb.width-panel_w)/2u, py=(fb.height-panel_h)/2u;
     rect(px,py,panel_w,panel_h,rgb(10,20,42));
     rect(px,py,panel_w,3u,rgb(20,180,210));
+    draw_text(px+32u,py+24u,"CHIMERA II OS",32u,rgb(90,220,245));
+    draw_text(px+32u,py+40u,"NATIVE KORONOS BOOT",48u,rgb(150,185,215));
     /* Abstract Chimera mark: nested translucent-looking geometric bands. */
     const uint32_t cx=fb.width/2u, cy=py+panel_h/3u;
     for(uint32_t i=0;i<8u;i++) {
@@ -106,7 +155,7 @@ extern "C" int koronos_framebuffer_init(uint64_t info) {
     return -8;
 }
 extern "C" int koronos_framebuffer_ready(void) { return fb.ready?1:0; }
-extern "C" void koronos_framebuffer_progress(uint32_t percent) {
+extern "C" void koronos_framebuffer_progress(uint32_t percent, const char *label) {
     if(!fb.ready) return;
     if(percent>100u) percent=100u;
     const uint32_t panel_w=fb.width>720u?560u:fb.width-48u;
@@ -114,6 +163,7 @@ extern "C" void koronos_framebuffer_progress(uint32_t percent) {
     const uint32_t x=(fb.width-panel_w)/2u+32u;
     const uint32_t y=(fb.height-panel_h)/2u+panel_h-38u;
     const uint32_t w=panel_w-64u;
+    draw_text(x,y-24u,label?label:"BOOT",w/6u,rgb(175,205,225));
     rect(x,y,w,8u,rgb(25,42,66));
     const uint32_t filled=(w*percent)/100u;
     if(filled) rect(x,y,filled,8u,rgb(24,190,210));
