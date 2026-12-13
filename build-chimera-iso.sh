@@ -1018,6 +1018,7 @@ prepare_branding(){
   mkdir -p "$ISO_DIR/boot/spitfire" "$ISO_DIR/boot/jasper" "$ISO_DIR/boot/grub" "$ISO_DIR/boot/koronos"
   for stage in spitfire jasper grub koronos; do
     cp -f "$init_video" "$ISO_DIR/boot/$stage/Init.mp4"
+    cp -f "$visual/Init.frames" "$ISO_DIR/boot/$stage/Init.frames"
     cp -f "$SCRIPT_DIR/boot/boot-artwork-manifest.json" "$ISO_DIR/boot/$stage/boot-artwork-manifest.json"
   done
 
@@ -1148,6 +1149,10 @@ EOF_INIT_VIDEO
     return 1
   }
   for stage in spitfire jasper grub koronos; do
+    [[ -s "$ISO_DIR/boot/$stage/Init.frames" ]] || {
+      log_error "Native Init.frames sequence missing from $stage boot stage."
+      return 1
+    }
     [[ -s "$ISO_DIR/boot/$stage/Init.mp4" ]] || {
       log_error "Aurora Init.mp4 missing from $stage boot stage."
       return 1
