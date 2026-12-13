@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - "kernel/**"
+      - "boot/**"
       - "boot/iso/**"
       - "boot/jasper/**"
       - "iso/**"
@@ -15,7 +16,6 @@ on:
       - "tools/chimera-stage-installer-media.sh"
       - "desktop/aurora/assets/**"
       - "tools/runtime/check-release-firmware-matrix.py"
-      - ".github/workflows/koronos-release-firmware-matrix.yml"
       - "tests/boot/verify-userspace-handoff.py"
       - ".github/workflows/koronos-release-firmware-matrix.yml"
 
