@@ -2,7 +2,8 @@
 """Static contract test for the native Multiboot2 framebuffer bootstrap."""
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = next(parent for parent in Path(__file__).resolve().parents
+            if (parent / "kernel/build-koronos.sh").is_file())
 entry = (ROOT / "kernel/arch/x86_64/entry.asm").read_text(encoding="utf-8")
 renderer = (ROOT / "kernel/core/framebuffer.cpp").read_text(encoding="utf-8")
 header = (ROOT / "kernel/include/chimera/framebuffer.h").read_text(encoding="utf-8")
