@@ -48,3 +48,22 @@ jobs:
           cache-to: type=gha,mode=max,scope=chimera-comprehensive-builder
           provenance: false
           sbom: false
+
+  native-terminals:
+    name: Build Ghostty and WezTerm from source
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and verify native terminal binaries
+        env:
+          CHIMERA_TERMINAL_BUILD_ONLY: wezterm,ghostty
+          CHIMERA_TERMINAL_CACHE: ${{ runner.temp }}/terminal-cache
+          CHIMERA_ROOTFS_DIR: ${{ runner.temp }}/terminal-rootfs
+          CHIMERA_TERMINAL_MODE: source-first
+        run: |
+          bash -n scripts/import-aurora-terminal-suite.sh
+          bash scripts/import-aurora-terminal-suite.sh
+          readelf -h "${{ runner.temp }}/terminal-rootfs/usr/bin/wezterm" | grep -F 'Advanced Micro Devices X86-64'
+          readelf -h "${{ runner.temp }}/terminal-rootfs/usr/bin/ghostty" | grep -F 'Advanced Micro Devices X86-64'
