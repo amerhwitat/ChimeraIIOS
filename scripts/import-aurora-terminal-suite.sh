@@ -90,7 +90,8 @@ ensure_terminal_build_dependencies() {
   local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext \
     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev blueprint-compiler \
     libegl1-mesa-dev libdbus-1-dev libsystemd-dev libpulse-dev libasound2-dev \
-    libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev)
+    libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+    libxcb-ewmh-dev xorg-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
@@ -115,6 +116,8 @@ ensure_terminal_build_dependencies() {
       libwayland-dev) pkg-config --exists wayland-client 2>/dev/null || missing+=("$package") ;;
       libxkbcommon-dev) pkg-config --exists xkbcommon 2>/dev/null || missing+=("$package") ;;
       libxkbcommon-x11-dev) pkg-config --exists xkbcommon-x11 2>/dev/null || missing+=("$package") ;;
+      libxcb-ewmh-dev) pkg-config --exists xcb-ewmh 2>/dev/null || missing+=("$package") ;;
+      xorg-dev) dpkg-query -W -f='${Status}' xorg-dev 2>/dev/null | grep -q 'install ok installed' || missing+=("$package") ;;
     esac
   done
   (("${#missing[@]}" == 0)) && return 0
@@ -149,8 +152,10 @@ source_build(){
     repo="${repo%.git}"
     for attempt in 1 2 3 4 5; do
       rm -rf "$src"
+      local -a clone_args=(--depth 1 --single-branch)
+      [[ "$id" == "wezterm" ]] && clone_args+=(--recurse-submodules)
       if git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1 -c http.lowSpeedTime=600 \
-          clone --depth 1 --single-branch "$url" "$src"; then
+          clone "${clone_args[@]}" "$url" "$src"; then
         cloned=1
         break
       fi
@@ -189,7 +194,25 @@ source_build(){
       (cd "$src" && cargo +stable build --release)
       [[ -x "$src/target/release/alacritty" ]] || { log "Alacritty build completed without producing target/release/alacritty"; return 1; }
       install -m 0755 "$src/target/release/alacritty" "$PREFIX/bin/alacritty" ;;
-    wezterm) if ! have rustup; then   log "Installing official rustup stable toolchain for WezTerm (Ubuntu archive Rust may be too old)";   have curl || { log "curl is required to bootstrap rustup"; return 1; };   curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable; fi; export PATH="$HOME/.cargo/bin:$PATH"; rustup toolchain install stable --profile minimal; (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log"); [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }; install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
+    wezterm)
+      ensure_terminal_build_dependencies || return 1
+      have git || { log "git is required to initialize WezTerm submodules"; return 1; }
+      log "Initializing WezTerm recursive submodules"
+      (cd "$src" && git submodule update --init --recursive)
+      if ! have rustup; then
+        log "Installing official rustup stable toolchain for WezTerm"
+        have curl || { log "curl is required to bootstrap rustup"; return 1; }
+        curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+      fi
+      export PATH="$HOME/.cargo/bin:$PATH"
+      rustup toolchain install stable --profile minimal
+      (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log") || {
+        log "WezTerm cargo build failed; final build log follows"
+        tail -n 100 "$CACHE/wezterm-build.log" || true
+        return 1
+      }
+      [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
+      install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
