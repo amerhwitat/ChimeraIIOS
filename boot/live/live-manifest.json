@@ -15,5 +15,10 @@
     "/boot/visual/aurora-wayland-glass.jpg",
     "/boot/live/chimera-live-initramfs.img",
     "/boot/live/live-manifest.json"
-  ]
+  ],
+  "desktop_startup_contract": "/remote/session/graphical-startup.json",
+  "desktop_ready_marker_required": true,
+  "text_prompt_is_desktop_ready": false,
+  "preferred_display_mode": "SVGA-800x600-if-supported",
+  "display_fallback": "firmware-reported-framebuffer"
 }
