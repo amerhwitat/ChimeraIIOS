@@ -674,12 +674,14 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
         smp_rc = koronos_smp_selftest();
         console_write(smp_rc == 0
             ? "[SMP ] Native x86_64 AP startup/two-CPU overlap gate passed"
-            : "[SMP ] Native x86_64 AP startup/two-CPU overlap gate FAILED");
+            : (smp_rc == 1
+                ? "[SMP ] Two-CPU gate skipped: single-vCPU firmware configuration; BSP boot continues"
+                : "[SMP ] Native x86_64 AP startup/two-CPU overlap gate FAILED"));
     } else {
         console_write("[SMP ] gate not started: preemption gate failed");
     }
     int native_rc = -1;
-    if (preempt_rc == 0 && smp_rc == 0) {
+    if (preempt_rc == 0 && smp_rc >= 0) {
         native_rc = koronos_native_stack_selftest();
         console_write(native_rc == 0
             ? "[NST ] Native block/VFS/PID1 gate passed"
@@ -687,7 +689,7 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     } else {
         console_write("[NST ] gate not started: CPU gates did not pass");
     }
-    if (preempt_rc == 0 && smp_rc == 0 && native_rc == 0) {
+    if (preempt_rc == 0 && smp_rc >= 0 && native_rc == 0) {
         const int install_rc = koronos_install_recovery_selftest();
         console_write(install_rc == 0
             ? "[INS ] Native installer/installed-root/recovery gate passed"
