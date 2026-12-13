@@ -30,6 +30,16 @@ class RuntimeManifestTests(unittest.TestCase):
         self.assertEqual(manifest["native_command_count"], len(allowlist))
         self.assertEqual(manifest["mode_counts"]["native"], len(allowlist))
 
+    def test_native_policy_aliases_match_the_multicall_allowlist(self):
+        policy = json.loads((ROOT / "system/commands/compatibility-binary-policy.json").read_text(encoding="utf-8"))
+        aliases = {name.casefold() for name in policy["native_build"]["multicall_aliases"]}
+        allowlist = {
+            line.strip().casefold()
+            for line in (ROOT / "system/commands/native-multicall-commands.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#") and line.strip() not in {"[", "]"}
+        }
+        self.assertEqual(aliases, allowlist)
+
     def test_catalogue_entries_are_not_promoted_to_native_by_name_alone(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "manifest.json"

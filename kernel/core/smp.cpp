@@ -233,6 +233,21 @@ extern "C" int koronos_smp_selftest(void) {
     if (selftest_result >= 0) return selftest_result;
     selftest_result = -1;
 
+    /* A single-vCPU VM has no AP to receive INIT/SIPI. Do not burn the boot
+       budget waiting for a CPU that firmware did not expose. Return 1 (SKIP),
+       distinct from 0 (two-CPU overlap PASS) and -1 (actual failure). */
+    uint32_t max_leaf = 0, eax1 = 0, ebx1 = 0, ecx1 = 0, edx1 = 0;
+    __asm__ volatile("cpuid" : "=a"(max_leaf), "=b"(ebx1), "=c"(ecx1), "=d"(edx1) : "a"(0u));
+    if (max_leaf >= 1u) {
+        __asm__ volatile("cpuid" : "=a"(eax1), "=b"(ebx1), "=c"(ecx1), "=d"(edx1) : "a"(1u));
+        const uint32_t logical_count = (ebx1 >> 16u) & 0xFFu;
+        if (logical_count < 2u) {
+            debug_write("[SMP ] SKIP: firmware exposes one logical CPU; continuing in BSP-only mode");
+            selftest_result = 1;
+            return selftest_result;
+        }
+    }
+
     debug_write("[SMP ] starting AP startup gate");
     const bool has_x2apic = x2apic_available();
     const bool has_xapic = apic_available();

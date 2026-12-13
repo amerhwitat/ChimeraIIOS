@@ -994,11 +994,24 @@ prepare_branding(){
   fi
 
   mkdir -p \
-    "$ISO_DIR/boot/visual" \
+    "$ISO_DIR/boot/visual/init-frames" \
     "$ROOTFS_DIR/usr/share/chimera/aurora/assets" \
     "$ROOTFS_DIR/usr/share/chimera/aurora/assets/library" \
+    "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames" \
     "$ROOTFS_DIR/usr/share/chimera/installer/assets" \
     "$ROOTFS_DIR/usr/share/chimera/installer"
+
+  # Install the checked-in SVGA fallback sequence in the ISO and installed
+  # system. This path is entirely offline and does not depend on MP4 decoding.
+  for frame in "$SCRIPT_DIR"/desktop/aurora/assets/init-frames/frame-*.png; do
+    [[ -s "$frame" ]] || { log_error "Init.mp4 fallback frame missing: $frame"; return 1; }
+    cp -f "$frame" "$ISO_DIR/boot/visual/init-frames/"
+    cp -f "$frame" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init-frames/"
+  done
+  [[ -s "$ISO_DIR/boot/visual/init-frames/frame-01.png" ]] || {
+    log_error "Init.mp4 SVGA fallback sequence is empty."
+    return 1
+  }
 
   cp -f "$init_video" "$ISO_DIR/boot/visual/Init.mp4"
   cp -f "$init_video" "$ISO_DIR/boot/visual/chimera-intro.mp4"
@@ -1629,7 +1642,7 @@ rows=d.get("commands",[])
 names=[str(x.get("name","")).casefold() for x in rows]
 if not rows or len(names)!=len(set(names)): raise SystemExit("Command manifest empty or contains duplicate names")
 if any(not x.get("mode") or not x.get("provider") for x in rows): raise SystemExit("Command missing runtime/provider classification")
-expected_native = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
+expected_native = {"arch", "basename", "cat", "clear", "cp", "cut", "date", "dirname", "echo", "env", "expr", "false", "head", "hostname", "id", "ln", "logname", "ls", "mkdir", "mktemp", "mv", "nl", "nproc", "printenv", "printf", "pwd", "readlink", "realpath", "rm", "rmdir", "seq", "sleep", "sort", "stat", "sync", "tail", "tee", "test", "touch", "tr", "true", "tty", "uname", "uniq", "unlink", "uptime", "wc", "whoami", "yes"}
 actual_native = {str(x.get("name", "")).casefold() for x in rows if x.get("mode") == "native"}
 if actual_native != expected_native:
     missing = sorted(expected_native - actual_native)

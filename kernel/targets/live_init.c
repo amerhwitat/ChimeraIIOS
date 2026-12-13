@@ -60,7 +60,7 @@ static void help(void) {
     print("  help          show this list\n");
     print("  echo TEXT     print TEXT\n");
     print("  pid           print this process id\n");
-    print("  yield         yield the CPU once\n");
+    print("  yield         report the bootstrap yield probe status\n");
     print("  tsc           print the CPU timestamp counter (hex)\n");
     print("  clear         clear the console\n");
     print("  exit          terminate PID 1\n");
@@ -107,7 +107,7 @@ __attribute__((noreturn)) static void repl(long pid) {
             print("\n");
         } else if (token_eq(tok, len, "yield")) {
             init_yield();
-            print("yield returned\n");
+            print("yield: bootstrap single-task path; no context switch performed\n");
         } else if (token_eq(tok, len, "tsc")) {
             unsigned long lo = 0, hi = 0;
             __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
@@ -136,6 +136,8 @@ __attribute__((noreturn, used)) void _start(void) {
 
     print("LIVE: native console session banner\n");
     print("LIVE: ring-3 text console active (no graphical session)\n");
+    print("LIVE: PID 1 resident; blocking console read is intentional, not a stale boot.\n");
+    print("LIVE: type a command and press Enter.\n");
 
     repl(pid);
 }

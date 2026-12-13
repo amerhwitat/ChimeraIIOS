@@ -19,8 +19,13 @@ CHIMERA_HELP
 fi
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VIDEO="${CHIMERA_INIT_VIDEO:-$ROOT/assets/Init.mp4}"
-[[ -s "$VIDEO" ]] || VIDEO="$ROOT/assets/init.mp4"
+VIDEO="${CHIMERA_INIT_VIDEO:-}"
+if [[ -z "$VIDEO" ]]; then
+  for candidate in /usr/share/chimera/aurora/assets/Init.mp4 /usr/share/chimera/aurora/assets/init.mp4 "$ROOT/assets/Init.mp4" "$ROOT/assets/init.mp4" "$ROOT/assets/library/Init.mp4" "$ROOT/Init.mp4"; do
+    if [[ -s "$candidate" ]]; then VIDEO="$candidate"; break; fi
+  done
+fi
+[[ -n "$VIDEO" && -s "$VIDEO" ]] || VIDEO=""
 PROGRESS="${CHIMERA_PROGRESS_FILE:-/run/chimera/koronos-progress.state}"
 PID_FILE="${XDG_RUNTIME_DIR:-/run}/chimera-aurora-splash.pid"
 MAX_SECONDS="${CHIMERA_SPLASH_MAX_SECONDS:-15}"
