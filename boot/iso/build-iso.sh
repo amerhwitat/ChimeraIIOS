@@ -143,7 +143,7 @@ MEDIA="$ROOT/build/aurora-media"
 test -s "$MEDIA/Init.mp4" || { echo "ERROR: Aurora Init.mp4 was not generated or supplied." >&2; exit 2; }
 mkdir -p "$DIST/iso/boot/visual/aurora-media"
 cp -a "$MEDIA/." "$DIST/iso/boot/visual/aurora-media/"
-for f in   backgrounds/boot.png   backgrounds/desktop.png   menus/default.png   splash/aurora-splash.png   installer/aurora-installer.png   recovery/aurora-recovery.png   diagnostics/aurora-diagnostics.png   live/aurora-live.png   mobile/aurora-mobile.png   manifest.json   progress/state.json   progress/stages.json   progress/style.json   Init.mp4; do
+for f in   backgrounds/boot.png   backgrounds/desktop.png   menus/default.png   splash/aurora-splash.png   installer/aurora-installer.png   recovery/aurora-recovery.png   diagnostics/aurora-diagnostics.png   live/aurora-live.png   mobile/aurora-mobile.png   manifest.json   progress/state.json   progress/stages.json   progress/style.json   Init.mp4   Init.frames; do
   test -s "$MEDIA/$f" || { echo "ERROR: Aurora asset missing: $MEDIA/$f" >&2; exit 2; }
 done
 cp -f "$MEDIA/backgrounds/boot.png" "$VISUAL_OUT/aurora-boot.png"
@@ -163,6 +163,7 @@ cp -f "$MEDIA/mobile/aurora-mobile.png" "$VISUAL_OUT/aurora-mobile.png"
 cp -f "$MEDIA/manifest.json" "$VISUAL_OUT/aurora-manifest.json"
 cp -f "$MEDIA/progress/"*.json "$VISUAL_OUT/"
 cp -f "$MEDIA/Init.mp4" "$VISUAL_OUT/Init.mp4"
+cp -f "$MEDIA/Init.frames" "$VISUAL_OUT/Init.frames"
 # Keep the firmware-independent SVGA intro fallback alongside the video.
 mkdir -p "$VISUAL_OUT/init-frames"
 for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
@@ -170,6 +171,7 @@ for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
   test -s "$src" || { echo "ERROR: SVGA intro fallback frame missing: $src" >&2; exit 2; }
   cp -f "$src" "$VISUAL_OUT/init-frames/frame-$frame.png"
 done
+test -s "$VISUAL_OUT/Init.frames" || { echo "ERROR: native Init.frames module missing" >&2; exit 2; }
 
 # Hard-stage the same deterministic artwork/media in every native boot namespace.
 # This prevents Spit Fire/Jasper/GRUB from depending on a later rootfs mount.
