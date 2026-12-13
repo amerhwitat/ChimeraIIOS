@@ -1678,7 +1678,7 @@ if d.get("mode_counts", {}).get("native") != len(expected_native):
 source = native_source.read_text(encoding="utf-8")
 implemented = {
     name.casefold()
-    for name in re.findall(r'if\\s*\\(\\s*!strcmp\\(\\s*cmd\\s*,\\s*"([^"]+)"', source)
+    for name in re.findall(r'if\s*\\(\s*!strcmp\\(\s*cmd\s*,\s*"([^"]+)"', source)
 }
 implemented.discard("chimera-cmd")  # the multicall binary's own identity, not an applet
 if implemented != expected_native:
