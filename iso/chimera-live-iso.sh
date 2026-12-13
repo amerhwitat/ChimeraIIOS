@@ -186,7 +186,8 @@ for required in \
   "$LIVE_BOOT/boot/recovery/chimera-recovery-initramfs.cpio.sha256" \
   "$LIVE_BOOT/boot/recovery/chimera-recovery-initramfs.img" \
   "$LIVE_BOOT/boot/recovery/recovery-manifest.json" \
-  "$LIVE_BOOT/boot/koronos/koronos.elf"; do
+  "$LIVE_BOOT/boot/koronos/koronos.elf" \
+  "$STAGE/boot/visual/Init.frames"; do
   [[ -s "$required" ]] || { echo "ERROR: missing live-boot artifact: $required" >&2; exit 2; }
 done
 
@@ -267,6 +268,13 @@ ISO_XORRISO_OPTS=(
 echo "[INFO] Mastering BIOS+UEFI ISO with native xorriso Rock Ridge/Joliet options..."
 grub-mkrescue -o "$OUT" "$STAGE" -- "${ISO_XORRISO_OPTS[@]}"
 test -s "$OUT"
+# Verify the module path referenced by GRUB is actually present in the mastered ISO.
+VERIFY_FRAMES="$ISO_TMP/Init.frames.verify"
+xorriso -osirrox on -indev "$OUT" -extract /boot/visual/Init.frames "$VERIFY_FRAMES" >/dev/null
+cmp -s "$VISUAL_MEDIA/Init.frames" "$VERIFY_FRAMES" || {
+  echo "ERROR: mastered ISO Init.frames differs from the generated native module." >&2
+  exit 2
+}
 
 # Fail with an actionable message rather than a late xorriso media-space error.
 ISO_BYTES="$(stat -c%s "$OUT" 2>/dev/null || stat -f%z "$OUT")"
