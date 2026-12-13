@@ -7,7 +7,7 @@ extern "C" {
  * RGB framebuffer is exposed; unsupported firmware modes fail closed. */
 int koronos_framebuffer_init(uint64_t multiboot_info);
 int koronos_framebuffer_ready(void);
-void koronos_framebuffer_progress(uint32_t percent);
+void koronos_framebuffer_progress(uint32_t percent, const char *label);
 #ifdef __cplusplus
 }
 #endif
