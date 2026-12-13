@@ -1,11 +1,13 @@
-name: VNC integration contract
+name: Graphical startup and remote service contract
 on:
   push:
     paths:
+      - "remote/session/**"
       - "remote/vnc/**"
       - ".github/workflows/vnc-contract.yml"
   pull_request:
     paths:
+      - "remote/session/**"
       - "remote/vnc/**"
       - ".github/workflows/vnc-contract.yml"
 permissions:
@@ -15,5 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate graphical startup and remote-service contract
+        run: python3 remote/session/validate_startup.py
       - name: Validate VNC service security contract
         run: python3 remote/vnc/validate_manifest.py
