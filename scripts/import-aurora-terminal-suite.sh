@@ -286,6 +286,24 @@ source_build(){
   case "$id" in kitty) built="$PREFIX/bin/kitty";; *) built="$PREFIX/bin/$id";; esac
   verify_target_binary "$built" || { rm -f "$built"; return 1; }
 }
+# A focused CI mode compiles the two native terminal applications whose
+# previous failures were caused by missing system headers/submodules. It uses
+# the exact production source_build() path but does not require the other
+# registry providers to be staged in the temporary CI rootfs.
+if [[ -n "${CHIMERA_TERMINAL_BUILD_ONLY:-}" ]]; then
+  IFS=',' read -r -a build_only <<< "$CHIMERA_TERMINAL_BUILD_ONLY"
+  for terminal in "${build_only[@]}"; do
+    case "$terminal" in
+      wezterm) source_build wezterm https://github.com/wez/wezterm.git ;;
+      ghostty) source_build ghostty https://github.com/ghostty-org/ghostty.git ;;
+      *) log "Unsupported CHIMERA_TERMINAL_BUILD_ONLY entry: $terminal"; exit 2 ;;
+    esac
+    verify_target_binary "$PREFIX/bin/$terminal" || { log "Native build did not produce a verified $terminal target binary"; exit 2; }
+  done
+  log "Focused native terminal build checks passed: ${build_only[*]}"
+  exit 0
+fi
+
 # Prefer distro-provided binaries for desktop terminals; source builds are enabled for projects with reliable recipes.
 for b in xterm gnome-terminal konsole xfce4-terminal foot kitty; do install_existing "$b" || log "$b remains unavailable until a matching target package is staged"; done
 if [[ "$MODE" != "binary-only" ]]; then
