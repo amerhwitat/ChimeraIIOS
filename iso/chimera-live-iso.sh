@@ -114,6 +114,9 @@ install_iso_dependencies() {
   command -v xorriso >/dev/null 2>&1 || missing+=(xorriso)
   command -v busybox >/dev/null 2>&1 || missing+=(busybox)
   command -v cpio >/dev/null 2>&1 || missing+=(cpio)
+  command -v ffmpeg >/dev/null 2>&1 || missing+=(ffmpeg)
+  command -v convert >/dev/null 2>&1 || missing+=(imagemagick)
+  python3 -c "import cairosvg" >/dev/null 2>&1 || missing+=(python3-cairosvg)
 
   if ((${#missing[@]} == 0)); then
     return 0
@@ -126,7 +129,7 @@ install_iso_dependencies() {
   fi
 
   if command -v apt-get >/dev/null 2>&1; then
-    local packages=(busybox cpio mtools xorriso grub-common grub-pc-bin grub-efi-amd64-bin)
+    local packages=(busybox cpio mtools xorriso grub-common grub-pc-bin grub-efi-amd64-bin ffmpeg imagemagick python3-cairosvg)
     if command -v sudo >/dev/null 2>&1; then
       sudo apt-get update
       sudo apt-get install -y "${packages[@]}"
@@ -148,6 +151,20 @@ install_iso_dependencies() {
   command -v mformat >/dev/null 2>&1 || { echo "mtools/mformat is still unavailable after dependency installation" >&2; exit 2; }
   command -v xorriso >/dev/null 2>&1 || { echo "xorriso is still unavailable after dependency installation" >&2; exit 2; }
 }
+# Build the deterministic visual bundle before initramfs/ISO staging. Init.mp4
+# is converted into a bounded RGB24 frame module consumed by the native kernel.
+install_iso_dependencies
+VISUAL_MEDIA="$ROOT/build/aurora-media"
+bash "$ROOT/tools/aurora/build-visual-assets.sh" "$VISUAL_MEDIA"
+[[ -s "$VISUAL_MEDIA/Init.frames" ]] || { echo "ERROR: native Init.frames sequence was not generated." >&2; exit 2; }
+mkdir -p "$STAGE/boot/visual" "$STAGE/boot/grub" "$STAGE/boot/spitfire" "$STAGE/boot/jasper" "$STAGE/boot/koronos" "$STAGE/desktop/aurora/assets" "$STAGE/install/installer/assets"
+cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/boot/visual/Init.frames"
+cp -f "$VISUAL_MEDIA/Init.mp4" "$STAGE/boot/visual/Init.mp4"
+cp -f "$VISUAL_MEDIA/Init.mp4" "$STAGE/boot/grub/Init.mp4"
+cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/desktop/aurora/assets/Init.frames"
+for stage in spitfire jasper grub koronos; do
+  cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/boot/$stage/Init.frames"
+done
 # Build the live-boot artifacts before staging the ISO. The previous pipeline
 # only copied build/live-boot when it already existed, which made the GRUB
 # entries reference files that were absent from the ISO.
@@ -216,6 +233,8 @@ if [[ ! -f "$ROOT/tools/chimera-stage-installer-media.sh" ]]; then
   exit 2
 fi
 bash "$ROOT/tools/chimera-stage-installer-media.sh" "$STAGE"
+cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/install/installer/assets/Init.frames"
+test -s "$STAGE/install/installer/assets/Init.frames"
 for required in \
   "$STAGE/install/installer/installation.img" \
   "$STAGE/install/installer/installation.cpio" \
