@@ -53,8 +53,9 @@ resolve_compiler() {
     [[ -n "$resolved" && -x "$resolved" ]] || return 1
     printf '%s\n' "$resolved"
 }
+CHIMERA_CC_REQUESTED="${CHIMERA_CC:-}"
 CHIMERA_CC=""
-for candidate in "${CHIMERA_CC:-}" "${CC:-}" cc gcc clang; do
+for candidate in "$CHIMERA_CC_REQUESTED" "${CC:-}" cc gcc clang; do
     [[ -n "$candidate" ]] || continue
     if CHIMERA_CC="$(resolve_compiler "$candidate")"; then break; fi
     CHIMERA_CC=""
@@ -64,7 +65,7 @@ if [[ -z "$CHIMERA_CC" ]]; then
     echo "[CHIMERA-CMD][ERROR] Install build-essential (Debian/Ubuntu), gcc, or clang." >&2
     echo "[CHIMERA-CMD][ERROR] Then rerun: ./build-chimera-iso.sh --clean-state --storage-auto" >&2
     echo "[CHIMERA-CMD][ERROR] Optional bootstrap: CHIMERA_INSTALL_BUILD_DEPS=1 ./build-chimera-iso.sh" >&2
-    echo "[CHIMERA-CMD][ERROR] Diagnostics: PATH=$PATH CC=${CC:-<unset>} CHIMERA_CC=${CHIMERA_CC_OVERRIDE:-<unset>}" >&2
+    echo "[CHIMERA-CMD][ERROR] Diagnostics: PATH=$PATH CC=${CC:-<unset>} CHIMERA_CC=${CHIMERA_CC_REQUESTED:-<unset>}" >&2
     exit 127
 fi
 echo "[CHIMERA-CMD] C compiler: $CHIMERA_CC"
