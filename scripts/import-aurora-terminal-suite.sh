@@ -159,22 +159,25 @@ source_build(){
     if [[ "$cloned" != 1 ]]; then
       archive="$CACHE/$id-source.tar.gz"
       log "$id Git clone failed; falling back to GitHub codeload"
-      for attempt in 1 2 3 4 5; do
-        rm -f "$archive"
-        rm -rf "$src" "$CACHE/$id-source"
-        mkdir -p "$CACHE/$id-source"
-        if curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
-            -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/heads/main" && \
-            tar -xzf "$archive" -C "$CACHE/$id-source"; then
-          local extracted
-          extracted="$(find "$CACHE/$id-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
-          if [[ -n "$extracted" ]]; then
-            mv "$extracted" "$src"
-            cloned=1
-            break
+      local branch_name
+      for branch_name in main master; do
+        for attempt in 1 2 3 4 5; do
+          rm -f "$archive"
+          rm -rf "$src" "$CACHE/$id-source"
+          mkdir -p "$CACHE/$id-source"
+          if curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
+              -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/heads/$branch_name" && \
+              tar -xzf "$archive" -C "$CACHE/$id-source"; then
+            local extracted
+            extracted="$(find "$CACHE/$id-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+            if [[ -n "$extracted" ]]; then
+              mv "$extracted" "$src"
+              cloned=1
+              break 2
+            fi
           fi
-        fi
-        sleep "$((attempt * 5))"
+          sleep "$((attempt * 5))"
+        done
       done
     fi
     [[ "$cloned" == 1 ]] || { log "Unable to fetch $id after Git and codeload retries"; return 1; }
