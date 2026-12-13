@@ -486,6 +486,7 @@ extern "C" void koronos_console_write_bytes(const uint8_t *bytes, uint64_t lengt
     if (!bytes) return;
     /* User console output must reach the real console devices, not only the
      * QEMU debugcon trace port. serial_write8 also mirrors to debugcon. */
+    koronos_framebuffer_console_write(bytes, length);
     for (uint64_t i = 0; i < length; ++i) {
         const char c = static_cast<char>(bytes[i]);
         vga_putc(c);
