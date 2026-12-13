@@ -1001,6 +1001,8 @@ prepare_branding(){
     "$ROOTFS_DIR/usr/share/chimera/installer"
 
   cp -f "$init_video" "$ISO_DIR/boot/visual/Init.mp4"
+  [[ -s "$visual/Init.frames" ]] || { log_error "Native Init.frames sequence missing from Aurora media build."; return 1; }
+  cp -f "$visual/Init.frames" "$ISO_DIR/boot/visual/Init.frames"
   cp -f "$init_video" "$ISO_DIR/boot/visual/chimera-intro.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.mp4"
@@ -1135,6 +1137,10 @@ EOF_INIT_VIDEO
   [[ -s "$ISO_DIR/boot/visual/aurora-menu.png" ]] || \
     cp -f "$visual/menus/default.png" "$ISO_DIR/boot/visual/aurora-menu.png" 2>/dev/null || true
 
+  [[ -s "$ISO_DIR/boot/visual/Init.frames" ]] || {
+    log_error "Native Init.frames module was not staged into the ISO."
+    return 1
+  }
   [[ -s "$ISO_DIR/boot/visual/Init.mp4" ]] || {
     log_error "Aurora Init.mp4 was not staged into the ISO."
     return 1
