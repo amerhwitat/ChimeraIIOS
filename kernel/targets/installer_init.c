@@ -39,7 +39,7 @@ static void print_status(void) {
     print("INSTALLER STATUS: installation disabled; no disk writes permitted\n");
 }
 
-static void repl(void) {
+static __attribute__((noreturn)) void repl(void) {
     char line[INSTALLER_LINE_MAX];
 
     print("\nCHIMERA NATIVE INSTALLER\n");
