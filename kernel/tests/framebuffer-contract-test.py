@@ -16,6 +16,8 @@ modules_cpp = (ROOT / "kernel/core/multiboot_modules.cpp").read_text(encoding="u
 media_builder = (ROOT / "tools/generate-aurora-media.sh").read_text(encoding="utf-8")
 iso_builder = (ROOT / "boot/iso/build-iso.sh").read_text(encoding="utf-8")
 grub = (ROOT / "boot/iso/grub.cfg").read_text(encoding="utf-8")
+root_iso_builder = (ROOT / "build-chimera-iso.sh").read_text(encoding="utf-8")
+artwork_manifest = (ROOT / "boot/boot-artwork-manifest.json").read_text(encoding="utf-8")
 
 required = {
     "Multiboot2 framebuffer request": "dw 5" in entry and "dd 800" in entry and "dd 600" in entry and "dd 32" in entry,
@@ -40,6 +42,8 @@ required = {
     "Init.mp4 is converted and packaged as RGB24 frames": "Init.frames.rgb" in media_builder and "package-init-frame-sequence.py" in media_builder,
     "ISO stages native Init.frames module": 'Init.frames' in iso_builder and 'VISUAL_OUT/Init.frames' in iso_builder,
     "all GRUB Koronos entries pass Init.frames": "module2 /boot/visual/Init.frames chimera-boot-frames" in grub,
+    "desktop and installer rootfs receive Init.frames": "ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.frames" in root_iso_builder and "ROOTFS_DIR/usr/share/chimera/installer/assets/Init.frames" in root_iso_builder,
+    "boot artwork manifest records all frame targets": "/usr/share/chimera/aurora/assets/Init.frames" in artwork_manifest and "/usr/share/chimera/installer/assets/Init.frames" in artwork_manifest,
 }
 failed = [name for name, ok in required.items() if not ok]
 for name, ok in required.items():
