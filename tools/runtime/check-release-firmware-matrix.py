@@ -205,13 +205,13 @@ def main() -> int:
                     kernel_trace,
                     [
                         "[KRN ] KORONOS READY",
-                        frame_marker,
                         f"USER INIT SYSCALL: target={target}",
                         f"USERSPACE READY: target={target}",
                     ],
                     180,
                 )
-                init_frames_rendered = frame_marker in read_text(kernel_trace)
+                wait_for(serial_trace, [frame_marker], 60)
+                init_frames_rendered = frame_marker in read_text(serial_trace)
                 ps2_keyboard_echo_ok = None
                 if target == "live":
                     wait_for(serial_trace, ["koronos:/#"], 45)
