@@ -178,6 +178,7 @@ test -s "$VISUAL_OUT/Init.frames" || { echo "ERROR: native Init.frames module mi
 for stage in spitfire jasper grub koronos; do
   mkdir -p "$DIST/iso/boot/$stage"
   cp -f "$MEDIA/Init.mp4" "$DIST/iso/boot/$stage/Init.mp4"
+  cp -f "$MEDIA/Init.frames" "$DIST/iso/boot/$stage/Init.frames"
   cp -f "$VISUAL_OUT/aurora-boot.png" "$DIST/iso/boot/$stage/aurora-boot.png"
 done
 cp -f "$ROOT/boot/splash/spitfire_background.svg" "$DIST/iso/boot/spitfire/"
@@ -206,6 +207,7 @@ done
 test -s "$DIST/iso/boot/visual/aurora-media/manifest.json"
 for stage in spitfire jasper grub koronos; do
   test -s "$DIST/iso/boot/$stage/Init.mp4" || { echo "ERROR: Init.mp4 missing from $stage stage." >&2; exit 2; }
+  test -s "$DIST/iso/boot/$stage/Init.frames" || { echo "ERROR: Init.frames missing from $stage stage." >&2; exit 2; }
   test -s "$DIST/iso/boot/$stage/aurora-boot.png" || { echo "ERROR: Aurora artwork missing from $stage stage." >&2; exit 2; }
   test -s "$DIST/iso/boot/$stage/boot-artwork-manifest.json" || { echo "ERROR: artwork manifest missing from $stage stage." >&2; exit 2; }
 done
