@@ -70,6 +70,13 @@ RUN set -eux; \
     fi; \
     rm -rf /var/lib/apt/lists/*
 
+# Avoid HTTP/2 multiplexing and low-speed aborts in BuildKit's Git smart-HTTP
+# transport. Repositories with an archive fallback still use it after retries.
+RUN git config --global http.version HTTP/1.1 && \
+    git config --global http.lowSpeedLimit 1 && \
+    git config --global http.lowSpeedTime 600 && \
+    git config --global http.maxRequests 2
+
 # Optional repository-specific packages are never allowed to turn the image
 # build into an apt failure.
 RUN set -eux; \
