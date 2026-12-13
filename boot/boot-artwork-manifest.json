@@ -36,9 +36,12 @@
     "grub_init_video": "/boot/grub/Init.mp4",
     "aurora_init_video": "/usr/share/chimera/aurora/assets/Init.mp4",
     "init_frame_sequence": "/boot/visual/Init.frames",
-    "koronos_init_frame_sequence": "/boot/visual/Init.frames",
+    "koronos_init_frame_sequence": "/boot/koronos/Init.frames",
     "installer_init_frame_sequence": "/usr/share/chimera/installer/assets/Init.frames",
-    "aurora_init_frame_sequence": "/usr/share/chimera/aurora/assets/Init.frames"
+    "aurora_init_frame_sequence": "/usr/share/chimera/aurora/assets/Init.frames",
+    "spitfire_init_frame_sequence": "/boot/spitfire/Init.frames",
+    "jasper_init_frame_sequence": "/boot/jasper/Init.frames",
+    "grub_init_frame_sequence": "/boot/grub/Init.frames"
   },
   "raster_policy": "The user-supplied artwork is embedded in the repository as base64 and materialized as a JPEG during ISO/install construction.",
   "fallback": "desktop/aurora/assets/aurora-desktop.svg",
