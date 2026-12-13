@@ -1621,16 +1621,40 @@ PYISA
   log_info "Reconciling native, shell-builtin, and compatibility-provider command inventory"
   python3 "$SCRIPT_DIR/tools/commands/generate_runtime_manifest.py" || { log_error "Command capability manifest generation failed"; return 1; }
   [[ -s "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" ]] || { log_error "Command capability manifest missing"; return 1; }
-  python3 - "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" <<'PYCOMMANDS'
-import json,sys
+  python3 - "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" \
+    "$SCRIPT_DIR/system/commands/native-multicall-commands.txt" \
+    "$SCRIPT_DIR/src/chimera-command-compat/chimera-cmd.c" <<'PYCOMMANDS'
+import json, re, sys
 from pathlib import Path
-d=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-rows=d.get("commands",[])
-names=[str(x.get("name","")).casefold() for x in rows]
-if not rows or len(names)!=len(set(names)): raise SystemExit("Command manifest empty or contains duplicate names")
-if any(not x.get("mode") or not x.get("provider") for x in rows): raise SystemExit("Command missing runtime/provider classification")
-expected_native = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
-actual_native = {str(x.get("name", "")).casefold() for x in rows if x.get("mode") == "native"}
+
+manifest = Path(sys.argv[1])
+allowlist_path = Path(sys.argv[2])
+native_source = Path(sys.argv[3])
+d = json.loads(manifest.read_text(encoding="utf-8"))
+rows = d.get("commands", [])
+names = [str(x.get("name", "")).casefold() for x in rows]
+if not rows or len(names) != len(set(names)):
+    raise SystemExit("Command manifest empty or contains duplicate names")
+if any(not x.get("mode") or not x.get("provider") for x in rows):
+    raise SystemExit("Command missing runtime/provider classification")
+
+# The allowlist is the canonical source of truth shared by the manifest
+# generator and the native multicall symlink installer. Do not duplicate a
+# stale hard-coded command set here.
+expected_native = set()
+for raw in allowlist_path.read_text(encoding="utf-8").splitlines():
+    value = raw.partition("#")[0].strip()
+    if value and value not in {"[", "]"}:
+        if any(ch.isspace() for ch in value):
+            raise SystemExit(f"Invalid native command name in allowlist: {value!r}")
+        expected_native.add(value.casefold())
+if not expected_native:
+    raise SystemExit(f"Native multicall allowlist is empty: {allowlist_path}")
+
+actual_native = {
+    str(x.get("name", "")).casefold()
+    for x in rows if x.get("mode") == "native"
+}
 if actual_native != expected_native:
     missing = sorted(expected_native - actual_native)
     extra = sorted(actual_native - expected_native)
@@ -1639,9 +1663,38 @@ if actual_native != expected_native:
         f"expected={len(expected_native)} actual={len(actual_native)} "
         f"missing={missing} extra={extra}"
     )
-if d.get("mode_counts",{}).get("native") != len(expected_native):
+
+declared_native_count = d.get("native_command_count")
+if declared_native_count != len(expected_native):
+    raise SystemExit(
+        "Manifest native_command_count does not match the native multicall allowlist: "
+        f"manifest={declared_native_count} allowlist={len(expected_native)}"
+    )
+if d.get("mode_counts", {}).get("native") != len(expected_native):
     raise SystemExit("Native command mode_counts does not match the compiled multicall contract")
-print(f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} compatibility={d['mode_counts'].get('compatibility-provider-required',0)}")
+
+# Catch allowlist drift against the actual C dispatcher before creating
+# symlinks that would advertise an unimplemented native command.
+source = native_source.read_text(encoding="utf-8")
+implemented = {
+    name.casefold()
+    for name in re.findall(r'if\\s*\\(\\s*!strcmp\\(\\s*cmd\\s*,\\s*"([^"]+)"', source)
+}
+implemented.discard("chimera-cmd")  # the multicall binary's own identity, not an applet
+if implemented != expected_native:
+    missing = sorted(expected_native - implemented)
+    unlisted = sorted(implemented - expected_native)
+    raise SystemExit(
+        "Native C dispatcher/allowlist mismatch: "
+        f"allowlist={len(expected_native)} dispatcher={len(implemented)} "
+        f"missing_implementations={missing} unlisted_implementations={unlisted}"
+    )
+
+compatibility = d.get("mode_counts", {}).get("compatibility-provider-required", 0)
+print(
+    f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} "
+    f"compatibility={compatibility}; C dispatcher and allowlist agree"
+)
 PYCOMMANDS
 }
 build_command_runtime(){
