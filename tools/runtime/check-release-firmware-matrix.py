@@ -39,11 +39,23 @@ def read_text(path: Path) -> str:
         return ""
 
 
+def normalized_trace(text: str) -> str:
+    """Collapse line breaks and repeated whitespace in console diagnostics.
+
+    The native console intentionally emits numeric values through a line-based
+    helper, so a single logical marker can span multiple physical lines.
+    Matching normalized text preserves the marker requirement without making
+    the acceptance depend on terminal line wrapping.
+    """
+    return " ".join(text.split())
+
+
 def wait_for(path: Path, needles: list[str], timeout: float) -> str:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         text = read_text(path)
-        if all(needle in text for needle in needles):
+        searchable = normalized_trace(text)
+        if all(needle in searchable for needle in needles):
             return text
         time.sleep(0.25)
     raise TimeoutError(f"timed out waiting for {needles!r} in {path}")
@@ -211,7 +223,7 @@ def main() -> int:
                     180,
                 )
                 wait_for(serial_trace, [frame_marker], 60)
-                init_frames_rendered = frame_marker in read_text(serial_trace)
+                init_frames_rendered = frame_marker in normalized_trace(read_text(serial_trace))
                 ps2_keyboard_echo_ok = None
                 if target == "live":
                     wait_for(serial_trace, ["koronos:/#"], 45)
