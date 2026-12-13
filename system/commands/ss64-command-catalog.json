@@ -3,7 +3,7 @@
   "product": "Chimera II OS",
   "source": "SS64",
   "source_index": "https://ss64.com/",
-  "generated_at_utc": "2026-11-17T15:20:56Z",
+  "generated_at_utc": "2026-12-13T02:31:18Z",
   "policy": "Command names, classifications and source URLs only; SS64 prose is not redistributed and SS64 is not treated as a binary distributor.",
   "platforms": {
     "linux_posix_shells": {
@@ -5648,7 +5648,7 @@
       "index": "https://ss64.com/mac/",
       "pages_crawled": 80,
       "fetch_failures": 0,
-      "command_count": 431,
+      "command_count": 433,
       "commands": [
         {
           "name": "$SHELL",
@@ -7735,6 +7735,18 @@
           ]
         },
         {
+          "name": "java_home",
+          "platform": "macos",
+          "source": "https://ss64.com/mac/java_home.html",
+          "arabic_label": "أمر نظام — java_home",
+          "arabic_status": "identifier-preserved",
+          "arabic_search": [
+            "أمر نظام — java_home",
+            "java_home",
+            "أمر java_home"
+          ]
+        },
+        {
           "name": "jobs",
           "platform": "macos",
           "source": "https://ss64.com/mac/jobs.html",
@@ -8224,6 +8236,18 @@
             "اعرض — ls -le",
             "ls -le",
             "أمر ls -le"
+          ]
+        },
+        {
+          "name": "ls -OUTl",
+          "platform": "macos",
+          "source": "https://ss64.com/mac/ls.html",
+          "arabic_label": "اعرض — ls -OUTl",
+          "arabic_status": "rule-translated",
+          "arabic_search": [
+            "اعرض — ls -OUTl",
+            "ls -OUTl",
+            "أمر ls -OUTl"
           ]
         },
         {
@@ -10919,8 +10943,8 @@
     "windows_cmd": {
       "index": "https://ss64.com/nt/",
       "pages_crawled": 80,
-      "fetch_failures": 0,
-      "command_count": 613,
+      "fetch_failures": 1,
+      "command_count": 614,
       "commands": [
         {
           "name": "% vs %%",
@@ -17608,6 +17632,18 @@
             "أمر نظام — Tab Completion",
             "Tab Completion",
             "أمر Tab Completion"
+          ]
+        },
+        {
+          "name": "tail.cmd",
+          "platform": "windows_cmd",
+          "source": "https://ss64.com/nt/syntax-tail.html",
+          "arabic_label": "أمر نظام — tail.cmd",
+          "arabic_status": "identifier-preserved",
+          "arabic_search": [
+            "أمر نظام — tail.cmd",
+            "tail.cmd",
+            "أمر tail.cmd"
           ]
         },
         {
@@ -70938,7 +70974,7 @@
     },
     "access": {
       "index": "https://ss64.com/access/",
-      "pages_crawled": 80,
+      "pages_crawled": 71,
       "fetch_failures": 0,
       "command_count": 254,
       "commands": [
@@ -73499,15 +73535,15 @@
           ]
         },
         {
-          "name": "SELECT",
+          "name": "Select",
           "platform": "access",
           "source": "https://ss64.com/access/select.html",
-          "arabic_label": "أمر نظام — SELECT",
+          "arabic_label": "أمر نظام — Select",
           "arabic_status": "identifier-preserved",
           "arabic_search": [
-            "أمر نظام — SELECT",
-            "SELECT",
-            "أمر SELECT"
+            "أمر نظام — Select",
+            "Select",
+            "أمر Select"
           ]
         },
         {
