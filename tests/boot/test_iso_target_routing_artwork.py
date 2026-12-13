@@ -32,6 +32,13 @@ class IsoTargetRoutingTests(unittest.TestCase):
         self.assertIn('"production_ready": False', manifest_generator)
         self.assertIn('"payload_kind": "ring3-readiness-probe"', manifest_generator)
 
+    def test_grub_config_uses_valid_noop_command_not_shell_colon(self):
+        # GRUB does not implement the POSIX shell ':' no-op command. It prints
+        # "can't find command ':'" and continues, polluting/interrupting boot
+        # artwork initialization. Use GRUB's built-in true command instead.
+        self.assertNotRegex(GRUB, r"then\\s*:\\s*;")
+        self.assertIn("then true; fi", GRUB)
+
     def test_installer_menu_passes_installer_modules_to_koronos(self):
         start = GRUB.index('--id install {')
         end = GRUB.index('\n}', start)
