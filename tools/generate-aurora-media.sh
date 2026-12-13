@@ -139,4 +139,12 @@ for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
   }
 done
 echo "[INFO] Generated 12 SVGA fallback frames from Init.mp4 in $OUT/frames"
+# Build a compact native module from the exact same 12 PNG frames. The kernel
+# has no MP4/PNG decoder; it consumes a bounded RGB24 frame sequence instead.
+ffmpeg -y -loglevel error -framerate 1 -start_number 1 -i "$OUT/frames/frame-%02d.png" \
+  -frames:v 12 -f rawvideo -pix_fmt rgb24 "$OUT/frames/Init.frames.rgb"
+python3 "$ROOT/tools/aurora/package-init-frame-sequence.py" \
+  --raw "$OUT/frames/Init.frames.rgb" --output "$OUT/Init.frames"
+test -s "$OUT/Init.frames"
+echo "[INFO] Packaged native Init.frames sequence: $OUT/Init.frames"
 echo "[INFO] Aurora Init.mp4 ready: $OUT/Init.mp4"
