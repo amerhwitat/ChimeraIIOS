@@ -501,6 +501,20 @@ run_stage(){ CURRENT_STAGE="$1"; log_info "Starting stage: $1"; "$2"; state_mark
 
 check_deps(){
   header 'BUILD DEPENDENCIES'
+  # The command-runtime stage compiles a native C multicall binary on the
+  # build host, so a compiler is a required host dependency (not merely a
+  # package inside the exported Docker rootfs).
+  if ! command -v cc >/dev/null 2>&1 && ! command -v gcc >/dev/null 2>&1 && ! command -v clang >/dev/null 2>&1; then
+    log_warning 'No host C compiler found (cc/gcc/clang).'
+    if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
+      bash "$SCRIPT_DIR/tools/chimera-build-deps.sh" || { log_error 'C compiler dependency bootstrap failed'; exit 2; }
+    else
+      log_error 'The commands stage compiles tools/build-chimera-command-compat.sh on the host; a compiler inside the Docker image is not sufficient.'
+      log_error 'Install it with: sudo apt-get update && sudo apt-get install -y build-essential'
+      log_error 'Or opt in to dependency bootstrap: CHIMERA_INSTALL_BUILD_DEPS=1 ./build-chimera-iso.sh'
+      exit 2
+    fi
+  fi
   if ! command -v docker >/dev/null || ! command -v cpio >/dev/null || ! command -v grub-mkrescue >/dev/null || ! command -v xorriso >/dev/null || ! command -v mksquashfs >/dev/null; then
     if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
       bash "$SCRIPT_DIR/tools/chimera-build-deps.sh" || { log_error 'Build dependency fallback installer failed'; exit 2; }
