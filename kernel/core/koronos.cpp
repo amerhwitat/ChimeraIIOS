@@ -174,7 +174,7 @@ static void console_u32_raw(uint32_t v) {
 
 static void console_progress(uint32_t percent, const char *label) {
     if (percent > 100u) percent = 100u;
-    koronos_framebuffer_progress(percent);
+    koronos_framebuffer_progress(percent, label);
     const uint32_t filled = (percent * 20u) / 100u;
     console_raw("[PROG] [");
     for (uint32_t i = 0; i < 20u; ++i) console_raw(i < filled ? "#" : "-");
