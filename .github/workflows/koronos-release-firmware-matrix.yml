@@ -5,6 +5,11 @@ on:
   pull_request:
     paths:
       - "kernel/**"
+      - "build-chimera-iso.sh"
+      - "tools/build-chimera-command-compat.sh"
+      - "tools/commands/**"
+      - "system/commands/**"
+      - "src/chimera-command-compat/**"
       - "boot/**"
       - "boot/iso/**"
       - "boot/jasper/**"
