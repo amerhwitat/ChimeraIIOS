@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "org.koronos.remote-desktop.vnc",
+  "display_name": "VNC remote desktop server",
+  "protocol": "RFB",
+  "protocol_version": "3.8",
+  "activation": "per-user-graphical-session",
+  "default_enabled": false,
+  "default_bind": "127.0.0.1",
+  "default_port": 5900,
+  "remote_access_requires": [
+    "tls-protected-rfb-or-ssh-tunnel",
+    "explicit-user-consent",
+    "authentication"
+  ],
+  "forbidden": [
+    "unauthenticated-non-loopback-listener",
+    "automatic-firewall-opening",
+    "automatic-upnp",
+    "plaintext-credential-storage"
+  ],
+  "required_capabilities": [
+    "rfb-server",
+    "compositor-frame-capture",
+    "session-input-injection",
+    "session-lifecycle",
+    "authentication",
+    "secure-transport"
+  ],
+  "optional_capabilities": [
+    "multi-monitor",
+    "clipboard-consent",
+    "display-resize"
+  ],
+  "status": "integration-contract-only",
+  "release_gate": "blocked-until-server-and-native-session-adapters-are-built-and-tested"
+}
