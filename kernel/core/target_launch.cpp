@@ -177,7 +177,7 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
         }
         ready_seen=1;
         koronos_framebuffer_console_begin();
-        static const uint8_t session_banner[] = "PID 1 READY - KORONOS LIVE SESSION\\n";
+        static const uint8_t session_banner[] = "PID 1 READY - KORONOS LIVE SESSION\n";
         koronos_framebuffer_console_write(session_banner, sizeof(session_banner)-1u);
         /* The startup deadline ends only after kernel-verified readiness.
            The current synchronous entry remains occupied by PID 1; this does
