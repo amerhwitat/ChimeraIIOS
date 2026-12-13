@@ -87,7 +87,7 @@ require_native_build_arch() {
 }
 install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 ensure_terminal_build_dependencies() {
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext)
+  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext libssl-dev)
   local -a missing=()
   local package
   if ! have apt-get; then

@@ -17752,6 +17752,14 @@
         "gnu_linux"
       ]
     },
+    "java_home": {
+      "name": "java_home",
+      "label": "أمر نظام — java_home",
+      "translation_status": "identifier-preserved",
+      "platforms": [
+        "macos"
+      ]
+    },
     "jel": {
       "name": "Jel",
       "label": "أمر نظام — Jel",
@@ -29159,6 +29167,14 @@
         "linux_posix_shells",
         "macos",
         "posix"
+      ]
+    },
+    "tail.cmd": {
+      "name": "tail.cmd",
+      "label": "أمر نظام — tail.cmd",
+      "translation_status": "identifier-preserved",
+      "platforms": [
+        "windows_cmd"
       ]
     },
     "takeown": {

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoiceConnect</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; background: #0e1626; color: #e6edf7;
+    font: 13px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: 10px 12px 16px; }
+  h1 { font-size: 14px; margin: 0 0 4px; color: #55d6ff; letter-spacing: .02em; }
+  .sub { color: #9aa9c0; font-size: 11px; margin-bottom: 10px; }
+  .row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  button { flex: 1 1 auto; min-width: 96px; background: #55d6ff; color: #06111f; border: 0;
+    border-radius: 8px; padding: 9px 10px; font-size: 12px; font-weight: 600; }
+  button.ghost { background: transparent; color: #55d6ff; border: 1px solid #22304a; }
+  button:disabled { opacity: .45; }
+  #log { margin-top: 10px; padding: 8px; min-height: 90px; max-height: 34vh; overflow: auto;
+    background: #0b1220; border: 1px solid #22304a; border-radius: 8px;
+    font: 10.5px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .k { color: #9aa9c0; }
+  .ok { color: #6ee7a8; }
+  .warn { color: #ffb86b; }
+  .bad { color: #ff8a8a; }
+  audio { width: 100%; margin-top: 8px; }
+  .state { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px;
+    background: #1b2740; color: #9aa9c0; }
+</style>
+</head>
+<body>
+  <h1>VoiceConnect</h1>
+  <div class="sub">Real browser WebRTC (RTCPeerConnection). Nothing starts automatically.</div>
+  <div>State: <span class="state" id="state">idle</span></div>
+
+  <div class="row">
+    <button id="btnSelf" class="ghost">Run self-test</button>
+    <button id="btnConnect">Connect</button>
+    <button id="btnStop" class="ghost">Disconnect</button>
+  </div>
+
+  <audio id="remoteAudio" autoplay playsinline></audio>
+  <div id="log" aria-live="polite"></div>
+
+<script>
+"use strict";
+(function () {
+  // CONFIG is injected by the Android activity after VoicePolicy validation.
+  var CONFIG = __VC_CONFIG_JSON__;
+
+  var logEl = document.getElementById("log");
+  var stateEl = document.getElementById("state");
+  var audioEl = document.getElementById("remoteAudio");
+
+  function bridge() {
+    try { return (window.AndroidBridge && typeof window.AndroidBridge === "object") ? window.AndroidBridge : null; }
+    catch (e) { return null; }
+  }
+  function log(msg, cls) {
+    var t = new Date().toISOString().substr(11, 8);
+    var line = document.createElement("div");
+    line.textContent = t + " " + msg;
+    if (cls) line.className = cls;
+    logEl.appendChild(line);
+    while (logEl.childNodes.length > 240) logEl.removeChild(logEl.firstChild);
+    logEl.scrollTop = logEl.scrollHeight;
+    var b = bridge();
+    if (b) { try { b.log(msg); } catch (e) {} }
+  }
+  function stamp(s) { stateEl.textContent = s; }
+
+  function hasWebRTC() {
+    return typeof window.RTCPeerConnection === "function";
+  }
+
+  // ---------------------------------------------------------------- self-test
+  var selfRunning = false;
+  function selfTest() {
+    if (selfRunning) { log("self-test already running", "warn"); return; }
+    if (!hasWebRTC()) {
+      log("RTCPeerConnection is not available in this WebView", "bad");
+      var b = bridge();
+      if (b) { try { b.selfTest(false, "RTCPeerConnection unavailable"); } catch (e) {} }
+      return;
+    }
+    selfRunning = true;
+    stamp("self-test");
+    var started = performance.now();
+    var pc1 = null, pc2 = null, timer = null, done = false;
+
+    function finish(ok, detail) {
+      if (done) return;
+      done = true;
+      selfRunning = false;
+      if (timer) clearTimeout(timer);
+      try { if (pc1) pc1.close(); } catch (e) {}
+      try { if (pc2) pc2.close(); } catch (e) {}
+      var ms = Math.round(performance.now() - started);
+      var text = detail + " (" + ms + " ms)";
+      log((ok ? "SELF-TEST PASS: " : "SELF-TEST FAIL: ") + text, ok ? "ok" : "bad");
+      stamp(ok ? "self-test passed" : "self-test failed");
+      var b = bridge();
+      if (b) { try { b.selfTest(ok, text); } catch (e) {} }
+    }
+
+    timer = setTimeout(function () { finish(false, "timed out waiting for DataChannel"); }, 15000);
+
+    try {
+      pc1 = new RTCPeerConnection({ iceServers: [] });
+      pc2 = new RTCPeerConnection({ iceServers: [] });
+      pc1.onicecandidate = function (e) {
+        if (e.candidate) { try { pc2.addIceCandidate(e.candidate); } catch (err) {} }
+      };
+      pc2.onicecandidate = function (e) {
+        if (e.candidate) { try { pc1.addIceCandidate(e.candidate); } catch (err) {} }
+      };
+      var dc = pc1.createDataChannel("selftest", { ordered: true });
+      dc.onopen = function () {
+        log("self-test DataChannel open; sending probe", "ok");
+        try { dc.send("koronos-selftest-" + Math.random().toString(16).slice(2, 10)); }
+        catch (err) { finish(false, "send failed: " + err.message); }
+      };
+      dc.onmessage = function (ev) {
+        var value = String(ev.data || "");
+        var ok = value.indexOf("koronos-selftest-") === 0 || value.indexOf("ACK:koronos-selftest-") === 0;
+        finish(ok, "DataChannel round-trip: " + value.slice(0, 40));
+      };
+      dc.onerror = function (e) { finish(false, "DataChannel error: " + (e && e.message ? e.message : "unknown")); };
+      pc2.ondatachannel = function (ev) {
+        var echo = ev.channel;
+        echo.onmessage = function (e) {
+          try { echo.send("ACK:" + String(e.data || "")); }
+          catch (err) { log("echo send failed: " + err.message, "warn"); }
+        };
+      };
+      pc1.onconnectionstatechange = function () {
+        log("self-test pc1 state=" + pc1.connectionState);
+        if (pc1.connectionState === "failed") finish(false, "pc1 connection failed: " + pc1.connectionState);
+      };
+      pc2.onconnectionstatechange = function () {
+        log("self-test pc2 state=" + pc2.connectionState);
+        if (pc2.connectionState === "failed") finish(false, "pc2 connection failed: " + pc2.connectionState);
+      };
+
+      pc1.createOffer()
+        .then(function (offer) { return pc1.setLocalDescription(offer); })
+        .then(function () { return pc2.setRemoteDescription(pc1.localDescription); })
+        .then(function () { return pc2.createAnswer(); })
+        .then(function (answer) { return pc2.setLocalDescription(answer); })
+        .then(function () { return pc1.setRemoteDescription(pc2.localDescription); })
+        .then(function () { log("self-test SDP exchanged; waiting for DataChannel"); })
+        .catch(function (err) { finish(false, "negotiation error: " + (err && err.message ? err.message : err)); });
+    } catch (err) {
+      finish(false, "exception: " + (err && err.message ? err.message : err));
+    }
+  }
+
+  // ---------------------------------------------------------------- operator
+  var ws = null;
+  var pc = null;
+  var localStream = null;
+  var operatorActive = false;
+  var remoteNode = null;
+  var stopping = false;
+
+  function stop(reason) {
+    if (!operatorActive && !ws && !pc) { stamp("idle"); return; }
+    stopping = true;
+    try { if (ws && ws.readyState <= 1) ws.close(1000, "client stop"); } catch (e) {}
+    ws = null;
+    try { if (pc) pc.close(); } catch (e) {}
+    pc = null;
+    if (localStream) {
+      try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      localStream = null;
+    }
+    audioEl.srcObject = null;
+    operatorActive = false;
+    remoteNode = null;
+    stamp("stopped");
+    log("stopped: " + (reason || "client"));
+    var b = bridge();
+    if (b) { try { b.status("Stopped (" + (reason || "client") + "). Nothing is connected."); } catch (e) {} }
+  }
+
+  function validate() {
+    var errors = [];
+    if (!CONFIG || typeof CONFIG !== "object") errors.push("configuration missing");
+    else {
+      if (!/^wss:\/\//i.test(String(CONFIG.operatorUrl || ""))) errors.push("operator URL must be wss://");
+      if (!CONFIG.approvedNode || !/^[A-Za-z0-9._:-]{3,128}$/.test(String(CONFIG.approvedNode))) errors.push("approved node is invalid");
+      if (!Array.isArray(CONFIG.iceServers) || CONFIG.iceServers.length === 0) errors.push("ICE servers are empty");
+      if (!CONFIG.room || !/^[A-Za-z0-9._:-]{1,96}$/.test(String(CONFIG.room))) errors.push("room is invalid");
+    }
+    return errors;
+  }
+
+  function send(obj) {
+    if (!ws || ws.readyState !== 1) { log("cannot send, socket is not open", "warn"); return false; }
+    try { ws.send(JSON.stringify(obj)); return true; }
+    catch (e) { log("send failed: " + e.message, "bad"); return false; }
+  }
+
+  function getMedia() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+      return Promise.reject(new Error("getUserMedia is unavailable in this WebView"));
+    }
+    return navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  }
+
+  function startOperator() {
+    if (operatorActive) { log("already connecting or connected", "warn"); return; }
+    var errors = validate();
+    if (errors.length) {
+      log("refusing to start: " + errors.join("; "), "bad");
+      return;
+    }
+    stopping = false;
+    operatorActive = true;
+    remoteNode = null;
+    stamp("connecting");
+
+    var ice = CONFIG.iceServers.map(function (s) {
+      var out = { urls: s.urls || s.url };
+      if (s.username) out.username = s.username;
+      if (s.credential) out.credential = s.credential;
+      return out;
+    });
+
+    try {
+      pc = new RTCPeerConnection({ iceServers: ice, iceTransportPolicy: CONFIG.iceTransportPolicy || "all", bundlePolicy: CONFIG.bundlePolicy || "max-bundle" });
+    } catch (e) {
+      log("RTCPeerConnection failed: " + e.message, "bad");
+      operatorActive = false;
+      stamp("failed");
+      return;
+    }
+    pc.onicecandidate = function (e) {
+      if (e.candidate) send({ type: "ice", candidate: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate });
+    };
+    pc.ontrack = function (e) {
+      var stream = e.streams && e.streams[0];
+      if (stream) audioEl.srcObject = stream;
+      log("remote audio track received", "ok");
+    };
+    pc.onconnectionstatechange = function () {
+      log("pc state=" + pc.connectionState);
+      stamp(pc.connectionState);
+      if (pc.connectionState === "failed") { log("peer connection failed", "bad"); }
+    };
+
+    log("opening operator socket: " + CONFIG.operatorUrl);
+    try {
+      ws = new WebSocket(CONFIG.operatorUrl);
+    } catch (e) {
+      log("WebSocket open failed: " + e.message, "bad");
+      operatorActive = false;
+      stamp("failed");
+      return;
+    }
+    ws.onopen = function () {
+      log("operator socket open", "ok");
+      send({
+        type: "join",
+        room: CONFIG.room,
+        node: CONFIG.approvedNode,
+        displayName: CONFIG.displayName || "Koronos Mobile",
+        media: "audio",
+        protocol: "koronos-signal-v1"
+      });
+      getMedia().then(function (stream) {
+        if (!operatorActive || !pc) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        localStream = stream;
+        stream.getTracks().forEach(function (t) { pc.addTrack(t, stream); });
+        log("microphone capture started; adding tracks", "ok");
+        return pc.createOffer();
+      }).then(function (offer) {
+        if (!offer || !operatorActive) return;
+        return pc.setLocalDescription(offer);
+      }).then(function () {
+        if (!operatorActive || !pc || !pc.localDescription) return;
+        send({ type: "offer", sdp: pc.localDescription.sdp, sdpType: pc.localDescription.type });
+        log("local offer sent");
+      }).catch(function (err) {
+        log("media/offer failed: " + (err && err.message ? err.message : err), "bad");
+      });
+    };
+    ws.onerror = function () { log("operator socket error", "bad"); };
+    ws.onclose = function (e) {
+      log("operator socket closed (code " + e.code + ")", stopping ? null : "warn");
+      if (!stopping) { stamp("disconnected"); operatorActive = false; }
+    };
+    ws.onmessage = function (ev) { onSignal(ev.data); };
+  }
+
+  function onSignal(raw) {
+    var msg;
+    try { msg = JSON.parse(String(raw)); }
+    catch (e) { log("ignored non-JSON frame from operator", "warn"); return; }
+    if (!msg || typeof msg.type !== "string") return;
+    switch (msg.type) {
+      case "peer":
+      case "joined":
+        remoteNode = String(msg.node || msg.peer || "");
+        if (!remoteNode) { log("operator did not announce a peer node", "warn"); break; }
+        if (remoteNode !== CONFIG.approvedNode) {
+          log("rejecting peer " + remoteNode + ": does not match approved node", "bad");
+          var b = bridge();
+          if (b) { try { b.peerRejected("announced node " + remoteNode + " != approved node"); } catch (e) {} }
+          stop("peer-mismatch");
+        } else {
+          log("peer matched approved node: " + remoteNode, "ok");
+          stamp("peer matched");
+        }
+        break;
+      case "offer":
+        if (!pc || !msg.sdp) return;
+        pc.setRemoteDescription({ type: "offer", sdp: String(msg.sdp) })
+          .then(function () { return pc.createAnswer(); })
+          .then(function (answer) { return pc.setLocalDescription(answer); })
+          .then(function () { send({ type: "answer", sdp: pc.localDescription.sdp, sdpType: pc.localDescription.type }); })
+          .catch(function (err) { log("offer handling failed: " + err.message, "bad"); });
+        break;
+      case "answer":
+        if (!pc || !msg.sdp) return;
+        pc.setRemoteDescription({ type: "answer", sdp: String(msg.sdp) })
+          .catch(function (err) { log("answer handling failed: " + err.message, "bad"); });
+        break;
+      case "ice":
+        if (!pc || !msg.candidate) return;
+        try { pc.addIceCandidate(msg.candidate); } catch (e) { log("ICE candidate rejected: " + e.message, "warn"); }
+        break;
+      case "error":
+        log("operator error: " + String(msg.message || msg.code || "unknown"), "bad");
+        break;
+      case "bye":
+        log("operator ended the session", "warn");
+        stop("operator-bye");
+        break;
+      default:
+        log("ignored operator frame type=" + msg.type);
+    }
+  }
+
+  // ---------------------------------------------------------------- wiring
+  document.getElementById("btnSelf").addEventListener("click", selfTest);
+  document.getElementById("btnConnect").addEventListener("click", startOperator);
+  document.getElementById("btnStop").addEventListener("click", function () { stop("user"); });
+
+  var errors = validate();
+  if (errors.length) {
+    log("configuration blocked: " + errors.join("; "), "bad");
+    stamp("blocked");
+    document.getElementById("btnConnect").disabled = true;
+  } else {
+    log("idle: operator=" + (CONFIG.operatorUrl ? CONFIG.operatorUrl.replace(/\/\/[^/]*$/, "//…") : "?") +
+        " node=" + CONFIG.approvedNode + " room=" + CONFIG.room + " ice=" + CONFIG.iceServers.length);
+  }
+  log(hasWebRTC() ? "WebRTC available" : "WebRTC NOT available", hasWebRTC() ? "ok" : "bad");
+
+  window.VC = {
+    selfTest: selfTest,
+    startOperator: startOperator,
+    stop: stop,
+    config: CONFIG
+  };
+})();
+</script>
+</body>
+</html>

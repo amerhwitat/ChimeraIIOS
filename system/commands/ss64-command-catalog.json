@@ -3,7 +3,7 @@
   "product": "Chimera II OS",
   "source": "SS64",
   "source_index": "https://ss64.com/",
-  "generated_at_utc": "2026-11-17T15:20:56Z",
+  "generated_at_utc": "2026-12-09T05:01:53Z",
   "policy": "Command names, classifications and source URLs only; SS64 prose is not redistributed and SS64 is not treated as a binary distributor.",
   "platforms": {
     "linux_posix_shells": {
@@ -5648,7 +5648,7 @@
       "index": "https://ss64.com/mac/",
       "pages_crawled": 80,
       "fetch_failures": 0,
-      "command_count": 431,
+      "command_count": 432,
       "commands": [
         {
           "name": "$SHELL",
@@ -7732,6 +7732,18 @@
             "أمر نظام — ISO 8601",
             "ISO 8601",
             "أمر ISO 8601"
+          ]
+        },
+        {
+          "name": "java_home",
+          "platform": "macos",
+          "source": "https://ss64.com/mac/java_home.html",
+          "arabic_label": "أمر نظام — java_home",
+          "arabic_status": "identifier-preserved",
+          "arabic_search": [
+            "أمر نظام — java_home",
+            "java_home",
+            "أمر java_home"
           ]
         },
         {
@@ -10920,7 +10932,7 @@
       "index": "https://ss64.com/nt/",
       "pages_crawled": 80,
       "fetch_failures": 0,
-      "command_count": 613,
+      "command_count": 614,
       "commands": [
         {
           "name": "% vs %%",
@@ -17608,6 +17620,18 @@
             "أمر نظام — Tab Completion",
             "Tab Completion",
             "أمر Tab Completion"
+          ]
+        },
+        {
+          "name": "tail.cmd",
+          "platform": "windows_cmd",
+          "source": "https://ss64.com/nt/syntax-tail.html",
+          "arabic_label": "أمر نظام — tail.cmd",
+          "arabic_status": "identifier-preserved",
+          "arabic_search": [
+            "أمر نظام — tail.cmd",
+            "tail.cmd",
+            "أمر tail.cmd"
           ]
         },
         {
@@ -61591,7 +61615,7 @@
     "linux_bash": {
       "index": "https://ss64.com/bash/",
       "pages_crawled": 80,
-      "fetch_failures": 0,
+      "fetch_failures": 1,
       "command_count": 342,
       "commands": [
         {

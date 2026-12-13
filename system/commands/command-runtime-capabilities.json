@@ -2,9 +2,9 @@
   "schema": "CHM-COMMAND-RUNTIME-CAPABILITIES-1",
   "policy": "Catalog presence does not mean a binary or implementation exists. Native entries are backed by src/chimera-command-compat/chimera-cmd.c; all other external commands require the named runtime/provider.",
   "native_binary": "rootfs/usr/bin/chimera-cmd",
-  "command_count": 4144,
+  "command_count": 4146,
   "mode_counts": {
-    "compatibility-provider-required": 3905,
+    "compatibility-provider-required": 3907,
     "native": 15,
     "native-provider-required": 171,
     "shell-builtin": 53
@@ -28306,6 +28306,18 @@
       ]
     },
     {
+      "name": "java_home",
+      "platforms": [
+        "macos"
+      ],
+      "mode": "compatibility-provider-required",
+      "provider": "darwin-or-posix-provider",
+      "arabic_label": "أمر نظام — java_home",
+      "source_urls": [
+        "https://ss64.com/mac/java_home.html"
+      ]
+    },
+    {
       "name": "javac",
       "platforms": [
         "developer-tools"
@@ -46258,6 +46270,18 @@
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tail.html",
         "https://ss64.com/bash/tail.html",
         "https://ss64.com/mac/tail.html"
+      ]
+    },
+    {
+      "name": "tail.cmd",
+      "platforms": [
+        "windows_cmd"
+      ],
+      "mode": "compatibility-provider-required",
+      "provider": "windows-compat-runtime",
+      "arabic_label": "أمر نظام — tail.cmd",
+      "source_urls": [
+        "https://ss64.com/nt/syntax-tail.html"
       ]
     },
     {
