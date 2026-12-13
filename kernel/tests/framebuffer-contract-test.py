@@ -43,7 +43,8 @@ required = {
     "ISO stages native Init.frames module": 'Init.frames' in iso_builder and 'VISUAL_OUT/Init.frames' in iso_builder,
     "all GRUB Koronos entries pass Init.frames": "module2 /boot/visual/Init.frames chimera-boot-frames" in grub,
     "desktop and installer rootfs receive Init.frames": "ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.frames" in root_iso_builder and "ROOTFS_DIR/usr/share/chimera/installer/assets/Init.frames" in root_iso_builder,
-    "boot artwork manifest records all frame targets": "/usr/share/chimera/aurora/assets/Init.frames" in artwork_manifest and "/usr/share/chimera/installer/assets/Init.frames" in artwork_manifest,
+    "every native boot namespace receives Init.frames": "ISO_DIR/boot/$stage/Init.frames" in root_iso_builder and "DIST/iso/boot/$stage/Init.frames" in iso_builder,
+    "boot artwork manifest records all frame targets": all(f"/boot/{stage}/Init.frames" in artwork_manifest for stage in ("spitfire","jasper","grub","koronos")) and "/usr/share/chimera/aurora/assets/Init.frames" in artwork_manifest and "/usr/share/chimera/installer/assets/Init.frames" in artwork_manifest,
 }
 failed = [name for name, ok in required.items() if not ok]
 for name, ok in required.items():
