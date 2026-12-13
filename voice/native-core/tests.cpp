@@ -7,6 +7,13 @@
 #include <vector>
 
 int main() {
+    vc::Settings secureDefaults;
+    assert(!secureDefaults.allow_legacy_plaintext);
+    auto restoredSettings = vc::Settings::fromJson(vc::Json::parse(secureDefaults.toJson().dump()));
+    assert(!restoredSettings.allow_legacy_plaintext);
+    secureDefaults.allow_legacy_plaintext = true;
+    restoredSettings = vc::Settings::fromJson(vc::Json::parse(secureDefaults.toJson().dump()));
+    assert(restoredSettings.allow_legacy_plaintext);
     vc::DiscoveryCache cache;
     vc::DiscoveredPeer peer;
     peer.peer_id = "peer-a";
