@@ -199,6 +199,9 @@ source_build(){
       have git || { log "git is required to initialize WezTerm submodules"; return 1; }
       log "Initializing WezTerm recursive submodules"
       (cd "$src" && git submodule update --init --recursive)
+      [[ -x "$src/get-deps" ]] || { log "WezTerm get-deps script is missing from the source checkout"; return 1; }
+      log "Running the upstream WezTerm dependency bootstrap"
+      (cd "$src" && ./get-deps)
       if ! have rustup; then
         log "Installing official rustup stable toolchain for WezTerm"
         have curl || { log "curl is required to bootstrap rustup"; return 1; }
