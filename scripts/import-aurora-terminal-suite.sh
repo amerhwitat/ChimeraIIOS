@@ -87,11 +87,14 @@ require_native_build_arch() {
 }
 install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 ensure_terminal_build_dependencies() {
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext)
+  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext \
+    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev blueprint-compiler \
+    libegl1-mesa-dev libdbus-1-dev libsystemd-dev libpulse-dev libasound2-dev \
+    libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
-    log "apt-get unavailable; cannot provision Alacritty fontconfig/freetype or Ghostty gettext build dependencies"
+    log "apt-get unavailable; cannot provision GTK4/libadwaita/Harfbuzz, Wayland/XKB, audio, fontconfig or Ghostty build dependencies"
     return 1
   fi
   for package in "${packages[@]}"; do
@@ -100,6 +103,18 @@ ensure_terminal_build_dependencies() {
       libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
+      libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
+      libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
+      blueprint-compiler) have blueprint-compiler || missing+=("$package") ;;
+      libegl1-mesa-dev) pkg-config --exists egl 2>/dev/null || missing+=("$package") ;;
+      libdbus-1-dev) pkg-config --exists dbus-1 2>/dev/null || missing+=("$package") ;;
+      libsystemd-dev) pkg-config --exists libsystemd 2>/dev/null || missing+=("$package") ;;
+      libpulse-dev) pkg-config --exists libpulse 2>/dev/null || missing+=("$package") ;;
+      libasound2-dev) pkg-config --exists alsa 2>/dev/null || missing+=("$package") ;;
+      libwayland-dev) pkg-config --exists wayland-client 2>/dev/null || missing+=("$package") ;;
+      libxkbcommon-dev) pkg-config --exists xkbcommon 2>/dev/null || missing+=("$package") ;;
+      libxkbcommon-x11-dev) pkg-config --exists xkbcommon-x11 2>/dev/null || missing+=("$package") ;;
     esac
   done
   (("${#missing[@]}" == 0)) && return 0
@@ -126,7 +141,44 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then log "Cloning $id from $url"; git clone --depth 1 "$url" "$src"; fi
+  if [[ ! -d "$src" ]]; then
+    log "Cloning $id from $url (HTTP/1.1, retryable)"
+    mkdir -p "$CACHE"
+    local cloned=0 attempt repo archive
+    repo="${url#https://github.com/}"
+    repo="${repo%.git}"
+    for attempt in 1 2 3 4 5; do
+      rm -rf "$src"
+      if git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1 -c http.lowSpeedTime=600 \
+          clone --depth 1 --single-branch "$url" "$src"; then
+        cloned=1
+        break
+      fi
+      sleep "$((attempt * 5))"
+    done
+    if [[ "$cloned" != 1 ]]; then
+      archive="$CACHE/$id-source.tar.gz"
+      log "$id Git clone failed; falling back to GitHub codeload"
+      for attempt in 1 2 3 4 5; do
+        rm -f "$archive"
+        rm -rf "$src" "$CACHE/$id-source"
+        mkdir -p "$CACHE/$id-source"
+        if curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
+            -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/heads/main" && \
+            tar -xzf "$archive" -C "$CACHE/$id-source"; then
+          local extracted
+          extracted="$(find "$CACHE/$id-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          if [[ -n "$extracted" ]]; then
+            mv "$extracted" "$src"
+            cloned=1
+            break
+          fi
+        fi
+        sleep "$((attempt * 5))"
+      done
+    fi
+    [[ "$cloned" == 1 ]] || { log "Unable to fetch $id after Git and codeload retries"; return 1; }
+  fi
   case "$id" in
     alacritty)
       ensure_terminal_build_dependencies || return 1
