@@ -6,6 +6,8 @@ struct Fb {
     uint32_t width, height, pitch_pixels;
     uint8_t red_pos, red_bits, green_pos, green_bits, blue_pos, blue_bits;
     bool ready;
+    bool console_active;
+    uint32_t console_x, console_y, console_left, console_top, console_cols, console_rows;
 } fb{};
 
 static uint32_t channel(uint8_t value, uint8_t bits, uint8_t shift) {
@@ -68,14 +70,29 @@ static const uint8_t *glyph(char c) {
       case '/':return slash;case '%':return percent;case ',':return comma;
       case '(':return left;case ')':return right;default:return blank;}
 }
+static void draw_glyph(uint32_t x,uint32_t y,char c,uint32_t color) {
+    const uint8_t *g=glyph(c);
+    for(uint32_t col=0;col<5u;col++)
+        for(uint32_t row=0;row<7u;row++)
+            if(g[col]&(1u<<row)) pixel(x+col,y+row,color);
+}
 static void draw_text(uint32_t x,uint32_t y,const char *text,uint32_t max_chars,uint32_t color) {
     if(!fb.ready||!text)return;
-    for(uint32_t n=0;n<max_chars&&text[n];n++,x+=6u){
-        const uint8_t *g=glyph(text[n]);
-        for(uint32_t col=0;col<5u;col++)
-            for(uint32_t row=0;row<7u;row++)
-                if(g[col]&(1u<<row)) pixel(x+col,y+row,color);
-    }
+    for(uint32_t n=0;n<max_chars&&text[n];n++,x+=6u) draw_glyph(x,y,text[n],color);
+}
+static void console_scroll() {
+    const uint32_t bottom=fb.console_top+fb.console_rows*9u;
+    const uint32_t right=fb.console_left+fb.console_cols*6u;
+    for(uint32_t y=fb.console_top;y+9u<bottom;y++)
+        for(uint32_t x=fb.console_left;x<right;x++)
+            fb.pixels[(uint64_t)y*fb.pitch_pixels+x]=fb.pixels[(uint64_t)(y+9u)*fb.pitch_pixels+x];
+    rect(fb.console_left,bottom-9u,fb.console_cols*6u,9u,rgb(7,14,30));
+    fb.console_y=bottom-9u;
+}
+static void console_newline() {
+    fb.console_x=fb.console_left;
+    fb.console_y+=9u;
+    if(fb.console_y+8u>=fb.console_top+fb.console_rows*9u) console_scroll();
 }
 static void paint_splash() {
     /* A native, dependency-free aurora-style loading surface. This is a real
@@ -170,4 +187,54 @@ extern "C" void koronos_framebuffer_progress(uint32_t percent, const char *label
     rect(x,y+12u,w,2u,rgb(12,30,50));
     const uint32_t marker=(w*percent)/100u;
     if(marker<w) rect(x+marker,y+10u,2u,6u,rgb(150,235,245));
+}
+
+extern "C" void koronos_framebuffer_console_begin(void) {
+    if(!fb.ready) return;
+    rect(0,0,fb.width,fb.height,rgb(4,9,20));
+    rect(0,0,fb.width,42u,rgb(9,25,48));
+    rect(0,40u,fb.width,2u,rgb(20,180,210));
+    draw_text(20u,16u,"CHIMERA II OS / KORONOS LIVE SESSION",64u,rgb(120,225,245));
+    rect(12u,52u,fb.width-24u,fb.height-64u,rgb(7,14,30));
+    rect(12u,52u,fb.width-24u,1u,rgb(24,60,86));
+    fb.console_left=24u;
+    fb.console_top=68u;
+    fb.console_cols=(fb.width-48u)/6u;
+    fb.console_rows=(fb.height>100u?(fb.height-100u)/9u:1u);
+    if(fb.console_cols==0u) fb.console_cols=1u;
+    if(fb.console_rows==0u) fb.console_rows=1u;
+    fb.console_x=fb.console_left;
+    fb.console_y=fb.console_top;
+    fb.console_active=true;
+    draw_text(fb.console_left,fb.console_y,"NATIVE RING-3 CONSOLE",32u,rgb(70,205,230));
+    console_newline();
+    draw_text(fb.console_left,fb.console_y,"INPUT: PS/2 KEYBOARD OR COM1 SERIAL",48u,rgb(110,150,185));
+    console_newline();
+    console_newline();
+}
+extern "C" void koronos_framebuffer_console_write(const uint8_t *bytes,uint64_t length) {
+    if(!fb.ready||!fb.console_active||!bytes) return;
+    for(uint64_t i=0;i<length;i++){
+        const char c=static_cast<char>(bytes[i]);
+        if(c=='\r'){fb.console_x=fb.console_left;continue;}
+        if(c=='\n'){console_newline();continue;}
+        if(c=='\b'){
+            if(fb.console_x>=fb.console_left+6u) fb.console_x-=6u;
+            rect(fb.console_x,fb.console_y,6u,9u,rgb(7,14,30));
+            continue;
+        }
+        if(c=='\t'){
+            const uint32_t column=(fb.console_x-fb.console_left)/6u;
+            const uint32_t spaces=4u-(column%4u);
+            for(uint32_t n=0;n<spaces;n++){
+                rect(fb.console_x,fb.console_y,6u,9u,rgb(7,14,30));
+                fb.console_x+=6u;
+            }
+            continue;
+        }
+        if(static_cast<uint8_t>(c)<0x20u||static_cast<uint8_t>(c)>0x7Eu) continue;
+        if(fb.console_x+6u>fb.console_left+fb.console_cols*6u) console_newline();
+        draw_glyph(fb.console_x,fb.console_y,c,rgb(220,232,245));
+        fb.console_x+=6u;
+    }
 }
