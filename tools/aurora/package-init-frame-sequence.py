@@ -41,6 +41,10 @@ def main() -> int:
         except FileNotFoundError:
             pass
         raise
+    with args.output.open("rb") as packaged:
+        actual_header = packaged.read(HEADER.size)
+    if actual_header != header or args.output.stat().st_size != HEADER.size + expected:
+        raise SystemExit("packaged Init.frames header or payload length verification failed")
     print(f"INIT_FRAME_SEQUENCE_OK frames={FRAME_COUNT} size={args.output.stat().st_size}")
     return 0
 
