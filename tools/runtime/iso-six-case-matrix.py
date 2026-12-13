@@ -261,15 +261,23 @@ def run_case(iso: Path, iso_hash: str, mode: str, firmware: str, out_dir: Path,
             failures.append("native Init.frames module was not rendered by the framebuffer path")
 
         if mode == "live" and not failures:
-            # Prove the Live console is still interactive, not just printing.
+            # Prove the Live console is interactive over both COM1 and real emulated PS/2 IRQ1.
             prompts = reader.buf.count(b"koronos:/#")
             sock.sendall(b"echo matrix-ok\r")
             if not reader.wait(b"matrix-ok", 30):
                 failures.append("Live console did not echo matrix-ok")
             reader.drain(1.0)
+            ps2_keys = list("keyboardok") + ["ret"]
+            ps2_sent = send_keys(monitor, ps2_keys)
+            ps2_echo = ps2_sent and reader.wait(b"keyboardok", 30)
+            if not ps2_echo:
+                failures.append("Live console did not receive and echo PS/2 keyboard input through IRQ1")
+            reader.drain(1.0)
             ev = {
                 "initial_prompts": prompts,
-                "echo_ok": b"matrix-ok" in reader.buf,
+                "serial_echo_ok": b"matrix-ok" in reader.buf,
+                "ps2_keyboard_keys_sent": ps2_sent,
+                "ps2_keyboard_echo_ok": ps2_echo,
             }
             evidence.update(ev)
 
