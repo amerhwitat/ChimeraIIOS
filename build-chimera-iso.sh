@@ -1007,6 +1007,8 @@ prepare_branding(){
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.mp4"
+  cp -f "$visual/Init.frames" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.frames"
+  cp -f "$visual/Init.frames" "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.frames"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/installer/assets/installer-splash.mp4"
 
   # Hard-stage the same offline artwork/media at every native handoff boundary.
@@ -1157,6 +1159,10 @@ EOF_INIT_VIDEO
   done
   [[ -s "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.mp4" ]] || {
     log_error "Aurora Init.mp4 was not staged into the installer."
+    return 1
+  }
+  [[ -s "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.frames" && -s "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.frames" ]] || {
+    log_error "Native Init.frames sequence was not staged into Aurora and installer rootfs."
     return 1
   }
   [[ -s "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.mp4" ]] || {
