@@ -1,0 +1,54 @@
+{
+  "schema": "CHIMERA-NEURAL-TRAINING-RUNS-1",
+  "repository": "amerhwitat/ChimeraIIOS",
+  "audit_date": "2026-12-15",
+  "datasets": [
+    {
+      "dataset_id": "chimera-global-knowledge",
+      "path": "data/neural/knowledge_database.json",
+      "entries": 18,
+      "sources": 16,
+      "reviewed_entries": 18,
+      "new_records": [
+        "networking:ice-stun-turn-connectivity",
+        "security:tls-13-secure-channel",
+        "localization:unicode-bidirectional-algorithm",
+        "security:secure-software-development-framework"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": 49396041214,
+      "run_url": "https://github.com/amerhwitat/ChimeraIIOS/actions/runs/49396041214",
+      "workflow": "Trainable RNN model smoke build",
+      "status": "queued",
+      "model_family": "RNN",
+      "model_id": "chimera-knowledge-rnn-seed-002",
+      "trainer": "tools/cognition/trainable_rnn_lm.py",
+      "dataset": "data/neural/knowledge_database.json",
+      "checkpoint_artifact": "chimera-trained-rnn-models",
+      "configuration": {
+        "epochs": 20,
+        "hidden_size": 16,
+        "seed": 7
+      },
+      "metrics": null,
+      "artifact_id": null,
+      "note": "Awaiting GitHub Actions completion; no new checkpoint or metrics claimed."
+    }
+  ],
+  "model_families": {
+    "RNN": "Existing command/ISA RNN run verified in OctavianOS; new Chimera knowledge RNN queued in run 49396041214.",
+    "LLM": "No bundled weights or fine-tuning run verified; adapter only.",
+    "deep_learning": "No validated trained weights or benchmark registered.",
+    "reinforcement_learning": "No reviewed environment, reward specification, dataset, or validated policy registered."
+  },
+  "safety": {
+    "personal_data_training": false,
+    "model_outputs_advisory_only": true,
+    "privileged_execution_authority": "deterministic validated code only",
+    "crawler_quarantine_required": true
+  },
+  "evidence_boundary": "Curated reference records are not themselves model training. Only completed CI training with checkpoint artifact, metrics, corpus digest and validation may be recorded as trained."
+}
