@@ -1,0 +1,85 @@
+{
+  "schema": "voiceconnect-avatar-presets/v1",
+  "presets": [
+    {
+      "id": "orbit",
+      "emoji": "🪐",
+      "label": "Orbit"
+    },
+    {
+      "id": "comet",
+      "emoji": "☄️",
+      "label": "Comet"
+    },
+    {
+      "id": "wave",
+      "emoji": "🌊",
+      "label": "Wave"
+    },
+    {
+      "id": "spark",
+      "emoji": "✨",
+      "label": "Spark"
+    },
+    {
+      "id": "fox",
+      "emoji": "🦊",
+      "label": "Fox"
+    },
+    {
+      "id": "owl",
+      "emoji": "🦉",
+      "label": "Owl"
+    },
+    {
+      "id": "cat",
+      "emoji": "🐈",
+      "label": "Cat"
+    },
+    {
+      "id": "dog",
+      "emoji": "🐕",
+      "label": "Dog"
+    },
+    {
+      "id": "leaf",
+      "emoji": "🍃",
+      "label": "Leaf"
+    },
+    {
+      "id": "flower",
+      "emoji": "🌸",
+      "label": "Flower"
+    },
+    {
+      "id": "mountain",
+      "emoji": "🏔️",
+      "label": "Mountain"
+    },
+    {
+      "id": "robot",
+      "emoji": "🤖",
+      "label": "Robot"
+    },
+    {
+      "id": "satellite",
+      "emoji": "🛰️",
+      "label": "Satellite"
+    },
+    {
+      "id": "moon",
+      "emoji": "🌙",
+      "label": "Moon"
+    },
+    {
+      "id": "sun",
+      "emoji": "☀️",
+      "label": "Sun"
+    },
+    {
+      "id": "heart",
+      "emoji": "💜",
+      "label": "Heart"
+    }
+  ]
+}

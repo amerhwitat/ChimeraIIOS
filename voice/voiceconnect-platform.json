@@ -1,0 +1,60 @@
+{
+  "schema": "voiceconnect-os-integration/v1",
+  "product": "VoiceConnect P2P",
+  "upstream_repository": "https://github.com/amerhwitat/VoiceConnect-P2P",
+  "upstream_branch": "feat/mobile-apk-ipa-rebuild-20261213",
+  "integration_target": "ChimeraIIOS",
+  "launcher": "Aurora desktop app and VoiceConnect broker service",
+  "entrypoint": "desktop/aurora-shell/assets/apps-voiceconnect.js",
+  "assets": {
+    "app_mark": "voice/assets/voiceconnect-app-icon.svg",
+    "feature_icons": "voice/assets/voiceconnect-feature-icons.svg",
+    "emoji_avatars": "voice/assets/voiceconnect-avatars.json"
+  },
+  "capabilities": {
+    "present_in_current_frontend": [
+      "contacts",
+      "lan-discovery",
+      "room-directory-ui",
+      "internet-peer-directory-ui",
+      "pending-peer-approval-state",
+      "text-message-send",
+      "basic-call-controls"
+    ],
+    "not_yet_production_accepted": [
+      "group-messaging",
+      "end-to-end-encryption",
+      "cryptographic-peer-verification",
+      "ice-checks-and-nomination",
+      "turn-allocation-and-relay",
+      "video-calls",
+      "screen-sharing",
+      "file-attachments",
+      "push-notifications",
+      "background-calling",
+      "moderation",
+      "rtl-and-accessibility-parity"
+    ]
+  },
+  "security": {
+    "discovery_is_not_authentication": true,
+    "explicit_user_approval_required": true,
+    "auto_connect": false,
+    "auto_answer": false,
+    "embedded_turn_credentials": false,
+    "directory_tokens_persisted": false
+  },
+  "acceptance": {
+    "status": "integration-scaffolded-not-production-accepted",
+    "required": [
+      "native-build",
+      "runtime-launch",
+      "two-device-connectivity",
+      "turn-only-relay",
+      "audio-lifecycle",
+      "security-review",
+      "accessibility-localization",
+      "upgrade-rollback"
+    ]
+  }
+}
