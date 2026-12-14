@@ -1,0 +1,23 @@
+{
+  "run_id": 49401239083,
+  "run_url": "https://github.com/amerhwitat/ChimeraIIOS/actions/runs/49401239083",
+  "status": "trained-and-roundtrip-validated",
+  "model_family": "RNN",
+  "architecture": "character-level vanilla RNN",
+  "model_file": "data/neural/trained-knowledge-rnn.json",
+  "checkpoint_sha256": "c44978008a3e2e31fdaa46e0a77b25fdb04bb53208384759f3e02f4cd16064f2",
+  "dataset_sha256": "ae8473e9137ac19e57a43f23b91c7e31ab3cd88fccb53933e98d0d9f1626407a",
+  "training": {
+    "sources": [
+      "data/neural/knowledge_database.json"
+    ],
+    "training_sequences": 64,
+    "available_training_sequences": 308,
+    "max_sequences": 64,
+    "epochs": 12,
+    "initial_mean_nll": 3.421379141268785,
+    "final_mean_nll": 2.5955994338117496,
+    "seed": 17
+  },
+  "scope": "advisory knowledge-text scoring only; not an LLM or command execution authority"
+}
