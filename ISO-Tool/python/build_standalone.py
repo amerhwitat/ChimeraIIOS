@@ -57,7 +57,7 @@ def main() -> int:
         raise SystemExit(f"PyInstaller did not produce a non-empty executable: {artifact}")
     digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
     checksum = artifact.with_name(artifact.name + ".sha256")
-    checksum.write_text(f"{digest}  {artifact.name}\\n", encoding="ascii")
+    checksum.write_text(f"{digest}  {artifact.name}\n", encoding="ascii")
     print(f"Standalone ISO-Tool executable: {artifact}")
     print(f"SHA-256: {digest}")
     print("Note: this validates packaging only; run image validation and BIOS/UEFI boot tests separately.")
