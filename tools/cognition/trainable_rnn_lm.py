@@ -101,7 +101,7 @@ def extract_strings(value, out, depth=0):
         for x in value: extract_strings(x,out,depth+1)
     elif isinstance(value,dict):
         for k,v in value.items():
-            if k in {"source_ref","url","description","summary","provenance"}: continue
+            if k in {"source_ref","url","provenance"}: continue
             extract_strings(k,out,depth+1); extract_strings(v,out,depth+1)
 
 def main():
