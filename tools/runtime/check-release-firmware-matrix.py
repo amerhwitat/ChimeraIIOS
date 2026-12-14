@@ -39,11 +39,23 @@ def read_text(path: Path) -> str:
         return ""
 
 
+def normalized_trace(text: str) -> str:
+    """Collapse line breaks and repeated whitespace in console diagnostics.
+
+    The native console intentionally emits numeric values through a line-based
+    helper, so a single logical marker can span multiple physical lines.
+    Matching normalized text preserves the marker requirement without making
+    the acceptance depend on terminal line wrapping.
+    """
+    return " ".join(text.split())
+
+
 def wait_for(path: Path, needles: list[str], timeout: float) -> str:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         text = read_text(path)
-        if all(needle in text for needle in needles):
+        searchable = normalized_trace(text)
+        if all(needle in searchable for needle in needles):
             return text
         time.sleep(0.25)
     raise TimeoutError(f"timed out waiting for {needles!r} in {path}")
@@ -200,6 +212,7 @@ def main() -> int:
                 if target == "recovery":
                     wait_for(serial_trace, ["Loading dedicated recovery menu"], 60)
                     qmp.press("ret")
+                frame_marker = "Native Init.mp4 fallback frame sequence displayed: 12"
                 wait_for(
                     kernel_trace,
                     [
@@ -207,8 +220,18 @@ def main() -> int:
                         f"USER INIT SYSCALL: target={target}",
                         f"USERSPACE READY: target={target}",
                     ],
-                    150,
+                    180,
                 )
+                wait_for(serial_trace, [frame_marker], 60)
+                init_frames_rendered = frame_marker in normalized_trace(read_text(serial_trace))
+                ps2_keyboard_echo_ok = None
+                if target == "live":
+                    wait_for(serial_trace, ["koronos:/#"], 45)
+                    for key in "keyboardok":
+                        qmp.press(key)
+                    qmp.press("ret")
+                    wait_for(serial_trace, ["keyboardok"], 30)
+                    ps2_keyboard_echo_ok = True
                 time.sleep(2)
                 status = "PASS"
             except Exception as exc:
@@ -258,6 +281,8 @@ def main() -> int:
             "qemu_command": command_line,
             "qemu_exit_code": exit_code,
             "handoff": handoff,
+            "init_frames_rendered": locals().get("init_frames_rendered", False),
+            "ps2_keyboard_echo_ok": locals().get("ps2_keyboard_echo_ok"),
             "handoff_verifier": {
                 "returncode": verify.returncode,
                 "stdout": verify.stdout.strip(),

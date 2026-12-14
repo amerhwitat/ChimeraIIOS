@@ -2,7 +2,7 @@
 /* Freestanding ring-3 init payload helpers for native Koronos targets.
  *
  * These payloads enter through the Linux x86-64 SYSCALL compatibility ABI:
- *   getpid=39, write=1, sched_yield=24, exit=60.
+ *   read=0, getpid=39, write=1, sched_yield=24, exit=60.
  * Do not pass Chimera's semantic syscall IDs directly to SYSCALL: that entry
  * translates Linux syscall numbers before dispatch. No libc, CRT or stack
  * protector is linked into these freestanding payloads.

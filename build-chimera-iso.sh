@@ -409,14 +409,26 @@ is_wsl(){ grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null || [[ -n "${WSL_IN
 choose_storage(){
   local need="${1:-20}"; local best="" free path
   if is_wsl; then
-    for path in /mnt/*; do
+    # Prefer Linux-native storage (ext4) over /mnt/<drive> (drvfs/9p). Exporting
+    # a multi-GiB rootfs and running mksquashfs on a Windows bind mount is an
+    # order of magnitude slower and previously made the build look hung.
+    for path in "$HOME" /var/tmp /srv; do
       [[ -d "$path" ]] || continue
       free="$(free_gib "$path")"
       ((free>=need)) || continue
       is_writable_dir "$path" || { log_warning "Skipping non-writable storage candidate: $path"; continue; }
-      [[ "$path" != /mnt/c ]] || continue
       best="$path"; break
     done
+    if [[ -z "$best" ]]; then
+      for path in /mnt/*; do
+        [[ -d "$path" ]] || continue
+        free="$(free_gib "$path")"
+        ((free>=need)) || continue
+        is_writable_dir "$path" || { log_warning "Skipping non-writable storage candidate: $path"; continue; }
+        [[ "$path" != /mnt/c ]] || continue
+        best="$path"; break
+      done
+    fi
   else
     while read -r path; do
       free="$(free_gib "$path")"
@@ -489,6 +501,20 @@ run_stage(){ CURRENT_STAGE="$1"; log_info "Starting stage: $1"; "$2"; state_mark
 
 check_deps(){
   header 'BUILD DEPENDENCIES'
+  # The command-runtime stage compiles a native C multicall binary on the
+  # build host, so a compiler is a required host dependency (not merely a
+  # package inside the exported Docker rootfs).
+  if ! command -v cc >/dev/null 2>&1 && ! command -v gcc >/dev/null 2>&1 && ! command -v clang >/dev/null 2>&1; then
+    log_warning 'No host C compiler found (cc/gcc/clang).'
+    if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
+      bash "$SCRIPT_DIR/tools/chimera-build-deps.sh" || { log_error 'C compiler dependency bootstrap failed'; exit 2; }
+    else
+      log_error 'The commands stage compiles tools/build-chimera-command-compat.sh on the host; a compiler inside the Docker image is not sufficient.'
+      log_error 'Install it with: sudo apt-get update && sudo apt-get install -y build-essential'
+      log_error 'Or opt in to dependency bootstrap: CHIMERA_INSTALL_BUILD_DEPS=1 ./build-chimera-iso.sh'
+      exit 2
+    fi
+  fi
   if ! command -v docker >/dev/null || ! command -v cpio >/dev/null || ! command -v grub-mkrescue >/dev/null || ! command -v xorriso >/dev/null || ! command -v mksquashfs >/dev/null; then
     if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
       bash "$SCRIPT_DIR/tools/chimera-build-deps.sh" || { log_error 'Build dependency fallback installer failed'; exit 2; }
@@ -644,6 +670,26 @@ export_rootfs(){
   mkdir -p "$ROOTFS_DIR"/{run,tmp,var/log,var/cache,var/tmp,var/spool}
   chmod 1777 "$ROOTFS_DIR/tmp" "$ROOTFS_DIR/var/tmp" 2>/dev/null || true
   rm -rf -- "$ROOTFS_DIR/var/lib/apt/lists/"* "$ROOTFS_DIR/root/.cache" 2>/dev/null || true
+
+  # Strip build-only scaffolding and host credentials before the rootfs is
+  # packed into SquashFS. The Docker image intentionally clones every upstream
+  # repository under /build/repos and keeps a CMake build tree under /src; those
+  # are compile inputs, not runtime payloads. Shipping them duplicated hundreds
+  # of megabytes, created very deep Joliet paths and copied a host .npmrc/.ssh
+  # into the image. Keep /src source trees, remove only build outputs.
+  local before_bytes after_bytes
+  before_bytes="$(du -sB1 "$ROOTFS_DIR" 2>/dev/null | awk '{print $1}')"
+  rm -rf -- "$ROOTFS_DIR/build/repos" 2>/dev/null || true
+  find "$ROOTFS_DIR/src" -type d -name build -prune -exec rm -rf {} + 2>/dev/null || true
+  find "$ROOTFS_DIR/src" -type d -name .git -prune -exec rm -rf {} + 2>/dev/null || true
+  find "$ROOTFS_DIR/src" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+  rm -rf -- "$ROOTFS_DIR/root/.ssh" "$ROOTFS_DIR/root/.npm" "$ROOTFS_DIR/root/.npmrc" \
+            "$ROOTFS_DIR/root/.cache" "$ROOTFS_DIR/root/.gitconfig" 2>/dev/null || true
+  after_bytes="$(du -sB1 "$ROOTFS_DIR" 2>/dev/null | awk '{print $1}')"
+  if [[ "$before_bytes" =~ ^[0-9]+$ && "$after_bytes" =~ ^[0-9]+$ ]]; then
+    log_info "Rootfs sanitized: removed $(( (before_bytes - after_bytes) / 1024 / 1024 )) MiB of build-only scaffolding."
+  fi
+
   [[ -d "$ROOTFS_DIR/bin" || -d "$ROOTFS_DIR/usr/bin" ]] || {
     log_error 'Rootfs export is incomplete'
     exit 1
@@ -969,10 +1015,14 @@ prepare_branding(){
     "$ROOTFS_DIR/usr/share/chimera/installer"
 
   cp -f "$init_video" "$ISO_DIR/boot/visual/Init.mp4"
+  [[ -s "$visual/Init.frames" ]] || { log_error "Native Init.frames sequence missing from Aurora media build."; return 1; }
+  cp -f "$visual/Init.frames" "$ISO_DIR/boot/visual/Init.frames"
   cp -f "$init_video" "$ISO_DIR/boot/visual/chimera-intro.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/init.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.mp4"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.mp4"
+  cp -f "$visual/Init.frames" "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.frames"
+  cp -f "$visual/Init.frames" "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.frames"
   cp -f "$init_video" "$ROOTFS_DIR/usr/share/chimera/installer/assets/installer-splash.mp4"
 
   # Hard-stage the same offline artwork/media at every native handoff boundary.
@@ -982,6 +1032,7 @@ prepare_branding(){
   mkdir -p "$ISO_DIR/boot/spitfire" "$ISO_DIR/boot/jasper" "$ISO_DIR/boot/grub" "$ISO_DIR/boot/koronos"
   for stage in spitfire jasper grub koronos; do
     cp -f "$init_video" "$ISO_DIR/boot/$stage/Init.mp4"
+    cp -f "$visual/Init.frames" "$ISO_DIR/boot/$stage/Init.frames"
     cp -f "$SCRIPT_DIR/boot/boot-artwork-manifest.json" "$ISO_DIR/boot/$stage/boot-artwork-manifest.json"
   done
 
@@ -1103,11 +1154,19 @@ EOF_INIT_VIDEO
   [[ -s "$ISO_DIR/boot/visual/aurora-menu.png" ]] || \
     cp -f "$visual/menus/default.png" "$ISO_DIR/boot/visual/aurora-menu.png" 2>/dev/null || true
 
+  [[ -s "$ISO_DIR/boot/visual/Init.frames" ]] || {
+    log_error "Native Init.frames module was not staged into the ISO."
+    return 1
+  }
   [[ -s "$ISO_DIR/boot/visual/Init.mp4" ]] || {
     log_error "Aurora Init.mp4 was not staged into the ISO."
     return 1
   }
   for stage in spitfire jasper grub koronos; do
+    [[ -s "$ISO_DIR/boot/$stage/Init.frames" ]] || {
+      log_error "Native Init.frames sequence missing from $stage boot stage."
+      return 1
+    }
     [[ -s "$ISO_DIR/boot/$stage/Init.mp4" ]] || {
       log_error "Aurora Init.mp4 missing from $stage boot stage."
       return 1
@@ -1119,6 +1178,10 @@ EOF_INIT_VIDEO
   done
   [[ -s "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.mp4" ]] || {
     log_error "Aurora Init.mp4 was not staged into the installer."
+    return 1
+  }
+  [[ -s "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.frames" && -s "$ROOTFS_DIR/usr/share/chimera/installer/assets/Init.frames" ]] || {
+    log_error "Native Init.frames sequence was not staged into Aurora and installer rootfs."
     return 1
   }
   [[ -s "$ROOTFS_DIR/usr/share/chimera/aurora/assets/Init.mp4" ]] || {
@@ -1499,6 +1562,7 @@ verify_iso(){
     /boot/visual/aurora-recovery.png
     /boot/visual/aurora-live.png
     /boot/visual/Init.mp4
+    /boot/visual/Init.frames
     /boot/visual/chimera-intro.mp4
     /boot/jasper/jasper.cfg
     /boot/jasper/install.cfg
@@ -1587,9 +1651,10 @@ PYISA
     log_info "SS64 network crawl skipped by CHIMERA_SKIP_SS64_CRAWL=1"
   fi
   log_info "Reconciling native, shell-builtin, and compatibility-provider command inventory"
+  python3 "$SCRIPT_DIR/tools/commands/test_native_multicall_contract.py" || { log_error "Native multicall source/allowlist contract failed"; return 1; }
   python3 "$SCRIPT_DIR/tools/commands/generate_runtime_manifest.py" || { log_error "Command capability manifest generation failed"; return 1; }
   [[ -s "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" ]] || { log_error "Command capability manifest missing"; return 1; }
-  python3 - "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" <<'PYCOMMANDS'
+  python3 - "$SCRIPT_DIR/system/commands/command-runtime-capabilities.json" "$SCRIPT_DIR/system/commands/native-multicall-commands.txt" <<'PYCOMMANDS'
 import json,sys
 from pathlib import Path
 d=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -1597,7 +1662,12 @@ rows=d.get("commands",[])
 names=[str(x.get("name","")).casefold() for x in rows]
 if not rows or len(names)!=len(set(names)): raise SystemExit("Command manifest empty or contains duplicate names")
 if any(not x.get("mode") or not x.get("provider") for x in rows): raise SystemExit("Command missing runtime/provider classification")
-expected_native = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
+expected_native = {
+    line.strip().casefold()
+    for line in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()
+    if line.strip() and not line.lstrip().startswith("#") and line.strip() not in {"[", "]"}
+}
+if not expected_native: raise SystemExit("Native multicall allowlist is empty")
 actual_native = {str(x.get("name", "")).casefold() for x in rows if x.get("mode") == "native"}
 if actual_native != expected_native:
     missing = sorted(expected_native - actual_native)
@@ -1608,7 +1678,7 @@ if actual_native != expected_native:
         f"missing={missing} extra={extra}"
     )
 if d.get("mode_counts",{}).get("native") != len(expected_native):
-    raise SystemExit("Native command mode_counts does not match the compiled multicall contract")
+    raise SystemExit("Native command mode_counts does not match system/commands/native-multicall-commands.txt")
 print(f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} compatibility={d['mode_counts'].get('compatibility-provider-required',0)}")
 PYCOMMANDS
 }

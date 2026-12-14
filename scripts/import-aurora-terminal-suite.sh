@@ -87,11 +87,15 @@ require_native_build_arch() {
 }
 install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 ensure_terminal_build_dependencies() {
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext)
+  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext \
+    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev blueprint-compiler \
+    libegl1-mesa-dev libdbus-1-dev libsystemd-dev libpulse-dev libasound2-dev \
+    libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+    libxcb-ewmh-dev xorg-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
-    log "apt-get unavailable; cannot provision Alacritty fontconfig/freetype or Ghostty gettext build dependencies"
+    log "apt-get unavailable; cannot provision GTK4/libadwaita/Harfbuzz, Wayland/XKB, audio, fontconfig or Ghostty build dependencies"
     return 1
   fi
   for package in "${packages[@]}"; do
@@ -100,6 +104,20 @@ ensure_terminal_build_dependencies() {
       libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
+      libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
+      libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
+      blueprint-compiler) have blueprint-compiler || missing+=("$package") ;;
+      libegl1-mesa-dev) pkg-config --exists egl 2>/dev/null || missing+=("$package") ;;
+      libdbus-1-dev) pkg-config --exists dbus-1 2>/dev/null || missing+=("$package") ;;
+      libsystemd-dev) pkg-config --exists libsystemd 2>/dev/null || missing+=("$package") ;;
+      libpulse-dev) pkg-config --exists libpulse 2>/dev/null || missing+=("$package") ;;
+      libasound2-dev) pkg-config --exists alsa 2>/dev/null || missing+=("$package") ;;
+      libwayland-dev) pkg-config --exists wayland-client 2>/dev/null || missing+=("$package") ;;
+      libxkbcommon-dev) pkg-config --exists xkbcommon 2>/dev/null || missing+=("$package") ;;
+      libxkbcommon-x11-dev) pkg-config --exists xkbcommon-x11 2>/dev/null || missing+=("$package") ;;
+      libxcb-ewmh-dev) pkg-config --exists xcb-ewmh 2>/dev/null || missing+=("$package") ;;
+      xorg-dev) dpkg-query -W -f='${Status}' xorg-dev 2>/dev/null | grep -q 'install ok installed' || missing+=("$package") ;;
     esac
   done
   (("${#missing[@]}" == 0)) && return 0
@@ -126,7 +144,56 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then log "Cloning $id from $url"; git clone --depth 1 "$url" "$src"; fi
+  local pinned_ref=""
+  [[ "$id" == "ghostty" ]] && pinned_ref="v${CHIMERA_GHOSTTY_VERSION:-1.4.0}"
+  if [[ ! -d "$src" ]]; then
+    log "Cloning $id from $url (HTTP/1.1, retryable)"
+    mkdir -p "$CACHE"
+    local cloned=0 attempt repo archive
+    repo="${url#https://github.com/}"
+    repo="${repo%.git}"
+    for attempt in 1 2 3 4 5; do
+      rm -rf "$src"
+      local -a clone_args=(--depth 1 --single-branch)
+      [[ -n "$pinned_ref" ]] && clone_args+=(--branch "$pinned_ref")
+      [[ "$id" == "wezterm" ]] && clone_args+=(--recurse-submodules)
+      if git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1 -c http.lowSpeedTime=600 \
+          clone "${clone_args[@]}" "$url" "$src"; then
+        cloned=1
+        break
+      fi
+      sleep "$((attempt * 5))"
+    done
+    if [[ "$cloned" != 1 ]]; then
+      archive="$CACHE/$id-source.tar.gz"
+      log "$id Git clone failed; falling back to GitHub codeload"
+      local branch_name
+      local -a source_refs=(main master)
+      [[ -n "$pinned_ref" ]] && source_refs=("$pinned_ref")
+      for branch_name in "${source_refs[@]}"; do
+        for attempt in 1 2 3 4 5; do
+          rm -f "$archive"
+          rm -rf "$src" "$CACHE/$id-source"
+          mkdir -p "$CACHE/$id-source"
+          if curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
+              -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/heads/$branch_name" || \
+             curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
+              -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/tags/$branch_name"; then
+            tar -xzf "$archive" -C "$CACHE/$id-source"
+            local extracted
+            extracted="$(find "$CACHE/$id-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+            if [[ -n "$extracted" ]]; then
+              mv "$extracted" "$src"
+              cloned=1
+              break 2
+            fi
+          fi
+          sleep "$((attempt * 5))"
+        done
+      done
+    fi
+    [[ "$cloned" == 1 ]] || { log "Unable to fetch $id after Git and codeload retries"; return 1; }
+  fi
   case "$id" in
     alacritty)
       ensure_terminal_build_dependencies || return 1
@@ -134,7 +201,24 @@ source_build(){
       (cd "$src" && cargo +stable build --release)
       [[ -x "$src/target/release/alacritty" ]] || { log "Alacritty build completed without producing target/release/alacritty"; return 1; }
       install -m 0755 "$src/target/release/alacritty" "$PREFIX/bin/alacritty" ;;
-    wezterm) if ! have rustup; then   log "Installing official rustup stable toolchain for WezTerm (Ubuntu archive Rust may be too old)";   have curl || { log "curl is required to bootstrap rustup"; return 1; };   curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable; fi; export PATH="$HOME/.cargo/bin:$PATH"; rustup toolchain install stable --profile minimal; (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log"); [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }; install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
+    wezterm)
+      ensure_terminal_build_dependencies || return 1
+      have git || { log "git is required to initialize WezTerm submodules"; return 1; }
+      log "Initializing WezTerm recursive submodules"
+      (cd "$src" && git submodule update --init --recursive)
+      [[ -x "$src/get-deps" ]] || { log "WezTerm get-deps script is missing from the source checkout"; return 1; }
+      # WezTerm's get-deps bootstrap checks for Rust itself, so provision the
+      # stable toolchain before invoking it (not afterward).
+      ensure_rust_toolchain || return 1
+      log "Running the upstream WezTerm dependency bootstrap"
+      (cd "$src" && ./get-deps)
+      (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log") || {
+        log "WezTerm cargo build failed; final build log follows"
+        tail -n 100 "$CACHE/wezterm-build.log" || true
+        return 1
+      }
+      [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
+      install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
@@ -188,7 +272,10 @@ source_build(){
       fi
       mkdir -p "$zig_python"
       "${pip_cmd[@]}" install --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
-      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build -Doptimize=ReleaseFast)
+      # Ghostty 1.4+ requires GTK 4.18/libadwaita 1.7, newer than Ubuntu 24.04.
+      # Pin the 1.3.2 line (GTK 4.14/libadwaita 1.5) and let Zig build
+      # gtk4-layer-shell from source because Noble does not package it.
+      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build -Doptimize=ReleaseFast -fno-sys=gtk4-layer-shell)
       [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty build completed without producing zig-out/bin/ghostty"; return 1; }
       install -m 0755 "$src/zig-out/bin/ghostty" "$PREFIX/bin/ghostty" ;;
 
@@ -205,6 +292,24 @@ source_build(){
   case "$id" in kitty) built="$PREFIX/bin/kitty";; *) built="$PREFIX/bin/$id";; esac
   verify_target_binary "$built" || { rm -f "$built"; return 1; }
 }
+# A focused CI mode compiles the two native terminal applications whose
+# previous failures were caused by missing system headers/submodules. It uses
+# the exact production source_build() path but does not require the other
+# registry providers to be staged in the temporary CI rootfs.
+if [[ -n "${CHIMERA_TERMINAL_BUILD_ONLY:-}" ]]; then
+  IFS=',' read -r -a build_only <<< "$CHIMERA_TERMINAL_BUILD_ONLY"
+  for terminal in "${build_only[@]}"; do
+    case "$terminal" in
+      wezterm) source_build wezterm https://github.com/wez/wezterm.git ;;
+      ghostty) source_build ghostty https://github.com/ghostty-org/ghostty.git ;;
+      *) log "Unsupported CHIMERA_TERMINAL_BUILD_ONLY entry: $terminal"; exit 2 ;;
+    esac
+    verify_target_binary "$PREFIX/bin/$terminal" || { log "Native build did not produce a verified $terminal target binary"; exit 2; }
+  done
+  log "Focused native terminal build checks passed: ${build_only[*]}"
+  exit 0
+fi
+
 # Prefer distro-provided binaries for desktop terminals; source builds are enabled for projects with reliable recipes.
 for b in xterm gnome-terminal konsole xfce4-terminal foot kitty; do install_existing "$b" || log "$b remains unavailable until a matching target package is staged"; done
 if [[ "$MODE" != "binary-only" ]]; then

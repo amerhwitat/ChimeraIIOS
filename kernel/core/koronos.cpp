@@ -16,6 +16,8 @@
 #include "chimera/platform_features.h"
 #include "chimera/process.h"
 #include "chimera/console_input.h"
+#include "chimera/native_net.h"
+#include "chimera/framebuffer.h"
 
 extern "C" void koronos_outb(uint16_t port, uint8_t value);
 extern "C" void koronos_target_log(const char *message);
@@ -172,6 +174,7 @@ static void console_u32_raw(uint32_t v) {
 
 static void console_progress(uint32_t percent, const char *label) {
     if (percent > 100u) percent = 100u;
+    koronos_framebuffer_progress(percent, label);
     const uint32_t filled = (percent * 20u) / 100u;
     console_raw("[PROG] [");
     for (uint32_t i = 0; i < 20u; ++i) console_raw(i < filled ? "#" : "-");
@@ -483,6 +486,7 @@ extern "C" void koronos_console_write_bytes(const uint8_t *bytes, uint64_t lengt
     if (!bytes) return;
     /* User console output must reach the real console devices, not only the
      * QEMU debugcon trace port. serial_write8 also mirrors to debugcon. */
+    koronos_framebuffer_console_write(bytes, length);
     for (uint64_t i = 0; i < length; ++i) {
         const char c = static_cast<char>(bytes[i]);
         vga_putc(c);
@@ -531,9 +535,28 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     }
 
     console_write("OK");
+    const int framebuffer_init = koronos_framebuffer_init(ctx->boot_info);
+    console_write(framebuffer_init == 0
+        ? "[FB  ] Multiboot2 RGB framebuffer active"
+        : "[FB  ] No supported firmware framebuffer; retaining VGA text console");
+    if (koronos_framebuffer_ready()) {
+        console_write("[FB  ] Native loading surface rendered at firmware-selected resolution");
+    }
     console_progress(5, "Koronos boot context accepted");
     console_write("[HW  ] Initializing hardware...");
     uint32_t modules = chimera_multiboot_scan(ctx->boot_info);
+    const chimera_boot_module *init_frames = chimera_multiboot_find(CHIMERA_MODULE_BOOT_FRAMES);
+    if (koronos_framebuffer_ready() && init_frames) {
+        const int frames_played = koronos_framebuffer_play_sequence(init_frames->base, init_frames->size);
+        if (frames_played > 0) {
+            console_write("[FB  ] Native Init.mp4 fallback frame sequence displayed: ");
+            console_u32(static_cast<uint32_t>(frames_played));
+        } else {
+            console_write("[FB  ] Init.frames module invalid; retained native loading surface");
+        }
+    } else if (koronos_framebuffer_ready()) {
+        console_write("[FB  ] Init.frames module absent; retained native loading surface");
+    }
     {
         uint32_t kb_bytes = 0;
         const uint32_t kb_entries = chimera_ai_kb_scan(&kb_bytes);
@@ -694,6 +717,10 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     } else {
         console_write("[INS ] gate not started: earlier native gates did not pass");
     }
+    const int net_rc = koronos_native_net_selftest();
+    console_write(net_rc == 0
+        ? "[NET ] native NIC gate complete"
+        : "[NET ] native NIC gate FAILED");
     console_write("[RUN ] Starting cooperative scheduler runtime...");
     console_write("[RUN ] Scheduler now has runnable bootstrap tasks");
     console_write("[RUN ] Entering Koronos scheduler loop");

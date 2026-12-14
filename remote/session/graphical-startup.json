@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "koronos.live.graphical-startup",
+  "platform": "freestanding-koronos",
+  "status": "integration-contract-only",
+  "release_gate": "blocked-until-native-process-display-input-and-network-adapters-pass-boot-tests",
+  "trigger": "koronos-ring3-pid1",
+  "prompt_is_desktop_ready": false,
+  "prompt_is_terminal_fallback": true,
+  "sequence": [
+    {
+      "id": "display-probe",
+      "action": "probe-firmware-framebuffer-and-native-display-provider",
+      "status": "not-implemented"
+    },
+    {
+      "id": "loading-visuals",
+      "action": "render-init-frame-sequence-and-progress",
+      "status": "assets-present-renderer-not-integrated"
+    },
+    {
+      "id": "network-security",
+      "action": "initialize-network-and-authentication",
+      "status": "not-implemented"
+    },
+    {
+      "id": "sshd",
+      "action": "start-sshd-after-network-and-host-key-health",
+      "status": "blocked",
+      "default_enabled": false
+    },
+    {
+      "id": "xorg",
+      "action": "start-xorg-when-display-vt-input-and-process-apis-are-ready",
+      "status": "provider-declared-runtime-not-verified"
+    },
+    {
+      "id": "aurora",
+      "action": "launch-selected-desktop-session-and-wait-for-ready-marker",
+      "status": "host-session-script-only"
+    },
+    {
+      "id": "vnc",
+      "action": "start-rfb-server-after-desktop-ready-and-explicit-consent",
+      "status": "contract-only",
+      "default_enabled": false
+    },
+    {
+      "id": "desktop-ready",
+      "action": "publish-desktop-ready-only-after-compositor-and-shell-health-checks",
+      "status": "not-implemented"
+    }
+  ],
+  "display": {
+    "preferred_mode": "SVGA-800x600",
+    "policy": "prefer-requested-mode-when-firmware-and-driver-confirm-it",
+    "fallback": "use-firmware-reported-framebuffer",
+    "never_assume_mode": true
+  },
+  "loading_artwork": [
+    "desktop/aurora/assets/init-frames/frame-01.png",
+    "desktop/aurora/assets/init-frames/frame-02.png",
+    "desktop/aurora/assets/init-frames/frame-03.png",
+    "desktop/aurora/assets/init-frames/frame-04.png",
+    "desktop/aurora/assets/init-frames/frame-05.png",
+    "desktop/aurora/assets/init-frames/frame-06.png",
+    "desktop/aurora/assets/init-frames/frame-07.png",
+    "desktop/aurora/assets/init-frames/frame-08.png",
+    "desktop/aurora/assets/init-frames/frame-09.png",
+    "desktop/aurora/assets/init-frames/frame-10.png",
+    "desktop/aurora/assets/init-frames/frame-11.png",
+    "desktop/aurora/assets/init-frames/frame-12.png"
+  ],
+  "required_native_capabilities": [
+    "execve",
+    "fork-or-spawn",
+    "waitpid",
+    "vfs-read",
+    "framebuffer-or-drm-kms",
+    "keyboard-input",
+    "pointer-input",
+    "network-stack",
+    "service-health-checks"
+  ],
+  "remote_services": {
+    "ssh": {
+      "default_enabled": false,
+      "start_after": [
+        "network-ready",
+        "host-keys-ready",
+        "authentication-ready"
+      ]
+    },
+    "vnc": {
+      "default_enabled": false,
+      "start_after": [
+        "desktop-ready",
+        "capture-provider-ready",
+        "input-provider-ready",
+        "explicit-user-consent"
+      ],
+      "bind": "127.0.0.1",
+      "remote_requires": [
+        "tls-or-ssh-tunnel",
+        "authentication"
+      ]
+    }
+  }
+}

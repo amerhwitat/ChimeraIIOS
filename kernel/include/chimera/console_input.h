@@ -14,7 +14,7 @@ extern "C" {
 
 #define KORONOS_CONSOLE_INPUT_CAPACITY 4096u
 
-/* Program the UART for RX interrupts and unmask IRQ0+IRQ4 on the master PIC. */
+/* Program UART RX and restore IRQ0 timer, IRQ1 PS/2 keyboard and IRQ4 COM1 after PID1 readiness. */
 void koronos_console_start(void);
 
 /* Mask console IRQs and disable UART RX interrupts. */
@@ -23,6 +23,7 @@ void koronos_console_stop(void);
 /* Producer side (interrupt context). Drops bytes when the ring is full. */
 void koronos_console_input_push(uint8_t byte);
 void koronos_console_input_irq(void);
+void koronos_keyboard_input_irq(void);
 
 /* Consumer side. pop() returns -1 when empty; get() blocks with STI/HLT. */
 int koronos_console_input_pop(void);

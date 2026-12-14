@@ -50,7 +50,7 @@ trap cleanup EXIT
 mkdir -p "$ISO_TMP"
 export TMPDIR="$ISO_TMP"
 export MTOOLS_SKIP_CHECK=1
-mkdir -p "$STAGE/boot/koronos" "$STAGE/boot/live" "$STAGE/boot/jasper" "$STAGE/boot/spitfire" "$STAGE/boot/installation" "$STAGE/boot/recovery" "$STAGE/boot/diagnostics" "$STAGE/install" "$STAGE/system" "$STAGE/desktop" "$STAGE/compat" "$STAGE/mobile" "$STAGE/drivers" "$STAGE/toolchains" "$STAGE/opt/chimera/toolchains" "$STAGE/network-tools" "$STAGE/opt/chimera/network-tools" "$(dirname "$OUT")"
+mkdir -p "$STAGE/boot/koronos" "$STAGE/boot/live" "$STAGE/boot/jasper" "$STAGE/boot/spitfire" "$STAGE/boot/installation" "$STAGE/boot/recovery" "$STAGE/boot/diagnostics" "$STAGE/install" "$STAGE/system" "$STAGE/desktop" "$STAGE/compat" "$STAGE/mobile" "$STAGE/drivers" "$STAGE/t" "$STAGE/network-tools" "$STAGE/opt/chimera/network-tools" "$(dirname "$OUT")"
 copy_if_distinct() {
   local src="$1" dst="$2"
   if [[ -f "$src" && -f "$dst" ]] && [[ "$(readlink -f "$src")" == "$(readlink -f "$dst")" ]]; then
@@ -70,7 +70,15 @@ if [[ -d "$ROOT/build/foreign" ]]; then cp -a "$ROOT/build/foreign/." "$STAGE/co
 if [[ -d "$ROOT/build/mobile" ]]; then cp -a "$ROOT/build/mobile/." "$STAGE/mobile/"; fi
 if [[ -d "$ROOT/build/drivers" ]]; then cp -a "$ROOT/build/drivers/." "$STAGE/drivers/"; fi
 if [[ -d "$ROOT/build/network-tools" ]]; then cp -a "$ROOT/build/network-tools/." "$STAGE/opt/chimera/network-tools/"; cp -a "$ROOT/build/network-tools" "$STAGE/network-tools/"; fi
-if [[ -d "$ROOT/build/toolchains" ]]; then cp -a "$ROOT/build/toolchains/." "$STAGE/opt/chimera/toolchains/"; cp -a "$ROOT/build/toolchains/." "$STAGE/toolchains/"; fi
+if [[ -d "$ROOT/build/toolchains" ]]; then
+  # Store the large compiler/SDK payload once at /t. The canonical Linux path
+  # and the legacy /toolchains path are relative Rock Ridge symlinks. This
+  # avoids duplicating the payload and shortens Joliet paths for deep SDK files.
+  cp -a "$ROOT/build/toolchains/." "$STAGE/t/"
+  mkdir -p "$STAGE/opt/chimera"
+  ln -sfn ../../t "$STAGE/opt/chimera/toolchains"
+  ln -sfn t "$STAGE/toolchains"
+fi
 for x in route-manager.desktop.json networking_panel.json wallpaper-service.json wallpaper-service.py; do [[ -f "$ROOT/desktop/aurora/$x" ]] && cp "$ROOT/desktop/aurora/$x" "$STAGE/system/desktop/"; done
 [[ -d "$ROOT/network" ]] && cp -a "$ROOT/network" "$STAGE/system/network"
 if [[ -f "$ROOT/desktop/aurora/network-discovery.desktop.json" ]]; then cp "$ROOT/desktop/aurora/network-discovery.desktop.json" "$STAGE/system/desktop/"; fi
@@ -106,6 +114,9 @@ install_iso_dependencies() {
   command -v xorriso >/dev/null 2>&1 || missing+=(xorriso)
   command -v busybox >/dev/null 2>&1 || missing+=(busybox)
   command -v cpio >/dev/null 2>&1 || missing+=(cpio)
+  command -v ffmpeg >/dev/null 2>&1 || missing+=(ffmpeg)
+  command -v convert >/dev/null 2>&1 || missing+=(imagemagick)
+  python3 -c "import cairosvg" >/dev/null 2>&1 || missing+=(python3-cairosvg)
 
   if ((${#missing[@]} == 0)); then
     return 0
@@ -118,7 +129,7 @@ install_iso_dependencies() {
   fi
 
   if command -v apt-get >/dev/null 2>&1; then
-    local packages=(busybox cpio mtools xorriso grub-common grub-pc-bin grub-efi-amd64-bin)
+    local packages=(busybox cpio mtools xorriso grub-common grub-pc-bin grub-efi-amd64-bin ffmpeg imagemagick python3-cairosvg)
     if command -v sudo >/dev/null 2>&1; then
       sudo apt-get update
       sudo apt-get install -y "${packages[@]}"
@@ -140,6 +151,20 @@ install_iso_dependencies() {
   command -v mformat >/dev/null 2>&1 || { echo "mtools/mformat is still unavailable after dependency installation" >&2; exit 2; }
   command -v xorriso >/dev/null 2>&1 || { echo "xorriso is still unavailable after dependency installation" >&2; exit 2; }
 }
+# Build the deterministic visual bundle before initramfs/ISO staging. Init.mp4
+# is converted into a bounded RGB24 frame module consumed by the native kernel.
+install_iso_dependencies
+VISUAL_MEDIA="$ROOT/build/aurora-media"
+bash "$ROOT/tools/aurora/build-visual-assets.sh" "$VISUAL_MEDIA"
+[[ -s "$VISUAL_MEDIA/Init.frames" ]] || { echo "ERROR: native Init.frames sequence was not generated." >&2; exit 2; }
+mkdir -p "$STAGE/boot/visual" "$STAGE/boot/grub" "$STAGE/boot/spitfire" "$STAGE/boot/jasper" "$STAGE/boot/koronos" "$STAGE/desktop/aurora/assets" "$STAGE/install/installer/assets"
+cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/boot/visual/Init.frames"
+cp -f "$VISUAL_MEDIA/Init.mp4" "$STAGE/boot/visual/Init.mp4"
+cp -f "$VISUAL_MEDIA/Init.mp4" "$STAGE/boot/grub/Init.mp4"
+cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/desktop/aurora/assets/Init.frames"
+for stage in spitfire jasper grub koronos; do
+  cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/boot/$stage/Init.frames"
+done
 # Build the live-boot artifacts before staging the ISO. The previous pipeline
 # only copied build/live-boot when it already existed, which made the GRUB
 # entries reference files that were absent from the ISO.
@@ -161,7 +186,8 @@ for required in \
   "$LIVE_BOOT/boot/recovery/chimera-recovery-initramfs.cpio.sha256" \
   "$LIVE_BOOT/boot/recovery/chimera-recovery-initramfs.img" \
   "$LIVE_BOOT/boot/recovery/recovery-manifest.json" \
-  "$LIVE_BOOT/boot/koronos/koronos.elf"; do
+  "$LIVE_BOOT/boot/koronos/koronos.elf" \
+  "$STAGE/boot/visual/Init.frames"; do
   [[ -s "$required" ]] || { echo "ERROR: missing live-boot artifact: $required" >&2; exit 2; }
 done
 
@@ -208,6 +234,8 @@ if [[ ! -f "$ROOT/tools/chimera-stage-installer-media.sh" ]]; then
   exit 2
 fi
 bash "$ROOT/tools/chimera-stage-installer-media.sh" "$STAGE"
+cp -f "$VISUAL_MEDIA/Init.frames" "$STAGE/install/installer/assets/Init.frames"
+test -s "$STAGE/install/installer/assets/Init.frames"
 for required in \
   "$STAGE/install/installer/installation.img" \
   "$STAGE/install/installer/installation.cpio" \
@@ -240,6 +268,13 @@ ISO_XORRISO_OPTS=(
 echo "[INFO] Mastering BIOS+UEFI ISO with native xorriso Rock Ridge/Joliet options..."
 grub-mkrescue -o "$OUT" "$STAGE" -- "${ISO_XORRISO_OPTS[@]}"
 test -s "$OUT"
+# Verify the module path referenced by GRUB is actually present in the mastered ISO.
+VERIFY_FRAMES="$ISO_TMP/Init.frames.verify"
+xorriso -osirrox on -indev "$OUT" -extract /boot/visual/Init.frames "$VERIFY_FRAMES" >/dev/null
+cmp -s "$VISUAL_MEDIA/Init.frames" "$VERIFY_FRAMES" || {
+  echo "ERROR: mastered ISO Init.frames differs from the generated native module." >&2
+  exit 2
+}
 
 # Fail with an actionable message rather than a late xorriso media-space error.
 ISO_BYTES="$(stat -c%s "$OUT" 2>/dev/null || stat -f%z "$OUT")"

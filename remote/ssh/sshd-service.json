@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "org.koronos.remote-access.sshd",
+  "display_name": "OpenSSH server",
+  "activation": "network-ready-system-service",
+  "default_enabled": false,
+  "default_bind": "127.0.0.1",
+  "default_port": 22,
+  "start_after": [
+    "network-ready",
+    "security-policy-ready",
+    "host-keys-ready",
+    "authentication-ready"
+  ],
+  "remote_access_requires": [
+    "explicit-administrator-enable",
+    "strong-host-keys",
+    "public-key-authentication",
+    "rate-limiting"
+  ],
+  "forbidden": [
+    "root-password-login",
+    "empty-password-login",
+    "plaintext-private-key-storage",
+    "automatic-firewall-opening",
+    "automatic-upnp"
+  ],
+  "status": "integration-contract-only",
+  "release_gate": "blocked-until-sshd-binary-host-key-store-auth-provider-and-network-tests-are-shipped"
+}

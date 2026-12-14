@@ -170,6 +170,7 @@ cat > "$OUT/progress/style.json" <<'EOF'
 {"schema":"CHIMERA-AURORA-PROGRESS-2","style":"glass-neon","height_px":14,"radius_px":7,"track_alpha":0.24,"fill_alpha":0.94,"glow":true,"indeterminate":false,"show_percent":true,"show_stage":true,"bilingual":true,"animation_ms":420}
 EOF
 cat > "$OUT/manifest.json" <<EOF
-{"schema":"CHIMERA-AURORA-MEDIA-3","init_video":"Init.mp4","progress_state":"progress/state.json","progress_stages":"progress/stages.json","progress_style":"progress/style.json","artwork_generated_fallback":true,"assets":{"boot":"backgrounds/boot.png","desktop":"backgrounds/desktop.png","showcase":"backgrounds/showcase.png","menus":"menus/default.png","splash":"splash/aurora-splash.png","installer":"installer/aurora-installer.png","recovery":"recovery/aurora-recovery.png","diagnostics":"diagnostics/aurora-diagnostics.png","live":"live/aurora-live.png","mobile":"mobile/aurora-mobile.png"}}
+{"schema":"CHIMERA-AURORA-MEDIA-3","init_video":"Init.mp4","init_frame_sequence":"Init.frames","progress_state":"progress/state.json","progress_stages":"progress/stages.json","progress_style":"progress/style.json","artwork_generated_fallback":true,"assets":{"boot":"backgrounds/boot.png","desktop":"backgrounds/desktop.png","showcase":"backgrounds/showcase.png","menus":"menus/default.png","splash":"splash/aurora-splash.png","installer":"installer/aurora-installer.png","recovery":"recovery/aurora-recovery.png","diagnostics":"diagnostics/aurora-diagnostics.png","live":"live/aurora-live.png","mobile":"mobile/aurora-mobile.png"}}
 EOF
+test -s "$OUT/Init.frames" || { printf '[ERROR] Native Init.frames sequence missing\n' >&2; exit 1; }
 printf '[INFO] Aurora visual assets generated in %s\n' "$OUT"

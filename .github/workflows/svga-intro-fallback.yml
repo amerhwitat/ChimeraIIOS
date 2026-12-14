@@ -1,0 +1,28 @@
+name: SVGA intro fallback validation
+on:
+  push:
+    paths:
+      - 'tools/generate-aurora-media.sh'
+      - 'boot/iso/build-iso.sh'
+      - 'boot/iso/grub.cfg'
+      - 'tests/boot/test_svga_intro_fallback.py'
+      - '.github/workflows/svga-intro-fallback.yml'
+  pull_request:
+    paths:
+      - 'tools/generate-aurora-media.sh'
+      - 'boot/iso/build-iso.sh'
+      - 'boot/iso/grub.cfg'
+      - 'tests/boot/test_svga_intro_fallback.py'
+      - '.github/workflows/svga-intro-fallback.yml'
+jobs:
+  verify-svga-fallback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Test SVGA frame extraction and ISO staging contracts
+        run: python -m unittest discover -s tests/boot -p 'test_svga_intro_fallback.py' -v
+      - name: Validate shell syntax
+        run: bash -n tools/generate-aurora-media.sh boot/iso/build-iso.sh

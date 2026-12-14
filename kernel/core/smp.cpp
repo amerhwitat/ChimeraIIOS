@@ -29,9 +29,9 @@ namespace {
 constexpr uintptr_t AP_TRAMPOLINE_PHYS = 0x7000u;
 constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
-constexpr uint64_t BOOT_DELAY = 5000000ull;
-constexpr uint64_t ONLINE_TIMEOUT = 50000000ull;
-constexpr uint64_t ROUND_TIMEOUT = 500000ull;
+constexpr uint64_t BOOT_DELAY = 500000ull;
+constexpr uint64_t ONLINE_TIMEOUT = 5000000ull;
+constexpr uint64_t ROUND_TIMEOUT = 50000ull;
 
 struct SharedState {
     volatile uint32_t ap_online;        /* 0  */
@@ -43,7 +43,7 @@ struct SharedState {
     volatile uint32_t overlap_samples;  /* 24 */
     volatile uint32_t bsp_apic_id;      /* 28 */
     volatile uint32_t ap_apic_id;       /* 32 */
-    volatile uint32_t reserved;         /* 36 */
+    volatile uint32_t ap_phase;          /* 36 */
     volatile uint64_t bsp_start_tsc;    /* 40 */
     volatile uint64_t ap_start_tsc;     /* 48 */
     volatile uint64_t bsp_end_tsc;      /* 56 */
@@ -61,6 +61,7 @@ static_assert(__builtin_offsetof(SharedState, bsp_round) == 12);
 static_assert(__builtin_offsetof(SharedState, ap_round) == 16);
 static_assert(__builtin_offsetof(SharedState, ap_saw_bsp) == 20);
 static_assert(__builtin_offsetof(SharedState, ap_apic_id) == 32);
+static_assert(__builtin_offsetof(SharedState, ap_phase) == 36);
 static_assert(__builtin_offsetof(SharedState, ap_start_tsc) == 48);
 static_assert(__builtin_offsetof(SharedState, ap_end_tsc) == 64);
 
@@ -194,33 +195,42 @@ static void lapic_write(uint32_t reg, uint32_t value) {
         reinterpret_cast<volatile uint8_t *>(xapic_mmio) + reg) = value;
 }
 
-static void xapic_init() {
-    uint64_t base = rdmsr64(0x1Bu);
-    /* Select xAPIC MMIO mode explicitly: clear EXTD (bit 10) and set EN
-     * (bit 11). Preserve only the 4 KiB-aligned base address. */
-    base = (base & 0xFFFFF000ull) | (1ull << 11u);
-    wrmsr64(0x1Bu, base);
-    xapic_mmio = reinterpret_cast<volatile uint32_t *>(base & 0xFFFFF000ull);
+static bool xapic_init() {
+    const uint64_t base = rdmsr64(0x1Bu);
+    /* Never try to leave x2APIC here. AMD raises #GP when EXTD (bit 10) is
+     * cleared after x2APIC was enabled, which previously wedged the second
+     * boot of the native-stack gate at RIP 0. The only caller that reaches
+     * this path has already established that x2APIC is unavailable. */
+    if (base & (1ull << 10u)) return false;
+    uint64_t address = base & 0xFFFFF000ull;
+    if (address == 0) address = 0xFEE00000ull; /* reset default LAPIC window */
+    if (!(base & (1ull << 11u))) wrmsr64(0x1Bu, address | (1ull << 11u));
+    xapic_mmio = reinterpret_cast<volatile uint32_t *>(address);
     lapic_write(0x080u, 0u);     /* TPR: accept all priorities */
     lapic_write(0x0F0u, 0x1FFu); /* SVR: enable, spurious vector 0xFF */
     lapic_write(0x0B0u, 0u);     /* clear any stale EOI */
+    const uint32_t svr = lapic_read(0x0F0u);
+    /* An unmapped LAPIC window reads back all ones; report it instead of
+     * spinning on ICR.DELIVERY_STATUS for 200M iterations. */
+    return svr != 0xFFFFFFFFu && (svr & 0xFFu) == 0xFFu;
 }
 
 static void xapic_send_all_except_self(uint32_t icr_low) {
     uint64_t wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 5000000ull) pause_cpu();
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
     wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 5000000ull) pause_cpu();
 }
 
-static void x2apic_init() {
+static bool x2apic_init() {
     uint64_t base = rdmsr64(0x1Bu);
     base |= (1ull << 10u) | (1ull << 11u);
     wrmsr64(0x1Bu, base);
     wrmsr64(0x808u, 0ull);
     wrmsr64(0x80Fu, 0x1FFull);
+    return (rdmsr64(0x80Fu) & 0xFFull) == 0xFFull;
 }
 
 static void send_all_except_self(uint32_t icr_low) {
@@ -240,6 +250,15 @@ extern "C" int koronos_smp_selftest(void) {
         debug_write("[SMP ] FAIL: no local APIC reported by CPUID");
         return selftest_result;
     }
+    /* A single-vCPU guest has no AP to start. Report that instead of burning
+     * three INIT/SIPI timeout windows; the caller only gates the two-CPU
+     * overlap proof on this result, not the boot itself. */
+    uint32_t ebx = 0, ecx = 0, edx = 0, eax = 0;
+    __asm__ volatile("cpuid" : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx) : "a"(1u));
+    if (((ebx >> 16u) & 0xFFu) < 2u) {
+        debug_write("[SMP ] FAIL: single logical CPU; no AP to start");
+        return selftest_result;
+    }
 
     state.bsp_apic_id = initial_apic_id();
     state.bsp_tsc_at_sipi = rdtsc64();
@@ -250,15 +269,14 @@ extern "C" int koronos_smp_selftest(void) {
     bool tsc_overlap = false;
     bool pass = false;
 
-    for (int attempt = 0; attempt < 2; ++attempt) {
+    for (int attempt = 0; attempt < 3; ++attempt) {
         if (attempt == 1) {
-            /* A vCPU that advertises x2APIC can still fail to accept the MSR
-             * interface under TCG. Fall back to the legacy MMIO path once
-             * before declaring the AP unreachable. */
-            if (!has_xapic || !use_x2apic) break;
-            debug_write("[SMP ] x2APIC AP not online; retrying with xAPIC MMIO fallback");
-            use_x2apic = false;
+            debug_write("[SMP ] AP not online after INIT/SIPI; retrying startup");
         }
+        /* An AP can miss its first INIT/SIPI pair under TCG, so retry the same
+         * APIC interface with a longer settle window. Do not fall back from
+         * x2APIC to xAPIC after x2APIC was enabled: AMD raises #GP for that
+         * transition and the boot never reaches the timeout report. */
         state.ap_online = 0;
         state.start_round = 0;
         state.stop_ap = 0;
@@ -267,6 +285,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.ap_saw_bsp = 0;
         state.overlap_samples = 0;
         state.ap_apic_id = 0;
+        state.ap_phase = 0;
         state.bsp_start_tsc = 0;
         state.ap_start_tsc = 0;
         state.bsp_end_tsc = 0;
@@ -274,13 +293,21 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_observe_tsc = 0;
         state.ap_stopped = 0;
         fence();
+        state.bsp_tsc_at_sipi = rdtsc64();
+        install_trampoline();
 
         if (use_x2apic) {
             debug_write("[SMP ] using x2APIC MSR interface");
-            x2apic_init();
+            if (!x2apic_init()) {
+                debug_write("[SMP ] FAIL: x2APIC MSR interface unavailable");
+                break;
+            }
         } else {
-            debug_write("[SMP ] using xAPIC MMIO fallback");
-            xapic_init();
+            debug_write("[SMP ] using xAPIC MMIO interface");
+            if (!xapic_init()) {
+                debug_write("[SMP ] FAIL: xAPIC MMIO window unavailable");
+                break;
+            }
         }
 
         const auto send = [use_x2apic](uint32_t icr_low) {
@@ -288,19 +315,29 @@ extern "C" int koronos_smp_selftest(void) {
             else xapic_send_all_except_self(icr_low);
         };
 
+        const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
+        debug_write("[SMP ] sending INIT assert");
         send(0x000C4500u);
-        spin_delay(BOOT_DELAY);
+        spin_delay(settle);
+        debug_write("[SMP ] sending INIT deassert");
         send(0x000C0500u);
-        spin_delay(BOOT_DELAY);
+        spin_delay(settle);
+        debug_write("[SMP ] sending first SIPI");
         send(0x000C0600u | SIPI_VECTOR);
-        spin_delay(BOOT_DELAY);
+        spin_delay(settle);
+        debug_write("[SMP ] sending second SIPI");
         send(0x000C0600u | SIPI_VECTOR);
 
+        debug_write("[SMP ] waiting for AP online");
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
         online = state.ap_online != 0;
         (void)spins;
-        if (!online) continue;
+        if (!online) {
+            debug_write("[SMP ] AP startup timed out");
+            continue;
+        }
+        debug_write("[SMP ] AP online; beginning overlap rounds");
 
         state.bsp_observe_tsc = rdtsc64();
         state.bsp_start_tsc = state.bsp_observe_tsc;
@@ -308,6 +345,7 @@ extern "C" int koronos_smp_selftest(void) {
         fence();
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
+            fence();
             uint64_t wait = 0;
             while ((state.ap_round < round || state.ap_saw_bsp < round) && wait++ < ROUND_TIMEOUT) pause_cpu();
             if (state.ap_round >= round && state.ap_saw_bsp >= round) ++state.overlap_samples;
@@ -317,7 +355,7 @@ extern "C" int koronos_smp_selftest(void) {
         /* Give the AP time to complete every round it acknowledged. */
         uint64_t final_wait = 0;
         while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
-               final_wait++ < 200000000ull) pause_cpu();
+               final_wait++ < 5000000ull) pause_cpu();
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
         state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
@@ -326,7 +364,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.stop_ap = 1;
         fence();
         uint64_t stop_wait = 0;
-        while (!state.ap_stopped && stop_wait++ < 200000000ull) pause_cpu();
+        while (!state.ap_stopped && stop_wait++ < 5000000ull) pause_cpu();
         fence();
 
         /* QEMU TCG keeps a per-vCPU TSC, not a shared wall clock, so a raw
@@ -337,11 +375,15 @@ extern "C" int koronos_smp_selftest(void) {
                       state.bsp_end_tsc > state.bsp_start_tsc;
         pass = online && state.bsp_apic_id != state.ap_apic_id &&
                state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap;
-        if (pass) break;
+        if (pass || online) break; // Never re-INIT an AP that already reached online state.
     }
 
     debug_u32("[SMP ] bsp_apic_id=", state.bsp_apic_id);
     debug_u32("[SMP ] ap_apic_id=", state.ap_apic_id);
+    debug_u32("[SMP ] ap_phase=", state.ap_phase);
+    debug_u32("[SMP ] start_round=", state.start_round);
+    debug_u32("[SMP ] bsp_round=", state.bsp_round);
+    debug_u32("[SMP ] ap_round=", state.ap_round);
     debug_u32("[SMP ] ap_online=", online ? 1u : 0u);
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);

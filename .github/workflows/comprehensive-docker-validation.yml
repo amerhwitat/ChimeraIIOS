@@ -1,0 +1,70 @@
+name: Comprehensive Docker Builder Validation
+
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile.comprehensive'
+      - 'scripts/import-aurora-terminal-suite.sh'
+      - 'scripts/import-aurora-terminal-shell-suite.sh'
+      - '.github/workflows/comprehensive-docker-validation.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'Dockerfile.comprehensive'
+      - 'scripts/import-aurora-terminal-suite.sh'
+      - 'scripts/import-aurora-terminal-shell-suite.sh'
+      - '.github/workflows/comprehensive-docker-validation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprehensive-docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  builder:
+    name: Build comprehensive Ubuntu builder image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate terminal installer shell syntax
+        run: |
+          bash -n scripts/import-aurora-terminal-suite.sh
+          bash -n scripts/import-aurora-terminal-shell-suite.sh
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build comprehensive image (amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.comprehensive
+          target: builder
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=chimera-comprehensive-builder
+          # Skip cache export: BuildKit's GHA cache exporter has returned not_found
+          # after a successful image build. cache-from remains enabled.
+          provenance: false
+          sbom: false
+
+  native-terminals:
+    name: Build Ghostty and WezTerm from source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and verify native terminal binaries
+        env:
+          CHIMERA_TERMINAL_BUILD_ONLY: wezterm,ghostty
+          CHIMERA_TERMINAL_CACHE: ${{ runner.temp }}/terminal-cache
+          CHIMERA_ROOTFS_DIR: ${{ runner.temp }}/terminal-rootfs
+          CHIMERA_TERMINAL_MODE: source-first
+        run: |
+          bash -n scripts/import-aurora-terminal-suite.sh
+          sudo -E bash scripts/import-aurora-terminal-suite.sh
+          readelf -h "${{ runner.temp }}/terminal-rootfs/usr/bin/wezterm" | grep -F 'Advanced Micro Devices X86-64'
+          readelf -h "${{ runner.temp }}/terminal-rootfs/usr/bin/ghostty" | grep -F 'Advanced Micro Devices X86-64'

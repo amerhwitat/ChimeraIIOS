@@ -39,25 +39,35 @@ chimera_resolve_command() {
 set -euo pipefail
 
 # --- CHIMERA COMPILER SELECTION ---
-#
-# Do not directly reference $CHIMERA_CC while nounset (-u) is enabled.
-# Respect an explicitly supplied CC, otherwise select an available
-# C compiler automatically.
-#
-if [[ -n "${CC:-}" ]]; then
-    CHIMERA_CC="$CC"
-elif command -v cc >/dev/null 2>&1; then
-    CHIMERA_CC="$(command -v cc)"
-elif command -v gcc >/dev/null 2>&1; then
-    CHIMERA_CC="$(command -v gcc)"
-elif command -v clang >/dev/null 2>&1; then
-    CHIMERA_CC="$(command -v clang)"
-else
-    echo "[CHIMERA-CMD][ERROR] No C compiler found." >&2
-    echo "[CHIMERA-CMD][ERROR] Install gcc/clang or set CC=/path/to/compiler." >&2
+# Honor CHIMERA_CC first, then CC, but validate the selected executable.
+# Empty or stale environment overrides must not hide an installed compiler.
+resolve_compiler() {
+    local candidate="${1:-}" resolved
+    [[ -n "$candidate" ]] || return 1
+    if [[ "$candidate" == */* ]]; then
+        [[ -x "$candidate" && ! -d "$candidate" ]] || return 1
+        printf '%s\n' "$candidate"
+        return 0
+    fi
+    resolved="$(command -v -- "$candidate" 2>/dev/null || true)"
+    [[ -n "$resolved" && -x "$resolved" ]] || return 1
+    printf '%s\n' "$resolved"
+}
+CHIMERA_CC_REQUESTED="${CHIMERA_CC:-}"
+CHIMERA_CC=""
+for candidate in "$CHIMERA_CC_REQUESTED" "${CC:-}" cc gcc clang; do
+    [[ -n "$candidate" ]] || continue
+    if CHIMERA_CC="$(resolve_compiler "$candidate")"; then break; fi
+    CHIMERA_CC=""
+done
+if [[ -z "$CHIMERA_CC" ]]; then
+    echo "[CHIMERA-CMD][ERROR] No usable host C compiler found in PATH." >&2
+    echo "[CHIMERA-CMD][ERROR] Install build-essential (Debian/Ubuntu), gcc, or clang." >&2
+    echo "[CHIMERA-CMD][ERROR] Then rerun: ./build-chimera-iso.sh --clean-state --storage-auto" >&2
+    echo "[CHIMERA-CMD][ERROR] Optional bootstrap: CHIMERA_INSTALL_BUILD_DEPS=1 ./build-chimera-iso.sh" >&2
+    echo "[CHIMERA-CMD][ERROR] Diagnostics: PATH=$PATH CC=${CC:-<unset>} CHIMERA_CC=${CHIMERA_CC_REQUESTED:-<unset>}" >&2
     exit 127
 fi
-
 echo "[CHIMERA-CMD] C compiler: $CHIMERA_CC"
 ROOT="${CHIMERA_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BUILD="$ROOT/build"
@@ -208,8 +218,14 @@ NATIVE_COMMANDS=(
 # dispatch table in chimera-cmd.c.
 NATIVE_MANIFEST="$ROOT/system/commands/native-multicall-commands.txt"
 if [[ -f "$NATIVE_MANIFEST" ]]; then
-    mapfile -t NATIVE_COMMANDS < <(sed -e 's/#.*$//' -e 's/[[:space:]]*$//' "$NATIVE_MANIFEST" | grep -v '^$')
+    mapfile -t NATIVE_COMMANDS < <(
+        sed -e 's/#.*$//' -e 's/[[:space:]]*$//' "$NATIVE_MANIFEST" |
+        awk 'NF && $0 != "[" && $0 != "]"'
+    )
 fi
+# '[' is a real POSIX test alias implemented by cmd_test; ']' is only the
+# closing delimiter in the text allowlist and must never become an executable.
+NATIVE_COMMANDS+=("[")
 
 for command in "${NATIVE_COMMANDS[@]}"; do
     target="$BIN/$command"

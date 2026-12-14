@@ -122,6 +122,7 @@ extern "C" void chimera_interrupt_dispatch(uint64_t vector, uint64_t frame) {
     else ++g_soft;
     /* IRQ4 is COM1 receive. Drain the UART into the kernel-owned console ring
      * and acknowledge the PIC before returning to the interrupted context. */
+    if (vector == 0x21u) koronos_keyboard_input_irq();
     if (vector == 0x24u) koronos_console_input_irq();
     if (vector == CHIMERA_SYSCALL_VECTOR || vector == CHIMERA_WINDOWS_INT_VECTOR ||
         vector == CHIMERA_DOS_INT_VECTOR) {
