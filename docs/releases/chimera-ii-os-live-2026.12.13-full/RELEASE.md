@@ -60,6 +60,27 @@ Target-init probe hashes recorded by the build:
 | Installer | `80a2197404e68052cb17a863ea2c73da0b8d83512daa9e91e560c99bc7146611` | `production_ready=false`, `payload_kind=ring3-readiness-probe` |
 | Recovery | `2028d5906fe954706367d9ae5d989fb548a461c688560989efce24e037332445` | `production_ready=false`, `payload_kind=ring3-readiness-probe` |
 
+## Boot paths (read this before reporting a "stuck" live boot)
+
+This image carries two different live tracks and they are not interchangeable:
+
+1. **Koronos native track** (`Live Aurora / Koronos` and `Normal Boot` GRUB
+   entries). This boots the freestanding Koronos ELF64 kernel and the
+   `target-init-live.elf` ring-3 probe. That probe is deliberately a **text
+   console REPL**; it prints `koronos:/#` and blocks waiting for console input.
+   It has no framebuffer, compositor, or Aurora desktop, so it is expected to
+   sit at the `koronos:/#` prompt. This is an acceptance probe, not a usable
+   graphical session.
+2. **Aurora graphical live track** (`live-image/build.sh`, workflow
+   `Chimera II OS live ISO and fullscreen desktop validation`). This is a
+   Debian/Ubuntu live rootfs with a real Linux kernel, Xorg/Openbox and the
+   Aurora kiosk desktop (WebKit2GTK). It boots to a fullscreen graphical
+   desktop and is the track to use when a GUI is required. It is Linux-based,
+   not a native Koronos kernel/userspace release.
+
+If a boot lands on `koronos:/#`, that is the native probe reaching its prompt,
+not a hang in the Aurora desktop. Use the Aurora graphical live ISO for a GUI.
+
 ## Honest limits
 
 - **Production acceptance remains blocked.** There is no signed
