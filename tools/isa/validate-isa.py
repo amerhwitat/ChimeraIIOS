@@ -13,7 +13,8 @@ REQUIRED = {
 }
 ARCHITECTURE_FAMILIES = {
     "RISC-V", "AArch64", "x86-64", "MIPS", "Power ISA",
-    "SPARC", "Motorola 68000", "VAX",
+    "A32/T32", "Motorola 68000", "AVR", "Z80", "MOS 6502",
+    "MCS-51", "IBM z/Architecture", "x86", "Chimera", "AArch32/T32",
 }
 MANDATORY = {
     "architecture", "family", "mnemonic", "syntax", "length_bits",
