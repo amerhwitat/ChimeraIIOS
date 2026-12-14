@@ -69,6 +69,9 @@ mkdir -p "$DIST/src/isa" "$DIST/opt/chimera/isa" "$DIST/usr/share/chimera/isa"
 install -m 0644 "$ROOT/ISA.csv" "$DIST/src/isa/ISA.csv"
 install -m 0644 "$ROOT/ISA.csv" "$DIST/opt/chimera/isa/ISA.csv"
 install -m 0644 "$ROOT/ISA.csv" "$DIST/usr/share/chimera/isa/ISA.csv"
+install -m 0644 "$ROOT/isa/catalog.json" "$DIST/src/isa/catalog.json"
+install -m 0644 "$ROOT/isa/catalog.json" "$DIST/opt/chimera/isa/catalog.json"
+install -m 0644 "$ROOT/isa/catalog.json" "$DIST/usr/share/chimera/isa/catalog.json"
 
 
 # Stage the DOS compatibility bridge and license-aware payload inventory in the ISO.
