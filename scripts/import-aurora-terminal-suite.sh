@@ -263,9 +263,11 @@ source_build(){
         ghostty_flags+=(-fno-sys=gtk4-layer-shell)
         log "gtk4-layer-shell development package unavailable; using Ghostty's supported source fallback"
       fi
-      (cd "$src" && "$zig_root/zig" build "${ghostty_flags[@]}")
-      [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty $ghostty_version build completed without producing zig-out/bin/ghostty"; return 1; }
-      install -m 0755 "$src/zig-out/bin/ghostty" "$PREFIX/bin/ghostty" ;;
+      # Stage the complete FHS install tree into the target rootfs. DESTDIR
+      # prevents writes to the build host while -p /usr keeps desktop files,
+      # shell integration and resource paths correct inside the image.
+      (cd "$src" && DESTDIR="$DEST" "$zig_root/zig" build -p /usr "${ghostty_flags[@]}")
+      [[ -x "$PREFIX/bin/ghostty" ]] || { log "Ghostty $ghostty_version install did not produce target-rootfs usr/bin/ghostty"; return 1; } ;;
 
     fish) (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j"$(nproc)"); cp "$src/build/fish" "$PREFIX/bin/" ;;
     zsh) (cd "$src" && ./Util/preconfig || autoconf && ./configure --prefix=/usr && make -j"$(nproc)"); cp "$src/Src/zsh" "$PREFIX/bin/" ;;
