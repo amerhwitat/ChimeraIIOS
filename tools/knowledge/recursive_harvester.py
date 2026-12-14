@@ -25,7 +25,7 @@ class PageParser(HTMLParser):
         if tag in {"script","style","noscript","svg","nav","footer","header"}: self._skip=max(0,self._skip-1)
         if tag in {"main","article","p","li","h1","h2","h3"}: self._capture=max(0,self._capture-1)
     def handle_data(self, data):
-        value=re.sub(r"\\s+"," ",data).strip()
+        value=re.sub(r"\s+"," ",data).strip()
         if not value or self._skip: return
         if self._title: self.title.append(value)
         if self._capture: self.parts.append(value)
@@ -63,7 +63,7 @@ def fetch_page(url, cfg, robots):
         charset=response.headers.get_content_charset() or "utf-8"
         text=data.decode(charset,errors="replace")
     parser=PageParser(); parser.feed(text)
-    body=re.sub(r"\\s+"," "," ".join(parser.parts)).strip()
+    body=re.sub(r"\s+"," "," ".join(parser.parts)).strip()
     title=" ".join(parser.title).strip()[:240]
     links=[]
     for href in parser.links:
