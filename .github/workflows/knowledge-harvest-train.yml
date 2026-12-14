@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test existing RNN implementation
+        run: python -m unittest tools.cognition.test_trainable_rnn_lm -v
       - name: Bounded recursive source crawl
         run: python tools/knowledge/recursive_harvester.py --run --max-pages "${{ inputs.max_pages || '24' }}"
       - name: Train reviewed knowledge records
