@@ -15,10 +15,10 @@ def main():
     for entry in rows: extract_strings(entry,corpus)
     corpus=list(dict.fromkeys(corpus))
     if len(corpus)<20: raise SystemExit("insufficient reviewed knowledge corpus")
-    chars=sorted(set("".join(corpus)+" \\n"))
+    chars=sorted(set("".join(corpus)+" \n"))
     model=CharRNN(chars,hidden=16,seed=7)
     losses=model.train(corpus,epochs=20,learning_rate=0.01)
-    digest=hashlib.sha256("\\n".join(corpus).encode("utf-8")).hexdigest()
+    digest=hashlib.sha256("\n".join(corpus).encode("utf-8")).hexdigest()
     model.save(OUT,{"sources":["data/neural/knowledge_database.json"],"reviewed_entries":len(rows),
       "training_sequences":len(corpus),"corpus_sha256":digest,"epochs":len(losses),
       "initial_mean_nll":losses[0],"final_mean_nll":losses[-1],"seed":7,
