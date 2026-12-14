@@ -29,3 +29,16 @@ This ledger records artifacts that were actually emitted by GitHub Actions. An a
 ## Integrity
 
 ZIP artifact hashes and extracted executable hashes differ. The executable hashes above were calculated from the extracted bytes in the inspection environment. No code signing or notarization is claimed.
+
+
+## Additional builds observed on 2026-12-14 10:01 UTC
+
+- Structured Chimera ISO artifact: [GitHub Actions ZIP](https://api.github.com/repos/amerhwitat/ChimeraIIOS/actions/artifacts/16738220545/zip), 653,626,241 bytes. Workflow [#49259259818](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/49259259818) completed successfully. Artifact is large; direct download through the connected artifact downloader failed, so use the GitHub artifact endpoint above.
+- ISO-Tool Windows x64 latest artifact: [GitHub Actions ZIP](https://api.github.com/repos/amerhwitat/ChimeraIIOS/actions/artifacts/16737072161/zip), 11,796,091 bytes. Workflow [#49259259579](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/49259259579); Windows job passed.
+- ISO-Tool Linux job remained in progress; macOS job was cancelled.
+- Flash Tool Linux job remained in progress at the last poll of workflow #49259259579. Earlier successful artifact remains listed above.
+- Desktop Compatibility CI and Chimera Mobile Build remained in progress.
+
+## Latest ISO artifact caveat
+
+The structured ISO workflow passed, but this is a candidate build artifact. BIOS/UEFI boot, installation, recovery, and native userspace acceptance must be evaluated separately. No production release or checksum is claimed here.
