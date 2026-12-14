@@ -4,9 +4,9 @@
   "native_binary": "rootfs/usr/bin/chimera-cmd",
   "native_allowlist": "system/commands/native-multicall-commands.txt",
   "native_command_count": 49,
-  "command_count": 4146,
+  "command_count": 4149,
   "mode_counts": {
-    "compatibility-provider-required": 3897,
+    "compatibility-provider-required": 3900,
     "native": 49,
     "native-provider-required": 149,
     "shell-builtin": 51
@@ -28325,6 +28325,18 @@
       ]
     },
     {
+      "name": "java_home",
+      "platforms": [
+        "macos"
+      ],
+      "mode": "compatibility-provider-required",
+      "provider": "darwin-or-posix-provider",
+      "arabic_label": "أمر نظام — java_home",
+      "source_urls": [
+        "https://ss64.com/mac/java_home.html"
+      ]
+    },
+    {
       "name": "javac",
       "platforms": [
         "developer-tools"
@@ -30636,6 +30648,18 @@
       "mode": "compatibility-provider-required",
       "provider": "darwin-or-posix-provider",
       "arabic_label": "اعرض — ls -le",
+      "source_urls": [
+        "https://ss64.com/mac/ls.html"
+      ]
+    },
+    {
+      "name": "ls -OUTl",
+      "platforms": [
+        "macos"
+      ],
+      "mode": "compatibility-provider-required",
+      "provider": "darwin-or-posix-provider",
+      "arabic_label": "اعرض — ls -OUTl",
       "source_urls": [
         "https://ss64.com/mac/ls.html"
       ]
@@ -46302,6 +46326,18 @@
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tail.html",
         "https://ss64.com/bash/tail.html",
         "https://ss64.com/mac/tail.html"
+      ]
+    },
+    {
+      "name": "tail.cmd",
+      "platforms": [
+        "windows_cmd"
+      ],
+      "mode": "compatibility-provider-required",
+      "provider": "windows-compat-runtime",
+      "arabic_label": "أمر نظام — tail.cmd",
+      "source_urls": [
+        "https://ss64.com/nt/syntax-tail.html"
       ]
     },
     {
