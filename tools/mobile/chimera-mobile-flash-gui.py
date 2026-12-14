@@ -4,7 +4,13 @@ import json,queue,subprocess,threading,sys,os
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox,ttk,filedialog
-ROOT=Path(__file__).resolve().parents[2]; BUILDER=Path(__file__).with_name("chimera-mobile-build.py"); CLI=Path(__file__).with_name("chimera-mobile-flash.sh"); SCANNER=Path(__file__).with_name("chimera-device-port-scan.py"); UPGRADE=Path(__file__).with_name("chimera-mobile-upgrade.py"); PYTHON=sys.executable
+if getattr(sys, "frozen", False):
+ ROOT=Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+ APP_DIR=ROOT/"tools"/"mobile"
+else:
+ APP_DIR=Path(__file__).resolve().parent
+ ROOT=APP_DIR.parents[1]
+BUILDER=APP_DIR/"chimera-mobile-build.py"; CLI=APP_DIR/"chimera-mobile-flash.sh"; SCANNER=APP_DIR/"chimera-device-port-scan.py"; UPGRADE=APP_DIR/"chimera-mobile-upgrade.py"; PYTHON=sys.executable
 class App(tk.Tk):
  def __init__(self):
   super().__init__(); self.title("Chimera II OS — Mobile Edition Flash Tool"); self.geometry("1400x900"); self.q=queue.Queue(); self._ui(); self.after(100,self._drain); self.after(250,self._poll_progress); self.detect()
