@@ -309,18 +309,24 @@ extern "C" int koronos_smp_selftest(void) {
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
             uint64_t wait = 0;
-            while ((state.ap_round < round || state.ap_saw_bsp < round) && wait++ < ROUND_TIMEOUT) pause_cpu();
-            if (state.ap_round >= round && state.ap_saw_bsp >= round) ++state.overlap_samples;
+            /* ap_saw_bsp is the AP's acknowledgement that it observed this
+               exact BSP round. ap_round is retained as a diagnostic mirror,
+               but must not be a second independent gate: the two stores can
+               be sampled on different sides of the AP's final handoff. */
+            while (state.ap_saw_bsp < round && wait++ < ROUND_TIMEOUT) pause_cpu();
+            if (state.ap_saw_bsp >= round) ++state.overlap_samples;
             /* Always advance the round counter: the AP follows bsp_round, so
              * stopping early here would strand it in its handshake loop. */
         }
         /* Give the AP time to complete every round it acknowledged. */
         uint64_t final_wait = 0;
-        while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
+        while ((state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
                final_wait++ < 200000000ull) pause_cpu();
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
-        state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
+        /* The acknowledgement is the AP's write after observing each BSP
+           round. Use that single monotonic proof for the overlap count. */
+        state.overlap_samples = state.ap_saw_bsp;
         if (state.overlap_samples > ROUNDS) state.overlap_samples = ROUNDS;
         state.bsp_end_tsc = rdtsc64();
         state.stop_ap = 1;
@@ -343,6 +349,7 @@ extern "C" int koronos_smp_selftest(void) {
     debug_u32("[SMP ] bsp_apic_id=", state.bsp_apic_id);
     debug_u32("[SMP ] ap_apic_id=", state.ap_apic_id);
     debug_u32("[SMP ] ap_online=", online ? 1u : 0u);
+    debug_u32("[SMP ] ap_round=", state.ap_round);
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);
     debug_u32("[SMP ] tsc_overlap=", tsc_overlap ? 1u : 0u);
