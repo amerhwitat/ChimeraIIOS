@@ -1,0 +1,130 @@
+name: Curated knowledge RNN training
+
+on:
+  push:
+    branches:
+      - fix/aurora-terminal-build-deps-20261213
+    paths:
+      - "data/neural/knowledge_database.json"
+      - "tools/knowledge/train_knowledge_rnn.py"
+      - "tools/cognition/trainable_rnn_lm.py"
+      - "database/neural/model-registry.json"
+      - ".github/workflows/knowledge-rnn-train.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curated-knowledge-rnn-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    if: ${{ !contains(github.event.head_commit.message || '', '[model-training]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Train only reviewed knowledge records
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/knowledge/train_knowledge_rnn.py tools/cognition/trainable_rnn_lm.py
+          python3 tools/knowledge/train_knowledge_rnn.py
+      - name: Validate checkpoint and persist JSON training evidence
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          db_path = Path("data/neural/knowledge_database.json")
+          model_path = Path("data/neural/trained-knowledge-rnn.json")
+          registry_path = Path("database/neural/model-registry.json")
+          db = json.loads(db_path.read_text(encoding="utf-8"))
+          model = json.loads(model_path.read_text(encoding="utf-8"))
+          assert model["schema"] == "CHIMERA-CHAR-RNN-LM-1"
+          meta = model.get("metadata", {})
+          assert meta.get("reviewed_entries", 0) >= 1
+          assert meta.get("training_sequences", 0) >= 20
+          digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+          run = {
+              "schema": "CHIMERA-TRAINING-RUNS-1",
+              "run_id": os.environ["RUN_ID"],
+              "run_number": int(os.environ["RUN_NUMBER"]),
+              "commit": os.environ["COMMIT_SHA"],
+              "created_utc": datetime.now(timezone.utc).isoformat(),
+              "model_id": "chimera-global-knowledge-rnn-v1",
+              "model_path": str(model_path),
+              "model_sha256": digest,
+              "dataset_path": str(db_path),
+              "dataset_sha256": hashlib.sha256(db_path.read_bytes()).hexdigest(),
+              "reviewed_entries": meta["reviewed_entries"],
+              "training_sequences": meta["training_sequences"],
+              "epochs": meta["epochs"],
+              "initial_mean_nll": meta["initial_mean_nll"],
+              "final_mean_nll": meta["final_mean_nll"],
+              "seed": meta["seed"],
+              "status": "trained-and-roundtrip-validated",
+              "scope": "small character-level RNN; advisory retrieval/scoring only; not an LLM"
+          }
+          runs_path = Path("data/neural/training_runs.json")
+          if runs_path.exists():
+              runs = json.loads(runs_path.read_text(encoding="utf-8"))
+          else:
+              runs = {"schema": "CHIMERA-TRAINING-RUNS-1", "runs": []}
+          runs.setdefault("runs", []).append(run)
+          runs_path.write_text(json.dumps(runs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          registry = json.loads(registry_path.read_text(encoding="utf-8"))
+          entry = {
+              "model_id": "chimera-global-knowledge-rnn-v1",
+              "family": "RNN",
+              "architecture": "character-level vanilla RNN language model",
+              "status": "trained-and-roundtrip-validated",
+              "training": run,
+              "capability": "advisory knowledge scoring only",
+              "limitations": [
+                  "small character RNN; not an LLM",
+                  "trained only on seeded-reviewed records from the canonical knowledge database",
+                  "crawler quarantine records are excluded",
+                  "cannot authorize commands, infer verified facts, or replace deterministic validation"
+              ]
+          }
+          registry["models"] = [m for m in registry.get("models", []) if m.get("model_id") != entry["model_id"]]
+          registry["models"].append(entry)
+          registry["updated_utc"] = datetime.now(timezone.utc).date().isoformat()
+          registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(run, indent=2))
+          PY
+      - name: Upload trained JSON checkpoint and database evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-reviewed-knowledge-rnn-${{ github.sha }}
+          path: |
+            data/neural/trained-knowledge-rnn.json
+            data/neural/training_runs.json
+            database/neural/model-registry.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit validated model and JSON training record
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/neural/trained-knowledge-rnn.json data/neural/training_runs.json database/neural/model-registry.json
+          if git diff --cached --quiet; then
+            echo "No model or registry changes to persist."
+            exit 0
+          fi
+          git commit -m "[model-training] train reviewed knowledge RNN and persist JSON evidence"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
