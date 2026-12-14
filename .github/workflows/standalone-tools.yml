@@ -80,6 +80,7 @@ jobs:
             --add-data "mobile/tools:mobile/tools" \
             tools/mobile/chimera-mobile-flash-gui.py
           test -s dist/ChimeraMobileFlashTool
+          sha256sum dist/ChimeraMobileFlashTool > dist/ChimeraMobileFlashTool.sha256
       - name: Upload standalone Linux executable
         uses: actions/upload-artifact@v4
         with:
