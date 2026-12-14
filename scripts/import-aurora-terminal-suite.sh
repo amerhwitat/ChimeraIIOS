@@ -144,6 +144,8 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
+  local pinned_ref=""
+  [[ "$id" == "ghostty" ]] && pinned_ref="v${CHIMERA_GHOSTTY_VERSION:-1.3.2}"
   if [[ ! -d "$src" ]]; then
     log "Cloning $id from $url (HTTP/1.1, retryable)"
     mkdir -p "$CACHE"
@@ -153,6 +155,7 @@ source_build(){
     for attempt in 1 2 3 4 5; do
       rm -rf "$src"
       local -a clone_args=(--depth 1 --single-branch)
+      [[ -n "$pinned_ref" ]] && clone_args+=(--branch "$pinned_ref")
       [[ "$id" == "wezterm" ]] && clone_args+=(--recurse-submodules)
       if git -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1 -c http.lowSpeedTime=600 \
           clone "${clone_args[@]}" "$url" "$src"; then
@@ -165,14 +168,18 @@ source_build(){
       archive="$CACHE/$id-source.tar.gz"
       log "$id Git clone failed; falling back to GitHub codeload"
       local branch_name
-      for branch_name in main master; do
+      local -a source_refs=(main master)
+      [[ -n "$pinned_ref" ]] && source_refs=("$pinned_ref")
+      for branch_name in "${source_refs[@]}"; do
         for attempt in 1 2 3 4 5; do
           rm -f "$archive"
           rm -rf "$src" "$CACHE/$id-source"
           mkdir -p "$CACHE/$id-source"
           if curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
-              -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/heads/$branch_name" && \
-              tar -xzf "$archive" -C "$CACHE/$id-source"; then
+              -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/heads/$branch_name" || \
+             curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 --max-time 900 \
+              -o "$archive" "https://codeload.github.com/$repo/tar.gz/refs/tags/$branch_name"; then
+            tar -xzf "$archive" -C "$CACHE/$id-source"
             local extracted
             extracted="$(find "$CACHE/$id-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
             if [[ -n "$extracted" ]]; then
@@ -265,7 +272,10 @@ source_build(){
       fi
       mkdir -p "$zig_python"
       "${pip_cmd[@]}" install --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
-      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build -Doptimize=ReleaseFast)
+      # Ghostty 1.4+ requires GTK 4.18/libadwaita 1.7, newer than Ubuntu 24.04.
+      # Pin the 1.3.2 line (GTK 4.14/libadwaita 1.5) and let Zig build
+      # gtk4-layer-shell from source because Noble does not package it.
+      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build -Doptimize=ReleaseFast -fno-sys=gtk4-layer-shell)
       [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty build completed without producing zig-out/bin/ghostty"; return 1; }
       install -m 0755 "$src/zig-out/bin/ghostty" "$PREFIX/bin/ghostty" ;;
 
