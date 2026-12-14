@@ -111,10 +111,10 @@ def main():
                 db.setdefault("entries",[]).append({
                     "id":"web:"+hashlib.sha256(key.encode()).hexdigest()[:24],
                     "category":"research","title":title or final,"summary":excerpt[:500],
-                    "content":excerpt,"source_id":source["id"],"source_url":final,
+                    "content":excerpt,"source_id":source["id"],"source_url":final,"source":final,
                     "publisher":source["id"],"retrieved_at":datetime.now(timezone.utc).isoformat(),
                     "language":"und","license_status":source.get("license_status","unknown; verify before reuse"),
-                    "tags":source.get("topics",[]),"confidence":0.55,
+                    "tags":source.get("topics",[]),"subject":source.get("topics",[]),"content_hash":digest,"classification":"research","confidence":0.55,
                     "evidence_type":"crawler_excerpt","review_status":"quarantine",
                     "content_sha256":digest,"depth":depth
                 })
