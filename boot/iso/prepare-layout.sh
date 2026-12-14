@@ -72,6 +72,11 @@ install -m 0644 "$ROOT/ISA.csv" "$DIST/usr/share/chimera/isa/ISA.csv"
 install -m 0644 "$ROOT/isa/catalog.json" "$DIST/src/isa/catalog.json"
 install -m 0644 "$ROOT/isa/catalog.json" "$DIST/opt/chimera/isa/catalog.json"
 install -m 0644 "$ROOT/isa/catalog.json" "$DIST/usr/share/chimera/isa/catalog.json"
+# Ship the NLP/Aurora source portfolio manifest, not unbuilt host binaries.
+mkdir -p "$DIST/opt/chimera/apps/nlp" "$DIST/usr/share/chimera/desktop"
+install -m 0644 "$ROOT/integrations/nlp/nlp-application-portfolio.json" "$DIST/opt/chimera/apps/nlp/portfolio.json"
+install -m 0644 "$ROOT/integrations/nlp/nlp-application-portfolio.json" "$DIST/usr/share/chimera/desktop/nlp-application-portfolio.json"
+install -m 0644 "$ROOT/desktop/aurora_app_registry.json" "$DIST/usr/share/chimera/desktop/aurora_app_registry.json"
 
 
 # Stage the DOS compatibility bridge and license-aware payload inventory in the ISO.
