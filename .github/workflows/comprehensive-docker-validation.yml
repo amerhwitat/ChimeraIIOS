@@ -45,7 +45,8 @@ jobs:
           platforms: linux/amd64
           push: false
           cache-from: type=gha,scope=chimera-comprehensive-builder
-          cache-to: type=gha,mode=max,scope=chimera-comprehensive-builder
+          # Skip cache export: BuildKit's GHA cache exporter has returned not_found
+          # after a successful image build. cache-from remains enabled.
           provenance: false
           sbom: false
 
