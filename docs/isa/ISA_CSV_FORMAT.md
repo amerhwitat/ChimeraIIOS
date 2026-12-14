@@ -50,11 +50,12 @@ IBM z/Architecture, Microchip AVR and legacy processor documentation archives.
 
 Examples of current authoritative online references:
 
-- RISC-V specification: https://docs.riscv.org/reference/isa/
-- Arm A-profile A64 ISA: https://support.arm.com/documentation/ddi0602/
-- Intel SDM: https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html
-- AMD64 APM: https://www.amd.com/en/support/tech-docs
-- OpenPOWER ISA: https://openpowerfoundation.org/specifications/isa/
+- RISC-V Unprivileged ISA, official release 20260120: https://docs.riscv.org/reference/isa/unpriv/unpriv-index.html
+- Arm A-profile A64 ISA, latest 2026-09 revision: https://support.arm.com/documentation/ddi0602/2026-09/
+- Intel SDM (latest page update 2026-10-09; includes the complete instruction-set reference and extension specifications): https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html
+- AMD64 Architecture Programmer's Manual, Volumes 1-5, revision 4.09 (2026-03-09): https://docs.amd.com/v/u/en-US/40332_4.09_APM_PUB
+- OpenPOWER ISA 3.1c (2024-05-26): https://openpowerfoundation.org/specifications/isa/
+- SPARC-V9 instruction set and mappings: https://docs.oracle.com/cd/E19455-01/806-3774/6jctamguu/index.html
 
 Pin a manual revision and exact CPU profile before promoting any record to
 source-verified executable encoding status. Proprietary or generation-specific
