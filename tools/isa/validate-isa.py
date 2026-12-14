@@ -12,7 +12,7 @@ REQUIRED = {
     "execution_status", "notes",
 }
 ARCHITECTURE_FAMILIES = {
-    "RISC-V", "AArch64", "x86-64", "MIPS", "Power ISA",
+    "RISC-V", "AArch64", "MIPS", "Power ISA",
     "A32/T32", "Motorola 68000", "AVR", "Z80", "MOS 6502",
     "MCS-51", "IBM z/Architecture", "x86", "Chimera", "AArch32/T32",
 }
