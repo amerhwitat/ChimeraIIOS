@@ -29,9 +29,9 @@ namespace {
 constexpr uintptr_t AP_TRAMPOLINE_PHYS = 0x7000u;
 constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
-constexpr uint64_t BOOT_DELAY = 5000000ull;
-constexpr uint64_t ONLINE_TIMEOUT = 50000000ull;
-constexpr uint64_t ROUND_TIMEOUT = 500000ull;
+constexpr uint64_t BOOT_DELAY = 500000ull;
+constexpr uint64_t ONLINE_TIMEOUT = 5000000ull;
+constexpr uint64_t ROUND_TIMEOUT = 50000ull;
 
 struct SharedState {
     volatile uint32_t ap_online;        /* 0  */
@@ -216,11 +216,11 @@ static bool xapic_init() {
 
 static void xapic_send_all_except_self(uint32_t icr_low) {
     uint64_t wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 5000000ull) pause_cpu();
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
     wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 5000000ull) pause_cpu();
 }
 
 static bool x2apic_init() {
@@ -314,19 +314,28 @@ extern "C" int koronos_smp_selftest(void) {
         };
 
         const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
+        debug_write("[SMP ] sending INIT assert");
         send(0x000C4500u);
         spin_delay(settle);
+        debug_write("[SMP ] sending INIT deassert");
         send(0x000C0500u);
         spin_delay(settle);
+        debug_write("[SMP ] sending first SIPI");
         send(0x000C0600u | SIPI_VECTOR);
         spin_delay(settle);
+        debug_write("[SMP ] sending second SIPI");
         send(0x000C0600u | SIPI_VECTOR);
 
+        debug_write("[SMP ] waiting for AP online");
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
         online = state.ap_online != 0;
         (void)spins;
-        if (!online) continue;
+        if (!online) {
+            debug_write("[SMP ] AP startup timed out");
+            continue;
+        }
+        debug_write("[SMP ] AP online; beginning overlap rounds");
 
         state.bsp_observe_tsc = rdtsc64();
         state.bsp_start_tsc = state.bsp_observe_tsc;
@@ -343,7 +352,7 @@ extern "C" int koronos_smp_selftest(void) {
         /* Give the AP time to complete every round it acknowledged. */
         uint64_t final_wait = 0;
         while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
-               final_wait++ < 200000000ull) pause_cpu();
+               final_wait++ < 5000000ull) pause_cpu();
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
         state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
@@ -352,7 +361,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.stop_ap = 1;
         fence();
         uint64_t stop_wait = 0;
-        while (!state.ap_stopped && stop_wait++ < 200000000ull) pause_cpu();
+        while (!state.ap_stopped && stop_wait++ < 5000000ull) pause_cpu();
         fence();
 
         /* QEMU TCG keeps a per-vCPU TSC, not a shared wall clock, so a raw
