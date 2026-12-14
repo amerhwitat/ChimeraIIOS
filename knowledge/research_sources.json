@@ -1,0 +1,149 @@
+{
+  "schema": "CHIMERA-RESEARCH-SOURCES-1",
+  "enabled": true,
+  "user_requested": true,
+  "crawler": {
+    "max_pages_per_run": 24,
+    "max_depth": 2,
+    "max_bytes_per_page": 2097152,
+    "max_excerpt_chars": 1800,
+    "delay_seconds_per_host": 2,
+    "timeout_seconds": 25,
+    "user_agent": "ChimeraKnowledgeResearch/1.0 (+https://github.com/amerhwitat/ChimeraIIOS)",
+    "require_https": true,
+    "respect_robots_txt": true,
+    "stay_on_seed_host": true,
+    "store_full_pages": false
+  },
+  "sources": [
+    {
+      "id": "nasa-science-data",
+      "url": "https://science.data.nasa.gov/",
+      "topics": [
+        "space",
+        "astrophysics",
+        "earth-science",
+        "heliophysics",
+        "planetary-science",
+        "physics"
+      ],
+      "license_status": "source-specific terms must be checked before redistribution"
+    },
+    {
+      "id": "nasa-open-apis",
+      "url": "https://api.nasa.gov/",
+      "topics": [
+        "space",
+        "science",
+        "earth-observation"
+      ],
+      "license_status": "API-specific terms and rate limits apply"
+    },
+    {
+      "id": "world-bank-indicators",
+      "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
+      "topics": [
+        "economics",
+        "development",
+        "statistics"
+      ],
+      "license_status": "verify dataset-specific license and attribution"
+    },
+    {
+      "id": "faostat",
+      "url": "https://www.fao.org/faostat/",
+      "topics": [
+        "agriculture",
+        "food-security",
+        "economics",
+        "environment"
+      ],
+      "license_status": "verify dataset-specific license and attribution"
+    },
+    {
+      "id": "fao-agroinformatics",
+      "url": "https://www.fao.org/agroinformatics/training-and-resources/data-sets/en",
+      "topics": [
+        "agriculture",
+        "soil-science",
+        "land-cover",
+        "geospatial"
+      ],
+      "license_status": "verify dataset-specific license and attribution"
+    },
+    {
+      "id": "nist-publications",
+      "url": "https://www.nist.gov/publications",
+      "topics": [
+        "physics",
+        "chemistry",
+        "computing",
+        "metrology",
+        "cybersecurity"
+      ],
+      "license_status": "publication-specific; verify before reuse"
+    },
+    {
+      "id": "nist-standard-reference-data",
+      "url": "https://www.nist.gov/srd",
+      "topics": [
+        "chemistry",
+        "physics",
+        "materials-science",
+        "engineering"
+      ],
+      "license_status": "database-specific; verify before reuse"
+    },
+    {
+      "id": "unicode-cldr",
+      "url": "https://cldr.unicode.org/",
+      "topics": [
+        "languages",
+        "localization",
+        "linguistics",
+        "computing"
+      ],
+      "license_status": "Unicode data license applies; preserve notices"
+    },
+    {
+      "id": "unicode-tr35",
+      "url": "https://www.unicode.org/reports/tr35/",
+      "topics": [
+        "languages",
+        "locale-data",
+        "internationalization"
+      ],
+      "license_status": "Unicode terms apply; preserve notices"
+    },
+    {
+      "id": "python-language-reference",
+      "url": "https://docs.python.org/3/reference/",
+      "topics": [
+        "programming-languages",
+        "computing",
+        "software-engineering"
+      ],
+      "license_status": "Python documentation license applies"
+    },
+    {
+      "id": "iso-c-standard",
+      "url": "https://www.iso.org/standard/82075.html",
+      "topics": [
+        "programming-languages",
+        "C",
+        "software-standards"
+      ],
+      "license_status": "copyrighted standard; metadata/abstract only"
+    },
+    {
+      "id": "library-of-congress",
+      "url": "https://www.loc.gov/collections/",
+      "topics": [
+        "history",
+        "primary-sources",
+        "culture"
+      ],
+      "license_status": "item-specific rights; verify per item"
+    }
+  ]
+}
