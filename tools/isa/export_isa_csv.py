@@ -32,7 +32,7 @@ def main():
     sources = {row.get("id"): row for row in db.get("sources", [])}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\\r\\n")
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\r\n")
         writer.writeheader()
         for raw in db.get("instructions", []):
             if not isinstance(raw, (list, tuple)) or len(raw) < 6:
