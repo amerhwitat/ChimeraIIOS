@@ -6,25 +6,21 @@ on:
       - "data/neural/knowledge_database.json"
       - "tools/cognition/trainable_rnn_lm.py"
       - "tools/cognition/test_trainable_rnn_lm.py"
-      - "tools/commands/command_candidate_router.py"
-      - "tools/isa/isa_candidate_router.py"
-      - "vendor/chimera-ii-os/source/tools/commands/command_candidate_router.py"
-      - "vendor/chimera-ii-os/source/tools/isa/isa_candidate_router.py"
       - ".github/workflows/trainable-rnn-lm.yml"
   pull_request:
     paths:
       - "tools/cognition/trainable_rnn_lm.py"
       - "tools/cognition/test_trainable_rnn_lm.py"
-      - "tools/commands/command_candidate_router.py"
-      - "tools/isa/isa_candidate_router.py"
-      - "vendor/chimera-ii-os/source/tools/commands/command_candidate_router.py"
-      - "vendor/chimera-ii-os/source/tools/isa/isa_candidate_router.py"
       - ".github/workflows/trainable-rnn-lm.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: chimera-trainable-rnn
+  cancel-in-progress: false
 jobs:
   train-test:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,23 +29,72 @@ jobs:
           python-version: "3.11"
       - name: Unit tests
         run: |
-          python -m py_compile "tools/cognition/trainable_rnn_lm.py"
+          python -m py_compile tools/cognition/trainable_rnn_lm.py
           python -m unittest tools.cognition.test_trainable_rnn_lm -v
-      - name: Train from imported command and ISA catalogs
+      - name: Train command and ISA advisory model
         run: |
           set -euo pipefail
-          python "tools/cognition/trainable_rnn_lm.py" train --source "isa/isa_database.json" --source "system/commands/chimera-command-list.json" --output build/chimera-command-isa-rnn.json --epochs 2 --hidden 12
-          python "tools/cognition/trainable_rnn_lm.py" score --model build/chimera-command-isa-rnn.json --text "riscv add echo list files"
+          python tools/cognition/trainable_rnn_lm.py train --source isa/isa_database.json --source system/commands/chimera-command-list.json --output build/chimera-command-isa-rnn.json --epochs 2 --hidden 12
+          python tools/cognition/trainable_rnn_lm.py score --model build/chimera-command-isa-rnn.json --text "riscv add echo list files"
           test -s build/chimera-command-isa-rnn.json
-      - name: Train knowledge RNN from reviewed, provenance-tagged records
+      - name: Train expanded reviewed knowledge RNN
         run: |
           set -euo pipefail
-          python "tools/cognition/trainable_rnn_lm.py" train --source "data/neural/knowledge_database.json" --output build/chimera-knowledge-rnn.json --epochs 40 --hidden 24 --seed 7
-          python "tools/cognition/trainable_rnn_lm.py" score --model build/chimera-knowledge-rnn.json --text "ICE STUN TURN NAT traversal"
+          python tools/cognition/trainable_rnn_lm.py train --source data/neural/knowledge_database.json --output build/chimera-knowledge-rnn.json --epochs 24 --hidden 16 --seed 17
+          python tools/cognition/trainable_rnn_lm.py score --model build/chimera-knowledge-rnn.json --text "ICE STUN TURN NAT traversal secure protocol Arabic Unicode"
           test -s build/chimera-knowledge-rnn.json
+      - name: Persist checkpoint and reproducible training record
+        run: |
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          source=Path("data/neural/knowledge_database.json")
+          checkpoint=Path("build/chimera-knowledge-rnn.json")
+          target=Path("data/neural/trained-knowledge-rnn.json")
+          target.parent.mkdir(parents=True,exist_ok=True)
+          target.write_bytes(checkpoint.read_bytes())
+          model=json.loads(target.read_text())
+          run_id=int(os.environ["GITHUB_RUN_ID"])
+          run={
+            "run_id":run_id,
+            "run_url":f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}",
+            "status":"trained-and-roundtrip-validated",
+            "model_family":"RNN",
+            "architecture":"character-level vanilla RNN",
+            "model_file":"data/neural/trained-knowledge-rnn.json",
+            "checkpoint_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
+            "dataset_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),
+            "training":model.get("metadata",{}),
+            "scope":"advisory knowledge-text scoring only; not an LLM or command execution authority"
+          }
+          registry_path=Path("data/neural/training_runs.json")
+          registry=json.loads(registry_path.read_text())
+          registry.setdefault("runs",[])
+          if not any(x.get("run_id")==run_id for x in registry["runs"]):
+            registry["runs"].append(run)
+          registry["latest_knowledge_rnn"]=run
+          registry["updated_utc"]="2026-12-15"
+          registry_path.write_text(json.dumps(registry,indent=2)+"\n")
+          Path("data/neural/training_run_latest.json").write_text(json.dumps(run,indent=2)+"\n")
+          print(json.dumps(run))
+          PY
+          python -m json.tool data/neural/trained-knowledge-rnn.json >/dev/null
+          python -m json.tool data/neural/training_run_latest.json >/dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: chimera-trained-rnn-models
-          path: build/*.json
+          path: |
+            build/chimera-command-isa-rnn.json
+            data/neural/trained-knowledge-rnn.json
+            data/neural/training_run_latest.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+      - name: Commit trained knowledge checkpoint and provenance to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/neural/trained-knowledge-rnn.json data/neural/training_run_latest.json data/neural/training_runs.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ai): save validated Chimera knowledge RNN"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
