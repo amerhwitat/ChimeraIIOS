@@ -111,32 +111,56 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
     mov dword [r12 + 0], 1
     mfence
 
-.wait_go:
-    cmp dword [r12 + 4], 0
-    je .wait_go
+    mov dword [r12 + 36], 1
+    mfence
 
+.wait_go:
+    cmp dword [r12 + 8], 0
+    jne .stop
+    cmp dword [r12 + 4], 0
+    jne .go
+    pause
+    jmp .wait_go
+
+.go:
+    mov dword [r12 + 36], 2
+    mfence
     mov ecx, 1
 .round:
 .wait_bsp:
+    cmp dword [r12 + 8], 0
+    jne .stop
     cmp dword [r12 + 12], ecx
-    jb .wait_bsp
+    jae .bsp_ready
+    pause
+    jmp .wait_bsp
+.bsp_ready:
     mov dword [r12 + 16], ecx
     mov dword [r12 + 20], ecx
+    mfence
     inc ecx
     cmp ecx, 256
     jbe .round
 
+    mov dword [r12 + 36], 3
     rdtsc
     shl rdx, 32
     or rax, rdx
     mov qword [r12 + 64], rax
+    mov dword [r12 + 36], 4
+    mfence
+
+.stop_wait:
+    cmp dword [r12 + 8], 0
+    je .stop_wait
 
 .stop:
-    cmp dword [r12 + 8], 0
-    je .stop
     mov dword [r12 + 80], 1
+    mov dword [r12 + 36], 5
+    mfence
+.stop_halt:
     hlt
-    jmp .stop
+    jmp .stop_halt
 
 align 16
 koronos_ap_trampoline_gdtr:
