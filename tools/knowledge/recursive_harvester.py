@@ -126,6 +126,6 @@ def main():
     db.setdefault("statistics",{})["entry_count"]=len(db.get("entries",[]))
     db["statistics"]["crawler_imported_count"]=sum(1 for e in db["entries"] if e.get("evidence_type")=="crawler_excerpt")
     db["statistics"]["last_crawl"]={"scanned":scanned,"added":added,"max_depth":cfg["max_depth"]}
-    tmp=DATABASE.with_suffix(".json.tmp"); tmp.write_text(json.dumps(db,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8"); tmp.replace(DATABASE)
+    tmp=DATABASE.with_suffix(".json.tmp"); tmp.write_text(json.dumps(db,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"); tmp.replace(DATABASE)
     print(json.dumps({"status":"completed","scanned":scanned,"added_to_quarantine":added,"database":str(DATABASE)}))
 if __name__=="__main__": main()
