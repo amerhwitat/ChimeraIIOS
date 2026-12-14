@@ -40,7 +40,7 @@ jobs:
       - name: Train expanded reviewed knowledge RNN
         run: |
           set -euo pipefail
-          python tools/cognition/trainable_rnn_lm.py train --source data/neural/knowledge_database.json --output build/chimera-knowledge-rnn.json --epochs 24 --hidden 16 --seed 17
+          python tools/cognition/trainable_rnn_lm.py train --source data/neural/knowledge_database.json --output build/chimera-knowledge-rnn.json --epochs 12 --hidden 16 --seed 17 --max-sequences 64
           python tools/cognition/trainable_rnn_lm.py score --model build/chimera-knowledge-rnn.json --text "ICE STUN TURN NAT traversal secure protocol Arabic Unicode"
           test -s build/chimera-knowledge-rnn.json
       - name: Persist checkpoint and reproducible training record
