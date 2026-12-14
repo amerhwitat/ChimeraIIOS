@@ -1,0 +1,164 @@
+{
+  "$schema": "CHM-EXTERNAL-APP-PORTFOLIO-1",
+  "id": "nlp-tools",
+  "name": "NLP and Ancient Language Research Suite",
+  "upstream_repository": "https://github.com/amerhwitat/nlp",
+  "license": "GPL-3.0-or-later (verify per-file and bundled dependency notices before redistribution)",
+  "desktop": "Aurora Wayland Glass",
+  "integration_mode": "source-linked; each app requires its own dependency and target-runtime build before it can be marked installed",
+  "policy": "Never treat a manifest entry or source link as a compiled executable. Preserve provider status, uncertainty, data provenance and source licensing. Do not bundle wallet secrets, API tokens, private keys or unreviewed binary artifacts.",
+  "applications": [
+    {
+      "id": "thamudic-scanner",
+      "name": "Thamudic Scanner",
+      "category": "research",
+      "source": "python/ThamudicScanner_AllInOne.py",
+      "runtime": "Python 3",
+      "capabilities": [
+        "ancient-script-detection",
+        "unicode",
+        "transliteration",
+        "corpus-checked-translation",
+        "GUI",
+        "CLI"
+      ],
+      "availability": "source-linked-build-required"
+    },
+    {
+      "id": "nlp-media-scanner",
+      "name": "NLP Media Scanner",
+      "category": "research",
+      "source": "python/NLPScanner_AllInOne.py",
+      "runtime": "Python 3",
+      "capabilities": [
+        "image-import",
+        "PDF-import",
+        "OCR-provider-routing",
+        "script-detection",
+        "transliteration",
+        "translation",
+        "PDF-export"
+      ],
+      "availability": "source-linked-build-required"
+    },
+    {
+      "id": "thamudic-epi-platform",
+      "name": "Thamudic EpiPlatform",
+      "category": "research",
+      "source": "ThamudicEpiPlatform/",
+      "runtime": "C++ / C# / Java / JavaScript / TypeScript / Web",
+      "capabilities": [
+        "epigraphic-research",
+        "OCR",
+        "web-platform",
+        "language-registry"
+      ],
+      "availability": "multi-target-build-required"
+    },
+    {
+      "id": "thamudic-scan-web",
+      "name": "ThamudicScan Web",
+      "category": "internet",
+      "source": "ThamudicScan/web_ui/",
+      "runtime": "Node.js / Web",
+      "capabilities": [
+        "web-interface",
+        "research-api-client"
+      ],
+      "availability": "web-build-required"
+    },
+    {
+      "id": "nlp-studio",
+      "name": "NLP Studio",
+      "category": "research",
+      "source": "nlp-studio/",
+      "runtime": "Python / Docker",
+      "capabilities": [
+        "research-workbench",
+        "NLP-pipeline"
+      ],
+      "availability": "dependency-review-and-build-required"
+    },
+    {
+      "id": "ancient-object-database",
+      "name": "Ancient Objects Database",
+      "category": "research",
+      "source": "ancient_objects_db.py",
+      "runtime": "Python 3",
+      "capabilities": [
+        "artifact-catalogue",
+        "database"
+      ],
+      "availability": "source-linked-build-required"
+    },
+    {
+      "id": "research-database-cli",
+      "name": "Research Database CLI",
+      "category": "utilities",
+      "source": "database_cli.py",
+      "runtime": "Python 3",
+      "capabilities": [
+        "database-import",
+        "query",
+        "export"
+      ],
+      "availability": "source-linked-build-required"
+    },
+    {
+      "id": "research-search-gui",
+      "name": "Research Search GUI",
+      "category": "research",
+      "source": "search_gui.py",
+      "runtime": "Python 3",
+      "capabilities": [
+        "search",
+        "desktop-GUI"
+      ],
+      "availability": "source-linked-build-required"
+    },
+    {
+      "id": "amiga-web-emulator",
+      "name": "Amiga Web Emulator",
+      "category": "games",
+      "source": "Amiga/",
+      "runtime": "WebAssembly / Web",
+      "capabilities": [
+        "retro-emulation",
+        "ROM-and-disk-image-selection"
+      ],
+      "availability": "upstream-adapter-and-ROM-license-required"
+    },
+    {
+      "id": "crypto-research",
+      "name": "Cryptography Research Tools",
+      "category": "security",
+      "source": "crypot-app/",
+      "runtime": "Python 3",
+      "capabilities": [
+        "cryptography-research",
+        "wallet-utilities"
+      ],
+      "availability": "security-review-and-build-required",
+      "security": "Do not import private keys, seed phrases, secrets or live-wallet state into ISO images or public CI artifacts."
+    }
+  ],
+  "build_projects": [
+    "cpp/thamudic/CMakeLists.txt",
+    "ThamudicEpiPlatform/cpp/CMakeLists.txt",
+    "dotnet/src/Thamudic.Cli/Thamudic.Cli.csproj",
+    "java/thamudic/pom.xml",
+    "java/ai-disciplines/pom.xml",
+    "ThamudicEpiPlatform/java/pom.xml",
+    "node/thamudic/package.json",
+    "nodejs/artifacts/package.json",
+    "ThamudicEpiPlatform/javascript/package.json",
+    "ThamudicEpiPlatform/typescript/package.json",
+    "ThamudicEpiPlatform/web/package.json",
+    "ThamudicScan/web_ui/package.json",
+    "kotlin/mobile/",
+    "apple/project.yml"
+  ],
+  "upstream_license_file": "https://github.com/amerhwitat/nlp/blob/main/LICENSE",
+  "upstream_integration_contract": "https://github.com/amerhwitat/nlp/blob/main/CHIMERA_INTEGRATION.json",
+  "aurora_contract": "https://github.com/amerhwitat/nlp/blob/main/aurora_desktop_integration.json"
+}
