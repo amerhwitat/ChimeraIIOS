@@ -31,7 +31,7 @@ class RuntimeManifestTests(unittest.TestCase):
         self.assertEqual(manifest["native_command_count"], len(allowlist))
         self.assertEqual(manifest["mode_counts"]["native"], len(allowlist))
         source = (ROOT / "src/chimera-command-compat/chimera-cmd.c").read_text(encoding="utf-8")
-        dispatch = set(re.findall(r'if\\s*\\(!strcmp\\(cmd,\\s*"([^"]+)"\\)\\)', source))
+        dispatch = set(re.findall(r'!strcmp\\(cmd,\\s*"([^"]+)"\\)', source))
         dispatch.discard("chimera-cmd")
         dispatch.discard("[")  # test's POSIX bracket alias is not a separate allowlisted command.
         self.assertEqual(dispatch, {name.casefold() for name in allowlist})
