@@ -1,0 +1,45 @@
+name: Knowledge research and RNN refresh
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: Maximum pages to inspect (hard cap 24)
+        required: false
+        default: "24"
+  schedule:
+    - cron: "17 3 * * 1"
+permissions:
+  contents: write
+concurrency:
+  group: chimera-knowledge-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bounded recursive source crawl
+        run: python tools/knowledge/recursive_harvester.py --run --max-pages "${{ inputs.max_pages || '24' }}"
+      - name: Train reviewed knowledge records
+        run: python tools/knowledge/train_knowledge_rnn.py
+      - name: Validate JSON and model checkpoint
+        run: |
+          python -m json.tool data/neural/knowledge_database.json > /dev/null
+          python -m json.tool data/neural/trained-knowledge-rnn.json > /dev/null
+          python -m py_compile tools/knowledge/recursive_harvester.py tools/knowledge/train_knowledge_rnn.py
+      - name: Commit refreshed knowledge and weights
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/neural/knowledge_database.json data/neural/trained-knowledge-rnn.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ai): refresh researched knowledge and RNN checkpoint"
+            git push origin HEAD:main
+          fi
