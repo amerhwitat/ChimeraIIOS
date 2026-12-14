@@ -91,7 +91,17 @@
     {
       "id": "isa-explorer",
       "category": "development",
-      "entry": "isa/catalog.json"
+      "entry": "isa/catalog.json",
+      "exports": [
+        "isa/catalog.json",
+        "ISA.csv"
+      ],
+      "command": "chimera-isa-catalog",
+      "capabilities": [
+        "search-instruction-forms",
+        "binary-and-hex-encoding",
+        "operand-and-source-metadata"
+      ]
     },
     {
       "id": "128d-visualizer",
