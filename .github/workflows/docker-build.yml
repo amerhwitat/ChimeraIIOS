@@ -12,6 +12,7 @@ on:
       - 'Dockerfile.*'
       - 'docker/**'
       - '.dockerignore'
+      - '.github/workflows/docker-build.yml'
       - 'docker-compose.yml'
   pull_request:
     paths:
