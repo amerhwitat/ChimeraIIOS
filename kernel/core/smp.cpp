@@ -43,7 +43,7 @@ struct SharedState {
     volatile uint32_t overlap_samples;  /* 24 */
     volatile uint32_t bsp_apic_id;      /* 28 */
     volatile uint32_t ap_apic_id;       /* 32 */
-    volatile uint32_t reserved;         /* 36 */
+    volatile uint32_t ap_phase;          /* 36 */
     volatile uint64_t bsp_start_tsc;    /* 40 */
     volatile uint64_t ap_start_tsc;     /* 48 */
     volatile uint64_t bsp_end_tsc;      /* 56 */
@@ -61,6 +61,7 @@ static_assert(__builtin_offsetof(SharedState, bsp_round) == 12);
 static_assert(__builtin_offsetof(SharedState, ap_round) == 16);
 static_assert(__builtin_offsetof(SharedState, ap_saw_bsp) == 20);
 static_assert(__builtin_offsetof(SharedState, ap_apic_id) == 32);
+static_assert(__builtin_offsetof(SharedState, ap_phase) == 36);
 static_assert(__builtin_offsetof(SharedState, ap_start_tsc) == 48);
 static_assert(__builtin_offsetof(SharedState, ap_end_tsc) == 64);
 
@@ -284,6 +285,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.ap_saw_bsp = 0;
         state.overlap_samples = 0;
         state.ap_apic_id = 0;
+        state.ap_phase = 0;
         state.bsp_start_tsc = 0;
         state.ap_start_tsc = 0;
         state.bsp_end_tsc = 0;
@@ -343,6 +345,7 @@ extern "C" int koronos_smp_selftest(void) {
         fence();
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
+            fence();
             uint64_t wait = 0;
             while ((state.ap_round < round || state.ap_saw_bsp < round) && wait++ < ROUND_TIMEOUT) pause_cpu();
             if (state.ap_round >= round && state.ap_saw_bsp >= round) ++state.overlap_samples;
@@ -372,11 +375,15 @@ extern "C" int koronos_smp_selftest(void) {
                       state.bsp_end_tsc > state.bsp_start_tsc;
         pass = online && state.bsp_apic_id != state.ap_apic_id &&
                state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap;
-        if (pass) break;
+        if (pass || online) break; // Never re-INIT an AP that already reached online state.
     }
 
     debug_u32("[SMP ] bsp_apic_id=", state.bsp_apic_id);
     debug_u32("[SMP ] ap_apic_id=", state.ap_apic_id);
+    debug_u32("[SMP ] ap_phase=", state.ap_phase);
+    debug_u32("[SMP ] start_round=", state.start_round);
+    debug_u32("[SMP ] bsp_round=", state.bsp_round);
+    debug_u32("[SMP ] ap_round=", state.ap_round);
     debug_u32("[SMP ] ap_online=", online ? 1u : 0u);
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);
