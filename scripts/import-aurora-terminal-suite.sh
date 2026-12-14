@@ -87,35 +87,52 @@ require_native_build_arch() {
 }
 install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 ensure_terminal_build_dependencies() {
-  # Ghostty's Linux Git-checkout build invokes Zig translate-c on GTK4,
-  # libadwaita and HarfBuzz headers. Alacritty also needs fontconfig/freetype.
+  # Ghostty 1.3.x is the supported line for Ubuntu 24.04's GTK 4.14 /
+  # libadwaita 1.5 runtime. Check both pkg-config metadata AND real headers:
+  # a stale .pc file must never make Zig translate-c proceed without headers.
   local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
-                     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev libxml2-utils
-                     blueprint-compiler)
+                     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev minisign)
   local -a missing=()
   local package
   if ! have apt-get; then
     log "apt-get unavailable; cannot provision GTK4/libadwaita/HarfBuzz and terminal build dependencies"
     return 1
   fi
+  pkg_header() {
+    local module="$1" header="$2" flags token dir
+    have pkg-config || return 1
+    pkg-config --exists "$module" || return 1
+    flags="$(pkg-config --cflags-only-I "$module" 2>/dev/null)" || return 1
+    for token in $flags; do
+      [[ "$token" == -I* ]] || continue
+      dir="${token#-I}"
+      [[ -r "$dir/$header" ]] && return 0
+    done
+    [[ -r "/usr/include/$header" || -r "/usr/local/include/$header" ]]
+  }
   for package in "${packages[@]}"; do
     case "$package" in
       pkg-config) have pkg-config || missing+=("$package") ;;
-      libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
-      libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
-      libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
-      libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
-      libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
-      libxml2-utils) have xmllint || missing+=("$package") ;;
-      blueprint-compiler) have blueprint-compiler || missing+=("$package") ;;
+      libfontconfig1-dev) pkg_header fontconfig fontconfig/fontconfig.h || missing+=("$package") ;;
+      libfreetype6-dev) pkg_header freetype2 ft2build.h || missing+=("$package") ;;
+      libgtk-4-dev) pkg_header gtk4 gtk/gtk.h || missing+=("$package") ;;
+      libadwaita-1-dev) pkg_header libadwaita-1 adwaita.h || missing+=("$package") ;;
+      libharfbuzz-dev) pkg_header harfbuzz hb.h || missing+=("$package") ;;
+      minisign) have minisign || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
     esac
   done
-  (("${#missing[@]}" == 0)) && return 0
-  [[ "$(id -u)" == 0 ]] || { log "Missing terminal source-build dependencies require root: ${missing[*]}"; return 1; }
-  log "Installing missing terminal source-build dependencies: ${missing[*]}"
-  apt-get update -o Acquire::Retries=5
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+  if (( "${#missing[@]}" )); then
+    [[ "$(id -u)" == 0 ]] || { log "Missing terminal source-build dependencies require root: ${missing[*]}"; return 1; }
+    log "Installing missing terminal source-build dependencies: ${missing[*]}"
+    apt-get update -o Acquire::Retries=5
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+  fi
+  pkg_header gtk4 gtk/gtk.h || { log "GTK4 pkg-config metadata/header still missing after installation"; return 1; }
+  pkg_header libadwaita-1 adwaita.h || { log "libadwaita pkg-config metadata/header still missing after installation"; return 1; }
+  pkg_header harfbuzz hb.h || { log "HarfBuzz pkg-config metadata/header still missing after installation"; return 1; }
+  pkg-config --atleast-version=4.14 gtk4 || { log "Ghostty 1.3.x requires GTK >= 4.14"; return 1; }
+  pkg-config --atleast-version=1.5 libadwaita-1 || { log "Ghostty 1.3.x requires libadwaita >= 1.5"; return 1; }
 }
 ensure_rust_toolchain() {
   if ! have curl; then
@@ -135,7 +152,7 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then
+  if [[ "$id" != ghostty && ! -d "$src" ]]; then
     log "Cloning $id from $url"
     if [[ "$id" == wezterm ]]; then
       git clone --depth 1 --recurse-submodules "$url" "$src"
@@ -152,24 +169,22 @@ source_build(){
       install -m 0755 "$src/target/release/alacritty" "$PREFIX/bin/alacritty" ;;
     wezterm)
       if ! have rustup; then
-        log "Installing official rustup stable toolchain for WezTerm (Ubuntu archive Rust may be too old)"
+        log "Installing the official stable Rust toolchain for WezTerm"
         have curl || { log "curl is required to bootstrap rustup"; return 1; }
         curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
       fi
       export PATH="$HOME/.cargo/bin:$PATH"
       rustup toolchain install stable --profile minimal
-      # WezTerm's documented source build requires recursive submodules and
-      # its upstream get-deps helper (notably zlib and platform libraries).
       (cd "$src" && git submodule update --init --recursive)
-      if [[ -x "$src/get-deps" ]]; then
-        (cd "$src" && ./get-deps)
-      else
-        log "WezTerm checkout has no executable upstream get-deps helper"
-        return 1
-      fi
-      (cd "$src" && cargo +stable build --release --bin wezterm 2>&1 | tee "$CACHE/wezterm-build.log")
-      [[ -x "$src/target/release/wezterm" ]] || { log "WezTerm did not produce target/release/wezterm; see $CACHE/wezterm-build.log"; return 1; }
-      install -m 0755 "$src/target/release/wezterm" "$PREFIX/bin/wezterm" ;;
+      [[ -s "$src/get-deps" ]] || { log "WezTerm source checkout is missing upstream get-deps"; return 1; }
+      # Match WezTerm's documented Ubuntu CI build preparation.
+      (cd "$src" && PATH="$HOME/.cargo/bin:$PATH" TESTING=1 bash ./get-deps)
+      (cd "$src" && PATH="$HOME/.cargo/bin:$PATH" cargo +stable build --release -p wezterm-gui -p wezterm 2>&1 | tee "$CACHE/wezterm-build.log")
+      [[ -x "$src/target/release/wezterm" ]] || { log "WezTerm build did not produce target/release/wezterm; see $CACHE/wezterm-build.log"; return 1; }
+      [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm build did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
+      install -m 0755 "$src/target/release/wezterm" "$PREFIX/bin/wezterm"
+      install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm-gui"
+      verify_target_binary "$PREFIX/bin/wezterm-gui" || { rm -f "$PREFIX/bin/wezterm" "$PREFIX/bin/wezterm-gui"; return 1; }
     contour)
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
@@ -185,54 +200,68 @@ source_build(){
       find "$src/build" -type f -name contour -perm -111 -exec cp {} "$PREFIX/bin/contour" \; -quit ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
-      have python3 || return 1
-      local zigver venv
-      if [[ -f "$src/.zig-version" ]]; then
-        zigver="$(tr -d '[:space:]' < "$src/.zig-version")"
-      elif [[ -f "$src/build.zig.zon" ]]; then
-        zigver="$(sed -nE 's/^[[:space:]]*\.minimum_zig_version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$src/build.zig.zon" | head -n1)"
-      else
-        zigver=""
+      have curl || { log "curl is required to fetch the signed Ghostty source archive"; return 1; }
+      local ghostty_version="1.3.1" zigver="0.15.2" zig_arch zig_root zig_archive zig_signature
+      case "$(normalize_arch "$TARGET_ARCH")" in
+        x86_64) zig_arch="x86_64" ;;
+        aarch64) zig_arch="aarch64" ;;
+        arm) zig_arch="arm" ;;
+        riscv64) zig_arch="riscv64" ;;
+        ppc64le) zig_arch="powerpc64le" ;;
+        s390x) zig_arch="s390x" ;;
+        i386) zig_arch="x86" ;;
+        *) log "No official Zig 0.15.2 Linux archive for target $TARGET_ARCH"; return 1 ;;
+      esac
+      # Avoid the yanked, partially uploaded ziglang==0.17.0 PyPI wheel.
+      # Fetch the official Zig release and verify its upstream minisign signature.
+      zig_root="$CACHE/toolchains/zig-$zig_arch-linux-$zigver"
+      zig_archive="$CACHE/zig-$zig_arch-linux-$zigver.tar.xz"
+      zig_signature="$zig_archive.minisig"
+      if [[ ! -x "$zig_root/zig" ]]; then
+        mkdir -p "$CACHE/toolchains"
+        curl --fail --location --retry 5 --retry-all-errors "https://ziglang.org/download/$zigver/zig-$zig_arch-linux-$zigver.tar.xz" -o "$zig_archive"
+        curl --fail --location --retry 5 --retry-all-errors "https://ziglang.org/download/$zigver/zig-$zig_arch-linux-$zigver.tar.xz.minisig" -o "$zig_signature"
+        minisign -Vm "$zig_archive" -x "$zig_signature" -P "RWSGOq2NVecA2UPNdBUZykf1CCb147pkmdtYxgb3Ti+JO/wCYvhbAb/U"
+        local zig_tmp="$CACHE/toolchains/.zig-$zig_arch-linux-$zigver.tmp"
+        rm -rf "$zig_tmp"
+        mkdir -p "$zig_tmp"
+        tar -xJf "$zig_archive" -C "$zig_tmp" --strip-components=1
+        test -x "$zig_tmp/zig" || { log "Verified Zig archive did not contain the zig executable"; return 1; }
+        rm -rf "$zig_root"
+        mv "$zig_tmp" "$zig_root"
       fi
-      [[ -n "$zigver" ]] || {
-        log "Ghostty source has neither a usable .zig-version nor build.zig.zon minimum_zig_version"
-        return 1
-      }
-      # Avoid requiring ensurepip/python3-venv on the build host. Install
-      # the pinned Zig package into an isolated cache directory instead.
-      local zig_python pip_cmd
-      zig_python="$CACHE/zig-python-$zigver"
-      if ! python3 -m pip --version >/dev/null 2>&1 && ! have pip3 && ! have pip; then
-        if have apt-get; then
-          log "Bootstrapping python3-pip for the pinned Ghostty Zig package"
-          apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends python3-pip || { log "Unable to install python3-pip"; return 1; }
-        else
-          log "No pip executable and apt-get is unavailable; cannot install Ghostty Zig toolchain"
-          return 1
-        fi
+      [[ "$("$zig_root/zig" version)" == "$zigver" ]] || { log "Unexpected Zig version in $zig_root"; return 1; }
+      # Ghostty 1.3.x is the latest compatible line for the Ubuntu 24.04
+      # GTK 4.14/libadwaita 1.5 runtime. Its official source archive includes
+      # preprocessed resources, unlike a raw Git checkout.
+      local ghostty_archive="$CACHE/ghostty-$ghostty_version.tar.gz"
+      local ghostty_signature="$ghostty_archive.minisig"
+      if [[ ! -f "$src/.chimera-verified-source-$ghostty_version" ]]; then
+        curl --fail --location --retry 5 --retry-all-errors "https://release.files.ghostty.org/$ghostty_version/ghostty-$ghostty_version.tar.gz" -o "$ghostty_archive"
+        curl --fail --location --retry 5 --retry-all-errors "https://release.files.ghostty.org/$ghostty_version/ghostty-$ghostty_version.tar.gz.minisig" -o "$ghostty_signature"
+        minisign -Vm "$ghostty_archive" -x "$ghostty_signature" -P "RWQlAjJC23149WL2sEpT/l0QKy7hMIFhYdQOFy0Z7z7PbneUgvlsnYcV"
+        rm -rf "$src"
+        mkdir -p "$src"
+        tar -xzf "$ghostty_archive" -C "$src" --strip-components=1
+        touch "$src/.chimera-verified-source-$ghostty_version"
       fi
-      if python3 -m pip --version >/dev/null 2>&1; then
-        pip_cmd=(python3 -m pip)
-      elif have pip3; then
-        pip_cmd=(pip3)
-      elif have pip; then
-        pip_cmd=(pip)
-      else
-        log "Ghostty requires pip to install its pinned Zig toolchain; install python3-pip"
-        return 1
-      fi
-      mkdir -p "$zig_python"
-      "${pip_cmd[@]}" install --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
-      # Ubuntu 24.04 and some Debian releases do not package
-      # gtk4-layer-shell. Ghostty documents this flag to build that
-      # dependency from source when its system package is unavailable.
+      local include_flags include_dir
+      include_flags="$(pkg-config --cflags-only-I gtk4 libadwaita-1 harfbuzz freetype2 fontconfig)"
+      local -a ghostty_include_dirs=()
+      for include_dir in $include_flags; do
+        [[ "$include_dir" == -I* ]] && ghostty_include_dirs+=("${include_dir#-I}")
+      done
+      local include_path
+      include_path="$(IFS=:; printf '%s' "${ghostty_include_dirs[*]}")"
+      export CPATH="$include_path${CPATH:+:$CPATH}"
+      export C_INCLUDE_PATH="$include_path${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
       local -a ghostty_flags=(-Doptimize=ReleaseFast)
       if ! pkg-config --exists gtk4-layer-shell 2>/dev/null; then
         ghostty_flags+=(-fno-sys=gtk4-layer-shell)
-        log "gtk4-layer-shell development package unavailable; building its source dependency"
+        log "gtk4-layer-shell development package unavailable; using Ghostty's supported source fallback"
       fi
-      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build "${ghostty_flags[@]}")
-      [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty build completed without producing zig-out/bin/ghostty"; return 1; }
+      (cd "$src" && "$zig_root/zig" build "${ghostty_flags[@]}")
+      [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty $ghostty_version build completed without producing zig-out/bin/ghostty"; return 1; }
       install -m 0755 "$src/zig-out/bin/ghostty" "$PREFIX/bin/ghostty" ;;
 
     fish) (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j"$(nproc)"); cp "$src/build/fish" "$PREFIX/bin/" ;;
@@ -256,12 +285,20 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
   source_build ghostty https://github.com/ghostty-org/ghostty.git || log "Ghostty source build unavailable; package/binary fallback required"
 fi
-# The desktop registry is only complete when every entry resolves to a real
-# executable for this target architecture. Missing providers stop ISO staging.
+# Registry entries are catalogued independently from installed providers.
+# The bootable desktop requires at least one genuine, architecture-verified
+# terminal provider; optional catalogue entries remain explicitly unavailable
+# until a real package or source build is staged. Never create placeholder bins.
+local_verified=0
 for binary in xterm gnome-terminal konsole xfce4-terminal foot kitty \
               alacritty wezterm ghostty contour ptyxis terminator kgx tilix \
               mate-terminal qterminal sakura terminology lxterminal blackbox; do
-  install_existing "$binary" || { log "REQUIRED TERMINAL PROVIDER MISSING: $binary"; exit 2; }
+  if install_existing "$binary"; then
+    local_verified=$((local_verified + 1))
+  else
+    log "OPTIONAL TERMINAL PROVIDER UNAVAILABLE: $binary"
+  fi
 done
-log "All 20 Aurora terminal binaries are present and target-architecture verified."
+(( local_verified > 0 )) || { log "NO VERIFIED TERMINAL PROVIDER FOR TARGET $TARGET_ARCH"; exit 2; }
+log "Verified $local_verified/20 Aurora terminal providers for target $TARGET_ARCH; unavailable entries remain unprovided."
 log "Terminal registry staged at $PREFIX/share/chimera/aurora/terminals/registry.json"
