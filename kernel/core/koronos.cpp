@@ -596,12 +596,11 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     console_hex32(f->hypervisor);
 
     console_write("[SCH ] Initializing scheduler on bootstrap processor only");
-    /* CPUID reports hardware capacity, not online scheduler workers. Until
-       AP startup, per-CPU stacks and cross-CPU dispatch are implemented and
-       acknowledged, expose only the BSP as schedulable. This prevents affinity
-       and diagnostics from implying that unstarted APs can run tasks. */
+    /* AP overlap validation is independent from scheduler worker dispatch.
+       Keep task execution on the BSP until per-CPU scheduler contexts and
+       cross-CPU task dispatch are integrated. */
     chimera_sched_init(1);
-    console_write("[SCH ] Online scheduler CPUs: 1 (AP startup not implemented)");
+    console_write("[SCH ] Online scheduler CPUs: 1 (BSP dispatch; AP overlap gate is separate)");
     chimera_learning_init(f->logical_cpus);
     console_progress(35, "Scheduler and learning runtime initialized");
 
@@ -670,11 +669,16 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
         ? "[PMT ] Native x86_64 context-save/timer-preemption gate passed"
         : "[PMT ] Native x86_64 context-save/timer-preemption gate FAILED");
     int smp_rc = -1;
-    if (preempt_rc == 0) {
+    if (preempt_rc == 0 && f->logical_cpus > 1u) {
         smp_rc = koronos_smp_selftest();
         console_write(smp_rc == 0
             ? "[SMP ] Native x86_64 AP startup/two-CPU overlap gate passed"
             : "[SMP ] Native x86_64 AP startup/two-CPU overlap gate FAILED");
+    } else if (preempt_rc == 0) {
+        /* A one-vCPU VM or a real single-core machine must still reach its
+           target init. SMP is an optional hardware gate, not a boot blocker. */
+        smp_rc = 0;
+        console_write("[SMP ] skipped: one logical CPU reported; continuing uniprocessor boot");
     } else {
         console_write("[SMP ] gate not started: preemption gate failed");
     }
