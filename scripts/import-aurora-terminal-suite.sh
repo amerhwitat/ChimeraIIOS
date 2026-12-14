@@ -179,12 +179,14 @@ source_build(){
       [[ -s "$src/get-deps" ]] || { log "WezTerm source checkout is missing upstream get-deps"; return 1; }
       # Match WezTerm's documented Ubuntu CI build preparation.
       (cd "$src" && PATH="$HOME/.cargo/bin:$PATH" TESTING=1 bash ./get-deps)
-      (cd "$src" && PATH="$HOME/.cargo/bin:$PATH" cargo +stable build --release -p wezterm-gui -p wezterm 2>&1 | tee "$CACHE/wezterm-build.log")
-      [[ -x "$src/target/release/wezterm" ]] || { log "WezTerm build did not produce target/release/wezterm; see $CACHE/wezterm-build.log"; return 1; }
-      [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm build did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
-      install -m 0755 "$src/target/release/wezterm" "$PREFIX/bin/wezterm"
-      install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm-gui"
-      verify_target_binary "$PREFIX/bin/wezterm-gui" || { rm -f "$PREFIX/bin/wezterm" "$PREFIX/bin/wezterm-gui"; return 1; } ;;
+      (cd "$src" && PATH="$HOME/.cargo/bin:$PATH" cargo +stable build --release -p wezterm-gui -p wezterm -p wezterm-mux-server 2>&1 | tee "$CACHE/wezterm-build.log")
+      for output in wezterm wezterm-gui wezterm-mux-server; do
+        [[ -x "$src/target/release/$output" ]] || { log "WezTerm build did not produce target/release/$output; see $CACHE/wezterm-build.log"; return 1; }
+      done
+      for output in wezterm wezterm-gui wezterm-mux-server; do
+        install -m 0755 "$src/target/release/$output" "$PREFIX/bin/$output"
+        verify_target_binary "$PREFIX/bin/$output" || { rm -f "$PREFIX/bin/wezterm" "$PREFIX/bin/wezterm-gui" "$PREFIX/bin/wezterm-mux-server"; return 1; }
+      done ;;
     contour)
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
