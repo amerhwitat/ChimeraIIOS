@@ -145,7 +145,7 @@ source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
   local pinned_ref=""
-  [[ "$id" == "ghostty" ]] && pinned_ref="v${CHIMERA_GHOSTTY_VERSION:-1.3.2}"
+  [[ "$id" == "ghostty" ]] && pinned_ref="v${CHIMERA_GHOSTTY_VERSION:-1.4.0}"
   if [[ ! -d "$src" ]]; then
     log "Cloning $id from $url (HTTP/1.1, retryable)"
     mkdir -p "$CACHE"
