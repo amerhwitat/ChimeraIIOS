@@ -208,7 +208,7 @@ NATIVE_COMMANDS=(
 # dispatch table in chimera-cmd.c.
 NATIVE_MANIFEST="$ROOT/system/commands/native-multicall-commands.txt"
 if [[ -f "$NATIVE_MANIFEST" ]]; then
-    mapfile -t NATIVE_COMMANDS < <(sed -e 's/#.*$//' -e 's/[[:space:]]*$//' "$NATIVE_MANIFEST" | grep -Ev '^(\\[|\\])?
+    mapfile -t NATIVE_COMMANDS < <(sed -e 's/#.*$//' -e 's/[[:space:]]*$//' "$NATIVE_MANIFEST" | awk '$0 != "[" && $0 != "]" && NF {print}')
 fi
 
 for command in "${NATIVE_COMMANDS[@]}"; do
