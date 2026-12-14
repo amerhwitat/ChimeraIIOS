@@ -6,6 +6,7 @@ on:
       - "kernel/**"
       - "isa/koronos/**"
       - "tools/koronos/**"
+      - "tests/kernel/**"
       - ".github/workflows/koronos-kernel.yml"
   pull_request:
     paths:
@@ -27,6 +28,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y nasm g++ binutils python3
       - name: Build Koronos ELF64
         run: bash kernel/build-koronos.sh
+      - name: Validate single-CPU boot and SMP gate policy
+        run: python3 tests/kernel/test_smp_boot_policy.py
       - name: Test protected-process admission
         run: |
           g++ -std=c++17 -I kernel/include kernel/core/elf64.cpp kernel/core/process.cpp kernel/tests/process_admission.cpp -o /tmp/chimera-process-admission
