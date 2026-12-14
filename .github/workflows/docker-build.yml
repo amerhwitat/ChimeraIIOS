@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/aurora-terminal-build-deps-20261213
     tags:
       - 'v*'
     paths:
