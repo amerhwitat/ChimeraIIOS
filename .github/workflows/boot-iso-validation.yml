@@ -146,6 +146,7 @@ jobs:
       - name: Validate GRUB linkage contract
         run: |
           grep -q 'multiboot2 /boot/koronos/koronos.elf' boot/iso/grub.cfg
+          grep -Fq "created by Amer Abdullah Suleiman Hwitat  - عامر الحويطات - Amman 11814/Jordan for support contact amer.hwitat@proton.me" boot/iso/grub.cfg
           grep -q 'background_image --mode stretch /boot/grub/aurora-wayland-glass.png' boot/iso/grub.cfg
           test -f kernel/arch/x86_64/entry.asm
           test -f kernel/arch/x86_64/koronos.ld
