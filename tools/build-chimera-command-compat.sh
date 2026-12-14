@@ -1036,7 +1036,6 @@ printf 'Dispatcher       : %s\n' "$BIN/chimera"
 printf 'Exec dispatcher  : %s\n' "$BIN/chimera-exec"
 printf 'Manifest         : %s\n' "$BUILD/chimera-command-compat.manifest"
 printf '%s\n' '============================================================'
-fi
 
 for command in "${NATIVE_COMMANDS[@]}"; do
     target="$BIN/$command"
