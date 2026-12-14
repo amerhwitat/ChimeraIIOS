@@ -184,7 +184,7 @@ source_build(){
       [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm build did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
       install -m 0755 "$src/target/release/wezterm" "$PREFIX/bin/wezterm"
       install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm-gui"
-      verify_target_binary "$PREFIX/bin/wezterm-gui" || { rm -f "$PREFIX/bin/wezterm" "$PREFIX/bin/wezterm-gui"; return 1; }
+      verify_target_binary "$PREFIX/bin/wezterm-gui" || { rm -f "$PREFIX/bin/wezterm" "$PREFIX/bin/wezterm-gui"; return 1; } ;;
     contour)
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
