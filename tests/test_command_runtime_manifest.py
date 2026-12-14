@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,11 @@ class RuntimeManifestTests(unittest.TestCase):
         self.assertEqual(native, {name.casefold() for name in allowlist})
         self.assertEqual(manifest["native_command_count"], len(allowlist))
         self.assertEqual(manifest["mode_counts"]["native"], len(allowlist))
+        source = (ROOT / "src/chimera-command-compat/chimera-cmd.c").read_text(encoding="utf-8")
+        dispatch = set(re.findall(r'if\\s*\\(!strcmp\\(cmd,\\s*"([^"]+)"\\)\\)', source))
+        dispatch.discard("chimera-cmd")
+        dispatch.discard("[")  # test's POSIX bracket alias is not a separate allowlisted command.
+        self.assertEqual(dispatch, {name.casefold() for name in allowlist})
 
     def test_catalogue_entries_are_not_promoted_to_native_by_name_alone(self):
         with tempfile.TemporaryDirectory() as directory:
