@@ -18,9 +18,10 @@ on:
       - "tools/build-full-iso.*"
       - "CMakeLists.txt"
       - "tests/boot/**"
+      - "tests/kernel/**"
       - ".github/workflows/chimera-full-iso.yml"
   push:
-    branches: [main]
+    branches: [main, fix/aurora-terminal-build-deps-20261213]
     paths:
       - "kernel/**"
       - "src/**"
