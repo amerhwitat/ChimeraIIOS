@@ -44,7 +44,7 @@ jobs:
       - name: Train knowledge RNN from reviewed, provenance-tagged records
         run: |
           set -euo pipefail
-          python "tools/cognition/trainable_rnn_lm.py" train --source "data/neural/knowledge_database.json" --output build/chimera-knowledge-rnn.json --epochs 20 --hidden 16 --seed 7
+          python "tools/cognition/trainable_rnn_lm.py" train --source "data/neural/knowledge_database.json" --output build/chimera-knowledge-rnn.json --epochs 40 --hidden 24 --seed 7
           python "tools/cognition/trainable_rnn_lm.py" score --model build/chimera-knowledge-rnn.json --text "ICE STUN TURN NAT traversal"
           test -s build/chimera-knowledge-rnn.json
       - uses: actions/upload-artifact@v4
