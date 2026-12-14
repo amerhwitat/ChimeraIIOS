@@ -1629,7 +1629,12 @@ rows=d.get("commands",[])
 names=[str(x.get("name","")).casefold() for x in rows]
 if not rows or len(names)!=len(set(names)): raise SystemExit("Command manifest empty or contains duplicate names")
 if any(not x.get("mode") or not x.get("provider") for x in rows): raise SystemExit("Command missing runtime/provider classification")
-expected_native = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
+native_allowlist = Path(sys.argv[1]).with_name("native-multicall-commands.txt")
+expected_native = {
+    line.strip().casefold()
+    for line in native_allowlist.read_text(encoding="utf-8").splitlines()
+    if line.strip() and not line.lstrip().startswith("#") and line.strip() not in {"[", "]"}
+}
 actual_native = {str(x.get("name", "")).casefold() for x in rows if x.get("mode") == "native"}
 if actual_native != expected_native:
     missing = sorted(expected_native - actual_native)
