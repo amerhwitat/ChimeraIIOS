@@ -49,22 +49,20 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install Tk and packaging dependencies
+      - name: Install system Python, Tk and packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk
-          python -m pip install pyinstaller
+          sudo apt-get install -y python3 python3-tk python3-venv
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip pyinstaller
       - name: Validate GUI and helper syntax
         run: |
-          python -m py_compile tools/mobile/chimera-mobile-flash-gui.py
+          python3 -m py_compile tools/mobile/chimera-mobile-flash-gui.py
           bash -n tools/mobile/chimera-mobile-flash.sh
           bash -n mobile/flash/mobile-flash-tool.sh
       - name: Build standalone Linux GUI
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed \
+          .venv/bin/pyinstaller --noconfirm --clean --onefile --windowed \
             --name ChimeraMobileFlashTool \
             --add-data "tools/mobile:tools/mobile" \
             --add-data "mobile/flash:mobile/flash" \
