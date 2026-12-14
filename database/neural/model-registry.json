@@ -1,7 +1,7 @@
 {
   "schema": "CHIMERA-MODEL-REGISTRY-1",
   "repository": "amerhwitat/ChimeraIIOS",
-  "updated_utc": "2026-12-14",
+  "updated_utc": "2026-12-15",
   "policy": {
     "training_offline_by_default": true,
     "personal_data_training": false,
@@ -60,6 +60,30 @@
         "no validated weights",
         "no benchmark or deployment evidence"
       ]
+    },
+    {
+      "model_id": "chimera-knowledge-rnn-seed-001",
+      "family": "RNN",
+      "architecture": "character-level vanilla RNN language model",
+      "status": "training-workflow-queued-no-new-checkpoint-verified",
+      "trainer": "tools/knowledge/train_knowledge_rnn.py",
+      "dataset": "data/neural/knowledge_database.json",
+      "checkpoint": "data/neural/trained-knowledge-rnn.json",
+      "workflow_run_url": "https://github.com/amerhwitat/ChimeraIIOS/actions/runs/49389559768",
+      "configuration": {
+        "reviewed_knowledge_entries": 14,
+        "source_count": 12,
+        "hidden_size": 16,
+        "epochs": 20,
+        "seed": 7
+      },
+      "capability": "experimental knowledge sequence scoring only",
+      "limitations": [
+        "training workflow was queued at audit time",
+        "no artifact or training metrics verified",
+        "small RNN; not an LLM",
+        "must not authorize command execution or privileged OS actions"
+      ]
     }
   ],
   "datasets": [
@@ -74,5 +98,17 @@
       "privacy": "public project metadata; no user prompts or source code"
     }
   ],
-  "evidence_boundary": "CI training and JSON weight round-trip do not establish native OS inference, ring-3 runtime readiness, ISA conformance, or production certification."
+  "evidence_boundary": "CI training and JSON weight round-trip do not establish native OS inference, ring-3 runtime readiness, ISA conformance, or production certification.",
+  "audit": {
+    "date": "2026-12-15",
+    "scope": "repository smart-model inventory",
+    "findings": {
+      "completed_training": "OctavianOS mirrored command/ISA RNN run 49370843770",
+      "pending_training": "Chimera knowledge RNN workflow 49389559768",
+      "LLM": "adapter only; no weights or fine-tuning",
+      "deep_learning": "no reviewed labeled dataset, validated weights, or benchmark",
+      "reinforcement_learning": "no reviewed environment, reward specification, dataset, or policy"
+    },
+    "evidence_boundary": "Do not claim training completion for queued runs or absent model families."
+  }
 }
