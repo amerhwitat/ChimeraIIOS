@@ -6,6 +6,8 @@ on:
       - "data/neural/knowledge_database.json"
       - "tools/cognition/trainable_rnn_lm.py"
       - "tools/cognition/test_trainable_rnn_lm.py"
+      - "tools/cognition/train_toy_cnn.py"
+      - "tests/test_toy_cnn.py"
       - ".github/workflows/trainable-rnn-lm.yml"
   pull_request:
     paths:
