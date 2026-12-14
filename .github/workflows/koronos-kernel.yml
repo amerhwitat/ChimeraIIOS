@@ -13,6 +13,7 @@ on:
       - "kernel/**"
       - "isa/koronos/**"
       - "tools/koronos/**"
+      - "tests/kernel/**"
       - ".github/workflows/koronos-kernel.yml"
   workflow_dispatch:
 concurrency:
