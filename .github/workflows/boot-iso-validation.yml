@@ -136,7 +136,7 @@ jobs:
           python3 tools/isa/export_isa_csv.py --output /tmp/ISA.csv
           cmp ISA.csv /tmp/ISA.csv
           python3 -m unittest discover -s tests/isa -p 'test_*.py' -v
-          python3 tools/isa/isa_catalog.py architectures --csv ISA.csv
+          python3 tools/isa/isa_catalog.py --csv ISA.csv architectures
       - name: Validate Aurora background contracts
         run: |
           grep -q 'background_image --mode stretch /boot/grub/aurora-wayland-glass.png' boot/iso/grub.cfg
