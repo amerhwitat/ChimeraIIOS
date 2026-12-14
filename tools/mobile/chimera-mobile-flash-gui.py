@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Chimera II OS Mobile Edition Flash Tool GUI."""
-import json,queue,subprocess,threading,sys,os
+import json,queue,subprocess,threading,sys,os,shutil
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox,ttk,filedialog
@@ -10,7 +10,9 @@ if getattr(sys, "frozen", False):
 else:
  APP_DIR=Path(__file__).resolve().parent
  ROOT=APP_DIR.parents[1]
-BUILDER=APP_DIR/"chimera-mobile-build.py"; CLI=APP_DIR/"chimera-mobile-flash.sh"; SCANNER=APP_DIR/"chimera-device-port-scan.py"; UPGRADE=APP_DIR/"chimera-mobile-upgrade.py"; PYTHON=sys.executable
+BUILDER=APP_DIR/"chimera-mobile-build.py"; CLI=APP_DIR/"chimera-mobile-flash.sh"; SCANNER=APP_DIR/"chimera-device-port-scan.py"; UPGRADE=APP_DIR/"chimera-mobile-upgrade.py"
+PYTHON=(shutil.which("python3") or shutil.which("python")) if getattr(sys, "frozen", False) else sys.executable
+if not PYTHON: raise RuntimeError("Standalone Flash Tool requires a system Python 3 interpreter for its bundled maintenance helpers.")
 class App(tk.Tk):
  def __init__(self):
   super().__init__(); self.title("Chimera II OS — Mobile Edition Flash Tool"); self.geometry("1400x900"); self.q=queue.Queue(); self._ui(); self.after(100,self._drain); self.after(250,self._poll_progress); self.detect()
