@@ -221,6 +221,7 @@ source_build(){
         mkdir -p "$CACHE/toolchains"
         curl --fail --location --retry 5 --retry-all-errors "https://ziglang.org/download/$zigver/zig-$zig_arch-linux-$zigver.tar.xz" -o "$zig_archive"
         curl --fail --location --retry 5 --retry-all-errors "https://ziglang.org/download/$zigver/zig-$zig_arch-linux-$zigver.tar.xz.minisig" -o "$zig_signature"
+        grep -F "file: $(basename "$zig_archive")" "$zig_signature" >/dev/null || { log "Zig signature trusted-comment filename does not match the requested archive"; return 1; }
         minisign -Vm "$zig_archive" -x "$zig_signature" -P "RWSGOq2NVecA2UPNdBUZykf1CCb147pkmdtYxgb3Ti+JO/wCYvhbAb/U"
         local zig_tmp="$CACHE/toolchains/.zig-$zig_arch-linux-$zigver.tmp"
         rm -rf "$zig_tmp"
