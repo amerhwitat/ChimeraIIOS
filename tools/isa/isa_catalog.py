@@ -6,7 +6,7 @@ import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CSV = ROOT / "ISA.csv"
+DEFAULT_CSV = Path("/usr/share/chimera/isa/ISA.csv") if Path("/usr/share/chimera/isa/ISA.csv").is_file() else ROOT / "ISA.csv"
 
 def load(path: Path):
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
