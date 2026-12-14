@@ -17752,6 +17752,14 @@
         "gnu_linux"
       ]
     },
+    "java_home": {
+      "name": "java_home",
+      "label": "أمر نظام — java_home",
+      "translation_status": "identifier-preserved",
+      "platforms": [
+        "macos"
+      ]
+    },
     "jel": {
       "name": "Jel",
       "label": "أمر نظام — Jel",
@@ -19206,6 +19214,14 @@
     "ls -le": {
       "name": "ls -le",
       "label": "اعرض — ls -le",
+      "translation_status": "rule-translated",
+      "platforms": [
+        "macos"
+      ]
+    },
+    "ls -outl": {
+      "name": "ls -OUTl",
+      "label": "اعرض — ls -OUTl",
       "translation_status": "rule-translated",
       "platforms": [
         "macos"
@@ -29159,6 +29175,14 @@
         "linux_posix_shells",
         "macos",
         "posix"
+      ]
+    },
+    "tail.cmd": {
+      "name": "tail.cmd",
+      "label": "أمر نظام — tail.cmd",
+      "translation_status": "identifier-preserved",
+      "platforms": [
+        "windows_cmd"
       ]
     },
     "takeown": {
