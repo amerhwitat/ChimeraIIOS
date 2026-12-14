@@ -10,14 +10,18 @@ architecture records, but many are inventory-only and have no verified forms.
 - `architecture`, `isa_class`, `family`, `word_bits`, `architecture_status`,
   `encoding_model`: architecture-level identity and encoding model.
 - `mnemonic`, `form_id`, `operands`, `optional_operands`, `syntax`:
-  instruction form and operand contract. The legacy source rows do not express
-  optionality, so `optional_operands` is blank rather than guessed.
+  instruction form and operand contract. `optional_operands` is populated only
+  when a unique architecture-family/mnemonic match exists in `isa/catalog.json`;
+  otherwise it remains blank rather than guessed.
 - `length_bits`, `encoding_value_binary`, `encoding_mask_binary`:
   canonical bit strings from the source database.
 - `encoding_value_hex`, `encoding_mask_hex`: nibble-padded hexadecimal
   representations of those bit strings. These values are not necessarily full
   instruction byte streams, and variable operand bits remain represented by
   the mask.
+- `catalog_id`, `encoding_fields`, `catalog_sample_assembly`,
+  `catalog_sample_binary`, `catalog_sample_hex`: optional enrichment from a
+  unique matching record in `isa/catalog.json`.
 - `encoding_status`, `source_id`, `source_url`, `database_version`:
   provenance and review state.
 - `execution_status`: deliberately not asserted by the catalogue exporter.
