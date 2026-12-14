@@ -1,7 +1,7 @@
 name: Koronos Kernel Build
 on:
   push:
-    branches: [ main ]
+    branches: [ main, fix/aurora-terminal-build-deps-20261213 ]
     paths:
       - "kernel/**"
       - "isa/koronos/**"
