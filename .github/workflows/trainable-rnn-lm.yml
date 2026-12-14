@@ -73,7 +73,7 @@ jobs:
           if not any(x.get("run_id")==run_id for x in registry["runs"]):
             registry["runs"].append(run)
           registry["latest_knowledge_rnn"]=run
-          registry["latest_training_attempt"]={"run_id":run.get("run_id"),"run_url":run.get("run_url"),"status":"completed","checkpoint_created":True if False else True,"metrics":run.get("training"),"checkpoint_sha256":run.get("checkpoint_sha256")}
+          registry["latest_training_attempt"]={"run_id":run.get("run_id"),"run_url":run.get("run_url"),"status":"completed","checkpoint_created":True,"metrics":run.get("training"),"checkpoint_sha256":run.get("checkpoint_sha256")}
           registry["updated_utc"]="2026-12-15"
           registry_path.write_text(json.dumps(registry,indent=2)+"\n")
           Path("data/neural/training_run_latest.json").write_text(json.dumps(run,indent=2)+"\n")
