@@ -9,6 +9,7 @@ boots. ISO creation and BIOS/UEFI verification remain separate acceptance gates.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import os
 from pathlib import Path
@@ -54,7 +55,11 @@ def main() -> int:
     artifact = REPO / "dist" / f"{NAME}{suffix}"
     if not artifact.is_file() or artifact.stat().st_size == 0:
         raise SystemExit(f"PyInstaller did not produce a non-empty executable: {artifact}")
+    digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    checksum = artifact.with_name(artifact.name + ".sha256")
+    checksum.write_text(f"{digest}  {artifact.name}\\n", encoding="ascii")
     print(f"Standalone ISO-Tool executable: {artifact}")
+    print(f"SHA-256: {digest}")
     print("Note: this validates packaging only; run image validation and BIOS/UEFI boot tests separately.")
     return 0
 
