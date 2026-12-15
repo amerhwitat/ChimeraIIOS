@@ -21,7 +21,19 @@ class App(tk.Tk):
   for label,fn in upgrade_buttons: ttk.Button(u,text=label,command=fn).pack(side="left",padx=3)
   ttk.Label(u,text="Plan schema CHM-UPGRADE-MANIFEST-1 • exact serial + SHA-256 per image • userdata/metadata never written").pack(anchor="w",pady=(6,0))
   p=ttk.Panedwindow(r,orient="horizontal"); p.pack(fill="both",expand=True,pady=12); a=ttk.LabelFrame(p,text="Devices / hardware / software",padding=10); z=ttk.LabelFrame(p,text="Build / flash log",padding=10); p.add(a,weight=1); p.add(z,weight=2)
-  self.info=tk.Text(a,state="disabled",wrap="word"); self.info.pack(fill="both",expand=True); self.log=tk.Text(z,state="disabled",wrap="word"); self.log.pack(fill="both",expand=True); self.status=tk.StringVar(value="Ready"); ttk.Label(r,textvariable=self.status).pack(anchor="w")
+  self.info=self._scrolled_text(a); self.log=self._scrolled_text(z); self.status=tk.StringVar(value="Ready"); ttk.Label(r,textvariable=self.status).pack(anchor="w")
+ def _scrolled_text(self,parent):
+  """Create a text pane with independent vertical and horizontal scrolling."""
+  frame=ttk.Frame(parent); frame.pack(fill="both",expand=True)
+  widget=tk.Text(frame,state="disabled",wrap="none",undo=False)
+  vertical=ttk.Scrollbar(frame,orient="vertical",command=widget.yview)
+  horizontal=ttk.Scrollbar(frame,orient="horizontal",command=widget.xview)
+  widget.configure(yscrollcommand=vertical.set,xscrollcommand=horizontal.set)
+  widget.grid(row=0,column=0,sticky="nsew")
+  vertical.grid(row=0,column=1,sticky="ns")
+  horizontal.grid(row=1,column=0,sticky="ew")
+  frame.grid_rowconfigure(0,weight=1); frame.grid_columnconfigure(0,weight=1)
+  return widget
  def put(self,w,s): w.configure(state="normal"); w.insert("end",str(s)+"\n"); w.see("end"); w.configure(state="disabled")
  def _drain(self):
   try:
