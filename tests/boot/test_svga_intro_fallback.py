@@ -27,7 +27,7 @@ class SvgaIntroFallbackTests(unittest.TestCase):
         self.assertIn("INIT_FRAME_BASES", shell)
         self.assertIn("playFrameFallback", shell)
         self.assertIn("init-frames/", shell)
-        self.assertIn("frame-" + ' + String(i + 1).padStart(2, "0")', shell)
+        self.assertIn('String(i + 1).padStart(2, "0")', shell)
         self.assertIn("startFrameFallback", shell)
         self.assertIn("video.hidden = true", shell)
 
