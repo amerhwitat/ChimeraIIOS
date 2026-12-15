@@ -1,13 +1,15 @@
 {
   "schema": "CHM-COMMAND-RUNTIME-CAPABILITIES-1",
-  "policy": "Catalog presence does not mean a binary or implementation exists. Native entries are backed by src/chimera-command-compat/chimera-cmd.c; all other external commands require the named runtime/provider.",
+  "policy": "Catalog presence does not mean a binary or implementation exists. Native entries are read from system/commands/native-multicall-commands.txt and backed by src/chimera-command-compat/chimera-cmd.c; all other external commands require the named runtime/provider.",
   "native_binary": "rootfs/usr/bin/chimera-cmd",
-  "command_count": 4144,
+  "native_allowlist": "system/commands/native-multicall-commands.txt",
+  "native_command_count": 49,
+  "command_count": 4146,
   "mode_counts": {
-    "compatibility-provider-required": 3905,
-    "native": 15,
-    "native-provider-required": 171,
-    "shell-builtin": 53
+    "compatibility-provider-required": 3897,
+    "native": 49,
+    "native-provider-required": 149,
+    "shell-builtin": 51
   },
   "commands": [
     {
@@ -7021,6 +7023,16 @@
       ]
     },
     {
+      "name": "arch",
+      "platforms": [
+        "chimera_native"
+      ],
+      "mode": "native",
+      "provider": "chimera-cmd",
+      "arabic_label": null,
+      "source_urls": []
+    },
+    {
       "name": "Archimedes",
       "platforms": [
         "gnu_linux"
@@ -8177,13 +8189,14 @@
       "name": "basename",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — basename",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/basename.html",
@@ -15223,14 +15236,15 @@
     {
       "name": "cut",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — cut",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cut.html",
@@ -16980,13 +16994,14 @@
       "name": "dirname",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "اعرض — dirname",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/dirname.html",
@@ -19570,14 +19585,15 @@
     {
       "name": "env",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — env",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/env.html",
@@ -20534,13 +20550,14 @@
     {
       "name": "expr",
       "platforms": [
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "darwin-or-posix-provider",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — expr",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/expr.html",
@@ -26389,14 +26406,15 @@
     {
       "name": "head",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — head",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/head.html",
@@ -27001,14 +27019,15 @@
     {
       "name": "id",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — id",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/id.html",
@@ -29867,14 +29886,15 @@
     {
       "name": "ln",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — ln",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ln.html",
@@ -30288,13 +30308,14 @@
     {
       "name": "logname",
       "platforms": [
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "darwin-or-posix-provider",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — logname",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/logname.html",
@@ -32104,12 +32125,13 @@
       "name": "mktemp",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — mktemp",
       "source_urls": [
         "https://ss64.com/bash/mktemp.html",
@@ -34123,13 +34145,14 @@
     {
       "name": "nl",
       "platforms": [
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "darwin-or-posix-provider",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — nl",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nl.html",
@@ -34262,6 +34285,16 @@
       ],
       "mode": "native-provider-required",
       "provider": "installed toolchain/provider",
+      "arabic_label": null,
+      "source_urls": []
+    },
+    {
+      "name": "nproc",
+      "platforms": [
+        "chimera_native"
+      ],
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": null,
       "source_urls": []
     },
@@ -37054,12 +37087,13 @@
       "name": "printenv",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — printenv",
       "source_urls": [
         "https://ss64.com/bash/printenv.html",
@@ -37069,14 +37103,15 @@
     {
       "name": "printf",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "shell-builtin",
-      "provider": "chimera-shell",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "اطبع نصاً منسقاً",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html",
@@ -38555,11 +38590,12 @@
     {
       "name": "readlink",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — readlink",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/readlink.html"
@@ -38597,12 +38633,13 @@
     {
       "name": "realpath",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — realpath",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/realpath.html",
@@ -40744,6 +40781,7 @@
     {
       "name": "rmdir",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
@@ -40753,8 +40791,8 @@
         "windows-cmd",
         "windows_cmd"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "Windows command interpreter or compatible implementation",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "احذف مجلداً",
       "source_urls": [
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rmdir",
@@ -42136,12 +42174,13 @@
       "name": "seq",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — seq",
       "source_urls": [
         "https://ss64.com/bash/seq.html",
@@ -43981,14 +44020,15 @@
     {
       "name": "sleep",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — sleep",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sleep.html",
@@ -44161,6 +44201,7 @@
     {
       "name": "sort",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
@@ -44171,8 +44212,8 @@
         "windows-cmd",
         "windows_cmd"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "Windows command interpreter or compatible implementation",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — sort",
       "source_urls": [
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sort",
@@ -44850,13 +44891,14 @@
     {
       "name": "stat",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — stat",
       "source_urls": [
         "https://ss64.com/bash/stat.html",
@@ -45790,11 +45832,12 @@
     {
       "name": "sync",
       "platforms": [
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "darwin-or-posix-provider",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "مزامنة (sync)",
       "source_urls": [
         "https://ss64.com/bash/sync.html"
@@ -46245,14 +46288,15 @@
     {
       "name": "tail",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — tail",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tail.html",
@@ -46436,14 +46480,15 @@
     {
       "name": "tee",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — tee",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tee.html",
@@ -46639,14 +46684,15 @@
     {
       "name": "test",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "shell-builtin",
-      "provider": "chimera-shell",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "اختبار (test)",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html",
@@ -47243,14 +47289,15 @@
     {
       "name": "tr",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — tr",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tr.html",
@@ -47678,13 +47725,14 @@
     {
       "name": "tty",
       "platforms": [
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "darwin-or-posix-provider",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — tty",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tty.html",
@@ -47933,6 +47981,7 @@
     {
       "name": "uname",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
@@ -47940,8 +47989,8 @@
         "posix",
         "vbscript"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "معلومات النظام",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uname.html",
@@ -48141,14 +48190,15 @@
       "name": "uniq",
       "platforms": [
         "busybox",
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — uniq",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uniq.html",
@@ -48214,10 +48264,11 @@
     {
       "name": "unlink",
       "platforms": [
+        "chimera_native",
         "posix"
       ],
-      "mode": "compatibility-provider-required",
-      "provider": "platform-runtime-not-selected",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — unlink",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/unlink.html"
@@ -48518,12 +48569,13 @@
       "name": "uptime",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "macos",
         "system-services"
       ],
-      "mode": "native-provider-required",
-      "provider": "native utility plus matching service manager/kernel interface",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — uptime",
       "source_urls": [
         "https://ss64.com/mac/uptime.html"
@@ -49737,14 +49789,15 @@
     {
       "name": "wc",
       "platforms": [
+        "chimera_native",
         "gnu-coreutils",
         "linux_bash",
         "linux_posix_shells",
         "macos",
         "posix"
       ],
-      "mode": "native-provider-required",
-      "provider": "native provider binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — wc",
       "source_urls": [
         "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/wc.html",
@@ -51491,12 +51544,13 @@
       "name": "yes",
       "platforms": [
         "busybox",
+        "chimera_native",
         "linux_bash",
         "linux_posix_shells",
         "macos"
       ],
-      "mode": "native-provider-required",
-      "provider": "installed BusyBox multicall binary",
+      "mode": "native",
+      "provider": "chimera-cmd",
       "arabic_label": "أمر نظام — yes",
       "source_urls": [
         "https://ss64.com/bash/yes.html",
