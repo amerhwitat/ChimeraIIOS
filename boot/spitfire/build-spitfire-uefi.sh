@@ -27,6 +27,8 @@ gcc -I"$EFI_INC" -I"$EFI_INC/x86_64" -I"$EFI_INC/protocol" -DEFI_FUNCTION_WRAPPE
   -c "$ROOT/boot/spitfire/sfu_uefi.c" -o "$OUT/spitfire-uefi.o"
 ld -nostdlib -znocombreloc -T "$LDS" -shared -Bsymbolic \
   "$CRT" "$OUT/spitfire-uefi.o" -L"$LIBDIR" -lefi -lgnuefi -o "$OUT/spitfire-uefi.so"
+file "$OUT/spitfire-uefi.so"
+readelf -h "$OUT/spitfire-uefi.so"
 objcopy -j .text -j .sdata -j .data -j .dynamic -j .dynsym \
   -j .rel -j .rela -j .reloc --target=efi-app-x86_64 \
   "$OUT/spitfire-uefi.so" "$OUT/spitfire-uefi.efi"
