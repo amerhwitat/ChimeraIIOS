@@ -1,5 +1,15 @@
 # Spit Fire UEFI loader
 
-The UEFI source uses gnu-efi when that toolchain is installed. The ISO builder does not require it: environments without an EFI cross-toolchain retain the GRUB/xorriso UEFI path when available and otherwise use the existing Multiboot2 BIOS bootstrap.
+The x86_64 UEFI path is firmware -> Spit Fire EFI application -> GRUB 2 EFI
+application -> Jasper/GRUB policy -> Koronos Multiboot2 kernel.
 
-Expected installed path in the final media: `EFI/BOOT/BOOTX64.EFI`. The loader boundary records the firmware/system-table contract and reserves the kernel verification and `ExitBootServices` handoff for the production EFI build.
+Spit Fire uses GNU-EFI and firmware boot-services LoadImage and StartImage to
+start GRUB from the same boot volume. GRUB owns filesystem support, Secure Boot
+integration, Multiboot2 loading and the final kernel handoff. Spit Fire does
+not claim to load an ELF kernel directly or call ExitBootServices prematurely.
+
+Build: `bash boot/spitfire/build-spitfire-uefi.sh build/boot-artifacts/uefi`
+
+GNU-EFI is optional. If headers, linker script, CRT object and libraries are
+missing, the builder retains the standalone GRUB BOOTX64.EFI path and reports
+that fallback. The release manifest must identify the path actually packaged.
