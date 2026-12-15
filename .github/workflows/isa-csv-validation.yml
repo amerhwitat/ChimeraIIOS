@@ -1,0 +1,26 @@
+name: ISA CSV Catalog Validation
+
+on:
+  pull_request:
+    paths:
+      - "ISA.csv"
+      - "tools/isa/validate-isa-csv.py"
+      - ".github/workflows/isa-csv-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ISA.csv"
+      - "tools/isa/validate-isa-csv.py"
+      - ".github/workflows/isa-csv-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-isa-csv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate CSV schema, coverage and opcode encodings
+        run: python3 tools/isa/validate-isa-csv.py
