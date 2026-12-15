@@ -154,6 +154,23 @@ def connect_peer(root,peer_id,endpoint,ca_file,client_cert,client_key,confirmed)
     peer["connected"]=True; peer["last_seen"]=now(); peer["last_exchange_at"]=now(); peer["metadata_snapshot"]=str(snapshot.relative_to(root)); write_peers(root,db)
     return {"peer_id":peer_id,"node_id":peer["node_id"],"metadata_snapshot":str(snapshot)}
 
+def authorize_inbound_peer(root, peer_id, node_id, certificate_der):
+    if not certificate_der:
+        raise MeshError("mutual TLS client certificate is missing")
+    fingerprint = hashlib.sha256(certificate_der).hexdigest()
+    db = load_peers(root)
+    peer = find_peer(db, peer_id)
+    if peer.get("trust_state") != "approved" or peer.get("node_id") != node_id:
+        raise MeshError("inbound peer is not approved for this node identity")
+    if peer.get("certificate_sha256") != fingerprint:
+        raise MeshError("inbound peer TLS certificate fingerprint mismatch")
+    peer["connected"] = True
+    peer["last_seen"] = now()
+    peer["last_exchange_at"] = now()
+    write_peers(root, db)
+    return peer
+
+
 def node_map(root):
     local=ensure_layout(root); db=load_peers(root); nodes=[{"id":local["node_id"],"kind":"local","connected":True}]; edges=[]
     for peer in db["records"]:
@@ -167,11 +184,9 @@ def serve(root,host,port,cert,key,client_ca):
         def do_GET(self):
             if self.path!="/v1/metadata": self.send_error(404); return
             peer_id=self.headers.get("X-Chimera-Peer-ID",""); node_id=self.headers.get("X-Chimera-Node-ID","")
-            certificate=self.connection.getpeercert(binary_form=True); fingerprint=hashlib.sha256(certificate).hexdigest() if certificate else ""
-            try: peer_db=load_peers(root); peer=find_peer(peer_db,peer_id)
+            certificate=self.connection.getpeercert(binary_form=True)
+            try: authorize_inbound_peer(root,peer_id,node_id,certificate)
             except MeshError: self.send_error(403); return
-            if peer.get("trust_state")!="approved" or peer.get("node_id")!=node_id or peer.get("certificate_sha256")!=fingerprint: self.send_error(403); return
-            peer["connected"]=True; peer["last_seen"]=now(); peer["last_exchange_at"]=now(); write_peers(root,peer_db)
             body=json.dumps(local_metadata(root),sort_keys=True).encode("utf-8")
             if len(body)>MAX_METADATA_BYTES: self.send_error(413); return
             self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
