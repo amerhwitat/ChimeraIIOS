@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
 SPEC=importlib.util.spec_from_file_location("chimera_node_mesh",ROOT/"tools/network/chimera-node-mesh.py")
@@ -25,8 +26,9 @@ class NodeMeshTests(unittest.TestCase):
             with self.assertRaisesRegex(mesh.MeshError,"not approved"):
                 mesh.connect_peer(root,"node-b","https://peer.example:8765","ca.pem","client.pem","client.key",True)
             mesh.approve_peer(root,"node-b",True)
-            with self.assertRaisesRegex(mesh.MeshError,"confirmation"):
-                mesh.connect_peer(root,"node-b","https://peer.example:8765","ca.pem","client.pem","client.key",False)
+            with patch("builtins.input", return_value="n"):
+                with self.assertRaisesRegex(mesh.MeshError,"cancelled"):
+                    mesh.connect_peer(root,"node-b","https://peer.example:8765","ca.pem","client.pem","client.key",False)
 
     def test_inbound_peer_requires_approved_identity_and_certificate_pin(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -74,7 +76,8 @@ class NodeMeshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); mesh.register_peer(root,"node-b","peer-node-b","a"*64,[]); mesh.approve_peer(root,"node-b",True)
             db=mesh.load_peers(root); mesh.find_peer(db,"node-b")["connected"]=True; mesh.write_peers(root,db)
-            with self.assertRaisesRegex(mesh.MeshError,"confirmation"): mesh.disconnect_peer(root,"node-b",False)
+            with patch("builtins.input", return_value="n"):
+                with self.assertRaisesRegex(mesh.MeshError,"cancelled"): mesh.disconnect_peer(root,"node-b",False)
             mesh.disconnect_peer(root,"node-b",True)
             self.assertFalse(mesh.find_peer(mesh.load_peers(root),"node-b")["connected"])
 
