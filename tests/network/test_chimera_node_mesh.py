@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +12,16 @@ mesh=importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mesh)
 
 class NodeMeshTests(unittest.TestCase):
+    def test_user_database_seeds_from_installed_metadata_templates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); templates=root/"templates"; templates.mkdir()
+            model={"schema":"CHIMERA-MODELS-1","records":[{"model_id":"seeded-rnn","version":"1","sha256":"9"*64}]}
+            mesh.atomic_json(templates/"models.json",model)
+            with patch.dict(os.environ,{"CHIMERA_NODE_MESH_TEMPLATES":str(templates)}):
+                data=root/"user-state"; mesh.ensure_layout(data)
+            loaded=json.loads((data/"models.json").read_text())
+            self.assertEqual(loaded["records"][0]["model_id"],"seeded-rnn")
+
     def test_peer_registration_is_pending_and_does_not_store_endpoint(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); mesh.register_peer(root,"node-b","peer-node-b","a"*64,["models","drivers"])
