@@ -20,7 +20,7 @@ AArch64,RISC,"SUB","SUB Xd,Xn,Xm","sf|11001011|Rm|000000|Rn|Rd","0xCB000000|(Rm<
 AArch64,RISC,"AND","AND Xd,Xn,Xm","sf|00001010|Rm|000000|Rn|Rd","0x8A000000|(Rm<<16)|(Rn<<5)|Rd","Xd,Xn,Xm",shifted logical variants,A64
 AArch64,RISC,"ORR","ORR Xd,Xn,Xm","sf|00101010|Rm|000000|Rn|Rd","0xAA000000|(Rm<<16)|(Rn<<5)|Rd","Xd,Xn,Xm",shifted variants,A64
 AArch64,RISC,"EOR","EOR Xd,Xn,Xm","sf|01001010|Rm|000000|Rn|Rd","0xCA000000|(Rm<<16)|(Rn<<5)|Rd","Xd,Xn,Xm",shifted variants,A64
-AArch64,RISC,MOV,"MOV Xd,Xn",ORR alias,alias,Xd,Xn,MOVZ/MOVN/MOVK for immediates,A64
+AArch64,RISC,MOV,"MOV Xd,Xn",ORR alias,alias,"Xd,Xn","MOVZ/MOVN/MOVK for immediates",A64
 AArch64,RISC,LDR,"LDR Xt,[Xn,#imm]","size|111|01|...",class encoding,"Xt,[Xn,#imm]",scaled imm12/pre/post-index variants,A64
 AArch64,RISC,STR,"STR Xt,[Xn,#imm]","size|111|01|...",class encoding,"Xt,[Xn,#imm]",scaled imm12/pre/post-index variants,A64
 AArch64,RISC,B,"B label","000101|imm26","0x14000000|imm26",label,conditional B.cond separate,A64
