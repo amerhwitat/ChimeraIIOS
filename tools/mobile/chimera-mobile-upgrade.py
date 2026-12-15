@@ -273,6 +273,9 @@ def apply_plan(
         )
 
     for item in plan["images"]:
+        image_path = Path(item["path"])
+        if not image_path.is_file() or sha256_file(image_path) != item["sha256"]:
+            raise UpgradeError(f"upgrade image changed after plan validation: {image_path}")
         print(f"flash {item['partition']} <- {item['path']} ({item['sha256'][:12]}…)")
         result = run(
             ["fastboot", "-s", serial, "flash", item["partition"], str(item["path"])],
