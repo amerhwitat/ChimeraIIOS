@@ -30,7 +30,7 @@ ld -nostdlib -znocombreloc -T "$LDS" -shared -Bsymbolic \
 file "$OUT/spitfire-uefi.so"
 readelf -h "$OUT/spitfire-uefi.so"
 objcopy -j .text -j .sdata -j .data -j .dynamic -j .dynsym \
-  -j .rel -j .rela -j .reloc --target=efi-app-x86_64 \
+  -j .rel -j .rela -j .reloc --output-target=efi-app-x86_64 \
   "$OUT/spitfire-uefi.so" "$OUT/spitfire-uefi.efi"
 test -s "$OUT/spitfire-uefi.efi"
 file "$OUT/spitfire-uefi.efi" | grep -qi 'PE32+.*EFI application'
