@@ -204,6 +204,25 @@ jobs:
             exit 1
           fi
 
+      - name: Exercise native E1000 and legacy VirtIO NICs in QEMU
+        run: |
+          set -Eeuo pipefail
+          bash tools/runtime/check-koronos-native-net.sh
+
+      - name: Upload native NIC QEMU evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-native-nic-qemu-evidence
+          path: |
+            build/koronos-native-net/result.txt
+            build/koronos-native-net/iso.sha256
+            build/koronos-native-net/e1000.log
+            build/koronos-native-net/virtio.log
+            build/koronos-native-net/e1000.qemu.stderr
+            build/koronos-native-net/virtio.qemu.stderr
+          if-no-files-found: warn
+
       - name: Verify Live, Installer, and Recovery ring-3 probes (not production userspace)
         id: userspace_gate
         shell: bash
