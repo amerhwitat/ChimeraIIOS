@@ -124,7 +124,7 @@ def sanitize_records(values, kind):
             raise MeshError(f"peer {kind} contains an invalid identity or digest")
         clean = {key: record[key] for key in record if key in allowed}
         clean[digest_field] = digest
-        for optional_digest in ({"corpus_sha256"} if kind == "models" else {"signing_fingerprint"}):
+        for optional_digest in ({"corpus_sha256", "report_sha256", "artifact_sha256"} if kind == "models" else {"signing_fingerprint"}):
             if clean.get(optional_digest) and not SHA256_PATTERN.fullmatch(str(clean[optional_digest])):
                 raise MeshError(f"peer {kind} contains an invalid optional digest")
         clean_records.append(clean)
@@ -152,8 +152,10 @@ def add_metadata(root,kind,record):
     id_field="model_id" if kind=="model" else "driver_id"; digest_field="sha256" if kind=="model" else "package_sha256"
     identifier=str(record.get(id_field,"")); digest=str(record.get(digest_field,"")).lower()
     if not ID_PATTERN.fullmatch(identifier) or not SHA256_PATTERN.fullmatch(digest): raise MeshError(f"{id_field} and {digest_field} must be valid")
-    allowed={"model_id","model_type","architecture","version","sha256","training_run","corpus_sha256","driver_id","device_class","abi","package_sha256","signing_fingerprint","evidence","status"}
+    allowed={"model_id","model_type","architecture","version","sha256","training_run","corpus_sha256","report_sha256","artifact_sha256","training_epochs","training_characters","vocabulary_size","sequence_length","synthetic_samples_per_class","components","knowledge_base_included","knowledge_base_sources","ensemble_strategy","validation_metrics","evaluation_caveat","architecture_version","artifact_run","artifact_name","source_repo","source_commit","driver_id","device_class","abi","package_sha256","signing_fingerprint","evidence","status"}
     clean={key:record[key] for key in record if key in allowed}; clean[digest_field]=digest; clean["updated_at"]=now()
+    optional_digests={"corpus_sha256","report_sha256","artifact_sha256"} if kind=="model" else {"signing_fingerprint"}
+    if any(clean.get(key) and not SHA256_PATTERN.fullmatch(str(clean[key])) for key in optional_digests): raise MeshError("optional metadata digest is invalid")
     filename="models.json" if kind=="model" else "drivers.json"; schema="CHIMERA-MODELS-1" if kind=="model" else "CHIMERA-DRIVERS-1"
     db=read_json(root/filename,{"schema":schema,"records":[]})
     if any(item.get(id_field)==identifier and item.get("version")==clean.get("version") for item in db["records"]): raise MeshError(f"{kind} metadata version already exists")
