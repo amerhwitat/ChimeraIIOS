@@ -44,12 +44,25 @@ def read_json(path, default):
     if not isinstance(value,dict): raise MeshError(f"invalid JSON database: {path}")
     return value
 
+def template_document(filename, fallback):
+    template_root = Path(os.environ.get("CHIMERA_NODE_MESH_TEMPLATES", "/usr/share/chimera/network"))
+    template_path = template_root / filename
+    if template_path.is_file():
+        try:
+            document = json.loads(template_path.read_text(encoding="utf-8"))
+            if isinstance(document, dict):
+                return document
+        except (OSError, json.JSONDecodeError):
+            pass
+    return fallback
+
+
 def ensure_layout(root):
     root.mkdir(parents=True,exist_ok=True)
     node=read_json(root/"node.json",{"schema":"CHIMERA-NODE-1","node_id":str(uuid.uuid4()),"created_at":now()})
     if node.get("schema")!="CHIMERA-NODE-1" or not ID_PATTERN.fullmatch(str(node.get("node_id",""))): raise MeshError("invalid local node identity database")
     peers_path=root/"peers.json"
-    peers=read_json(peers_path,{"schema":PEER_SCHEMA,"updated":now(),"records":[],"record_fields":["peer_id","node_id","transport","role","capabilities","certificate_sha256","trust_state","connected","last_seen","last_exchange_at","metadata_snapshot"]})
+    peers=read_json(peers_path,template_document("peers.json",{"schema":PEER_SCHEMA,"updated":now(),"records":[],"record_fields":["peer_id","node_id","transport","role","capabilities","certificate_sha256","trust_state","connected","last_seen","last_exchange_at","metadata_snapshot"]}))
     if peers.get("schema")=="CHIMERA-PEERS-1":
         migrated=[]
         for old in peers.get("records",[]):
@@ -60,7 +73,7 @@ def ensure_layout(root):
         atomic_json(peers_path,peers)
     if peers.get("schema")!=PEER_SCHEMA or not isinstance(peers.get("records"),list): raise MeshError("invalid peer database schema")
     for filename,schema in (("models.json","CHIMERA-MODELS-1"),("drivers.json","CHIMERA-DRIVERS-1")):
-        db=read_json(root/filename,{"schema":schema,"updated":now(),"records":[]})
+        db=read_json(root/filename,template_document(filename,{"schema":schema,"updated":now(),"records":[]}))
         if db.get("schema")!=schema or not isinstance(db.get("records"),list): raise MeshError(f"invalid metadata database: {filename}")
     (root/"remote").mkdir(exist_ok=True)
     return node
