@@ -1,0 +1,573 @@
+{
+  "schema": "CHIMERA-VOICECONNECT-ICON-SOURCES-1",
+  "method": "Labels were read with Windows.Media.Ocr from the reference sheet and cell boxes were measured from the sheet's uniform-background bands (6 columns x 4 rows of 128x128 cells). The filename is derived from the read label; `ocr_raw` keeps the exact OCR output for provenance where letters were corrected.",
+  "tile": {
+    "size": 112,
+    "pad": 4,
+    "corner_radius": 24,
+    "feather": 1.2
+  },
+  "sources": [
+    {
+      "file": "voiceconnect-controls-960x680.png",
+      "sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "width": 960,
+      "height": 680,
+      "ocr": "Windows.Media.Ocr (en-US)",
+      "labels": [
+        {
+          "id": "vc-about-r1c1",
+          "label": "about",
+          "ocr_raw": "about",
+          "row": 1,
+          "column": 1,
+          "cell_box": [
+            16,
+            8,
+            144,
+            136
+          ],
+          "label_top": 142,
+          "label_bottom": 150,
+          "label_box": [
+            16,
+            142,
+            144,
+            150
+          ],
+          "center_x": 80,
+          "tile_top": 16
+        },
+        {
+          "id": "vc-audio-call-r1c2",
+          "label": "audio-call",
+          "ocr_raw": "audio-call",
+          "row": 1,
+          "column": 2,
+          "cell_box": [
+            176,
+            8,
+            304,
+            136
+          ],
+          "label_top": 142,
+          "label_bottom": 150,
+          "label_box": [
+            176,
+            142,
+            304,
+            150
+          ],
+          "center_x": 240,
+          "tile_top": 16
+        },
+        {
+          "id": "vc-audio-r1c3",
+          "label": "audio",
+          "ocr_raw": "audio",
+          "row": 1,
+          "column": 3,
+          "cell_box": [
+            336,
+            8,
+            464,
+            136
+          ],
+          "label_top": 142,
+          "label_bottom": 150,
+          "label_box": [
+            336,
+            142,
+            464,
+            150
+          ],
+          "center_x": 400,
+          "tile_top": 16
+        },
+        {
+          "id": "vc-camera-r1c4",
+          "label": "camera",
+          "ocr_raw": "camera",
+          "row": 1,
+          "column": 4,
+          "cell_box": [
+            496,
+            8,
+            624,
+            136
+          ],
+          "label_top": 142,
+          "label_bottom": 150,
+          "label_box": [
+            496,
+            142,
+            624,
+            150
+          ],
+          "center_x": 560,
+          "tile_top": 16
+        },
+        {
+          "id": "vc-chat-r1c5",
+          "label": "chat",
+          "ocr_raw": "chat",
+          "row": 1,
+          "column": 5,
+          "cell_box": [
+            656,
+            8,
+            784,
+            136
+          ],
+          "label_top": 142,
+          "label_bottom": 150,
+          "label_box": [
+            656,
+            142,
+            784,
+            150
+          ],
+          "center_x": 720,
+          "tile_top": 16
+        },
+        {
+          "id": "vc-close-r1c6",
+          "label": "close",
+          "ocr_raw": "cle",
+          "row": 1,
+          "column": 6,
+          "cell_box": [
+            816,
+            8,
+            944,
+            136
+          ],
+          "label_top": 142,
+          "label_bottom": 150,
+          "label_box": [
+            816,
+            142,
+            944,
+            150
+          ],
+          "center_x": 880,
+          "tile_top": 16
+        },
+        {
+          "id": "vc-cloud-sync-r2c1",
+          "label": "cloud-sync",
+          "ocr_raw": "cloud-sync",
+          "row": 2,
+          "column": 1,
+          "cell_box": [
+            16,
+            178,
+            144,
+            306
+          ],
+          "label_top": 312,
+          "label_bottom": 320,
+          "label_box": [
+            16,
+            312,
+            144,
+            320
+          ],
+          "center_x": 80,
+          "tile_top": 186
+        },
+        {
+          "id": "vc-contacts-r2c2",
+          "label": "contacts",
+          "ocr_raw": "contacts",
+          "row": 2,
+          "column": 2,
+          "cell_box": [
+            176,
+            178,
+            304,
+            306
+          ],
+          "label_top": 312,
+          "label_bottom": 320,
+          "label_box": [
+            176,
+            312,
+            304,
+            320
+          ],
+          "center_x": 240,
+          "tile_top": 186
+        },
+        {
+          "id": "vc-discovery-r2c3",
+          "label": "discovery",
+          "ocr_raw": "discovery",
+          "row": 2,
+          "column": 3,
+          "cell_box": [
+            336,
+            178,
+            464,
+            306
+          ],
+          "label_top": 312,
+          "label_bottom": 320,
+          "label_box": [
+            336,
+            312,
+            464,
+            320
+          ],
+          "center_x": 400,
+          "tile_top": 186
+        },
+        {
+          "id": "vc-effects-r2c4",
+          "label": "effects",
+          "ocr_raw": "effects",
+          "row": 2,
+          "column": 4,
+          "cell_box": [
+            496,
+            178,
+            624,
+            306
+          ],
+          "label_top": 312,
+          "label_bottom": 320,
+          "label_box": [
+            496,
+            312,
+            624,
+            320
+          ],
+          "center_x": 560,
+          "tile_top": 186
+        },
+        {
+          "id": "vc-exit-r2c5",
+          "label": "exit",
+          "ocr_raw": "exit",
+          "row": 2,
+          "column": 5,
+          "cell_box": [
+            656,
+            178,
+            784,
+            306
+          ],
+          "label_top": 312,
+          "label_bottom": 320,
+          "label_box": [
+            656,
+            312,
+            784,
+            320
+          ],
+          "center_x": 720,
+          "tile_top": 186
+        },
+        {
+          "id": "vc-filters-r2c6",
+          "label": "filters",
+          "ocr_raw": "filters",
+          "row": 2,
+          "column": 6,
+          "cell_box": [
+            816,
+            178,
+            944,
+            306
+          ],
+          "label_top": 312,
+          "label_bottom": 320,
+          "label_box": [
+            816,
+            312,
+            944,
+            320
+          ],
+          "center_x": 880,
+          "tile_top": 186
+        },
+        {
+          "id": "vc-fullscreen-r3c1",
+          "label": "fullscreen",
+          "ocr_raw": "fullcreen",
+          "row": 3,
+          "column": 1,
+          "cell_box": [
+            16,
+            348,
+            144,
+            476
+          ],
+          "label_top": 484,
+          "label_bottom": 490,
+          "label_box": [
+            16,
+            484,
+            144,
+            490
+          ],
+          "center_x": 80,
+          "tile_top": 356
+        },
+        {
+          "id": "vc-help-r3c2",
+          "label": "help",
+          "ocr_raw": "help",
+          "row": 3,
+          "column": 2,
+          "cell_box": [
+            176,
+            348,
+            304,
+            476
+          ],
+          "label_top": 484,
+          "label_bottom": 490,
+          "label_box": [
+            176,
+            484,
+            304,
+            490
+          ],
+          "center_x": 240,
+          "tile_top": 356
+        },
+        {
+          "id": "vc-minimize-r3c3",
+          "label": "minimize",
+          "ocr_raw": "minimize",
+          "row": 3,
+          "column": 3,
+          "cell_box": [
+            336,
+            348,
+            464,
+            476
+          ],
+          "label_top": 484,
+          "label_bottom": 490,
+          "label_box": [
+            336,
+            484,
+            464,
+            490
+          ],
+          "center_x": 400,
+          "tile_top": 356
+        },
+        {
+          "id": "vc-power-r3c4",
+          "label": "power",
+          "ocr_raw": "p'ver",
+          "row": 3,
+          "column": 4,
+          "cell_box": [
+            496,
+            348,
+            624,
+            476
+          ],
+          "label_top": 484,
+          "label_bottom": 490,
+          "label_box": [
+            496,
+            484,
+            624,
+            490
+          ],
+          "center_x": 560,
+          "tile_top": 356
+        },
+        {
+          "id": "vc-restore-r3c5",
+          "label": "restore",
+          "ocr_raw": "restore",
+          "row": 3,
+          "column": 5,
+          "cell_box": [
+            656,
+            348,
+            784,
+            476
+          ],
+          "label_top": 484,
+          "label_bottom": 490,
+          "label_box": [
+            656,
+            484,
+            784,
+            490
+          ],
+          "center_x": 720,
+          "tile_top": 356
+        },
+        {
+          "id": "vc-rooms-r3c6",
+          "label": "rooms",
+          "ocr_raw": "rooms",
+          "row": 3,
+          "column": 6,
+          "cell_box": [
+            816,
+            348,
+            944,
+            476
+          ],
+          "label_top": 484,
+          "label_bottom": 490,
+          "label_box": [
+            816,
+            484,
+            944,
+            490
+          ],
+          "center_x": 880,
+          "tile_top": 356
+        },
+        {
+          "id": "vc-security-r4c1",
+          "label": "security",
+          "ocr_raw": "security",
+          "row": 4,
+          "column": 1,
+          "cell_box": [
+            16,
+            518,
+            144,
+            646
+          ],
+          "label_top": 652,
+          "label_bottom": 660,
+          "label_box": [
+            16,
+            652,
+            144,
+            660
+          ],
+          "center_x": 80,
+          "tile_top": 526
+        },
+        {
+          "id": "vc-settings-r4c2",
+          "label": "settings",
+          "ocr_raw": "ettings",
+          "row": 4,
+          "column": 2,
+          "cell_box": [
+            176,
+            518,
+            304,
+            646
+          ],
+          "label_top": 652,
+          "label_bottom": 660,
+          "label_box": [
+            176,
+            652,
+            304,
+            660
+          ],
+          "center_x": 240,
+          "tile_top": 526
+        },
+        {
+          "id": "vc-share-files-r4c3",
+          "label": "share-files",
+          "ocr_raw": "share-files",
+          "row": 4,
+          "column": 3,
+          "cell_box": [
+            336,
+            518,
+            464,
+            646
+          ],
+          "label_top": 652,
+          "label_bottom": 660,
+          "label_box": [
+            336,
+            652,
+            464,
+            660
+          ],
+          "center_x": 400,
+          "tile_top": 526
+        },
+        {
+          "id": "vc-share-screen-r4c4",
+          "label": "share-screen",
+          "ocr_raw": "share-creen",
+          "row": 4,
+          "column": 4,
+          "cell_box": [
+            496,
+            518,
+            624,
+            646
+          ],
+          "label_top": 652,
+          "label_bottom": 660,
+          "label_box": [
+            496,
+            652,
+            624,
+            660
+          ],
+          "center_x": 560,
+          "tile_top": 526
+        },
+        {
+          "id": "vc-turnserver-r4c5",
+          "label": "turnserver",
+          "ocr_raw": "turn-enver",
+          "row": 4,
+          "column": 5,
+          "cell_box": [
+            656,
+            518,
+            784,
+            646
+          ],
+          "label_top": 652,
+          "label_bottom": 660,
+          "label_box": [
+            656,
+            652,
+            784,
+            660
+          ],
+          "center_x": 720,
+          "tile_top": 526
+        },
+        {
+          "id": "vc-video-call-r4c6",
+          "label": "video-call",
+          "ocr_raw": "videocall",
+          "row": 4,
+          "column": 6,
+          "cell_box": [
+            816,
+            518,
+            944,
+            646
+          ],
+          "label_top": 652,
+          "label_bottom": 660,
+          "label_box": [
+            816,
+            652,
+            944,
+            660
+          ],
+          "center_x": 880,
+          "tile_top": 526
+        }
+      ]
+    }
+  ]
+}
