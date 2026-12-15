@@ -168,10 +168,10 @@ def serve(root,host,port,cert,key,client_ca):
             if self.path!="/v1/metadata": self.send_error(404); return
             peer_id=self.headers.get("X-Chimera-Peer-ID",""); node_id=self.headers.get("X-Chimera-Node-ID","")
             certificate=self.connection.getpeercert(binary_form=True); fingerprint=hashlib.sha256(certificate).hexdigest() if certificate else ""
-            try: peer=find_peer(load_peers(root),peer_id)
+            try: peer_db=load_peers(root); peer=find_peer(peer_db,peer_id)
             except MeshError: self.send_error(403); return
             if peer.get("trust_state")!="approved" or peer.get("node_id")!=node_id or peer.get("certificate_sha256")!=fingerprint: self.send_error(403); return
-            peer["connected"]=True; peer["last_seen"]=now(); peer["last_exchange_at"]=now(); write_peers(root,load_peers(root))
+            peer["connected"]=True; peer["last_seen"]=now(); peer["last_exchange_at"]=now(); write_peers(root,peer_db)
             body=json.dumps(local_metadata(root),sort_keys=True).encode("utf-8")
             if len(body)>MAX_METADATA_BYTES: self.send_error(413); return
             self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
