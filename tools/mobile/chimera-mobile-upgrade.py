@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -221,16 +222,41 @@ def restore(serial: str, archive: Path) -> None:
 
 
 def apply_plan(serial: str, plan: dict[str, Any], backup_dir: Path | None) -> None:
+    """Back up in Android/ADB mode, then enter Fastboot and revalidate the target."""
     require_tool("fastboot")
-    fastboot_live = [line.split()[0] for line in run(["fastboot", "devices"], timeout=30).stdout.splitlines() if line.split()]
-    if fastboot_live != [serial]:
-        raise UpgradeError(
-            f"fastboot must expose exactly the planned serial {serial}; found {fastboot_live}"
-        )
+
+    # ADB backup must happen before rebooting into the bootloader. The previous
+    # implementation checked Fastboot first, then tried to use ADB backup while
+    # the device was already expected to be in Fastboot mode.
     if backup_dir is not None:
-        print("backing up apps and shared storage before writing partitions")
+        print("backing up apps and shared storage while ADB is available")
         info = backup(serial, backup_dir)
         print(f"backup: {info['archive']} ({info['archive_bytes']} bytes)")
+
+    reboot = run(["adb", "-s", serial, "reboot", "bootloader"], timeout=60)
+    if reboot.returncode != 0:
+        raise UpgradeError("could not reboot the authorized ADB device into bootloader mode:\n" + reboot.stdout[-2000:])
+
+    deadline = time.monotonic() + 45
+    while True:
+        result = run(["fastboot", "devices"], timeout=20)
+        fastboot_live = [
+            fields[0]
+            for line in result.stdout.splitlines()
+            if len(fields := line.split()) >= 2 and fields[1].lower() == "fastboot"
+        ]
+        if fastboot_live == [serial]:
+            break
+        if fastboot_live and fastboot_live != [serial]:
+            raise UpgradeError(
+                f"Fastboot device set changed; expected only {serial}, found {fastboot_live}"
+            )
+        if time.monotonic() >= deadline:
+            raise UpgradeError(
+                f"timed out waiting for exact Fastboot serial {serial}; found {fastboot_live}"
+            )
+        time.sleep(1)
+
     for item in plan["images"]:
         print(f"flash {item['partition']} <- {item['path']} ({item['sha256'][:12]}…)")
         result = run(
@@ -239,9 +265,10 @@ def apply_plan(serial: str, plan: dict[str, Any], backup_dir: Path | None) -> No
         )
         if result.returncode != 0:
             raise UpgradeError(f"fastboot flash {item['partition']} failed:\n" + result.stdout[-2000:])
-    run(["fastboot", "-s", serial, "reboot"], timeout=120)
+    reboot = run(["fastboot", "-s", serial, "reboot"], timeout=120)
+    if reboot.returncode != 0:
+        raise UpgradeError("Fastboot flash completed but reboot command failed:\n" + reboot.stdout[-2000:])
     print("upgrade complete: userdata was not written; contacts and apps remain unless the image set itself is incompatible")
-
 
 def plan_text(plan: dict[str, Any], facts: dict[str, str]) -> str:
     lines = [
