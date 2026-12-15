@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
-OUT="$1"
-if [ -z "$OUT" ]; then OUT="$ROOT/build/boot-artifacts/uefi"; fi
+OUT="$ROOT/build/boot-artifacts/uefi"
+if [ "$#" -gt 0 ] && [ -n "$1" ]; then OUT="$1"; fi
 mkdir -p "$OUT"
 EFI_INC=/usr/include/efi
 if [ ! -f "$EFI_INC/efi.h" ]; then
