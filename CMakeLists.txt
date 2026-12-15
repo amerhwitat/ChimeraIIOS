@@ -141,6 +141,8 @@ add_subdirectory(tests/kernel)
 install(PROGRAMS tools/network/chimera_router_cli.py DESTINATION bin RENAME chimera-router-cli)
 install(PROGRAMS tools/network/chimera-node-mesh.py DESTINATION bin RENAME chm-node-mesh)
 install(FILES data/network/peers.json data/network/models.json data/network/drivers.json DESTINATION share/chimera/network)
+install(PROGRAMS tools/network/chimera-node-mesh.py DESTINATION bin RENAME chm-node-mesh)
+install(FILES data/network/peers.json data/network/models.json data/network/drivers.json DESTINATION share/chimera/network)
 install(FILES
   network/vendor-cli-compatibility.json
   network/routing-protocols.json
@@ -150,6 +152,8 @@ install(FILES
   DESTINATION share/chimera/network
 )
 if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_node_mesh
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/network/test_chimera_node_mesh.py)
   add_test(NAME chimera_node_mesh
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/network/test_chimera_node_mesh.py)
   add_test(NAME chimera_router_vendor_cli
