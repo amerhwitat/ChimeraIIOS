@@ -113,7 +113,7 @@ class DriverRollbackManager:
                 except FileNotFoundError:
                     pass
 
-        safe_device = re.sub(r"[^A-Za-z0-9_.:-]", "_", binding.device_id)
+        safe_device = re.sub(r"[^A-Za-z0-9_.-]", "_", binding.device_id)
         if safe_device in {"", ".", ".."}:
             raise DriverRollbackError("device identifier is not safe for a snapshot filename")
         stored_binding = replace(binding, package_sha256=digest, package_path=str(package_copy))
