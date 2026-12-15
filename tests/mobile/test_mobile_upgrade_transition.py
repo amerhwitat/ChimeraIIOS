@@ -1,11 +1,18 @@
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from tools.mobile import chimera_mobile_upgrade as upgrade
+ROOT = Path(__file__).parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "chimera_mobile_upgrade", ROOT / "tools/mobile/chimera-mobile-upgrade.py"
+)
+assert SPEC and SPEC.loader
+upgrade = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(upgrade)
 
 
 def completed(stdout: str = "", returncode: int = 0) -> subprocess.CompletedProcess[str]:
