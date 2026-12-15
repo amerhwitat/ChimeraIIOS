@@ -4,6 +4,7 @@ on:
     paths:
       - "tools/mobile/**"
       - "mobile/device-profiles/**"
+      - "tests/mobile/**"
   pull_request:
     paths:
       - "tools/mobile/**"
