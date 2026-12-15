@@ -80,7 +80,7 @@ class NodeMeshTests(unittest.TestCase):
             self.assertNotIn("secret",clean)
 
     def test_remote_metadata_checks_node_identity_and_hashes(self):
-        document={"schema":mesh.MESH_SCHEMA,"node_id":"peer-node-b","models":[{"sha256":"d"*64}],"drivers":[]}
+        document={"schema":mesh.MESH_SCHEMA,"node_id":"peer-node-b","models":[{"model_id":"remote-rnn","sha256":"d"*64}],"drivers":[]}
         self.assertEqual(mesh.validate_metadata(document,"peer-node-b")["node_id"],"peer-node-b")
         with self.assertRaisesRegex(mesh.MeshError,"identity"): mesh.validate_metadata(document,"other-node")
         document["models"]=[{"sha256":"bad"}]
