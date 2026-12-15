@@ -53,8 +53,8 @@ def ensure_layout(root):
     if peers.get("schema")=="CHIMERA-PEERS-1":
         migrated=[]
         for old in peers.get("records",[]):
-            item=dict(old); item["certificate_sha256"]=item.pop("public_key_fingerprint",""); item.pop("addresses",None)
-            item.update({"transport":"https-mtls","connected":False}); item.setdefault("role","peer"); item.setdefault("capabilities",[]); item.setdefault("trust_state","pending")
+            item=dict(old); item.pop("public_key_fingerprint",None); item.pop("addresses",None)
+            item.update({"certificate_sha256":"","transport":"https-mtls","connected":False,"trust_state":"pending"}); item.setdefault("role","peer"); item.setdefault("capabilities",[])
             migrated.append(item)
         peers={"schema":PEER_SCHEMA,"updated":now(),"records":migrated,"record_fields":["peer_id","node_id","transport","role","capabilities","certificate_sha256","trust_state","connected","last_seen","last_exchange_at","metadata_snapshot"]}
         atomic_json(peers_path,peers)
@@ -171,6 +171,7 @@ def serve(root,host,port,cert,key,client_ca):
             try: peer=find_peer(load_peers(root),peer_id)
             except MeshError: self.send_error(403); return
             if peer.get("trust_state")!="approved" or peer.get("node_id")!=node_id or peer.get("certificate_sha256")!=fingerprint: self.send_error(403); return
+            peer["connected"]=True; peer["last_seen"]=now(); peer["last_exchange_at"]=now(); write_peers(root,load_peers(root))
             body=json.dumps(local_metadata(root),sort_keys=True).encode("utf-8")
             if len(body)>MAX_METADATA_BYTES: self.send_error(413); return
             self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
