@@ -276,6 +276,21 @@ extern "C" int koronos_smp_selftest(void) {
          * APIC interface with a longer settle window. Do not fall back from
          * x2APIC to xAPIC after x2APIC was enabled: AMD raises #GP for that
          * transition and the boot never reaches the timeout report. */
+        /* Quiesce an AP left running -- or parked in its stop loop -- by a
+         * previous attempt BEFORE the trampoline page is rewritten. The AP
+         * executes out of physical 0x7000 for its whole lifetime, so
+         * install_trampoline() would overwrite bytes it is still fetching: a
+         * garbled instruction stream writes out-of-range counters back into
+         * SharedState. The gate has observed ap_saw_bsp=258, which the AP loop
+         * can never produce on its own because it caps ecx at 256, and the same
+         * corruption zeroes ap_round so overlap_samples collapses to 0. INIT
+         * halts the vCPU first, making the counter reset and the rewrite below
+         * race-free; the INIT/SIPI pair further down then restarts it cleanly. */
+        if (attempt > 0) {
+            if (use_x2apic) send_all_except_self(0x000C4500u);
+            else xapic_send_all_except_self(0x000C4500u);
+            spin_delay(BOOT_DELAY);
+        }
         state.ap_online = 0;
         state.start_round = 0;
         state.stop_ap = 0;
