@@ -31,6 +31,8 @@ jobs:
           for k in ('usb_devices','udev_usb_devices','android_adb','android_fastboot','apple_usbmux','mtp_or_gphoto2','serial_ports','thunderbolt_usb4'):
               assert k in d
           PY
+      - name: Mobile upgrade transition tests
+        run: python3 -m pytest -q tests/mobile/test_mobile_upgrade_transition.py
       - name: Flash safety contract
         run: |
           grep -q "Live device set changed" tools/mobile/chimera-mobile-flash.sh
