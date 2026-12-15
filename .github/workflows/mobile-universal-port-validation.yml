@@ -17,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3-pytest
       - name: Python syntax
-        run: python3 -m py_compile tools/mobile/chimera-device-port-scan.py tools/mobile/chimera-mobile-build.py tools/mobile/chimera-mobile-flash-gui.py tools/mobile/chimera-mobile-rom-discovery.py
+        run: python3 -m py_compile tools/mobile/chimera-device-port-scan.py tools/mobile/chimera-mobile-build.py tools/mobile/chimera-mobile-flash-gui.py tools/mobile/chimera-mobile-rom-discovery.py tools/mobile/chimera-mobile-upgrade.py
       - name: Shell syntax
         run: bash -n tools/mobile/chimera-mobile-flash.sh tools/mobile/chimera-mobile-probe.sh mobile/flash/mobile-flash-tool.sh
       - name: Scanner smoke test
