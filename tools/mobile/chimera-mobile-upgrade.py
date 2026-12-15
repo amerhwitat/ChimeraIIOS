@@ -225,7 +225,7 @@ def restore(serial: str, archive: Path) -> None:
 
 def fastboot_getvar(serial: str, name: str) -> str:
     result = run(["fastboot", "-s", serial, "getvar", name], timeout=30)
-    match = re.search(rf"(?im)^\\s*(?:\\(bootloader\\)\\s*)?{re.escape(name)}:\\s*(\\S+)", result.stdout)
+    match = re.search(rf"(?im)^\s*(?:\(bootloader\)\s*)?{re.escape(name)}:\s*(\S+)", result.stdout)
     if result.returncode != 0 or not match:
         raise UpgradeError(f"fastboot could not verify {name}; refusing to write partitions")
     return match.group(1).strip().lower()
@@ -245,7 +245,7 @@ def apply_plan(
     # Android bootloader transition, then re-identify the exact device in fastboot.
     reboot = run(["adb", "-s", serial, "reboot", "bootloader"], timeout=30)
     if reboot.returncode != 0:
-        raise UpgradeError("ADB could not request the documented bootloader transition:\\n" + reboot.stdout[-2000:])
+        raise UpgradeError("ADB could not request the documented bootloader transition:\n" + reboot.stdout[-2000:])
     deadline = time.monotonic() + 120
     fastboot_live: list[str] = []
     while time.monotonic() < deadline:
@@ -279,10 +279,10 @@ def apply_plan(
             timeout=900,
         )
         if result.returncode != 0:
-            raise UpgradeError(f"fastboot flash {item['partition']} failed:\\n" + result.stdout[-2000:])
+            raise UpgradeError(f"fastboot flash {item['partition']} failed:\n" + result.stdout[-2000:])
     reboot = run(["fastboot", "-s", serial, "reboot"], timeout=120)
     if reboot.returncode != 0:
-        raise UpgradeError("fastboot reboot failed after flashing:\\n" + reboot.stdout[-2000:])
+        raise UpgradeError("fastboot reboot failed after flashing:\n" + reboot.stdout[-2000:])
     print("upgrade complete: userdata was not written; contacts and apps remain unless the image set itself is incompatible")
 
 
