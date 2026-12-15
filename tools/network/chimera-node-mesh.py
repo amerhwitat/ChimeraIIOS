@@ -109,7 +109,7 @@ def sanitize_records(values, kind):
     if not isinstance(values, list) or len(values) > 2000:
         raise MeshError(f"peer metadata field {kind} is invalid")
     if kind == "models":
-        allowed = {"model_id", "model_type", "architecture", "version", "sha256", "training_run", "corpus_sha256", "status", "updated_at"}
+        allowed = {"model_id", "model_type", "architecture", "version", "sha256", "training_run", "corpus_sha256", "report_sha256", "artifact_sha256", "training_epochs", "training_characters", "vocabulary_size", "sequence_length", "synthetic_samples_per_class", "components", "knowledge_base_included", "knowledge_base_sources", "ensemble_strategy", "validation_metrics", "evaluation_caveat", "architecture_version", "artifact_run", "artifact_name", "source_repo", "source_commit", "status", "updated_at"}
         id_field, digest_field = "model_id", "sha256"
     else:
         allowed = {"driver_id", "device_class", "version", "abi", "package_sha256", "signing_fingerprint", "evidence", "status", "updated_at"}
