@@ -105,19 +105,47 @@ def validate_endpoint(endpoint):
     if parsed.path not in {"","/"} or parsed.query or parsed.fragment: raise MeshError("peer endpoint must contain only scheme, host and optional port")
     return parsed
 
+def sanitize_records(values, kind):
+    if not isinstance(values, list) or len(values) > 2000:
+        raise MeshError(f"peer metadata field {kind} is invalid")
+    if kind == "models":
+        allowed = {"model_id", "model_type", "architecture", "version", "sha256", "training_run", "corpus_sha256", "status", "updated_at"}
+        id_field, digest_field = "model_id", "sha256"
+    else:
+        allowed = {"driver_id", "device_class", "version", "abi", "package_sha256", "signing_fingerprint", "evidence", "status", "updated_at"}
+        id_field, digest_field = "driver_id", "package_sha256"
+    clean_records = []
+    for record in values:
+        if not isinstance(record, dict):
+            raise MeshError(f"peer {kind} contains a non-object record")
+        identifier = str(record.get(id_field, ""))
+        digest = str(record.get(digest_field, "")).lower()
+        if not ID_PATTERN.fullmatch(identifier) or not SHA256_PATTERN.fullmatch(digest):
+            raise MeshError(f"peer {kind} contains an invalid identity or digest")
+        clean = {key: record[key] for key in record if key in allowed}
+        clean[digest_field] = digest
+        for optional_digest in ({"corpus_sha256"} if kind == "models" else {"signing_fingerprint"}):
+            if clean.get(optional_digest) and not SHA256_PATTERN.fullmatch(str(clean[optional_digest])):
+                raise MeshError(f"peer {kind} contains an invalid optional digest")
+        clean_records.append(clean)
+    return clean_records
+
+
 def validate_metadata(document,expected_node_id):
     if not isinstance(document,dict) or document.get("schema")!=MESH_SCHEMA: raise MeshError("peer returned an unsupported metadata schema")
     if document.get("node_id")!=expected_node_id: raise MeshError("peer node identity does not match the approved peer record")
-    for key in ("models","drivers"):
-        values=document.get(key)
-        if not isinstance(values,list) or len(values)>2000: raise MeshError(f"peer metadata field {key} is invalid")
-        for record in values:
-            if not isinstance(record,dict) or not SHA256_PATTERN.fullmatch(str(record.get("sha256") or record.get("package_sha256") or "")): raise MeshError(f"peer {key} contains an invalid digest record")
-    return document
+    return {
+        "schema": MESH_SCHEMA,
+        "node_id": expected_node_id,
+        "created_at": str(document.get("created_at") or now()),
+        "models": sanitize_records(document.get("models"), "models"),
+        "drivers": sanitize_records(document.get("drivers"), "drivers"),
+        "payload_policy": "metadata-only; model weights, driver binaries, private keys and user data are never exchanged",
+    }
 
 def local_metadata(root):
     node=ensure_layout(root); models=read_json(root/"models.json",{"schema":"CHIMERA-MODELS-1","records":[]}); drivers=read_json(root/"drivers.json",{"schema":"CHIMERA-DRIVERS-1","records":[]})
-    return {"schema":MESH_SCHEMA,"node_id":node["node_id"],"created_at":now(),"models":models["records"],"drivers":drivers["records"],"payload_policy":"metadata-only; model weights, driver binaries, private keys and user data are never exchanged"}
+    return {"schema":MESH_SCHEMA,"node_id":node["node_id"],"created_at":now(),"models":sanitize_records(models["records"],"models"),"drivers":sanitize_records(drivers["records"],"drivers"),"payload_policy":"metadata-only; model weights, driver binaries, private keys and user data are never exchanged"}
 
 def add_metadata(root,kind,record):
     if kind not in {"model","driver"} or not isinstance(record,dict): raise MeshError("metadata kind/record is invalid")
