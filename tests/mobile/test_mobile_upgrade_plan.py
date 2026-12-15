@@ -106,11 +106,11 @@ class MobileUpgradePlanTests(unittest.TestCase):
         def fake_run(args, timeout=None):
             calls.append(args)
             if args == ["fastboot", "devices"]:
-                return subprocess.CompletedProcess(args, 0, "ABC123 fastboot\\n")
+                return subprocess.CompletedProcess(args, 0, "ABC123 fastboot\n")
             if args[-2:] == ["getvar", "unlocked"]:
-                return subprocess.CompletedProcess(args, 0, "unlocked: yes\\n")
+                return subprocess.CompletedProcess(args, 0, "unlocked: yes\n")
             if args[-2:] == ["getvar", "product"]:
-                return subprocess.CompletedProcess(args, 0, "product: test-device\\n")
+                return subprocess.CompletedProcess(args, 0, "product: test-device\n")
             return subprocess.CompletedProcess(args, 0, "")
         monkeypatch.setattr(upgrade, "run", fake_run)
         monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
@@ -127,9 +127,9 @@ class MobileUpgradePlanTests(unittest.TestCase):
         def fake_run(args, timeout=None):
             calls.append(args)
             if args == ["fastboot", "devices"]:
-                return subprocess.CompletedProcess(args, 0, "ABC123 fastboot\\n")
+                return subprocess.CompletedProcess(args, 0, "ABC123 fastboot\n")
             if args[-2:] == ["getvar", "unlocked"]:
-                return subprocess.CompletedProcess(args, 0, "unlocked: no\\n")
+                return subprocess.CompletedProcess(args, 0, "unlocked: no\n")
             return subprocess.CompletedProcess(args, 0, "")
         monkeypatch.setattr(upgrade, "run", fake_run)
         monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
