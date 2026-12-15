@@ -65,6 +65,20 @@ class NodeMeshTests(unittest.TestCase):
             self.assertEqual(models["records"][0]["sha256"],"b"*64); self.assertNotIn("weights",models["records"][0])
             self.assertEqual(drivers["records"][0]["package_sha256"],"c"*64); self.assertNotIn("binary",drivers["records"][0])
 
+    def test_metadata_exchange_drops_unapproved_payload_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            mesh.ensure_layout(root)
+            model_db={"schema":"CHIMERA-MODELS-1","records":[{"model_id":"safe-rnn","version":"1","sha256":"e"*64,"weights":"must-not-leak","private_key":"must-not-leak"}]}
+            mesh.atomic_json(root/"models.json",model_db)
+            local=mesh.local_metadata(root)
+            self.assertNotIn("weights",local["models"][0])
+            self.assertNotIn("private_key",local["models"][0])
+            remote={"schema":mesh.MESH_SCHEMA,"node_id":"peer-node","models":[{"model_id":"remote-rnn","version":"1","sha256":"f"*64,"weights":"not allowed"}],"drivers":[],"secret":"not allowed"}
+            clean=mesh.validate_metadata(remote,"peer-node")
+            self.assertNotIn("weights",clean["models"][0])
+            self.assertNotIn("secret",clean)
+
     def test_remote_metadata_checks_node_identity_and_hashes(self):
         document={"schema":mesh.MESH_SCHEMA,"node_id":"peer-node-b","models":[{"sha256":"d"*64}],"drivers":[]}
         self.assertEqual(mesh.validate_metadata(document,"peer-node-b")["node_id"],"peer-node-b")
