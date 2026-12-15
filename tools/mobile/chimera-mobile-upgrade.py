@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -94,6 +95,7 @@ def device_facts(serial: str) -> dict[str, str]:
         "manufacturer": "ro.product.manufacturer",
         "model": "ro.product.model",
         "device": "ro.product.device",
+        "product": "ro.build.product",
         "android": "ro.build.version.release",
         "fingerprint": "ro.build.fingerprint",
         "bootloader": "ro.bootloader",
@@ -155,10 +157,11 @@ def load_plan(path: Path) -> dict[str, Any]:
 
 
 def preflight(plan: dict[str, Any], facts: dict[str, str]) -> None:
-    if facts.get("flash_locked") == "1":
+    if facts.get("flash_locked") != "0":
+        state = facts.get("flash_locked") or "unknown"
         raise UpgradeError(
-            "the live bootloader reports flash_locked=1. Unlocking, disabling "
-            "Verified Boot, or bypassing OEM authorization is out of scope."
+            f"the live bootloader unlocked state is not verified (flash_locked={state}). "
+            "Unlocking, disabling Verified Boot, or bypassing OEM authorization is out of scope."
         )
     expected = str(plan.get("expected_fingerprint", "")).strip()
     if expected and facts.get("fingerprint") != expected:
@@ -220,17 +223,55 @@ def restore(serial: str, archive: Path) -> None:
     print("restore requested; confirm the restore prompt on the device")
 
 
-def apply_plan(serial: str, plan: dict[str, Any], backup_dir: Path | None) -> None:
+def fastboot_getvar(serial: str, name: str) -> str:
+    result = run(["fastboot", "-s", serial, "getvar", name], timeout=30)
+    match = re.search(rf"(?im)^\\s*(?:\\(bootloader\\)\\s*)?{re.escape(name)}:\\s*(\\S+)", result.stdout)
+    if result.returncode != 0 or not match:
+        raise UpgradeError(f"fastboot could not verify {name}; refusing to write partitions")
+    return match.group(1).strip().lower()
+
+
+def apply_plan(
+    serial: str, plan: dict[str, Any], backup_dir: Path | None,
+    facts: dict[str, str],
+) -> None:
     require_tool("fastboot")
-    fastboot_live = [line.split()[0] for line in run(["fastboot", "devices"], timeout=30).stdout.splitlines() if line.split()]
-    if fastboot_live != [serial]:
-        raise UpgradeError(
-            f"fastboot must expose exactly the planned serial {serial}; found {fastboot_live}"
-        )
     if backup_dir is not None:
         print("backing up apps and shared storage before writing partitions")
         info = backup(serial, backup_dir)
         print(f"backup: {info['archive']} ({info['archive_bytes']} bytes)")
+
+    # ADB and fastboot are separate device modes. Reboot through the documented
+    # Android bootloader transition, then re-identify the exact device in fastboot.
+    reboot = run(["adb", "-s", serial, "reboot", "bootloader"], timeout=30)
+    if reboot.returncode != 0:
+        raise UpgradeError("ADB could not request the documented bootloader transition:\\n" + reboot.stdout[-2000:])
+    deadline = time.monotonic() + 120
+    fastboot_live: list[str] = []
+    while time.monotonic() < deadline:
+        listing = run(["fastboot", "devices"], timeout=30)
+        fastboot_live = [
+            fields[0] for line in listing.stdout.splitlines()
+            if len(fields := line.split()) >= 2 and fields[1] == "fastboot"
+        ]
+        if fastboot_live == [serial]:
+            break
+        if fastboot_live and serial not in fastboot_live:
+            raise UpgradeError(f"unexpected fastboot device set while waiting for {serial}: {fastboot_live}")
+        time.sleep(2)
+    if fastboot_live != [serial]:
+        raise UpgradeError(f"fastboot did not expose exactly the planned serial {serial}; found {fastboot_live}")
+
+    unlocked = fastboot_getvar(serial, "unlocked")
+    if unlocked not in {"yes", "true", "1"}:
+        raise UpgradeError(f"fastboot reports unlocked={unlocked!r}; no unlock or bypass is attempted")
+    expected_product = str(plan.get("expected_product") or facts.get("device") or facts.get("product") or "").strip().lower()
+    actual_product = fastboot_getvar(serial, "product")
+    if not expected_product or actual_product != expected_product:
+        raise UpgradeError(
+            f"fastboot product mismatch or missing expected product: {actual_product!r} != {expected_product!r}"
+        )
+
     for item in plan["images"]:
         print(f"flash {item['partition']} <- {item['path']} ({item['sha256'][:12]}…)")
         result = run(
@@ -238,8 +279,10 @@ def apply_plan(serial: str, plan: dict[str, Any], backup_dir: Path | None) -> No
             timeout=900,
         )
         if result.returncode != 0:
-            raise UpgradeError(f"fastboot flash {item['partition']} failed:\n" + result.stdout[-2000:])
-    run(["fastboot", "-s", serial, "reboot"], timeout=120)
+            raise UpgradeError(f"fastboot flash {item['partition']} failed:\\n" + result.stdout[-2000:])
+    reboot = run(["fastboot", "-s", serial, "reboot"], timeout=120)
+    if reboot.returncode != 0:
+        raise UpgradeError("fastboot reboot failed after flashing:\\n" + reboot.stdout[-2000:])
     print("upgrade complete: userdata was not written; contacts and apps remain unless the image set itself is incompatible")
 
 
@@ -298,7 +341,7 @@ def main() -> int:
     backup_dir = None
     if not args.skip_backup:
         backup_dir = Path(args.backup_dir).expanduser() if args.backup_dir else Path("build/mobile/backups")
-    apply_plan(serial, plan, backup_dir)
+    apply_plan(serial, plan, backup_dir, facts)
     return 0
 
 
