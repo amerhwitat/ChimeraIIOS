@@ -28,6 +28,18 @@ class NodeMeshTests(unittest.TestCase):
             with self.assertRaisesRegex(mesh.MeshError,"confirmation"):
                 mesh.connect_peer(root,"node-b","https://peer.example:8765","ca.pem","client.pem","client.key",False)
 
+    def test_inbound_peer_requires_approved_identity_and_certificate_pin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); cert=b"test-certificate"; digest=__import__("hashlib").sha256(cert).hexdigest()
+            mesh.register_peer(root,"node-b","peer-node-b",digest,[])
+            with self.assertRaisesRegex(mesh.MeshError,"not approved"):
+                mesh.authorize_inbound_peer(root,"node-b","peer-node-b",cert)
+            mesh.approve_peer(root,"node-b",True)
+            with self.assertRaisesRegex(mesh.MeshError,"fingerprint mismatch"):
+                mesh.authorize_inbound_peer(root,"node-b","peer-node-b",b"wrong-certificate")
+            peer=mesh.authorize_inbound_peer(root,"node-b","peer-node-b",cert)
+            self.assertTrue(peer["connected"])
+
     def test_https_endpoint_only(self):
         self.assertEqual(mesh.validate_endpoint("https://peer.example:8765").hostname,"peer.example")
         for endpoint in ("http://peer.example","https://user:pass@peer.example","https://peer.example/api"):
