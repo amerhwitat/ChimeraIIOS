@@ -1,1 +1,60 @@
-{"schema":"CHIMERA-MODELS-1","updated":"2026-12-15T00:00:00Z","records":[],"policy":"Metadata only: model weights, training examples, credentials and user data are not exchanged."}
+{
+  "schema": "CHIMERA-MODELS-1",
+  "updated": "2026-12-15T00:00:00Z",
+  "records": [
+    {
+      "model_id": "chimera-technical-research-ensemble",
+      "model_type": "character-language-model-ensemble",
+      "architecture": "2-layer character GRU + causal 1D CNN + 2-layer causal Transformer; synthetic GRU/CNN/CNN-GRU sequence heads",
+      "version": "4.0-expanded-curriculum",
+      "sha256": "c96e0b35179964012fc257d5a0011d38d8465f8d093487e1152220edcdfe9239",
+      "corpus_sha256": "ca6bb6c17771b662c3e42334a8739a05a05206608be2296ceee298bcf427a157",
+      "report_sha256": "5d44f5aa13926c883fc80a9e0989094c621d57e5150b1cb9bec54213a92b2c3a",
+      "artifact_sha256": "b65400791d3912d056495a87f1ed1f4305467a4cc5e079e5500b6d04417a6a63",
+      "training_run": "49486766939",
+      "artifact_run": "49486766939",
+      "artifact_name": "Chimera-CNN-GRU-trained-model",
+      "source_repo": "amerhwitat/test/Python-GUI",
+      "source_commit": "fe4afb2e677ca8abd22aa3fa331ae3227a138b4b",
+      "architecture_version": 4,
+      "training_epochs": 5,
+      "training_characters": 28820,
+      "vocabulary_size": 78,
+      "sequence_length": 64,
+      "synthetic_samples_per_class": 1024,
+      "components": [
+        "2-layer character GRU language model",
+        "causal 1D CNN language model",
+        "2-layer causal Transformer language model",
+        "2-layer GRU synthetic sequence classifier",
+        "1D CNN synthetic sequence classifier",
+        "parallel CNN-GRU synthetic sequence classifier"
+      ],
+      "knowledge_base_included": true,
+      "knowledge_base_sources": [
+        "CHIMERA_MODEL_KNOWLEDGE.md",
+        "EXPANDED_CRYPTO_ML_CURRICULUM.md"
+      ],
+      "ensemble_strategy": "late probability/logit averaging",
+      "validation_metrics": {
+        "scope": "controlled synthetic sequence classification only",
+        "gru": {
+          "accuracy": 0.8170731663703918,
+          "balanced_accuracy": 0.7994652406417112
+        },
+        "cnn": {
+          "accuracy": 0.8634146451950073,
+          "balanced_accuracy": 0.8502673796791445
+        },
+        "hybrid_cnn_gru": {
+          "accuracy": 0.8829268217086792,
+          "balanced_accuracy": 0.8720893983357714
+        }
+      },
+      "evaluation_caveat": "Synthetic-only validation does not establish real-world cryptographic security or production entropy quality.",
+      "status": "trained-educational-baseline",
+      "updated_at": "2026-12-15T00:00:00Z"
+    }
+  ],
+  "policy": "Metadata only: model weights, training examples, credentials and user data are not exchanged."
+}
