@@ -1,7 +1,7 @@
 # Spit Fire UEFI loader
 
-The x86_64 UEFI path is firmware -> Spit Fire EFI application -> GRUB 2 EFI
-application -> Jasper/GRUB policy -> Koronos Multiboot2 kernel.
+The x86_64 UEFI path is firmware -> EFI/BOOT/BOOTX64.EFI (Spit Fire) ->
+EFI/CHIMERA/grubx64.efi (GRUB 2) -> Jasper/GRUB policy -> Koronos Multiboot2 kernel.
 
 Spit Fire uses GNU-EFI and firmware boot-services LoadImage and StartImage to
 start GRUB from the same boot volume. GRUB owns filesystem support, Secure Boot
