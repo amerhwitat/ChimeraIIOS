@@ -97,7 +97,8 @@ class App(tk.Tk):
    win.destroy()
    def run():
     env=os.environ.copy(); env["GENERIC_SERIAL"]=serial.get().strip(); env["GENERIC_MANIFEST"]=manifest.get().strip(); env["CHIMERA_GENERIC_FLASH_ACK"]="I_UNDERSTAND_GENERIC_FLASH_IS_DANGEROUS"
-    p=subprocess.run(["bash",str(CLI),"generic-flash"],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,input="GENERIC FLASH CHIMERA\n"); self.q.put(("log",p.stdout)); self.q.put(("info",p.stdout))
+    p=subprocess.run(["bash",str(CLI),"generic-flash"],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,input="GENERIC FLASH CHIMERA\n",timeout=900); self.q.put(("log",p.stdout)); self.q.put(("info",p.stdout))
+    if p.returncode != 0: raise RuntimeError(f"generic flash adapter exited with code {p.returncode}")
    self.work(run)
   ttk.Button(f,text="Proceed to final typed confirmation",command=go).grid(row=3,column=0,columnspan=2,pady=10)
 if __name__=="__main__": App().mainloop()
