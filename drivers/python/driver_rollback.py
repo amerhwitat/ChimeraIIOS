@@ -6,10 +6,13 @@ loads kernel modules, or installs binaries.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
+import re
+import shutil
 from pathlib import Path
 import tempfile
 from typing import Callable
@@ -74,16 +77,57 @@ class DriverRollbackManager:
             raise DriverRollbackError("a valid SHA-256 digest is required")
         if binding.evidence not in {"E4-lab-hardware-test", "E5-release-deployment", "E4", "E5"} or not binding.package_path:
             raise DriverRollbackError("only E4/E5 evidence and a package path can be marked known-good")
+
+        source = Path(binding.package_path)
+        if not source.is_file():
+            raise DriverRollbackError("driver package is missing")
+        digest = binding.package_sha256.lower()
+        actual = hashlib.sha256(source.read_bytes()).hexdigest()
+        if actual != digest:
+            raise DriverRollbackError("driver package SHA-256 does not match the declared digest")
+
+        # Preserve the actual package bytes, not only a path that may later be
+        # overwritten by an update. The content-addressed copy is verified both
+        # before and after the atomic rename.
+        package_dir = self.snapshot_dir / "packages"
+        package_dir.mkdir(parents=True, exist_ok=True)
+        package_copy = package_dir / f"{digest}.pkg"
+        if package_copy.exists():
+            copied_digest = hashlib.sha256(package_copy.read_bytes()).hexdigest()
+            if copied_digest != digest:
+                raise DriverRollbackError("existing immutable driver package snapshot failed integrity")
+        else:
+            fd, temporary = tempfile.mkstemp(prefix=digest + ".", suffix=".tmp", dir=package_dir)
+            try:
+                with os.fdopen(fd, "wb") as output, source.open("rb") as input_stream:
+                    shutil.copyfileobj(input_stream, output)
+                    output.flush()
+                    os.fsync(output.fileno())
+                if hashlib.sha256(Path(temporary).read_bytes()).hexdigest() != digest:
+                    raise DriverRollbackError("copied driver package failed integrity verification")
+                os.chmod(temporary, 0o444)
+                os.replace(temporary, package_copy)
+            finally:
+                try:
+                    os.unlink(temporary)
+                except FileNotFoundError:
+                    pass
+
+        safe_device = re.sub(r"[^A-Za-z0-9_.:-]", "_", binding.device_id)
+        if safe_device in {"", ".", ".."}:
+            raise DriverRollbackError("device identifier is not safe for a snapshot filename")
+        stored_binding = replace(binding, package_sha256=digest, package_path=str(package_copy))
         snapshot = {
-            **asdict(binding),
+            **asdict(stored_binding),
             "recorded_at": datetime.now(timezone.utc).isoformat(),
             "known_good": True,
+            "package_snapshot_sha256": digest,
         }
-        target = self.snapshot_dir / (binding.device_id.replace("/", "_") + ".json")
+        target = self.snapshot_dir / (safe_device + ".json")
         _atomic_json(target, snapshot)
         state = self._state()
         state["devices"][binding.device_id] = {
-            "current": asdict(binding),
+            "current": asdict(stored_binding),
             "known_good_snapshot": str(target),
             "updated_at": snapshot["recorded_at"],
         }
