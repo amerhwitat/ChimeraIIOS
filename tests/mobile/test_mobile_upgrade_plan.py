@@ -11,6 +11,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,6 +92,51 @@ class MobileUpgradePlanTests(unittest.TestCase):
     def test_unlocked_bootloader_passes_preflight(self):
         plan = upgrade.load_plan(self.plan())
         upgrade.preflight(plan, {"flash_locked": "0", "fingerprint": "vendor/build"})
+
+    def test_unknown_bootloader_state_fails_closed(self):
+        plan = upgrade.load_plan(self.plan())
+        with self.assertRaises(upgrade.UpgradeError) as exc:
+            upgrade.preflight(plan, {"flash_locked": "", "fingerprint": "vendor/build"})
+        self.assertIn("not verified", str(exc.exception))
+
+    def test_apply_rechecks_fastboot_unlock_and_product_before_flash(self, monkeypatch):
+        plan = upgrade.load_plan(self.plan(expected_product="test-device"))
+        facts = {"flash_locked": "0", "device": "test-device", "fingerprint": "vendor/build"}
+        calls = []
+        def fake_run(args, timeout=None):
+            calls.append(args)
+            if args == ["fastboot", "devices"]:
+                return subprocess.CompletedProcess(args, 0, "ABC123 fastboot\\n")
+            if args[-2:] == ["getvar", "unlocked"]:
+                return subprocess.CompletedProcess(args, 0, "unlocked: yes\\n")
+            if args[-2:] == ["getvar", "product"]:
+                return subprocess.CompletedProcess(args, 0, "product: test-device\\n")
+            return subprocess.CompletedProcess(args, 0, "")
+        monkeypatch.setattr(upgrade, "run", fake_run)
+        monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
+        monkeypatch.setattr(upgrade.time, "sleep", lambda _seconds: None)
+        upgrade.apply_plan("ABC123", plan, None, facts)
+        flash_index = next(i for i, command in enumerate(calls) if "flash" in command)
+        self.assertLess(next(i for i, command in enumerate(calls) if command[-2:] == ["getvar", "unlocked"]), flash_index)
+        self.assertLess(next(i for i, command in enumerate(calls) if command[-2:] == ["getvar", "product"]), flash_index)
+
+    def test_apply_refuses_locked_fastboot_before_any_partition_write(self, monkeypatch):
+        plan = upgrade.load_plan(self.plan(expected_product="test-device"))
+        facts = {"flash_locked": "0", "device": "test-device"}
+        calls = []
+        def fake_run(args, timeout=None):
+            calls.append(args)
+            if args == ["fastboot", "devices"]:
+                return subprocess.CompletedProcess(args, 0, "ABC123 fastboot\\n")
+            if args[-2:] == ["getvar", "unlocked"]:
+                return subprocess.CompletedProcess(args, 0, "unlocked: no\\n")
+            return subprocess.CompletedProcess(args, 0, "")
+        monkeypatch.setattr(upgrade, "run", fake_run)
+        monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
+        monkeypatch.setattr(upgrade.time, "sleep", lambda _seconds: None)
+        with self.assertRaises(upgrade.UpgradeError):
+            upgrade.apply_plan("ABC123", plan, None, facts)
+        self.assertFalse(any("flash" in command for command in calls))
 
     def test_expected_fingerprint_mismatch_is_refused(self):
         plan = upgrade.load_plan(self.plan(expected_fingerprint="other/build"))
