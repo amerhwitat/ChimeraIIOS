@@ -12,6 +12,7 @@ on:
       - "installer/**"
       - "desktop/**"
       - "scripts/**"
+      - "Dockerfile.comprehensive"
       - "tools/terminals/**"
       - "iso/**"
       - "tools/build-live-boot-binaries.sh"
@@ -35,6 +36,7 @@ on:
       - "installer/**"
       - "desktop/**"
       - "scripts/**"
+      - "Dockerfile.comprehensive"
       - "tools/terminals/**"
       - "build-chimera-iso.sh"
       - "tools/build-live-boot-binaries.sh"
@@ -477,12 +479,18 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools nasm \
             qemu-system-x86 gcc g++ clang cmake ninja-build binutils \
             python3 python3-pip python3-venv git curl wget rsync jq zstd \
-            ffmpeg librsvg2-bin openjdk-21-jdk
+            ffmpeg librsvg2-bin openjdk-21-jdk \
+            autoconf automake libtool m4 libncurses-dev libpcre2-dev golang-go \
+            libwayland-dev libxkbcommon-dev pkg-config
 
       - name: Validate canonical builder and DOS payload policy
         run: |
           set -euo pipefail
           bash -n build-chimera-iso.sh
+          bash -n scripts/import-aurora-terminal-suite.sh
+          bash -n scripts/import-aurora-shell-suite.sh
+          grep -F 'local ghostty_version="1.3.1" zigver="0.15.2"' scripts/import-aurora-terminal-suite.sh
+          grep -F 'libgtk-4-dev libadwaita-1-dev libharfbuzz-dev' Dockerfile.comprehensive
           ./build-chimera-iso.sh --help | grep -F -- '--sync-dos-payloads'
           ./build-chimera-iso.sh --help | grep -F -- '--install-build-deps'
           python3 -m py_compile tools/commands/dos-payload-builder.py
