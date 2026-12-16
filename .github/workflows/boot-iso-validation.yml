@@ -55,24 +55,38 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y nasm gcc g++ binutils grub-pc-bin grub-common xorriso librsvg2-bin python3-pytest
-      - name: Require five-minute input grace for Jasper, Gates and GRUB menus
+      - name: Require visible 120-second boot menus and five-minute explicit Gates return
         shell: bash
         run: |
           set -euo pipefail
-          for file in boot/iso/grub.cfg boot/loader-menu.cfg boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg; do
+          menu_files=(boot/iso/grub.cfg boot/loader-menu.cfg boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg boot/iso/prepare-layout.sh live-image/build.sh)
+          for file in "${menu_files[@]}"; do
             [[ -f "$file" ]] || continue
-            grep -Eq '^set timeout=300$' "$file" || { echo "::error::$file must wait 300 seconds before selecting the default"; exit 1; }
+            grep -Fq 'set timeout=120' "$file" || { echo "::error::$file must use a 120-second menu timeout"; exit 1; }
+            grep -Fq 'set timeout_style=menu' "$file" || { echo "::error::$file must keep the menu visible"; exit 1; }
+          done
+          for file in boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg; do
+            if grep -Fq 'terminal_output gfxterm' "$file"; then
+              grep -Fq 'terminal_output gfxterm serial console' "$file" || { echo "::error::$file must retain serial and text-console output"; exit 1; }
+            fi
           done
           python3 - <<'PY'
           import json
           from pathlib import Path
-          gates = json.loads(Path("desktop/aurora/gates_menu.json").read_text())
-          contract = json.loads(Path("boot/boot-menu-contract.json").read_text())
-          assert gates["boot_contract"]["input_grace_seconds"] == 300
-          assert gates["boot_contract"]["auto_boot_default_after_seconds"] == 300
-          assert contract["menu_input_grace_seconds"] == 300
-          assert contract["auto_select_default_after_seconds"] == 300
-          print("Jasper/Gates/GRUB five-minute input grace: PASS")
+          gates = json.loads(Path("desktop/aurora/gates_menu.json").read_text())["boot_contract"]
+          boot = json.loads(Path("boot/boot-menu-contract.json").read_text())
+          assert boot["menu_input_grace_seconds"] == 120
+          assert boot["auto_select_default_after_seconds"] == 120
+          assert boot["keypress_cancels_countdown"] is True
+          assert boot["keypress_requires_explicit_selection"] is True
+          assert gates["input_grace_seconds"] == 300
+          assert gates["auto_boot_default_after_seconds"] == 0
+          assert gates["require_explicit_selection"] is True
+          assert gates["idle_timeout_seconds"] == 300
+          assert gates["idle_timeout_action"] == "return_to_open_menu"
+          assert gates["reset_idle_timeout_on_input"] is True
+          print("Jasper/GRUB/Spit Fire: visible 120-second menu contract PASS")
+          print("Gates: no auto-activation, explicit selection, five-minute return contract PASS (runtime consumer remains separate)")
           PY
       - name: Shell syntax and regression tests
         run: |

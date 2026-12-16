@@ -218,7 +218,7 @@ if [[ -d "$ROOT/build/live-boot/boot/live" ]]; then cp -a "$ROOT/build/live-boot
 
 cat > "$DIST/boot/jasper/recovery.cfg" <<'EOF'
 # Keep recovery selection interactive for five minutes.
-set timeout=300
+set timeout=120
 set timeout_style=menu
 set default=0
 insmod normal

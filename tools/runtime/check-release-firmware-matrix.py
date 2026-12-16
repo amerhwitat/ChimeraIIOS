@@ -168,8 +168,10 @@ def main() -> int:
 
         qemu_args = [
             "qemu-system-x86_64",
-            "-m", "512",
-            "-smp", "1",
+            "-machine", "pc,accel=tcg",
+            "-cpu", "max",
+            "-m", "1024",
+            "-smp", "2",
             "-cdrom", str(iso),
             "-hda", str(disk),
             "-serial", f"file:{serial_trace}",
@@ -209,7 +211,9 @@ def main() -> int:
                     ],
                     150,
                 )
-                time.sleep(2)
+                # Observe beyond the transient CPL3 readiness marker so an
+                # init trampoline that returns immediately cannot pass.
+                time.sleep(12)
                 status = "PASS"
             except Exception as exc:
                 failure = f"{type(exc).__name__}: {exc}"
