@@ -1,0 +1,33 @@
+.TH CHIMERA-ISA-CATALOG 1 "December 2026" "Chimera II OS" "User Commands"
+.SH NAME
+chimera-isa-catalog \- search the Chimera II instruction-set catalogue
+.SH SYNOPSIS
+.B chimera-isa-catalog
+.RI [ --csv " FILE" ]
+.I command
+.RI [ term ]
+.SH DESCRIPTION
+Reads the versioned ISA.csv export and lists architectures or searches instruction
+forms, operand descriptions, binary encoding values, masks and source references.
+Catalog presence does not mean that an assembler, decoder, emulator or native CPU
+backend implements the instruction.
+.SH COMMANDS
+.TP
+.B architectures
+List architecture families represented by instruction records.
+.TP
+.B search TERM
+Search architecture, family, mnemonic, form and operand fields.
+.TP
+.B show MNEMONIC
+Show matching forms for a mnemonic.
+.SH OPTIONS
+.TP
+.B --csv FILE
+Use an alternate ISA.csv file. The default is the installed data file or repository ISA.csv.
+.SH ENCODING NOTES
+Hexadecimal values are nibble-padded representations of the stored binary bit
+strings. They are not necessarily complete instruction byte streams. Operand
+optionality remains unspecified unless a source provides it.
+.SH EXIT STATUS
+0 on successful listing, 1 when no matching records are found.

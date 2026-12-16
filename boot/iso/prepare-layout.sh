@@ -62,6 +62,22 @@ if [[ -d "$BOOT_ART/jasper" ]]; then cp -a "$BOOT_ART/jasper/." "$DIST/boot/chim
 if [[ -d "$BOOT_ART/grub" ]]; then cp -a "$BOOT_ART/grub/." "$DIST/boot/chimera/grub/"; fi
 if [[ -d "$BOOT_ART/manifests" ]]; then cp -a "$BOOT_ART/manifests/." "$DIST/boot/chimera/manifests/"; fi
 mkdir -p "$DIST/chimera/manifests" "$DIST/chimera/docs" "$DIST/src" "$DIST/usr/share/chimera/aurora" "$DIST/install" "$DIST/checksums"
+# Export and stage the canonical ISA catalogue for source browsing, optional
+# tooling and runtime consumers. Catalogue presence is not execution support.
+python3 "$ROOT/tools/isa/export_isa_csv.py" --output "$ROOT/ISA.csv"
+mkdir -p "$DIST/src/isa" "$DIST/opt/chimera/isa" "$DIST/usr/share/chimera/isa"
+install -m 0644 "$ROOT/ISA.csv" "$DIST/src/isa/ISA.csv"
+install -m 0644 "$ROOT/ISA.csv" "$DIST/opt/chimera/isa/ISA.csv"
+install -m 0644 "$ROOT/ISA.csv" "$DIST/usr/share/chimera/isa/ISA.csv"
+install -m 0644 "$ROOT/isa/catalog.json" "$DIST/src/isa/catalog.json"
+install -m 0644 "$ROOT/isa/catalog.json" "$DIST/opt/chimera/isa/catalog.json"
+install -m 0644 "$ROOT/isa/catalog.json" "$DIST/usr/share/chimera/isa/catalog.json"
+# Ship the NLP/Aurora source portfolio manifest, not unbuilt host binaries.
+mkdir -p "$DIST/opt/chimera/apps/nlp" "$DIST/usr/share/chimera/desktop"
+install -m 0644 "$ROOT/integrations/nlp/nlp-application-portfolio.json" "$DIST/opt/chimera/apps/nlp/portfolio.json"
+install -m 0644 "$ROOT/integrations/nlp/nlp-application-portfolio.json" "$DIST/usr/share/chimera/desktop/nlp-application-portfolio.json"
+install -m 0644 "$ROOT/desktop/aurora_app_registry.json" "$DIST/usr/share/chimera/desktop/aurora_app_registry.json"
+
 
 # Stage the DOS compatibility bridge and license-aware payload inventory in the ISO.
 DOS_RUNTIME="$DIST/usr/share/chimera/commands"

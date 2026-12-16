@@ -14,6 +14,13 @@ on:
       - 'tools/catalogs/**'
       - 'data/isa/online-source-catalog.json'
       - 'isa/isa_database.json'
+      - 'isa/catalog.json'
+      - 'desktop/aurora_app_registry.json'
+      - 'CMakeLists.txt'
+      - 'ISA.csv'
+      - 'tools/isa/export_isa_csv.py'
+      - 'tools/isa/isa_catalog.py'
+      - 'tests/isa/**'
       - 'tests/catalogs/**'
       - 'system/commands/chimera-arabic.json'
       - 'system/commands/online-command-catalog.json'
@@ -35,6 +42,13 @@ on:
       - 'tools/catalogs/**'
       - 'data/isa/online-source-catalog.json'
       - 'isa/isa_database.json'
+      - 'isa/catalog.json'
+      - 'desktop/aurora_app_registry.json'
+      - 'CMakeLists.txt'
+      - 'ISA.csv'
+      - 'tools/isa/export_isa_csv.py'
+      - 'tools/isa/isa_catalog.py'
+      - 'tests/isa/**'
       - 'tests/catalogs/**'
       - 'system/commands/chimera-arabic.json'
       - 'system/commands/online-command-catalog.json'
@@ -224,6 +238,12 @@ jobs:
           python3 tools/catalogs/refresh_online_catalogs.py --self-test
           python3 -m unittest discover -s tests/catalogs -p 'test_*.py' -v
           python3 -m pytest -q tests/filesystem/test_qfs.py tests/cognition/test_hardware_recommender.py
+      - name: Validate deterministic ISA CSV export
+        run: |
+          python3 tools/isa/export_isa_csv.py --output /tmp/ISA.csv
+          cmp ISA.csv /tmp/ISA.csv
+          python3 -m unittest discover -s tests/isa -p 'test_*.py' -v
+          python3 tools/isa/isa_catalog.py --csv ISA.csv architectures
       - name: Validate Aurora background contracts
         run: |
           grep -q 'background_image --mode stretch /boot/grub/aurora-wayland-glass.png' boot/iso/grub.cfg
@@ -239,6 +259,7 @@ jobs:
       - name: Validate GRUB linkage contract
         run: |
           grep -q 'multiboot2 /boot/koronos/koronos.elf' boot/iso/grub.cfg
+          grep -Fq "created by Amer Abdullah Suleiman Hwitat  - عامر الحويطات - Amman 11814/Jordan for support contact amer.hwitat@proton.me" boot/iso/grub.cfg
           grep -q 'background_image --mode stretch /boot/grub/aurora-wayland-glass.png' boot/iso/grub.cfg
           test -f kernel/arch/x86_64/entry.asm
           test -f kernel/arch/x86_64/koronos.ld
