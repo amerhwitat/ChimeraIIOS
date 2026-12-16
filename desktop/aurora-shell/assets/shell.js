@@ -146,6 +146,36 @@
         fill.style.width = Math.round(((index + 1) / stages.length) * 100) + "%";
       }, 900);
       const finish = () => { clearInterval(timer); complete(); };
+      let frameFallbackStarted = false;
+      const playFrameFallback = () => {
+        if (frameFallbackStarted || initOverlay !== overlay) return;
+        frameFallbackStarted = true;
+        video.pause();
+        video.hidden = true;
+        const frames = el("img", "init-sequence-frames");
+        frames.alt = "";
+        frames.setAttribute("aria-hidden", "true");
+        overlay.insertBefore(frames, shade);
+        let frame = 1;
+        const showNextFrame = () => {
+          if (frame > 12 || initOverlay !== overlay) {
+            finish();
+            return;
+          }
+          const number = String(frame).padStart(2, "0");
+          frames.onload = () => {
+            fill.style.width = Math.round((frame / 12) * 100) + "%";
+            frame += 1;
+            setTimeout(showNextFrame, 1000);
+          };
+          frames.onerror = () => {
+            frame += 1;
+            showNextFrame();
+          };
+          frames.src = new URL("init-frames/frame-" + number + ".png", video.src).href;
+        };
+        showNextFrame();
+      };
       const attemptPlay = (onFailure) => {
         try {
           const result = video.play();
@@ -156,15 +186,20 @@
       };
       video.addEventListener("ended", finish, { once: true });
       video.addEventListener("error", () => {
+        if (frameFallbackStarted) return;
         sourceIndex += 1;
         if (sourceIndex < INIT_SEQUENCE_URLS.length) {
           video.src = INIT_SEQUENCE_URLS[sourceIndex];
-          attemptPlay(finish);
+          attemptPlay(playFrameFallback);
         } else {
-          finish();
+          playFrameFallback();
         }
       });
-      attemptPlay(() => { video.dispatchEvent(new Event("error")); });
+      if (!video.canPlayType || !video.canPlayType("video/mp4")) {
+        playFrameFallback();
+      } else {
+        attemptPlay(playFrameFallback);
+      }
       // Never leave the desktop blocked if the media decoder stalls.
       setTimeout(() => { if (initOverlay === overlay) finish(); }, 30000);
     } else {
@@ -201,6 +236,26 @@
   }
 
   // ------------------------------------------------------------------ storage
+  // W2K-inspired per-user click sensitivity. Clamp persisted values so a
+  // corrupt preference cannot make desktop icons impossible to activate.
+  function desktopClickInterval() {
+    try {
+      const value = Number(localStorage.getItem("aurora.doubleClickMs"));
+      return Number.isFinite(value) && value >= 150 && value <= 1000 ? value : 280;
+    } catch (error) {
+      return 280;
+    }
+  }
+
+  function desktopClickDistance() {
+    try {
+      const value = Number(localStorage.getItem("aurora.doubleClickDistancePx"));
+      return Number.isFinite(value) && value >= 2 && value <= 16 ? value : 6;
+    } catch (error) {
+      return 6;
+    }
+  }
+
   function load(key, fallback) {
     try {
       const raw = localStorage.getItem("aurora." + key);
@@ -610,13 +665,18 @@
     // the count so the native dblclick event cannot fire an extra action.
     let clickTimer = null;
     let clickCount = 0;
+    let lastClickPoint = null;
     node.addEventListener("click", (event) => {
       event.stopPropagation();
+      const point = { x: event.clientX, y: event.clientY };
+      if (lastClickPoint && Math.hypot(point.x - lastClickPoint.x, point.y - lastClickPoint.y) > desktopClickDistance()) clickCount = 0;
+      lastClickPoint = point;
       clickCount += 1;
       const count = clickCount;
       if (clickTimer) clearTimeout(clickTimer);
       clickTimer = setTimeout(() => {
         clickCount = 0;
+        lastClickPoint = null;
         if (count === 1) {
           const wasSelected = state.selected === icon.id;
           select(icon.id);
@@ -628,7 +688,7 @@
           select(icon.id);
           iconProperties(icon);
         }
-      }, 280);
+      }, desktopClickInterval());
     });
     node.addEventListener("contextmenu", (event) => {
       event.preventDefault();

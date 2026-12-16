@@ -65,8 +65,9 @@ koronos_ap_trampoline_pm_entry:
     mov es, ax
     mov ss, ax
 
-    ; mov eax, moffs32; lgdt [eax]. moffs is the kernel GDT pointer address.
-    db 0xA1
+    ; mov eax, imm32; lgdt [eax]. Patch the address of the kernel GDTR,
+    ; not a memory load from that address (A1 would load descriptor bytes).
+    db 0xB8
 koronos_ap_trampoline_gdtr_ptr_patch: dd 0
     db 0x0F, 0x01, 0x18
 

@@ -1,0 +1,5 @@
+{
+  "schema": "KORONOS-OEM-TRUST-1",
+  "approved_key_sha256": [],
+  "instructions": "Add only OEM firmware-signing public-key SHA-256 fingerprints obtained from official manufacturer documentation. Empty list disables flashing."
+}

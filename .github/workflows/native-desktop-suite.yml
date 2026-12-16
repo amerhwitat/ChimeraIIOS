@@ -62,6 +62,8 @@ jobs:
           test -s "$out/icons/settings.svg"
           "$out/bin/aurora-utf-selftest"
           python3 -m json.tool "$out/manifests/desktop-build-manifest.json" >/dev/null
+      - name: Test desktop scrollbars, icon views, triple clicks and drag/drop
+        run: node tests/desktop/test-interaction-contract.mjs
       - name: Validate selectable desktop profiles and session manifests
         run: |
           set -euo pipefail

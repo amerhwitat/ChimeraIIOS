@@ -136,6 +136,7 @@ test -s "$DIST/iso/payload/MANIFEST.json" || { echo "ERROR: payload manifest mis
 test -s "$DIST/iso/payload/SHA256SUMS" || { echo "ERROR: payload checksums missing" >&2; exit 2; }
 
 printf '%s\n' '[4/7] Stage complete Aurora artwork, Init.mp4 and professional progress UI'
+command -v ffmpeg >/dev/null 2>&1 || { echo 'ERROR: ffmpeg is required for the SVGA frame fallback.' >&2; exit 2; }
 VISUAL_OUT="$DIST/iso/boot/visual"
 mkdir -p "$VISUAL_OUT"
 bash "$ROOT/tools/aurora/build-visual-assets.sh" "$ROOT/build/aurora-media"
@@ -163,6 +164,9 @@ cp -f "$MEDIA/mobile/aurora-mobile.png" "$VISUAL_OUT/aurora-mobile.png"
 cp -f "$MEDIA/manifest.json" "$VISUAL_OUT/aurora-manifest.json"
 cp -f "$MEDIA/progress/"*.json "$VISUAL_OUT/"
 cp -f "$MEDIA/Init.mp4" "$VISUAL_OUT/Init.mp4"
+mkdir -p "$VISUAL_OUT/init-frames"
+cp -f "$MEDIA/init-frames/"*.png "$VISUAL_OUT/init-frames/"
+cp -f "$MEDIA/init-frames/manifest.json" "$VISUAL_OUT/init-frames/"
 
 # Hard-stage the same deterministic artwork/media in every native boot namespace.
 # This prevents Spit Fire/Jasper/GRUB from depending on a later rootfs mount.
@@ -195,6 +199,8 @@ for visual in \
   test -s "$DIST/iso/boot/visual/$visual" || { echo "ERROR: Aurora visual asset missing: $visual" >&2; exit 2; }
 done
 test -s "$DIST/iso/boot/visual/aurora-media/manifest.json"
+test -s "$DIST/iso/boot/visual/init-frames/manifest.json"
+for frame in $(seq -w 1 12); do test -s "$DIST/iso/boot/visual/init-frames/frame-$frame.png" || { echo "ERROR: missing SVGA boot frame $frame" >&2; exit 2; }; done
 for stage in spitfire jasper grub koronos; do
   test -s "$DIST/iso/boot/$stage/Init.mp4" || { echo "ERROR: Init.mp4 missing from $stage stage." >&2; exit 2; }
   test -s "$DIST/iso/boot/$stage/aurora-boot.png" || { echo "ERROR: Aurora artwork missing from $stage stage." >&2; exit 2; }
