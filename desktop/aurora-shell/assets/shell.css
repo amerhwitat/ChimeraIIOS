@@ -563,6 +563,8 @@ html[data-profile="jasper"] .dialog .content .row .k { color: #5a718d; }
 .init-sequence{position:fixed;inset:0;z-index:30000;overflow:hidden;background:#06111f;display:grid;place-items:end start;opacity:1;transition:opacity .35s ease}
 .init-sequence.finished{opacity:0;pointer-events:none}
 .init-sequence-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#06111f}
+.init-sequence-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#06111f}
+.init-sequence-video[hidden]{display:none}
 .init-sequence-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,10,22,.78),rgba(3,10,22,.14) 75%),linear-gradient(0deg,rgba(3,10,22,.55),transparent 60%)}
 .init-sequence-progress{position:relative;display:flex;flex-direction:column;gap:7px;width:min(560px,calc(100vw - 36px));margin:0 0 34px 34px;padding:18px 20px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(5,18,34,.72);backdrop-filter:blur(18px);color:#f4f8ff;box-shadow:0 16px 54px #0008}
 .init-sequence-progress strong{font-size:11px;letter-spacing:.14em;color:#8de4ff}
@@ -737,3 +739,20 @@ html[dir="rtl"] select { text-align: start; }
 .window .body::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* ---------------- sliced icon artwork ----------------
+   Icons come from the two reference showcase sheets. The slicer writes a
+   transparent 120 px tile; CSS only sizes it and keeps the label shadow. */
+.glyph.art,
+img.glyph.art {
+  display: block; padding: 0; background: none; box-shadow: none;
+  object-fit: contain; border-radius: 0;
+  filter: drop-shadow(0 7px 12px rgba(3, 12, 26, .5));
+}
+#dock .dock-btn .dock-art {
+  width: 32px; height: 32px; object-fit: contain; display: block;
+  filter: drop-shadow(0 3px 6px rgba(3, 12, 26, .45));
+}
+.sm-app .glyph.art { width: 40px; height: 40px; }
+.settings .profile-card .glyph.art { width: 40px; height: 40px; }
+.icon .glyph.art { width: var(--icon-size); height: var(--icon-size); }

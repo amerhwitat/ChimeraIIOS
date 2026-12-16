@@ -354,7 +354,7 @@ cat > "$ISODIR/boot/grub/grub.cfg" <<EOF
 set default=0
 # Wait for an explicit choice: a 5-minute countdown in full menu style, so the
 # Jasper/Gates/profile entries are never skipped by an impatient default.
-set timeout=300
+set timeout=120
 set timeout_style=menu
 insmod all_video
 insmod gfxterm

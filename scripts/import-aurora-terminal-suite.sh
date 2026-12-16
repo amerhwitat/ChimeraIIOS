@@ -87,11 +87,16 @@ require_native_build_arch() {
 }
 install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
 ensure_terminal_build_dependencies() {
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext)
+  # Header dependencies used by Ghostty's GTK4/libadwaita UI and HarfBuzz
+  # text shaping must be present before Zig translate-c runs. Alacritty also
+  # consumes fontconfig/freetype. Keep these as build-host development
+  # packages; runtime target providers are still independently ELF-verified.
+  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
+    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
-    log "apt-get unavailable; cannot provision Alacritty fontconfig/freetype or Ghostty gettext build dependencies"
+    log "apt-get unavailable; cannot provision GTK4/libadwaita/HarfBuzz/fontconfig/freetype build dependencies"
     return 1
   fi
   for package in "${packages[@]}"; do
@@ -100,6 +105,9 @@ ensure_terminal_build_dependencies() {
       libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
+      libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
+      libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
     esac
   done
   (("${#missing[@]}" == 0)) && return 0

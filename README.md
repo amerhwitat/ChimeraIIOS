@@ -149,6 +149,14 @@ The Aurora Wayland Glass artwork is the canonical Chimera II OS visual backgroun
 
 `build-chimera-iso.sh` retains checkpoints and failure metadata so expensive Docker/rootfs/boot/branding/SquashFS/ISO stages can resume without intentionally discarding completed work.
 
+To reuse an already-built rootfs image without rebuilding or publishing the Docker image, run:
+
+```sh
+./build-chimera-iso.sh --no-docker --storage-auto
+```
+
+`--no-docker` is an alias for `--iso-only`: the configured `DOCKER_IMAGE:DOCKER_TAG` must already exist locally because the ISO pipeline still exports that image into its root filesystem. The default invocation continues to build the Docker image.
+
 ## RegisterN and Chimera Bit Mode
 
 RegisterN removes the fixed 8192-bit architectural ceiling. Register width is runtime-selected and stored as 64-bit limbs, allowing 8192-bit, 16384-bit, 32768-bit, 65536-bit and larger logical registers without changing the ISA interface. Logical Chimera cores/threads execute in parallel over detected physical CPU cores and hardware threads. x86-64 CISC, ARM64 and RISC-V hosts are treated as physical execution backends through a canonical Chimera micro-op boundary.

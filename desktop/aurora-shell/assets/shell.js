@@ -15,9 +15,9 @@
 
   const PROFILES = {
     jasper: { name: "Jasper", skin: "Windows 12-inspired", glyph: "⊞", family: "windows" },
-    gates: { name: "Gates", skin: "macOS-inspired", glyph: "", family: "mac" },
-    aurora: { name: "Aurora", skin: "Linux-inspired", glyph: "◉", family: "linux" },
-    marine: { name: "Marine", skin: "Windows 10-inspired", glyph: "≋", family: "windows" },
+    gates: { name: "Gates", skin: "macOS-inspired", glyph: "", family: "mac", image: "assets/icons/sliced/s2-gates-desktop-r3c1.png" },
+    aurora: { name: "Aurora", skin: "Linux-inspired", glyph: "◉", family: "linux", image: "assets/icons/sliced/s1-aurora-desktop-r1c1.png" },
+    marine: { name: "Marine", skin: "Windows 10-inspired", glyph: "≋", family: "windows", image: "assets/icons/sliced/s1-marine-desktop-r1c2.png" },
     win95: { name: "Windows 95 Classic", skin: "Windows 95", glyph: "⊞", family: "windows" },
     win98: { name: "Windows 98 Classic", skin: "Windows 98", glyph: "⊞", family: "windows" },
     win2000: { name: "Windows 2000 Classic", skin: "Windows 2000", glyph: "⊞", family: "windows" },
@@ -56,7 +56,15 @@
     ]
   };
 
-  const INIT_SEQUENCE_URLS = ["file:///usr/share/chimera/aurora/assets/Init.mp4", "../aurora/assets/Init.mp4"];
+  // The live image serves the shell from /opt/aurora and stages the boot film
+  // under /usr/share; a browser checkout must not probe file:// URLs (the
+  // request is blocked and only pollutes the console).
+  const INIT_SEQUENCE_URLS = location.protocol === "file:"
+    ? ["file:///usr/share/chimera/aurora/assets/Init.mp4", "../aurora/assets/Init.mp4"]
+    : ["../aurora/assets/Init.mp4"];
+  const INIT_FRAME_BASES = location.protocol === "file:"
+    ? ["file:///usr/share/chimera/aurora/assets/init-frames/", "../aurora/assets/init-frames/"]
+    : ["../aurora/assets/init-frames/"];
   let initOverlay = null;
   let initSequenceBusy = false;
   const initSequenceQueue = [];
@@ -77,7 +85,10 @@
 
   // ---------------------------------------------------------- boot film / UX
   function playInitSequence(stage, done) {
+    let finished = false;
     const complete = () => {
+      if (finished) return;
+      finished = true;
       if (initOverlay) {
         const node = initOverlay;
         initOverlay = null;
@@ -141,6 +152,52 @@
         fill.style.width = Math.round(((index + 1) / stages.length) * 100) + "%";
       }, 900);
       const finish = () => { clearInterval(timer); complete(); };
+      let fallbackStarted = false;
+      const playFrameFallback = async () => {
+        video.pause();
+        video.hidden = true;
+        const frame = el("img", "init-sequence-frame");
+        frame.alt = "";
+        frame.setAttribute("aria-hidden", "true");
+        overlay.insertBefore(frame, shade);
+        title.textContent = "Init.mp4 unavailable — SVGA fallback";
+        detail.textContent = "Playing the bundled 12-frame 800×600 initialization sequence";
+        const frameNames = Array.from({ length: 12 }, (_, i) =>
+          "frame-" + String(i + 1).padStart(2, "0") + ".png");
+        let frames = null;
+        for (const base of INIT_FRAME_BASES) {
+          const candidates = await Promise.all(frameNames.map((name) =>
+            new Promise((resolve) => {
+              const probe = new Image();
+              probe.onload = () => resolve(base + name);
+              probe.onerror = () => resolve(null);
+              probe.src = base + name;
+            })));
+          if (candidates.every(Boolean)) {
+            frames = candidates;
+            break;
+          }
+        }
+        if (frames) {
+          for (let i = 0; i < frames.length; i += 1) {
+            if (finished) return;
+            frame.src = frames[i];
+            fill.style.width = Math.round(((i + 1) / frames.length) * 100) + "%";
+            await new Promise((resolve) => setTimeout(resolve, 300));
+          }
+        } else {
+          detail.textContent = "SVGA fallback frames are unavailable; continuing to the desktop";
+        }
+        finish();
+      };
+      const startFrameFallback = () => {
+        if (fallbackStarted || finished) return;
+        fallbackStarted = true;
+        playFrameFallback().catch((error) => {
+          console.warn("Aurora SVGA intro fallback failed", error);
+          finish();
+        });
+      };
       const attemptPlay = (onFailure) => {
         try {
           const result = video.play();
@@ -151,12 +208,13 @@
       };
       video.addEventListener("ended", finish, { once: true });
       video.addEventListener("error", () => {
+        if (fallbackStarted || finished) return;
         sourceIndex += 1;
         if (sourceIndex < INIT_SEQUENCE_URLS.length) {
           video.src = INIT_SEQUENCE_URLS[sourceIndex];
-          attemptPlay(finish);
+          attemptPlay(startFrameFallback);
         } else {
-          finish();
+          startFrameFallback();
         }
       });
       attemptPlay(() => { video.dispatchEvent(new Event("error")); });
@@ -208,30 +266,107 @@
     try { localStorage.setItem("aurora." + key, JSON.stringify(value)); } catch (err) { /* private mode */ }
   }
 
+  // -------------------------------------------------------------- language / RTL
+  const LANGUAGE_STRINGS = {
+    en: {
+      file: "File", edit: "Edit", view: "View", go: "Go", window: "Window", help: "Help",
+      desktop: "Desktop", search: "Search", applications: "Applications", panels: "Panels",
+      searchPlaceholder: "Search apps, panels and settings…", language: "Language",
+      switchLanguage: "Switch language (English / العربية)", start: "Start", network: "Network",
+      voiceconnect: "VoiceConnect", settings: "Settings"
+    },
+    ar: {
+      file: "ملف", edit: "تحرير", view: "عرض", go: "انتقال", window: "نافذة", help: "مساعدة",
+      desktop: "سطح المكتب", search: "بحث", applications: "التطبيقات", panels: "اللوحات",
+      searchPlaceholder: "ابحث في التطبيقات ولوحات التحكم والإعدادات…", language: "اللغة",
+      switchLanguage: "تبديل اللغة (العربية / English)", start: "ابدأ", network: "الشبكة",
+      voiceconnect: "VoiceConnect", settings: "الإعدادات"
+    }
+  };
+  let activeLanguage = "en";
+
+  function storedLanguage() {
+    try { return localStorage.getItem("aurora.language"); } catch (err) { return null; }
+  }
+  function storedDirection() {
+    try { return localStorage.getItem("aurora.direction"); } catch (err) { return null; }
+  }
+
+  async function applyLanguage(language, persist) {
+    let resolved = language;
+    if (!resolved || resolved === "auto") {
+      const browser = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+      resolved = String(browser).toLowerCase().startsWith("ar") ? "ar" : "en";
+    }
+    resolved = resolved === "ar" ? "ar" : "en";
+    activeLanguage = resolved;
+    document.documentElement.lang = resolved;
+    document.documentElement.dir = resolved === "ar" ? "rtl" : "ltr";
+    const strings = Object.assign({}, LANGUAGE_STRINGS[resolved]);
+    if (resolved === "ar") {
+      try {
+        const response = await fetch("../localization/ar-SA.json", { cache: "no-store" });
+        if (response.ok) {
+          const data = await response.json();
+          Object.assign(strings, data.strings || {});
+        }
+      } catch (err) { /* embedded taskbar strings remain usable */ }
+    }
+    $$("[data-i18n]").forEach((node) => {
+      const key = node.dataset.i18n;
+      if (strings[key]) node.textContent = strings[key];
+    });
+    $$("[data-i18n-placeholder]").forEach((node) => {
+      const key = node.dataset.i18nPlaceholder;
+      if (strings[key]) node.placeholder = strings[key];
+    });
+    const langButton = $("#tbLang");
+    if (langButton) {
+      langButton.textContent = resolved === "ar" ? "ع" : "EN";
+      langButton.title = strings.switchLanguage;
+      langButton.setAttribute("aria-label", strings.switchLanguage);
+      langButton.setAttribute("aria-pressed", String(resolved === "ar"));
+    }
+    if (persist !== false) {
+      try {
+        localStorage.setItem("aurora.language", resolved);
+        localStorage.setItem("aurora.direction", resolved === "ar" ? "rtl" : "ltr");
+      } catch (err) { /* private mode */ }
+    }
+    document.dispatchEvent(new CustomEvent("aurora:language", {
+      detail: { language: resolved, direction: resolved === "ar" ? "rtl" : "ltr", strings }
+    }));
+    return resolved;
+  }
+
+  function toggleLanguage() {
+    return applyLanguage(activeLanguage === "ar" ? "en" : "ar");
+  }
+
   const DEFAULT_DESKTOP = [
-    { id: "files", name: "Files", glyph: "🗂", tile: ["#4ea3ff", "#1558b0"], app: "files" },
-    { id: "terminal", name: "Terminal", glyph: "⌨", tile: ["#3a3f4b", "#12151c"], app: "terminal" },
+    { id: "files", name: "Files", glyph: "🗂", tile: ["#4ea3ff", "#1558b0"], app: "files", image: "assets/icons/sliced/s1-file-manager-r1c4.png" },
+    { id: "terminal", name: "Terminal", glyph: "⌨", tile: ["#3a3f4b", "#12151c"], app: "terminal", image: "assets/icons/sliced/s1-terminal-r1c5.png" },
     { id: "voiceconnect", name: "VoiceConnect", glyph: "🎙", tile: ["#31d17c", "#0b7a45"], app: "voiceconnect" },
-    { id: "network", name: "Network Applications", glyph: "🌐", tile: ["#54b6ff", "#0b5aa8"], app: "network" },
-    { id: "settings", name: "Settings", glyph: "⚙", tile: ["#8b93a5", "#3b4250"], app: "settings" },
-    { id: "system", name: "System Panel", glyph: "📊", tile: ["#ff9f43", "#b45c00"], app: "system" },
-    { id: "media", name: "Media Deck", glyph: "🎬", tile: ["#ff6b8b", "#8c1030"], app: "media" },
-    { id: "store", name: "App Center", glyph: "🛍", tile: ["#a06bff", "#4d1ba3"], app: "store" },
-    { id: "packages", name: "Package Manager", glyph: "📦", tile: ["#61c8a8", "#176b58"], app: "packages" },
-    { id: "drivers", name: "Drivers & Hardware", glyph: "🧩", tile: ["#4f9fff", "#214c94"], app: "drivers" },
+    { id: "network", name: "Network Applications", glyph: "🌐", tile: ["#54b6ff", "#0b5aa8"], app: "network", image: "assets/icons/sliced/s1-network-manager-r3c3.png" },
+    { id: "settings", name: "Settings", glyph: "⚙", tile: ["#8b93a5", "#3b4250"], app: "settings", image: "assets/icons/sliced/s1-settings-r1c3.png" },
+    { id: "system", name: "System Panel", glyph: "📊", tile: ["#ff9f43", "#b45c00"], app: "system", image: "assets/icons/sliced/s1-system-monitor-r2c7.png" },
+    { id: "media", name: "Media Deck", glyph: "🎬", tile: ["#ff6b8b", "#8c1030"], app: "media", image: "assets/icons/sliced/s1-media-player-r1c9.png" },
+    { id: "store", name: "App Center", glyph: "🛍", tile: ["#a06bff", "#4d1ba3"], app: "store", image: "assets/icons/sliced/s1-package-manager-r2c9.png" },
+    { id: "packages", name: "Package Manager", glyph: "📦", tile: ["#61c8a8", "#176b58"], app: "packages", image: "assets/icons/sliced/s2-package-manager-r5c5.png" },
+    { id: "drivers", name: "Drivers & Hardware", glyph: "🧩", tile: ["#4f9fff", "#214c94"], app: "drivers", image: "assets/icons/sliced/s2-advanced-tools-r5c10.png" },
     { id: "isa", name: "ISA Explorer", glyph: "⚙", tile: ["#b49aff", "#5737a4"], app: "isa" },
-    { id: "terminals", name: "Aurora Terminals", glyph: "⌨", tile: ["#697b96", "#27364e"], app: "terminals" },
-    { id: "commands", name: "Command & ISA Catalog", glyph: "⌘", tile: ["#547cbb", "#283f70"], app: "commands" },
-    { id: "nic", name: "Network & NIC", glyph: "🌐", tile: ["#38a7c9", "#17536e"], app: "nic" },
-    { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about" },
-    { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs" },
-    { id: "gadgets", name: "Desktop Gadgets", glyph: "🌤", tile: ["#45b7aa", "#145c5b"], app: "gadgets" },
-    { id: "processes", name: "Process Manager", glyph: "📈", tile: ["#e69a45", "#874400"], app: "processes" },
+    { id: "terminals", name: "Aurora Terminals", glyph: "⌨", tile: ["#697b96", "#27364e"], app: "terminals", image: "assets/icons/sliced/s1-terminal-r1c5.png" },
+    { id: "commands", name: "Command & ISA Catalog", glyph: "⌘", tile: ["#547cbb", "#283f70"], app: "commands", image: "assets/icons/sliced/s2-terminal-r1c3.png" },
+    { id: "nic", name: "Network & NIC", glyph: "🌐", tile: ["#38a7c9", "#17536e"], app: "nic", image: "assets/icons/sliced/s1-network-manager-r3c3.png" },
+    { id: "about", name: "About", glyph: "ℹ", tile: ["#5bc0de", "#12627d"], app: "about", image: "assets/icons/sliced/s1-help-r4c1.png" },
+    { id: "docs", name: "Documentation", glyph: "📘", tile: ["#6c8cff", "#22318f"], app: "docs", image: "assets/icons/sliced/s1-user-manual-r4c2.png" },
+    { id: "gadgets", name: "Desktop Gadgets", glyph: "🌤", tile: ["#45b7aa", "#145c5b"], app: "gadgets", image: "assets/icons/sliced/s1-date-and-time-r4c6.png" },
+    { id: "processes", name: "Process Manager", glyph: "📈", tile: ["#e69a45", "#874400"], app: "processes", image: "assets/icons/sliced/s1-diagnostics-r4c3.png" },
     { id: "cpuprofiles", name: "Processor Profiles", glyph: "🧠", tile: ["#8b80df", "#40327e"], app: "cpuprofiles" },
-    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers" },
-    { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics" },
-    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs" },
-    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers" },
+    { id: "wallpapers", name: "Wallpaper Library", glyph: "🖼", tile: ["#6a9dc9", "#2d527a"], app: "wallpapers", image: "assets/icons/sliced/s1-photos-r2c1.png" },
+    { id: "systemmetrics", name: "System KPIs", glyph: "📊", tile: ["#e29a43", "#8b4c10"], app: "systemmetrics", image: "assets/icons/sliced/s1-system-monitor-r2c7.png" },
+    { id: "shellprefs", name: "Terminal & Shell", glyph: "⌨", tile: ["#68768e", "#253248"], app: "shellprefs", image: "assets/icons/sliced/s1-code-editor-r2c5.png" },
+    { id: "browsers", name: "Internet Browsers", glyph: "🌐", tile: ["#4285f4", "#174a92"], app: "browsers", image: "assets/icons/sliced/s1-web-browser-r1c6.png" },
     { id: "featurecenter", name: "Desktop Feature Center", glyph: "🧭", tile: ["#41a9a1", "#145b66"], app: "featurecenter" }
   ];
 
@@ -274,6 +409,20 @@
     svg.appendChild(use);
     node.replaceChildren(svg);
     return node;
+  }
+
+  // Sliced icon art from desktop-icon-sources.json. `image` is optional: every
+  // desktop icon works with its glyph when a themed slice is not mapped.
+  function artNode(icon, className) {
+    if (!icon.image) return appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id]);
+    const img = document.createElement("img");
+    img.className = (className || "glyph") + " art";
+    img.src = icon.image;
+    img.alt = "";
+    img.draggable = false;
+    img.loading = "lazy";
+    img.decoding = "async";
+    return img;
   }
 
   // ------------------------------------------------------------------ helpers
@@ -332,7 +481,14 @@
   }
 
   async function loadWallpapers() {
-    const candidates = ["../../repo/wallpapers/index.json", "../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
+    // The live image stages the shell at /opt/aurora/desktop with the artwork
+    // catalog in /opt/aurora/repo; a browser checkout keeps it at the repo root.
+    // Probe the layout that matches the running copy first so the working URL
+    // does not sit behind a guaranteed 404.
+    const liveLayout = location.protocol === "file:" || location.pathname.includes("/opt/aurora/");
+    const candidates = liveLayout
+      ? ["../../repo/wallpapers/index.json", "../../wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"]
+      : ["../../wallpapers/index.json", "../../repo/wallpapers/index.json", "../wallpapers/index.json", "wallpapers/index.json"];
     for (const url of candidates) {
       try {
         const response = await fetch(url);
@@ -354,6 +510,18 @@
   // ------------------------------------------------------------------ icons
   function desktopIcons() {
     const stored = load("icons", DEFAULT_DESKTOP);
+    // Existing profiles keep their order and labels, but gain the sliced art
+    // when a matching default icon exists. This is additive: no icon is renamed.
+    const defaultsById = new Map(DEFAULT_DESKTOP.map((item) => [item.id, item]));
+    let artChanged = false;
+    for (const item of stored) {
+      const def = defaultsById.get(item.id);
+      if (def && def.image && item.image !== def.image) {
+        item.image = def.image;
+        artChanged = true;
+      }
+    }
+    if (artChanged) save("icons", stored);
     if (!load("desktopCatalog20261203", false)) {
       const known = new Set(stored.map((item) => item.id));
       const additions = DEFAULT_DESKTOP.filter((item) => !known.has(item.id));
@@ -482,9 +650,11 @@
       event.preventDefault(); event.stopPropagation();
       moveDesktopIcon(sourceId, icon.id);
     });
-    const glyph = appGlyphNode(icon.glyph, ICON_SYMBOLS[icon.id]);
-    glyph.style.setProperty("--tile-a", (icon.tile && icon.tile[0]) || "#2f7cf6");
-    glyph.style.setProperty("--tile-b", (icon.tile && icon.tile[1]) || "#134a9e");
+    const glyph = artNode(icon, "glyph");
+    if (!icon.image) {
+      glyph.style.setProperty("--tile-a", (icon.tile && icon.tile[0]) || "#2f7cf6");
+      glyph.style.setProperty("--tile-b", (icon.tile && icon.tile[1]) || "#134a9e");
+    }
     const label = el("div", "label", icon.name);
     node.append(glyph, label);
 
@@ -961,9 +1131,10 @@
     const allIcons = desktopIcons();
     const pinned = allIcons.slice(0, 7).concat(allIcons.filter((icon) => icon.app === "browsers").slice(0, 1));
     for (const icon of pinned) {
-      const button = el("button", "dock-btn" + (state.windows.some((win) => win.app === icon.app) ? " running" : ""), icon.glyph);
+      const button = el("button", "dock-btn" + (state.windows.some((win) => win.app === icon.app) ? " running" : ""));
       button.type = "button";
       button.title = icon.name;
+      button.appendChild(artNode(icon, "dock-art"));
       button.addEventListener("click", () => openApp(icon.app, { title: icon.name }));
       button.addEventListener("contextmenu", (event) => {
         event.preventDefault();
@@ -987,7 +1158,7 @@
     panelsHost.replaceChildren();
     const icons = desktopIcons();
     for (const icon of icons) {
-      appsHost.appendChild(launcherButton(icon.glyph, icon.name, () => { hideStart(); openApp(icon.app, { title: icon.name }); }, ICON_SYMBOLS[icon.id]));
+      appsHost.appendChild(launcherButton(icon.glyph, icon.name, () => { hideStart(); openApp(icon.app, { title: icon.name }); }, ICON_SYMBOLS[icon.id], icon.image));
     }
     for (const panel of state.panels) {
       panelsHost.appendChild(launcherButton(panel.glyph || "▤", panel.name, () => {
@@ -997,10 +1168,21 @@
     }
   }
 
-  function launcherButton(glyph, name, onClick, symbolId) {
+  function launcherButton(glyph, name, onClick, symbolId, image) {
     const button = el("button", "sm-app");
     button.type = "button";
-    const icon = appGlyphNode(glyph, symbolId);
+    let icon;
+    if (image) {
+      icon = document.createElement("img");
+      icon.className = "glyph art";
+      icon.src = image;
+      icon.alt = "";
+      icon.draggable = false;
+      icon.loading = "lazy";
+      icon.decoding = "async";
+    } else {
+      icon = appGlyphNode(glyph, symbolId);
+    }
     button.append(icon, el("span", "", name));
     button.addEventListener("click", onClick);
     return button;
@@ -1201,6 +1383,11 @@
     if (start) start.addEventListener("click", (event) => { event.stopPropagation(); toggleStart(); });
     const search = $("#tbSearch");
     if (search) search.addEventListener("click", (event) => { event.stopPropagation(); toggleStart(true); });
+    const languageButton = $("#tbLang");
+    if (languageButton) languageButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleLanguage().then((resolved) => toast(resolved === "ar" ? "تم التبديل إلى العربية" : "Language switched to English"));
+    });
     const smSearch = $("#smSearch");
     if (smSearch) {
       smSearch.addEventListener("input", () => {
@@ -1278,7 +1465,10 @@
     toggleOverview: toggleOverview,
     playInitSequence: playInitSequence,
     desktopProfileMenu: desktopProfileMenu,
-    desktopProperties: desktopProperties
+    desktopProperties: desktopProperties,
+    applyLanguage: applyLanguage,
+    toggleLanguage: toggleLanguage,
+    language: () => activeLanguage
   };
 
   function registerApp(app) {
@@ -1294,6 +1484,8 @@
     const params = new URLSearchParams(location.search);
     const requested = params.get("profile") || load("profile", "aurora");
     applyProfile(requested, false);
+    const initialLanguage = storedLanguage() || (storedDirection() === "rtl" ? "ar" : "en");
+    applyLanguage(initialLanguage, false);
     applyVisualPreferences();
     applyIconSize(load("iconSize", 56), false);
     document.documentElement.dataset.iconView = load("iconView", "medium");

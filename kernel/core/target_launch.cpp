@@ -25,6 +25,7 @@ static uint32_t syscall_ack_seen = 0;
 static bool attempted = false;
 
 extern "C" void koronos_target_log(const char *message);
+extern "C" void koronos_syscall_release_process_fds(uint32_t pid);
 
 static bool token(const char *text, const char *needle) {
     if (!text || !needle) return false;
@@ -262,14 +263,14 @@ extern "C" int koronos_launch_selected_userspace(void) {
         init_image,selected->size,
         KORONOS_EM_X86_64,USER_STACK_TOP,USER_STACK_SIZE,ops,nullptr,&loaded);
     if (load_rc!=0) {
-        (void)chimera_process_set_state(static_cast<uint32_t>(pid),CHIMERA_PROCESS_FAULTED);
+        (void)chimera_process_fault(static_cast<uint32_t>(pid), load_rc);
         koronos_target_log("[RUN ] ERROR: selected user init ELF load failed");
         return -6;
     }
     const uint64_t root=koronos_address_space_root(loaded.address_space);
     if (!root) {
         ops->destroy_address_space(nullptr,loaded.address_space);
-        (void)chimera_process_set_state(static_cast<uint32_t>(pid),CHIMERA_PROCESS_FAULTED);
+        (void)chimera_process_fault(static_cast<uint32_t>(pid), -7);
         koronos_target_log("[RUN ] ERROR: selected user init has no owned CR3 root");
         return -7;
     }
@@ -284,7 +285,7 @@ extern "C" int koronos_launch_selected_userspace(void) {
     // the outer QEMU test timeout.
     if (koronos_user_timeout_arm(1000u) != 0) {
         ops->destroy_address_space(nullptr,loaded.address_space);
-        (void)chimera_process_set_state(active_pid,CHIMERA_PROCESS_FAULTED);
+        (void)chimera_process_fault(active_pid, -10);
         active_target=TARGET_NONE;
         koronos_target_log("[RUN ] ERROR: failed to arm PIT-backed in-kernel user timeout");
         return -10;
@@ -297,7 +298,10 @@ extern "C" int koronos_launch_selected_userspace(void) {
     const int exit_code=koronos_arch_enter_user(root,loaded.entry,user_entry_stack);
     koronos_user_timeout_disarm();
     ops->destroy_address_space(nullptr,loaded.address_space);
-    (void)chimera_process_set_state(active_pid,exit_code==0 ? CHIMERA_PROCESS_EXITED : CHIMERA_PROCESS_FAULTED);
+    if (exit_code == 0) (void)chimera_process_exit(active_pid, 0);
+    else (void)chimera_process_fault(active_pid, exit_code);
+    /* Drop this process's descriptor table only after it has left ring 3. */
+    koronos_syscall_release_process_fds(active_pid);
     active_target=TARGET_NONE;
     active_root=0;
     if (exit_code == -10) {

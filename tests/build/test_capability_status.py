@@ -27,5 +27,8 @@ def test_real_smp_remains_unverified_until_evidence_bundle_exists():
     data = json.loads(REGISTRY.read_text(encoding='utf-8'))
     smp = next(cap for cap in data['capabilities'] if cap['id'] == 'real-smp')
     assert smp['status'] == 'not-verified'
-    assert not smp['evidence']
+    # Partial AP-startup evidence is retained, but must not promote SMP status.
+    assert smp['evidence']
+    assert any(item['kind'] == 'report' for item in smp['evidence'])
+    assert any(item['kind'] == 'script' for item in smp['evidence'])
     assert 'at least two independently running CPUs' in data['promotion_rules']['real-smp']

@@ -22,7 +22,7 @@
           }
           launch.disabled=true;
           try{
-            const result=await native.launchBrowser({browserId:browser.id,requireInstalled:true,verifyExecutable:true});
+            const result=await native.launchBrowser({browserId:browser.id, requireInstalled: true,verifyExecutable:true});
             status.textContent=result.message||browser.name+" launch request completed";
           }catch(error){status.textContent=browser.name+" unavailable: "+error.message;}
           finally{launch.disabled=false;}

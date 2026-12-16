@@ -1,0 +1,21 @@
+{
+  "schema": "CHIMERA-SMART-MODEL-DATASET-1",
+  "model_id": "chimera-knowledge-rnn-seed-001",
+  "model_type": "trained-character-level-vanilla-RNN",
+  "checkpoint": "data/neural/trained-knowledge-rnn.json",
+  "knowledge_database": "data/neural/knowledge_database.json",
+  "research_sources": "knowledge/research_sources.json",
+  "harvester": "tools/knowledge/recursive_harvester.py",
+  "trainer": "tools/knowledge/train_knowledge_rnn.py",
+  "database_schema": "CHIMERA-KNOWLEDGE-DATABASE-2",
+  "checkpoint_schema": "CHIMERA-CHAR-RNN-LM-1",
+  "training_status": "seed-corpus-checkpoint-created",
+  "knowledge_entry_count": 14,
+  "source_count": 12,
+  "hidden_size": 4,
+  "vocabulary_size": 68,
+  "scope": "small character-level RNN for experimental/advisory scoring; not an LLM-scale foundation model",
+  "inference_safety": "model output must never authorize command execution, code execution, privileged OS changes or network actions",
+  "crawler_policy": "bounded HTTPS same-host crawling, robots.txt, rate limiting, 24 pages/run, depth 2, quarantine crawler excerpts until reviewed",
+  "update_workflow": ".github/workflows/knowledge-harvest-train.yml"
+}
