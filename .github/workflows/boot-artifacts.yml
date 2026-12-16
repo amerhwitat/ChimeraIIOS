@@ -46,5 +46,32 @@ jobs:
           p=json.load(open("build/boot-artifacts/manifests/boot-execution-order.json"))
           assert [x["id"] for x in p["native_execution_order"]] == ["spitfire","jasper","grub","koronos"]
           PY
+      - name: Validate visible 120-second boot menus and Gates selection contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in boot/iso/grub.cfg boot/loader-menu.cfg boot/jasper/*.cfg boot/spitfire/*.cfg boot/installation/*.cfg; do
+            [[ -f "$file" ]] || continue
+            grep -Fxq 'set timeout=120' "$file" || { echo "::error::$file must set a 120-second timeout"; exit 1; }
+            grep -Fxq 'set timeout_style=menu' "$file" || { echo "::error::$file must keep the menu visible"; exit 1; }
+          done
+          grep -Fq 'set timeout=120' boot/iso/prepare-layout.sh
+          grep -Fq 'set timeout_style=menu' boot/iso/prepare-layout.sh
+          grep -Fq 'set timeout=120' live-image/build.sh
+          grep -Fq 'set timeout_style=menu' live-image/build.sh
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          gates = json.loads(Path("desktop/aurora/gates_menu.json").read_text())["boot_contract"]
+          contract = json.loads(Path("boot/boot-menu-contract.json").read_text())
+          assert gates["input_grace_seconds"] == 300
+          assert gates["auto_boot_default_after_seconds"] == 0
+          assert gates["require_explicit_selection"] is True
+          assert gates["idle_timeout_seconds"] == 300
+          assert gates["idle_timeout_action"] == "return_to_open_menu"
+          assert gates["reset_idle_timeout_on_input"] is True
+          assert contract["menu_input_grace_seconds"] == 120
+          assert contract["auto_select_default_after_seconds"] == 120
+          PY
       - name: Validate Koronos Multiboot2 header
         run: grub-file --is-x86-multiboot2 build/boot-artifacts/koronos/koronos.elf

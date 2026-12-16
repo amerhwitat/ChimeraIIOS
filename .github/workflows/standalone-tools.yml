@@ -1,0 +1,88 @@
+name: Standalone ISO and Flash tools
+
+on:
+  pull_request:
+    paths:
+      - "ISO-Tool/**"
+      - "tools/mobile/**"
+      - "mobile/flash/**"
+      - ".github/workflows/standalone-tools.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ISO-Tool/**"
+      - "tools/mobile/**"
+      - "mobile/flash/**"
+      - ".github/workflows/standalone-tools.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iso-tool:
+    name: ISO-Tool / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: runner.os != 'Linux'
+        with:
+          python-version: "3.12"
+      - name: Install Linux Tk runtime and create packaging environment
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-tk python3-venv
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r ISO-Tool/python/requirements-standalone.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Install packaging dependency (Windows/macOS)
+        if: runner.os != 'Linux'
+        run: python -m pip install -r ISO-Tool/python/requirements-standalone.txt
+      - name: Compile Python sources
+        run: python -m compileall -q ISO-Tool/python
+      - name: Build standalone GUI
+        run: python ISO-Tool/python/build_standalone.py
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-iso-tool-${{ runner.os }}-${{ runner.arch }}
+          path: dist/ChimeraISO-Tool*
+
+  flash-tool-linux:
+    name: Mobile Flash Tool / Linux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system Python, Tk and packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-tk python3-venv
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip pyinstaller
+      - name: Validate GUI and helper syntax
+        run: |
+          python3 -m py_compile tools/mobile/chimera-mobile-flash-gui.py
+          bash -n tools/mobile/chimera-mobile-flash.sh
+          bash -n mobile/flash/mobile-flash-tool.sh
+      - name: Build standalone Linux GUI
+        run: |
+          .venv/bin/pyinstaller --noconfirm --clean --onefile --windowed \
+            --name ChimeraMobileFlashTool \
+            --add-data "tools/mobile:tools/mobile" \
+            --add-data "mobile/flash:mobile/flash" \
+            --add-data "mobile/tools:mobile/tools" \
+            tools/mobile/chimera-mobile-flash-gui.py
+          test -s dist/ChimeraMobileFlashTool
+          sha256sum dist/ChimeraMobileFlashTool > dist/ChimeraMobileFlashTool.sha256
+      - name: Upload standalone Linux executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-mobile-flash-tool-linux-${{ runner.arch }}
+          path: dist/ChimeraMobileFlashTool

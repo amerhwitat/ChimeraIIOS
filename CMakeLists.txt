@@ -107,6 +107,10 @@ install(FILES aurora/emulators/desktop/chimera-sakhr-ax170.desktop aurora/emulat
 
 install(DIRECTORY boot/visual DESTINATION share/chimera/boot)
 install(PROGRAMS tools/boot/chimera-boot-visual.sh tools/boot/prepare-visual-assets.py DESTINATION bin)
+install(PROGRAMS tools/isa/isa_catalog.py DESTINATION bin RENAME chimera-isa-catalog)
+install(FILES ISA.csv DESTINATION share/chimera/isa)
+install(FILES isa/catalog.json DESTINATION share/chimera/isa)
+install(FILES docs/man/chimera-isa-catalog.1 DESTINATION share/man/man1)
 install(FILES boot/boot_protocol.json boot/boot-artwork-manifest.json boot/iso/grub.cfg boot/iso/grub-theme.txt boot/visual/boot-visual-manifest.json DESTINATION share/chimera/boot)
 install(FILES desktop/aurora/aurora-web-console.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES installer/installation_phases.json installer/installer_profiles.json installer/chimera-installer-plan.json DESTINATION share/chimera/installer)
@@ -139,6 +143,8 @@ add_subdirectory(tests/kernel)
 
 # Cross-platform routing command adapter and protocol capability catalogs.
 install(PROGRAMS tools/network/chimera_router_cli.py DESTINATION bin RENAME chimera-router-cli)
+install(PROGRAMS tools/network/chimera-node-mesh.py DESTINATION bin RENAME chm-node-mesh)
+install(FILES data/network/peers.json data/network/models.json data/network/drivers.json DESTINATION share/chimera/network)
 install(FILES
   network/vendor-cli-compatibility.json
   network/routing-protocols.json
@@ -148,6 +154,8 @@ install(FILES
   DESTINATION share/chimera/network
 )
 if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME chimera_node_mesh
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/network/test_chimera_node_mesh.py)
   add_test(NAME chimera_router_vendor_cli
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/network/test_router_cli.py)
 endif()

@@ -22,5 +22,14 @@ class SvgaIntroFallbackTests(unittest.TestCase):
         self.assertIn("/boot/visual/init-frames/frame-$f.png", grub)
 
 
+    def test_desktop_shell_uses_staged_svga_frames_when_video_playback_fails(self):
+        shell = (ROOT / "desktop/aurora-shell/assets/shell.js").read_text(encoding="utf-8")
+        self.assertIn("INIT_FRAME_BASES", shell)
+        self.assertIn("playFrameFallback", shell)
+        self.assertIn("init-frames/", shell)
+        self.assertIn('String(i + 1).padStart(2, "0")', shell)
+        self.assertIn("startFrameFallback", shell)
+        self.assertIn("video.hidden = true", shell)
+
 if __name__ == "__main__":
     unittest.main()
