@@ -29,3 +29,9 @@ def test_planner_refuses_bypass_and_protected_partitions():
     # There is no code path that unlocks, wipes FRP or writes userdata.
     for forbidden in ("fastboot oem unlock", "fastboot flashing unlock", "frp bypass", "erase userdata"):
         assert forbidden not in source.lower()
+
+\n\ndef test_gui_reports_nonzero_commands_as_failures():
+    source = GUI.read_text(encoding="utf-8")
+    assert "p.returncode != 0" in source
+    assert "Failed — see log" in source
+    assert "timeout=900" in source
