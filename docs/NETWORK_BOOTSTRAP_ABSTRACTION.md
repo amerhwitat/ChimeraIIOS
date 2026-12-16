@@ -23,6 +23,60 @@ The intended contract is in config/network/common-nic.json. It is a design contr
 6. Verify package signatures/checksums, dependency metadata, kernel ABI and license before installation. Rebuild initramfs only after a successful transaction and retain a rollback point.
 7. Re-probe the device after installation. A downloaded file or detected PCI ID alone is never proof that a driver works.
 
+## Boot-target NIC definitions (implemented, Linux-hosted)
+
+The single source of truth is `config/network/nic-boot-targets.json`. The
+detector is `tools/network/nic_probe.py` and the target-gated wrapper is
+`tools/network/nic_bootstrap.sh`. The same files are staged for Live, Installer,
+Recovery and the installed system; no target carries a divergent copy.
+
+| Target | Auto DHCP | Persists config | Requires NIC | Writes |
+| --- | --- | --- | --- | --- |
+| Live | yes, best effort | no | no | no persistent config |
+| Installer | no | yes, after install | yes (unless `--offline`) | gated by confirmation token |
+| Recovery | no | no | no | read-only inventory |
+| Installed | systemd-networkd | yes | no | systemd-networkd owns it |
+
+The probe reads Linux sysfs only. It records the interface name, MAC, driver,
+bus (PCI/vmbus), PCI vendor/device/subsystem IDs, link state, MTU and whether
+the adapter is physical, emulated or virtual. It does not run `ip`, `dhclient`
+or `systemctl`, and it never writes network configuration. The wrapper is the
+only component that may request DHCP, and only for Live/Installed targets.
+
+Hypervisor adapters are first-class install targets because they own a real
+device binding:
+
+- VMware Workstation/Player/ESXi: `vmxnet3` (`15ad:07b0`) is recommended;
+  `e1000e` (`8086:10d3`) and `e1000` (`8086:100f`) are supported fallbacks.
+  The guest is recognised from DMI (`VMware, Inc.` / `VMware Virtual Platform`)
+  or from PCI vendor `15ad` when DMI is unavailable.
+- QEMU/KVM: `virtio_net` (`1af4:1000`/`1af4:1041`).
+- VirtualBox: emulated `e1000` with DMI markers.
+- Hyper-V: `hv_netvsc` over `vmbus` (no PCI device).
+- Bare metal: PCI Intel/Realtek/Broadcom adapters and wireless interfaces.
+
+The VMware host helper (`tools/vmware/chimera-vmware.sh`) writes an explicit
+adapter instead of relying on a VMware default:
+
+```sh
+CHIMERA_VM_NIC=vmxnet3 tools/vmware/chimera-vmware.sh   # default
+CHIMERA_VM_NIC=e1000e  tools/vmware/chimera-vmware.sh   # fallback
+```
+
+`CHIMERA_VM_NIC_CONNECTION` selects `nat`, `bridged`, `hostonly` or `custom`.
+
+Honest status: Linux-hosted media/installer/recovery/installed NIC detection and
+bootstrap are implemented. The freestanding Koronos kernel now also has a native
+bring-up path for Intel E1000 (82540EM/82545EM/82574L) and legacy virtio-net PCI
+(`disable-modern=on`): the kernel probes PCI, initializes rings, sends/receives
+Ethernet frames, completes DHCP, and performs a DNS A query. This is verified by
+`tools/runtime/check-koronos-native-net.sh` under QEMU user networking (serial
+tokens, `result.txt`, ISO SHA-256). The probe artifact's `native_kernel_nic`
+field is the Linux-hosted detector's view and is not a runtime driver claim.
+VMXNET3 is detected but not implemented as a native kernel driver yet; physical
+Ethernet/Wi-Fi adapters and real VMware guest VMXNET3 networking remain
+unverified.
+
 ## Safety and fallback
 
 - Ethernet is the preferred bootstrap path when present; Wi-Fi is the alternative, not a fake generic NIC.

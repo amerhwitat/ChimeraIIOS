@@ -9,7 +9,13 @@
       "speed_mbps": "1000",
       "physical": true,
       "wireless": false,
-      "virtual": false
+      "virtual": false,
+      "bus": "pci",
+      "pci": {"vendor": "8086", "device": "10d3", "id": "8086:10d3", "subsystem": "8086:0000"},
+      "adapter": "e1000e",
+      "hypervisor": "bare_metal",
+      "vmware_adapter": null,
+      "install_usable": true
     },
     {
       "name": "lo",

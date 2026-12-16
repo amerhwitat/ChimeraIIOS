@@ -145,6 +145,13 @@ drivers() {
 }
 
 network() {
+    if [ -x /system/network/tools/nic_bootstrap.sh ]; then
+        CHIMERA_NIC_STATE_DIR=/run/chimera /system/network/tools/nic_bootstrap.sh --target recovery || true
+    elif [ -x /install/network/tools/nic_bootstrap.sh ]; then
+        CHIMERA_NIC_STATE_DIR=/run/chimera /install/network/tools/nic_bootstrap.sh --target recovery || true
+    else
+        say "[RECOVERY] NIC definition probe not staged; showing kernel interfaces only."
+    fi
     ip addr 2>/dev/null || true
     ip route 2>/dev/null || true
 }

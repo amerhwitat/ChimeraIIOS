@@ -149,5 +149,28 @@
     "auto_cloud_mutation": false,
     "auto_iot_write": false,
     "auto_hardware_mutation": false
+  },
+  "models": [
+    {
+      "id": "chimera-knowledge-rnn-seed-001",
+      "discipline": "nlp",
+      "type": "trained-character-level-vanilla-RNN",
+      "checkpoint": "data/neural/trained-knowledge-rnn.json",
+      "knowledge_database": "data/neural/knowledge_database.json",
+      "manifest": "data/neural/knowledge-model-manifest.json",
+      "hidden_size": 4,
+      "vocabulary_size": 68,
+      "status": "seed-corpus-checkpoint-created",
+      "scope": "experimental advisory sequence scoring; not an LLM-scale model",
+      "execution_policy": "non-authoritative; outputs cannot trigger commands or privileged actions"
+    }
+  ],
+  "knowledge_fabric": {
+    "database": "data/neural/knowledge_database.json",
+    "schema": "CHIMERA-KNOWLEDGE-DATABASE-2",
+    "research_sources": "knowledge/research_sources.json",
+    "harvester": "tools/knowledge/recursive_harvester.py",
+    "trainer": "tools/knowledge/train_knowledge_rnn.py",
+    "workflow": ".github/workflows/knowledge-harvest-train.yml"
   }
 }

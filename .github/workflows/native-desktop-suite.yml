@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           cmake -S . -B "${{ runner.temp }}/chimera-cmake" -DCMAKE_BUILD_TYPE=Release
-          cmake --build "${{ runner.temp }}/chimera-cmake" --target aurora-settings chimera-shell chmctl chm-diagnostics chmhelp chm-utf8 chm-opengl-smoke chm-image-inspect -j2
+          cmake --build "${{ runner.temp }}/chimera-cmake" --target aurora-settings chimera-shell chmctl chm-diagnostics chmhelp chm-utf8 chm-opengl-smoke chm-image-inspect chm-dither -j2
 
       - name: Runtime-test and package OpenGL and OpenCV utilities
         env:
@@ -92,12 +92,16 @@ jobs:
           opencv="${{ runner.temp }}/chimera-cmake/desktop/native/chm-image-inspect"
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$opengl" --self-test
           "$opencv" --self-test
+          dither="${{ runner.temp }}/chimera-cmake/desktop/native/chm-dither"
+          "$dither" --self-test
           mkdir -p "$CHIMERA_DESKTOP_BUILD_DIR/bin"
           install -m 0755 "$opengl" "$CHIMERA_DESKTOP_BUILD_DIR/bin/"
           install -m 0755 "$opencv" "$CHIMERA_DESKTOP_BUILD_DIR/bin/"
-          install -m 0644 man/chm-opengl-smoke.1 man/chm-image-inspect.1 "$CHIMERA_DESKTOP_BUILD_DIR/"
+          install -m 0755 "$dither" "$CHIMERA_DESKTOP_BUILD_DIR/bin/"
+          install -m 0644 man/chm-opengl-smoke.1 man/chm-image-inspect.1 man/chm-dither.1 "$CHIMERA_DESKTOP_BUILD_DIR/"
           ldd "$opengl" > "$CHIMERA_DESKTOP_BUILD_DIR/opengl-runtime-dependencies.txt"
           ldd "$opencv" > "$CHIMERA_DESKTOP_BUILD_DIR/opencv-runtime-dependencies.txt"
+          ldd "$dither" > "$CHIMERA_DESKTOP_BUILD_DIR/dither-runtime-dependencies.txt"
 
       - name: Build and headlessly smoke-test native Aurora and Marine GTK shells
         env:

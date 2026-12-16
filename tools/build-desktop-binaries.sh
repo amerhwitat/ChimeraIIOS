@@ -22,6 +22,8 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${CHIMERA_DESKTOP_BUILD_DIR:-$ROOT/build/desktop}"
 CXX="${CXX:-g++}"
 mkdir -p "$OUT/bin" "$OUT/python" "$OUT/manifests"
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Wpedantic "$ROOT/desktop/native/chm-dither.cpp" "$ROOT/desktop/native/chm-dither-core.cpp" -o "$OUT/bin/chm-dither"
+"$OUT/bin/chm-dither" --self-test
 if [[ -f "$ROOT/desktop/aurora/aurora-launcher.cpp" ]]; then
   "$CXX" -std=c++20 -O2 -Wall -Wextra "$ROOT/desktop/aurora/aurora-launcher.cpp" -o "$OUT/bin/aurora-launcher"
 fi
@@ -78,6 +80,7 @@ cat > "$OUT/manifests/runtime-requirements.json" <<'EOF'
   "runtime_packages": {
     "OpenGL smoke utility": ["libglfw3", "libgl1", "libstdc++6"],
     "OpenCV image utility": ["libopencv-core406", "libopencv-imgproc406", "libopencv-imgcodecs406", "libstdc++6"],
+    "Dither utility": ["libstdc++6"],
     "GTK desktop shell": ["libgtk-4-1", "libstdc++6"]
   },
   "note": "The artifact includes ldd reports. Install the matching distribution runtime packages before launching these binaries; this bundle is not a static or cross-OS executable."
@@ -87,7 +90,7 @@ cat > "$OUT/manifests/desktop-build-manifest.json" <<EOF
 {
   "schema": "CHM-DESKTOP-BUILD-3",
   "aurora": "Wayland Glass",
-  "native_binaries": ["bin/aurora-launcher","bin/chimera-neural-chat","bin/voiceconnect","bin/aurora-peripherals","bin/aurora-settings","bin/chm-utf8"],
+  "native_binaries": ["bin/aurora-launcher","bin/chimera-neural-chat","bin/voiceconnect","bin/aurora-peripherals","bin/aurora-settings","bin/chm-utf8","bin/chm-dither"],
   "native_objects": ["aurora_input.o","aurora_input_router.o","aurora_locale.o","aurora_utf.o","aurora_emoji.o","chimera_icons.o"],
   "semantic_icon_files": "icons/",
   "source_tree": "aurora-source",

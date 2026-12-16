@@ -1,0 +1,29 @@
+.TH CHM-DITHER 1 "December 2026" "Chimera II OS" "User Commands"
+.SH NAME
+chm-dither \- convert little-endian RGB555 pixels to RGB332 palette indices
+.SH SYNOPSIS
+.B chm-dither
+.I INPUT.rgb555 OUTPUT.rgb332 WIDTH HEIGHT
+.br
+.B chm-dither
+.B --self-test
+.SH DESCRIPTION
+.B chm-dither
+converts a tightly packed raw image containing little-endian 16-bit RGB555
+pixels into one-byte RGB332 palette indices. A 4x4 ordered-dither matrix is
+used to reduce banding. The output is raw palette-index data; it is not a PNG
+or BMP file.
+.PP
+The RGB332 palette uses three red bits, three green bits, and two blue bits.
+.SH OPTIONS
+.TP
+.B --self-test
+Run deterministic color, palette-expansion, and invalid-stride checks.
+.SH INPUT FORMAT
+Each source pixel is a 16-bit little-endian RGB555 word: bits 10-14 red,
+bits 5-9 green, and bits 0-4 blue. Input size must equal WIDTH * HEIGHT * 2.
+.SH EXIT STATUS
+0 on success, 2 on I/O or conversion failure, 64 on invalid arguments.
+.SH NOTES
+This is a clean-room userspace implementation of a legacy 16-bit DIB
+dithering use case. It does not execute or include Windows kernel code.

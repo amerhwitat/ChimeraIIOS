@@ -31,8 +31,15 @@ CPUS="${CHIMERA_VM_CPUS:-1}"
 # Set CHIMERA_VM_FIRMWARE=efi after the UEFI path has been independently tested.
 FIRMWARE="${CHIMERA_VM_FIRMWARE:-bios}"
 HW_VERSION="${CHIMERA_VM_HW_VERSION:-18}"
+# vmxnet3 is VMware's native paravirtual NIC and the recommended adapter for
+# Workstation/ESXi guests. e1000e/e1000 are emulated Intel fallbacks for guests
+# that cannot expose vmxnet3.
+NIC="${CHIMERA_VM_NIC:-vmxnet3}"
+NIC_CONNECTION="${CHIMERA_VM_NIC_CONNECTION:-nat}"
 
 case "$FIRMWARE" in bios|efi) ;; *) echo "FIRMWARE must be bios or efi" >&2; exit 2 ;; esac
+case "$NIC" in vmxnet3|e1000e|e1000) ;; *) echo "CHIMERA_VM_NIC must be vmxnet3, e1000e or e1000" >&2; exit 2 ;; esac
+case "$NIC_CONNECTION" in nat|bridged|hostonly|custom) ;; *) echo "CHIMERA_VM_NIC_CONNECTION must be nat, bridged, hostonly or custom" >&2; exit 2 ;; esac
 [[ "$MEM" =~ ^[0-9]+$ ]] || { echo "CHIMERA_VM_MEMORY_MB must be an integer" >&2; exit 2; }
 (( MEM >= 1024 && MEM % 4 == 0 )) || { echo "VM memory must be >=1024 MB and a multiple of 4 MB" >&2; exit 2; }
 [[ "$CPUS" =~ ^[0-9]+$ ]] || { echo "CHIMERA_VM_CPUS must be an integer" >&2; exit 2; }
@@ -72,8 +79,10 @@ sata0:1.clientDevice = "FALSE"
 bios.bootOrder = "cdrom,hdd"
 
 ethernet0.present = "TRUE"
-ethernet0.virtualDev = "e1000e"
-ethernet0.connectionType = "nat"
+ethernet0.virtualDev = "$NIC"
+ethernet0.connectionType = "$NIC_CONNECTION"
+ethernet0.addressType = "generated"
+ethernet0.startConnected = "TRUE"
 usb.present = "TRUE"
 usb_xhci.present = "TRUE"
 
@@ -98,7 +107,8 @@ fi
 
 printf '%s\n' "Generated VMware VMX: $VMX"
 printf '%s\n' "Firmware: $FIRMWARE; hardware: v$HW_VERSION; memory: ${MEM}MB; vCPUs: $CPUS; ISO: $ISO"
-printf '%s\n' "UEFI NVRAM: $NVRAM; NIC: e1000e; USB: xHCI; 3D: disabled"
+printf '%s\n' "NIC: $NIC ($NIC_CONNECTION). Set CHIMERA_VM_NIC=vmxnet3 for the paravirtual adapter; e1000e remains the fallback."
+printf '%s\n' "UEFI NVRAM: $NVRAM; USB: xHCI; 3D: disabled"
 printf '%s\n' "VM memory uses a named VMware memory file; Windows still needs sufficient host RAM/pagefile/disk resources."
 printf '%s\n' "Triple-fault diagnostics enabled: monitor.suspend_on_triplefault=TRUE"
 printf '%s\n' "For UEFI validation use CHIMERA_VM_FIRMWARE=efi only after BIOS boot is confirmed."

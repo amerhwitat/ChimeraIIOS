@@ -194,16 +194,24 @@ static void lapic_write(uint32_t reg, uint32_t value) {
         reinterpret_cast<volatile uint8_t *>(xapic_mmio) + reg) = value;
 }
 
-static void xapic_init() {
-    uint64_t base = rdmsr64(0x1Bu);
-    /* Select xAPIC MMIO mode explicitly: clear EXTD (bit 10) and set EN
-     * (bit 11). Preserve only the 4 KiB-aligned base address. */
-    base = (base & 0xFFFFF000ull) | (1ull << 11u);
-    wrmsr64(0x1Bu, base);
-    xapic_mmio = reinterpret_cast<volatile uint32_t *>(base & 0xFFFFF000ull);
+static bool xapic_init() {
+    const uint64_t base = rdmsr64(0x1Bu);
+    /* Never try to leave x2APIC here. AMD raises #GP when EXTD (bit 10) is
+     * cleared after x2APIC was enabled, which previously wedged the second
+     * boot of the native-stack gate at RIP 0. The only caller that reaches
+     * this path has already established that x2APIC is unavailable. */
+    if (base & (1ull << 10u)) return false;
+    uint64_t address = base & 0xFFFFF000ull;
+    if (address == 0) address = 0xFEE00000ull; /* reset default LAPIC window */
+    if (!(base & (1ull << 11u))) wrmsr64(0x1Bu, address | (1ull << 11u));
+    xapic_mmio = reinterpret_cast<volatile uint32_t *>(address);
     lapic_write(0x080u, 0u);     /* TPR: accept all priorities */
     lapic_write(0x0F0u, 0x1FFu); /* SVR: enable, spurious vector 0xFF */
     lapic_write(0x0B0u, 0u);     /* clear any stale EOI */
+    const uint32_t svr = lapic_read(0x0F0u);
+    /* An unmapped LAPIC window reads back all ones; report it instead of
+     * spinning on ICR.DELIVERY_STATUS for 200M iterations. */
+    return svr != 0xFFFFFFFFu && (svr & 0xFFu) == 0xFFu;
 }
 
 static void xapic_send_all_except_self(uint32_t icr_low) {
@@ -215,12 +223,13 @@ static void xapic_send_all_except_self(uint32_t icr_low) {
     while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
 }
 
-static void x2apic_init() {
+static bool x2apic_init() {
     uint64_t base = rdmsr64(0x1Bu);
     base |= (1ull << 10u) | (1ull << 11u);
     wrmsr64(0x1Bu, base);
     wrmsr64(0x808u, 0ull);
     wrmsr64(0x80Fu, 0x1FFull);
+    return (rdmsr64(0x80Fu) & 0xFFull) == 0xFFull;
 }
 
 static void send_all_except_self(uint32_t icr_low) {
@@ -240,6 +249,15 @@ extern "C" int koronos_smp_selftest(void) {
         debug_write("[SMP ] FAIL: no local APIC reported by CPUID");
         return selftest_result;
     }
+    /* A single-vCPU guest has no AP to start. Report that instead of burning
+     * three INIT/SIPI timeout windows; the caller only gates the two-CPU
+     * overlap proof on this result, not the boot itself. */
+    uint32_t ebx = 0, ecx = 0, edx = 0, eax = 0;
+    __asm__ volatile("cpuid" : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx) : "a"(1u));
+    if (((ebx >> 16u) & 0xFFu) < 2u) {
+        debug_write("[SMP ] FAIL: single logical CPU; no AP to start");
+        return selftest_result;
+    }
 
     state.bsp_apic_id = initial_apic_id();
     state.bsp_tsc_at_sipi = rdtsc64();
@@ -250,14 +268,28 @@ extern "C" int koronos_smp_selftest(void) {
     bool tsc_overlap = false;
     bool pass = false;
 
-    for (int attempt = 0; attempt < 2; ++attempt) {
+    for (int attempt = 0; attempt < 3; ++attempt) {
         if (attempt == 1) {
-            /* A vCPU that advertises x2APIC can still fail to accept the MSR
-             * interface under TCG. Fall back to the legacy MMIO path once
-             * before declaring the AP unreachable. */
-            if (!has_xapic || !use_x2apic) break;
-            debug_write("[SMP ] x2APIC AP not online; retrying with xAPIC MMIO fallback");
-            use_x2apic = false;
+            debug_write("[SMP ] AP not online after INIT/SIPI; retrying startup");
+        }
+        /* An AP can miss its first INIT/SIPI pair under TCG, so retry the same
+         * APIC interface with a longer settle window. Do not fall back from
+         * x2APIC to xAPIC after x2APIC was enabled: AMD raises #GP for that
+         * transition and the boot never reaches the timeout report. */
+        /* Quiesce an AP left running -- or parked in its stop loop -- by a
+         * previous attempt BEFORE the trampoline page is rewritten. The AP
+         * executes out of physical 0x7000 for its whole lifetime, so
+         * install_trampoline() would overwrite bytes it is still fetching: a
+         * garbled instruction stream writes out-of-range counters back into
+         * SharedState. The gate has observed ap_saw_bsp=258, which the AP loop
+         * can never produce on its own because it caps ecx at 256, and the same
+         * corruption zeroes ap_round so overlap_samples collapses to 0. INIT
+         * halts the vCPU first, making the counter reset and the rewrite below
+         * race-free; the INIT/SIPI pair further down then restarts it cleanly. */
+        if (attempt > 0) {
+            if (use_x2apic) send_all_except_self(0x000C4500u);
+            else xapic_send_all_except_self(0x000C4500u);
+            spin_delay(BOOT_DELAY);
         }
         state.ap_online = 0;
         state.start_round = 0;
@@ -274,13 +306,21 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_observe_tsc = 0;
         state.ap_stopped = 0;
         fence();
+        state.bsp_tsc_at_sipi = rdtsc64();
+        install_trampoline();
 
         if (use_x2apic) {
             debug_write("[SMP ] using x2APIC MSR interface");
-            x2apic_init();
+            if (!x2apic_init()) {
+                debug_write("[SMP ] FAIL: x2APIC MSR interface unavailable");
+                break;
+            }
         } else {
-            debug_write("[SMP ] using xAPIC MMIO fallback");
-            xapic_init();
+            debug_write("[SMP ] using xAPIC MMIO interface");
+            if (!xapic_init()) {
+                debug_write("[SMP ] FAIL: xAPIC MMIO window unavailable");
+                break;
+            }
         }
 
         const auto send = [use_x2apic](uint32_t icr_low) {
@@ -288,12 +328,13 @@ extern "C" int koronos_smp_selftest(void) {
             else xapic_send_all_except_self(icr_low);
         };
 
+        const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
         send(0x000C4500u);
-        spin_delay(BOOT_DELAY);
+        spin_delay(settle);
         send(0x000C0500u);
-        spin_delay(BOOT_DELAY);
+        spin_delay(settle);
         send(0x000C0600u | SIPI_VECTOR);
-        spin_delay(BOOT_DELAY);
+        spin_delay(settle);
         send(0x000C0600u | SIPI_VECTOR);
 
         uint64_t spins = 0;

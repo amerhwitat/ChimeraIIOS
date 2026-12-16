@@ -1,0 +1,103 @@
+{
+  "schema": "CHIMERA-NIC-BOOT-TARGETS-1",
+  "version": 1,
+  "status": "linux-hosted-nic-detection-implemented; freestanding-koronos-native-nic-driver-not-implemented",
+  "native_kernel_nic": {
+    "implemented": false,
+    "note": "The freestanding Koronos ring-3 live/installer/recovery targets currently boot without a native NIC driver. NIC inventory and DHCP are provided by the Linux-hosted userland shipped on the same media. This file does not claim a native microkernel network driver."
+  },
+  "targets": {
+    "live": {
+      "description": "Try-before-install live desktop session on removable media.",
+      "auto_dhcp": true,
+      "persist_config": false,
+      "requires_nic": false,
+      "allow_offline": true,
+      "writes_allowed": false,
+      "failure_mode": "degraded",
+      "evidence": ["nic_inventory", "link_state", "dhcp_lease"]
+    },
+    "installer": {
+      "description": "NIC-first installer: inventory the network before any storage write.",
+      "auto_dhcp": false,
+      "persist_config": true,
+      "requires_nic": true,
+      "allow_offline": true,
+      "writes_allowed": true,
+      "writes_require_confirmation_token": true,
+      "failure_mode": "blocked",
+      "evidence": ["nic_inventory", "link_state", "gateway_dns_plan", "post_install_nic_match"]
+    },
+    "recovery": {
+      "description": "Read-only recovery console diagnostics.",
+      "auto_dhcp": false,
+      "persist_config": false,
+      "requires_nic": false,
+      "allow_offline": true,
+      "writes_allowed": false,
+      "failure_mode": "degraded",
+      "evidence": ["nic_inventory", "link_state"]
+    },
+    "installed": {
+      "description": "Installed system; systemd-networkd owns persistent configuration.",
+      "auto_dhcp": true,
+      "persist_config": true,
+      "requires_nic": false,
+      "allow_offline": true,
+      "writes_allowed": true,
+      "requires_confirmation_token": false,
+      "failure_mode": "degraded",
+      "evidence": ["nic_inventory", "link_state", "dhcp_lease", "dns_state"]
+    }
+  },
+  "hypervisors": {
+    "vmware": {
+      "dmi_vendors": ["VMware, Inc.", "VMware"],
+      "dmi_products": ["VMware Virtual Platform", "VMware7,1", "VMware20,1"],
+      "pci_vendors": ["15ad"],
+      "default_adapter": "vmxnet3",
+      "fallback_adapter": "e1000e",
+      "host_tooling": "tools/vmware/chimera-vmware.sh",
+      "host_env": "CHIMERA_VM_NIC",
+      "note": "Use vmxnet3 for VMware Workstation/ESXi. e1000e remains available for guests that cannot expose vmxnet3."
+    },
+    "qemu": {
+      "dmi_vendors": ["QEMU"],
+      "pci_vendors": ["1af4"],
+      "default_adapter": "virtio-net",
+      "note": "QEMU/KVM virtio-net requires the virtio_net guest driver; e1000e is the fallback."
+    },
+    "virtualbox": {
+      "dmi_vendors": ["innotek GmbH", "Oracle Corporation"],
+      "pci_vendors": ["80ee"],
+      "default_adapter": "e1000",
+      "note": "VirtualBox exposes an emulated Intel e1000 by default."
+    },
+    "hyperv": {
+      "dmi_vendors": ["Microsoft Corporation"],
+      "buses": ["vmbus"],
+      "default_adapter": "hv_netvsc",
+      "note": "Hyper-V synthetic NICs bind over vmbus (hv_netvsc), not PCI."
+    },
+    "bare_metal": {
+      "dmi_vendors": [],
+      "pci_vendors": [],
+      "default_adapter": null
+    }
+  },
+  "driver_map": {
+    "15ad:07b0": {"driver": "vmxnet3", "adapter": "vmxnet3", "hypervisor": "vmware", "virtual": true, "source": "linux/drivers/net/vmxnet3"},
+    "15ad:0720": {"driver": "vmxnet3", "adapter": "vmxnet3", "hypervisor": "vmware", "virtual": true, "source": "linux/drivers/net/vmxnet3"},
+    "8086:100f": {"driver": "e1000", "adapter": "e1000", "hypervisor": null, "virtual": false, "source": "linux/drivers/net/ethernet/intel/e1000"},
+    "8086:10d3": {"driver": "e1000e", "adapter": "e1000e", "hypervisor": null, "virtual": false, "source": "linux/drivers/net/ethernet/intel/e1000e"},
+    "8086:153a": {"driver": "e1000e", "adapter": "i217-lm", "hypervisor": null, "virtual": false, "source": "linux/drivers/net/ethernet/intel/e1000e"},
+    "8086:15b8": {"driver": "e1000e", "adapter": "i219-v", "hypervisor": null, "virtual": false, "source": "linux/drivers/net/ethernet/intel/e1000e"},
+    "1af4:1000": {"driver": "virtio_net", "adapter": "virtio-net", "hypervisor": "qemu", "virtual": true, "source": "linux/drivers/net/virtio_net.c"},
+    "1af4:1041": {"driver": "virtio_net", "adapter": "virtio-net-modern", "hypervisor": "qemu", "virtual": true, "source": "linux/drivers/net/virtio_net.c"},
+    "10ec:8168": {"driver": "r8169", "adapter": "rtl8168", "hypervisor": null, "virtual": false, "source": "linux/drivers/net/ethernet/realtek/r8169"},
+    "14e4:165f": {"driver": "tg3", "adapter": "bcm5720", "hypervisor": null, "virtual": false, "source": "linux/drivers/net/ethernet/broadcom/tg3"}
+  },
+  "bus_driver_map": {
+    "vmbus:hv_netvsc": {"adapter": "hv_netvsc", "hypervisor": "hyperv", "virtual": true, "source": "linux/drivers/net/hyperv/netvsc_drv.c"}
+  }
+}
