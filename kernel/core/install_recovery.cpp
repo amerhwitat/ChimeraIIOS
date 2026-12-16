@@ -1,15 +1,13 @@
 #include "chimera/native_stack.h"
 #include "chimera/multiboot_modules.h"
 
-/* Native installer / installed-root / recovery acceptance stack.
+/* Raw-sector installer/recovery transaction-model self-test.
  *
- * Each boot carries a Multiboot2 module whose cmdline names the phase. The
- * phase sequence uses the same real virtio-blk backend as the block/VFS gate:
- *   installer -> committed journal + installed root, reset
- *   installed -> verify handoff, stage an interrupted write, reset
- *   recovery  -> roll back the pending journal and repair the superblock, reset
- *   verify    -> confirm restored root, rolled-back journal, repaired FS
- */
+ * Each boot carries a Multiboot2 phase module and uses real virtio-blk sector
+ * I/O to write test control, journal, superblock-like and marker records. It
+ * injects and rolls back a deliberately corrupted test transaction across
+ * rebooted phases. It does NOT partition a disk, create/mount a filesystem,
+ * install an OS root tree, or implement production recovery. */
 
 namespace {
 
@@ -165,14 +163,14 @@ static bool phase_installer_() {
     build_superblock_(scratch_buffer_, GOOD_MARKER, 1u);
     build_journal_(sector_buffer_, JOURNAL_COMMITTED, PRE_MARKER, GOOD_MARKER, scratch_buffer_);
     if (koronos_native_block_write(JOURNAL_SECTOR, sector_buffer_) != 0) return false;
-    debug_("[INS ] JOURNAL WRITE PASS");
-    debug_("[INS ] JOURNAL COMMIT PASS");
+    debug_("[INS ] JOURNAL SECTOR WRITE PASS");
+    debug_("[INS ] JOURNAL SECTOR COMMIT PASS");
 
     if (koronos_native_block_write(ROOT_SB_SECTOR, scratch_buffer_) != 0) return false;
     if (!write_marker_(GOOD_MARKER)) return false;
-    debug_("[INS ] INSTALLED ROOT WRITTEN");
+    debug_("[INS ] ROOT MARKER SECTOR WRITTEN");
     if (!write_control_(PHASE_INSTALLED)) return false;
-    debug_("[INS ] HANDOFF next=installed");
+    debug_("[INS ] TEST PHASE next=installed");
     return true;
 }
 
@@ -181,9 +179,9 @@ static bool phase_installed_() {
     if (koronos_native_block_read(ROOT_SB_SECTOR, scratch_buffer_) != 0) return false;
     if (!superblock_valid_(scratch_buffer_)) return false;
     if (!marker_matches_(GOOD_MARKER)) return false;
-    debug_("[INS ] INSTALLED ROOT HANDOFF PASS");
-    debug_("[INS ] ROOT MOUNTED=1");
-    debug_("[INS ] ROOT MARKER PASS");
+    debug_("[INS ] ROOT SUPERBLOCK SECTOR VALIDATED");
+    debug_("[INS ] ROOT_VFS_MOUNTED=0");
+    debug_("[INS ] ROOT DATA SECTOR MARKER PASS");
 
     /* Simulate an interrupted installer transaction: journal is pending, the
      * root marker is clobbered, and the superblock checksum is damaged. */
@@ -197,8 +195,8 @@ static bool phase_installed_() {
     scratch_buffer_[96] = 0xA5u;
     if (koronos_native_block_write(ROOT_SB_SECTOR, scratch_buffer_) != 0) return false;
     if (!write_control_(PHASE_RECOVERY)) return false;
-    debug_("[INS ] CRASH SIMULATION PASS");
-    debug_("[INS ] HANDOFF next=recovery");
+    debug_("[INS ] INTERRUPTED TRANSACTION INJECTION PASS");
+    debug_("[INS ] TEST PHASE next=recovery");
     return true;
 }
 
@@ -212,17 +210,17 @@ static bool phase_recovery_() {
     memory_set_(sector_buffer_, 0, SECTOR_SIZE);
     for (uint32_t i = 0; i < 64u; ++i) sector_buffer_[i] = before[i];
     if (koronos_native_block_write(ROOT_DATA_SECTOR, sector_buffer_) != 0) return false;
-    debug_("[REC ] JOURNAL ROLLBACK PASS");
+    debug_("[REC ] JOURNAL SECTOR ROLLBACK PASS");
 
     build_superblock_(scratch_buffer_, GOOD_MARKER, 2u);
     if (koronos_native_block_write(ROOT_SB_SECTOR, scratch_buffer_) != 0) return false;
-    debug_("[REC ] SUPERBLOCK REPAIR PASS");
-    debug_("[REC ] FILESYSTEM REPAIR PASS");
+    debug_("[REC ] ROOT SUPERBLOCK SECTOR REPAIR PASS");
+    debug_("[REC ] ROOT SECTOR REPAIR VERIFIED (NOT FILESYSTEM REPAIR)");
 
     build_journal_(sector_buffer_, JOURNAL_ROLLED_BACK, GOOD_MARKER, BAD_MARKER, template_sb);
     if (koronos_native_block_write(JOURNAL_SECTOR, sector_buffer_) != 0) return false;
     if (!write_control_(PHASE_VERIFY)) return false;
-    debug_("[REC ] HANDOFF next=verify");
+    debug_("[REC ] TEST PHASE next=verify");
     return true;
 }
 
@@ -235,7 +233,7 @@ static bool phase_verify_() {
     uint8_t before[64], after[64], template_sb[64];
     if (!read_journal_(&state, before, after, template_sb)) return false;
     if (state != JOURNAL_ROLLED_BACK) return false;
-    debug_("[INS ] ROOT VERIFY PASS");
+    debug_("[INS ] ROOT SECTOR VERIFY PASS");
     debug_("[INS ] ROLLBACK VERIFY PASS");
     debug_("[INS ] REPAIR VERIFY PASS");
     return true;
@@ -246,8 +244,8 @@ static bool phase_verify_() {
 extern "C" int koronos_install_recovery_selftest(void) {
     const Phase phase = selected_phase_();
     if (phase == PHASE_NONE) {
-        debug_("[INS ] SKIPPED: no install target module");
-        return 0;
+        debug_("[INS ] SKIPPED: no raw-sector test phase module");
+        return 1;
     }
     if (koronos_native_block_init() != 0) {
         debug_("[INS ] SELFTEST FAIL: block backend unavailable");
@@ -280,7 +278,7 @@ extern "C" int koronos_install_recovery_selftest(void) {
         debug_("[INS ] SELFTEST FAIL");
         return -1;
     }
-    debug_("[INS ] SELFTEST PASS");
+    debug_("[INS ] RAW-SECTOR MODEL SELFTEST PASS");
     if (reset) {
         debug_("[INS ] REBOOTING FOR NEXT PHASE");
         koronos_native_machine_reset();

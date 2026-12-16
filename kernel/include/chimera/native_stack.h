@@ -4,11 +4,11 @@
 extern "C" {
 #endif
 
-/* Native block/VFS/PID 1 acceptance stack.
+/* Native virtio-blk sector-persistence and supervisor-model test APIs.
  *
- * The block backend is a real legacy virtio-blk PCI device driven through
- * virtqueue descriptors. The mount layer validates an on-disk superblock, and
- * the supervisor table tracks PID 1, its child, exit status, and reaping. */
+ * The block backend performs real virtqueue sector I/O. The superblock check
+ * is a tiny test format, not a VFS. Child/reap accounting is synchronous test
+ * data, not a scheduled process or production PID 1. Return 1 means skipped. */
 int koronos_native_stack_selftest(void);
 int koronos_install_recovery_selftest(void);
 int koronos_native_block_init(void);
