@@ -122,6 +122,9 @@ printf 'USERSPACE READY: target=live init_pid=%s\n' "$$" > /dev/console 2>/dev/n
 exec /bin/sh -i
 EOF
 chmod +x "$INIT/init" "$INIT/bin/chimera-recovery-console.sh" 2>/dev/null || true
+# Stage the same evidence-preserving Koronos command/ISA/desktop contract and
+# opt-in Arabic aliases into Live. Recovery is copied from this tree below.
+python3 "$ROOT/tools/koronos/build_userspace_bundle.py" --rootfs "$INIT"
 (cd "$INIT" && find . -print0 | cpio --null -o -H newc) > "$OUT/boot/live/chimera-live-initramfs.cpio"
 sha256sum "$OUT/boot/live/chimera-live-initramfs.cpio" > "$OUT/boot/live/chimera-live-initramfs.cpio.sha256"
 gzip -9 -c "$OUT/boot/live/chimera-live-initramfs.cpio" > "$OUT/boot/live/chimera-live-initramfs.img"
