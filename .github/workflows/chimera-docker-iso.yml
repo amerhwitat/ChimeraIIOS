@@ -49,6 +49,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate ISA catalog
         run: python3 tools/isa/validate-isa.py
+      - name: Validate ISA CSV encoding fields and architecture coverage
+        run: python3 tools/isa/validate-isa-csv.py
       - name: Build ISO builder image
         run: docker build --file docker/iso/Dockerfile --tag chimera-ii-os-iso .
       - name: Run complete ISO builder
