@@ -152,14 +152,13 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ "$id" != ghostty && ! -d "$src" ]]; then
+  # ghostty and ptyxis fetch hash-pinned release archives instead of cloning
+  # (ghostty: minisign-verified tarball; ptyxis: SHA-256-pinned GNOME tarball,
+  # since gitlab.gnome.org answers some git clients with HTTP 406).
+  if [[ "$id" != ghostty && "$id" != ptyxis && ! -d "$src" ]]; then
     log "Cloning $id from $url"
     if [[ "$id" == wezterm ]]; then
       git clone --depth 1 --recurse-submodules "$url" "$src"
-    elif [[ "$id" == ptyxis ]]; then
-      # Ptyxis 46.x matches Ubuntu 24.04's GNOME 46 stack (GTK 4.14 /
-      # libadwaita 1.5 / VTE 0.76); newer tags require a newer VTE.
-      git clone --depth 1 --branch 46.8 "$url" "$src"
     else
       git clone --depth 1 "$url" "$src"
     fi
@@ -274,19 +273,106 @@ source_build(){
       [[ -x "$PREFIX/bin/ghostty" ]] || { log "Ghostty $ghostty_version install did not produce target-rootfs usr/bin/ghostty"; return 1; } ;;
 
     ptyxis)
-      # noble does not package Ptyxis; build the pinned 46.x line against the
-      # GNOME 46 stack it was released for (meson >= 0.64, GTK >= 4.14,
-      # libadwaita >= 1.5, VTE >= 0.76, json-glib >= 1.6, libportal-gtk4).
+      # noble does not package Ptyxis. Ptyxis 46.x also calls VTE container
+      # APIs (vte_terminal_get_current_container_name/_runtime) that exist in
+      # NO vanilla VTE release: verified by source grep of VTE 0.76.0/0.76.6/
+      # 0.77.0/0.78.0/0.80.0/0.84.3 and by the dynamic symbol table of noble's
+      # libvte-2.91-gtk4.so.0 (0 matches). Upstream's own
+      # org.gnome.Ptyxis.Devel.json therefore builds VTE from branch vte-0-76
+      # and applies ptyxis's build-aux/0001-add-notification-and-shell-precmd-
+      # preexec.patch, which ADDS those APIs to VTE. Follow that documented
+      # path with pinned, hash-verified sources instead of weakening the gate.
       ensure_terminal_build_dependencies || return 1
-      local -a ptyxis_packages=(meson ninja-build libglib2.0-dev libjson-glib-dev libvte-2.91-gtk4-dev libportal-gtk4-dev)
-      if ! have meson || ! pkg-config --exists vte-2.91-gtk4 2>/dev/null || \
-         ! pkg-config --exists libportal-gtk4 2>/dev/null || ! pkg-config --exists json-glib-1.0 2>/dev/null; then
+      # desktop-file-utils + libgtk-4-bin supply update-desktop-database and
+      # gtk4-update-icon-cache, which gnome.post_install() requires at configure.
+      # VTE additionally needs pcre2/lz4 headers; ptyxis needs json-glib and
+      # libportal-gtk4. noble's libvte dev package is deliberately NOT used so
+      # pkg-config can only ever resolve the pinned patched VTE staged below.
+      local -a ptyxis_packages=(meson ninja-build patch gettext desktop-file-utils libgtk-4-bin
+                                libglib2.0-dev libjson-glib-dev libportal-gtk4-dev
+                                libpcre2-dev liblz4-dev libsystemd-dev libgnutls28-dev
+                                libcairo2-dev libpango1.0-dev libfribidi-dev)
+      if ! have meson || ! have ninja || ! have patch || ! have msgfmt || \
+         ! have update-desktop-database || ! have gtk4-update-icon-cache || \
+         ! pkg-config --exists libportal-gtk4 2>/dev/null || \
+         ! pkg-config --exists json-glib-1.0 2>/dev/null || \
+         ! pkg-config --exists liblz4 2>/dev/null || \
+         ! pkg-config --exists libpcre2-8 2>/dev/null; then
         [[ "$(id -u)" == 0 ]] || { log "Ptyxis build dependencies require root"; return 1; }
         apt-get update -o Acquire::Retries=5
         DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${ptyxis_packages[@]}" || { log "Unable to install Ptyxis build dependencies"; return 1; }
       fi
-      (cd "$src" && meson setup build --prefix=/usr --buildtype=Release && ninja -C build)
+      # noble's gitlab.gnome.org can answer git clients with HTTP 406; the
+      # official GNOME release tarballs are pinned and hash-verified instead.
+      local ptyxis_archive="$CACHE/ptyxis-46.8.tar.xz"
+      local ptyxis_sha256="eab5fa29822ec79bdaddfe7b78e2b8a7305d11dbad40a5d1a342f6fe518aaa01"
+      local vte_archive="$CACHE/vte-0.76.0.tar.xz"
+      local vte_sha256="bbce30b8f504370b12d6439c07a82993e97d7e9afe2dd367817cd58ff029ffda"
+      local vte_src="$CACHE/src-vte-0.76.0" vte_stage="$CACHE/vte-stage"
+      local vte_patch="$src/build-aux/0001-add-notification-and-shell-precmd-preexec.patch"
+      if [[ ! -f "$src/.chimera-verified-source" ]]; then
+        have curl || { log "curl is required to fetch the pinned Ptyxis source archive"; return 1; }
+        have sha256sum || { log "sha256sum is required to verify the Ptyxis source archive"; return 1; }
+        curl --fail --location --retry 5 --retry-delay 2 -o "$ptyxis_archive" \
+          "https://download.gnome.org/sources/ptyxis/46/ptyxis-46.8.tar.xz" || { log "Unable to fetch Ptyxis 46.8 source archive"; return 1; }
+        echo "$ptyxis_sha256  $ptyxis_archive" | sha256sum -c - >/dev/null || { log "Ptyxis 46.8 source archive failed SHA-256 verification"; return 1; }
+        rm -rf "$src" && mkdir -p "$src"
+        tar -xJf "$ptyxis_archive" -C "$src" --strip-components=1 || { log "Unable to unpack Ptyxis 46.8 source archive"; return 1; }
+        touch "$src/.chimera-verified-source"
+      fi
+      [[ -f "$vte_patch" ]] || { log "Ptyxis source archive is missing the VTE container-API patch"; return 1; }
+      # Pinned patched VTE: the container API ptyxis 46.x needs ships inside
+      # ptyxis's own patch, so VTE must be rebuilt with it applied.
+      if [[ ! -f "$vte_stage/.chimera-verified-vte" ]]; then
+        have curl || { log "curl is required to fetch the pinned VTE source archive"; return 1; }
+        have sha256sum || { log "sha256sum is required to verify the VTE source archive"; return 1; }
+        curl --fail --location --retry 5 --retry-delay 2 -o "$vte_archive" \
+          "https://download.gnome.org/sources/vte/0.76/vte-0.76.0.tar.xz" || { log "Unable to fetch VTE 0.76.0 source archive"; return 1; }
+        echo "$vte_sha256  $vte_archive" | sha256sum -c - >/dev/null || { log "VTE 0.76.0 source archive failed SHA-256 verification"; return 1; }
+        rm -rf "$vte_src" && mkdir -p "$vte_src"
+        tar -xJf "$vte_archive" -C "$vte_src" --strip-components=1 || { log "Unable to unpack VTE 0.76.0 source archive"; return 1; }
+        (cd "$vte_src" && patch -p1 --forward < "$vte_patch") || { log "Unable to apply Ptyxis's VTE container-API patch to VTE 0.76.0"; return 1; }
+        grep -q "vte_terminal_get_current_container_name" "$vte_src/src/vte/vteterminal.h" || { log "Patched VTE header still lacks vte_terminal_get_current_container_name"; return 1; }
+        rm -rf "$vte_stage" && mkdir -p "$vte_stage"
+        # Same config-opts as org.gnome.Ptyxis.Devel.json; --libdir pinned to
+        # the multiarch path noble itself uses so the staged copy replaces the
+        # distro libvte at runtime instead of shadowing it. meson accepts only
+        # lowercase buildtype values (release, debug, ...).
+        (cd "$vte_src" && meson setup build --prefix=/usr --libdir="lib/$(cc -dumpmachine)" --buildtype=release \
+          -Dgtk3=false -Dgtk4=true -Dglade=false -Dgir=false -Dvapi=false -Ddocs=false \
+          && DESTDIR="$vte_stage" ninja -C build install) || { log "Patched VTE 0.76.0 build failed"; return 1; }
+        local staged_vte_so
+        staged_vte_so="$(find "$vte_stage" -name 'libvte-2.91-gtk4.so*' -print -quit)"
+        [[ -n "$staged_vte_so" ]] || { log "Patched VTE build did not produce libvte-2.91-gtk4.so"; return 1; }
+        nm -D "$staged_vte_so" 2>/dev/null | grep -q "vte_terminal_get_current_container_name" || { log "Staged libvte does not export vte_terminal_get_current_container_name"; return 1; }
+        mkdir -p "$PREFIX/lib" "$PREFIX/share"
+        cp -a "$vte_stage/usr/lib/." "$PREFIX/lib/" || { log "Unable to stage patched VTE libraries into the ISO prefix"; return 1; }
+        if [[ -d "$vte_stage/usr/share" ]]; then cp -a "$vte_stage/usr/share/." "$PREFIX/share/"; fi
+        touch "$vte_stage/.chimera-verified-vte"
+      fi
+      # Fail closed on every run: the ISO prefix must carry the patched libvte.
+      local prefix_vte_so
+      prefix_vte_so="$(find "$PREFIX/lib" -name 'libvte-2.91-gtk4.so*' -print -quit 2>/dev/null)"
+      [[ -n "$prefix_vte_so" ]] || { log "ISO prefix is missing libvte-2.91-gtk4 from the pinned patched VTE build"; return 1; }
+      nm -D "$prefix_vte_so" 2>/dev/null | grep -q "vte_terminal_get_current_container_name" || { log "libvte in the ISO prefix lacks the Ptyxis container API"; return 1; }
+      local vte_pc vte_pcdir vte_libdir
+      vte_pc="$(find "$PREFIX" -name 'vte-2.91-gtk4.pc' -print -quit 2>/dev/null)"
+      [[ -n "$vte_pc" ]] || { log "ISO prefix is missing vte-2.91-gtk4.pc from the patched VTE build"; return 1; }
+      vte_pcdir="$(dirname "$vte_pc")"
+      vte_libdir="$(dirname "$prefix_vte_so")"
+      local -a ptyxis_env=(PKG_CONFIG_PATH="$vte_pcdir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+                           LD_LIBRARY_PATH="$vte_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+                           LIBRARY_PATH="$vte_libdir${LIBRARY_PATH:+:$LIBRARY_PATH}")
+      [[ "$(env "${ptyxis_env[@]}" pkg-config --variable=pcfiledir vte-2.91-gtk4 2>/dev/null)" == "$vte_pcdir" ]] || { log "pkg-config did not resolve vte-2.91-gtk4 to the pinned patched VTE"; return 1; }
+      env "${ptyxis_env[@]}" pkg-config --modversion vte-2.91-gtk4 >/dev/null || { log "Patched VTE pkg-config metadata is unusable"; return 1; }
+      # meson accepts only lowercase buildtype values (release, debug, ...).
+      (cd "$src" && env "${ptyxis_env[@]}" meson setup build --prefix=/usr --buildtype=release \
+        && env "${ptyxis_env[@]}" ninja -C build) || { log "Ptyxis 46.8 build against the pinned patched VTE failed"; return 1; }
       [[ -x "$src/build/src/ptyxis" ]] || { log "Ptyxis build did not produce build/src/ptyxis"; return 1; }
+      # The binary must actually depend on the container API the patched VTE
+      # provides, and must have no unresolved shared libraries.
+      nm -D --undefined-only "$src/build/src/ptyxis" 2>/dev/null | grep -q "vte_terminal_get_current_container_name" || { log "Ptyxis binary does not reference the patched VTE container API"; return 1; }
+      if env "${ptyxis_env[@]}" ldd "$src/build/src/ptyxis" 2>/dev/null | grep -q "not found"; then log "Ptyxis has unresolved shared library dependencies"; return 1; fi
       install -m 0755 "$src/build/src/ptyxis" "$PREFIX/bin/ptyxis" ;;
 
     fish) (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j"$(nproc)"); cp "$src/build/fish" "$PREFIX/bin/" ;;
