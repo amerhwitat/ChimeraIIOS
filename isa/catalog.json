@@ -1765,5 +1765,12 @@
       }
     ],
     "coverage_policy": "Documented, cataloged, encoded, decoded, executed, and conformance-tested are distinct states. These additions are reference data only unless implementation and tests explicitly say otherwise."
+  },
+  "exports": {
+    "csv": "ISA.csv",
+    "canonical_database": "isa/isa_database.json",
+    "generator": "tools/isa/export_isa_csv.py",
+    "consumer": "chimera-isa-catalog",
+    "note": "CSV is a sourced partial export; catalogue presence does not imply executable backend support."
   }
 }

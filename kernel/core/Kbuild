@@ -42,6 +42,7 @@ obj-y += target_launch.o
 obj-y += preemptive_sched.o
 obj-y += smp.o
 obj-y += native_stack.o
+obj-y += native_net.o
 obj-y += install_recovery.o
 
 # Linux-style per-object flag override

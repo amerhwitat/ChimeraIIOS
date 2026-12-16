@@ -45,6 +45,12 @@ jobs:
             kernel/core/platform_features.cpp kernel/core/compat.cpp \
             -o /tmp/chimera-platform-features
           /tmp/chimera-platform-features
+      - name: Test native syscall ABI translation
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror -I kernel/include \
+            tests/kernel/compat_syscall_translation_test.cpp kernel/core/compat.cpp \
+            -o /tmp/chimera-syscall-abi
+          /tmp/chimera-syscall-abi
       - name: Validate ELF64
         run: python3 tools/koronos/validate_elf.py build/koronos/x86_64/koronos.elf
       - name: Assert no unresolved symbols

@@ -91,7 +91,17 @@
     {
       "id": "isa-explorer",
       "category": "development",
-      "entry": "isa/catalog.json"
+      "entry": "isa/catalog.json",
+      "exports": [
+        "isa/catalog.json",
+        "ISA.csv"
+      ],
+      "command": "chimera-isa-catalog",
+      "capabilities": [
+        "search-instruction-forms",
+        "binary-and-hex-encoding",
+        "operand-and-source-metadata"
+      ]
     },
     {
       "id": "128d-visualizer",
@@ -261,6 +271,33 @@
       ],
       "launch_mode": "hosted-web-panel",
       "availability": "catalog-only-until-provider-probe"
+    },
+    {
+      "id": "nlp-tools",
+      "name": "NLP & Ancient Language Research Suite",
+      "category": "research",
+      "entry": "integrations/nlp/nlp-application-portfolio.json",
+      "repository": "https://github.com/amerhwitat/nlp",
+      "formats": [
+        "python",
+        "cpp",
+        "dotnet",
+        "java",
+        "kotlin",
+        "node",
+        "web"
+      ],
+      "capabilities": [
+        "thamudic-ocr",
+        "ancient-language-nlp",
+        "transliteration",
+        "evidence-aware-translation",
+        "document-processing",
+        "amiga-web-emulator",
+        "crypto-research"
+      ],
+      "availability": "source-linked-build-required",
+      "policy": "Do not mark a component installed until its target build, dependencies, tests and license checks pass."
     }
   ],
   "compatibility_apps": [

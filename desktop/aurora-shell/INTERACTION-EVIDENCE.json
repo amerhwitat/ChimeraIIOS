@@ -16,12 +16,12 @@
  },
  "source_files": {
   "assets/shell.js": {
-   "bytes": 65739,
-   "sha256": "17df4e93b28a3cd57301d2a808e72828fd428453d692f0fef3c230615444f971"
+   "bytes": 67930,
+   "sha256": "90c1581701374cc06ad34630d0c50a3d22e9a0554d0b0c7a02313fbaf73a16c6"
   },
   "assets/shell.css": {
-   "bytes": 39701,
-   "sha256": "58aec2faa8d60b5cd2ea719c7a1d14adbc4b82b516e9541acc92e2c9df48a090"
+   "bytes": 39851,
+   "sha256": "2a369c94aaaab3954d3dfa289183405152226addf4e9102115fb3c25ecb4a2b2"
   },
   "assets/apps.js": {
    "bytes": 31744,

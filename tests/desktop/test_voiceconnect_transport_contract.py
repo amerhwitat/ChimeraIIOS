@@ -66,6 +66,18 @@ def test_app_requires_confirmation_and_honest_failure():
     assert "Export JSON" in app and "Import JSON" in app
 
 
+def test_offer_audio_and_early_ice_runtime_contract():
+    source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
+    assert "await this._sendOffer(pc);" in source
+    assert 'this.isOfferer = String(this.identity.node_id) < String(target)' in source
+    assert 'if (this.isOfferer) await this._sendOffer(pc);' in source
+    assert "pc.addEventListener(\"track\"" in source
+    assert "this.remoteAudio.play()" in source
+    assert "this._flushRemoteCandidates(pc)" in source
+    assert "this.pendingCandidates.push(message.candidate)" in source
+    assert "this.remoteAudio.srcObject = null" in source
+
+
 def test_desktop_loads_transport_before_app():
     html = read(DESKTOP / "index.html")
     assert html.index("voiceconnect-transport.js") < html.index("apps-voiceconnect.js")
@@ -92,3 +104,29 @@ def test_rtl_and_language_switch_contract():
 
     apps = read(DESKTOP / "assets" / "apps.js")
     assert "A.applyLanguage" in apps
+
+
+def test_rendezvous_uses_one_time_tickets_and_ephemeral_turn_credentials():
+    config = json.loads(read(ROOT / "voice" / "voiceconnect.json"))
+    assert config["signaling"]["ticket_endpoint"] == ""
+    assert config["signaling"]["require_ticket"] is True
+    assert config["ice"]["credentials_endpoint"] == ""
+    assert config["security"]["persist_turn_credentials"] is False
+
+    source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
+    for token in [
+        "CHIMERA_VOICECONNECT_AUTH_TOKEN",
+        "signaling.ticket_endpoint",
+        "vc-ticket.",
+        "ice.credentials_endpoint",
+        "/v1/turn-credentials",
+        "cache: \"no-store\"",
+        "stripCredentials",
+        "iceTransportPolicy: \"relay\"",
+    ]:
+        assert token in source, token
+    start = source.index("async configure(patch)")
+    end = source.index("    publicConfig() {", start)
+    configure = source[start:end]
+    assert "stripCredentials" in configure
+    assert "credential" not in configure.lower() or "stripCredentials" in configure

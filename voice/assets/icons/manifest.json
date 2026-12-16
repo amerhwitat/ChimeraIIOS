@@ -1,0 +1,744 @@
+{
+  "schema": "CHIMERA-VOICECONNECT-ICON-MANIFEST-1",
+  "generated_at": "2026-12-15T08:49:34Z",
+  "tile": {
+    "size": 112,
+    "pad": 4,
+    "corner_radius": 24,
+    "feather": 1.2
+  },
+  "sources": [
+    {
+      "file": "voiceconnect-controls-960x680.png",
+      "sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "width": 960,
+      "height": 680,
+      "labels": 24,
+      "ocr": "Windows.Media.Ocr (en-US)"
+    }
+  ],
+  "icons": [
+    {
+      "id": "vc-about-r1c1",
+      "label": "about",
+      "ocr_raw": "about",
+      "row": 1,
+      "column": 1,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        16,
+        8,
+        144,
+        136
+      ],
+      "label_box": [
+        16,
+        142,
+        144,
+        150
+      ],
+      "center_x": 80,
+      "png": "vc-about-r1c1.png",
+      "png_sha256": "8abb9e107f493369527efdad317dab87806ade57370ffe12db682c6b947a35b3",
+      "png_bytes": 19460,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-audio-call-r1c2",
+      "label": "audio-call",
+      "ocr_raw": "audio-call",
+      "row": 1,
+      "column": 2,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        176,
+        8,
+        304,
+        136
+      ],
+      "label_box": [
+        176,
+        142,
+        304,
+        150
+      ],
+      "center_x": 240,
+      "png": "vc-audio-call-r1c2.png",
+      "png_sha256": "8ccaaf54edc61f5931018bb599e1b384c40187d972522c2b9a8ce51232e876ae",
+      "png_bytes": 21424,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-audio-r1c3",
+      "label": "audio",
+      "ocr_raw": "audio",
+      "row": 1,
+      "column": 3,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        336,
+        8,
+        464,
+        136
+      ],
+      "label_box": [
+        336,
+        142,
+        464,
+        150
+      ],
+      "center_x": 400,
+      "png": "vc-audio-r1c3.png",
+      "png_sha256": "5e6ce852c5eb6fc04d4f30006f82bd766149fdc5bcae80c4a4c3311a0f55c7e5",
+      "png_bytes": 21113,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-camera-r1c4",
+      "label": "camera",
+      "ocr_raw": "camera",
+      "row": 1,
+      "column": 4,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        496,
+        8,
+        624,
+        136
+      ],
+      "label_box": [
+        496,
+        142,
+        624,
+        150
+      ],
+      "center_x": 560,
+      "png": "vc-camera-r1c4.png",
+      "png_sha256": "c4de4aa12090247e3eb3b9ce7693cd49d5a54b871eda20ca64485ce7bb25df31",
+      "png_bytes": 21244,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-chat-r1c5",
+      "label": "chat",
+      "ocr_raw": "chat",
+      "row": 1,
+      "column": 5,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        656,
+        8,
+        784,
+        136
+      ],
+      "label_box": [
+        656,
+        142,
+        784,
+        150
+      ],
+      "center_x": 720,
+      "png": "vc-chat-r1c5.png",
+      "png_sha256": "dbd579ecf4736cbd38f7eddac7182ed846f7ad973dadfbb374ce70dec9e2014c",
+      "png_bytes": 21918,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-close-r1c6",
+      "label": "close",
+      "ocr_raw": "cle",
+      "row": 1,
+      "column": 6,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        816,
+        8,
+        944,
+        136
+      ],
+      "label_box": [
+        816,
+        142,
+        944,
+        150
+      ],
+      "center_x": 880,
+      "png": "vc-close-r1c6.png",
+      "png_sha256": "418b992841097f1a194f050b82df7df0a02beb124f7741ae52ebd08da7f1d8d6",
+      "png_bytes": 22795,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-cloud-sync-r2c1",
+      "label": "cloud-sync",
+      "ocr_raw": "cloud-sync",
+      "row": 2,
+      "column": 1,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        16,
+        178,
+        144,
+        306
+      ],
+      "label_box": [
+        16,
+        312,
+        144,
+        320
+      ],
+      "center_x": 80,
+      "png": "vc-cloud-sync-r2c1.png",
+      "png_sha256": "40179d7ac9d9e5f0d4bd93eddf430d5f317e4f25692457cdd4e4e4708854d1d7",
+      "png_bytes": 19848,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-contacts-r2c2",
+      "label": "contacts",
+      "ocr_raw": "contacts",
+      "row": 2,
+      "column": 2,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        176,
+        178,
+        304,
+        306
+      ],
+      "label_box": [
+        176,
+        312,
+        304,
+        320
+      ],
+      "center_x": 240,
+      "png": "vc-contacts-r2c2.png",
+      "png_sha256": "aac6d371ac54d134ba8b26f535665c8c422d5f5f5b1090d95ff00b7cf224fee3",
+      "png_bytes": 21004,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-discovery-r2c3",
+      "label": "discovery",
+      "ocr_raw": "discovery",
+      "row": 2,
+      "column": 3,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        336,
+        178,
+        464,
+        306
+      ],
+      "label_box": [
+        336,
+        312,
+        464,
+        320
+      ],
+      "center_x": 400,
+      "png": "vc-discovery-r2c3.png",
+      "png_sha256": "1173cf0739442e67d3bf1f8f83144250ca3f99472624a8e5231de47efdec64f3",
+      "png_bytes": 25021,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-effects-r2c4",
+      "label": "effects",
+      "ocr_raw": "effects",
+      "row": 2,
+      "column": 4,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        496,
+        178,
+        624,
+        306
+      ],
+      "label_box": [
+        496,
+        312,
+        624,
+        320
+      ],
+      "center_x": 560,
+      "png": "vc-effects-r2c4.png",
+      "png_sha256": "492377ef0d30fcd9a54e1df3d6253d6447e445348e8993571177c54ac13eedf9",
+      "png_bytes": 19958,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-exit-r2c5",
+      "label": "exit",
+      "ocr_raw": "exit",
+      "row": 2,
+      "column": 5,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        656,
+        178,
+        784,
+        306
+      ],
+      "label_box": [
+        656,
+        312,
+        784,
+        320
+      ],
+      "center_x": 720,
+      "png": "vc-exit-r2c5.png",
+      "png_sha256": "c2eac7fceb57c3fff99ba190f157f9140efd330bbb3f31e6cc0d4e75c442bed2",
+      "png_bytes": 19448,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-filters-r2c6",
+      "label": "filters",
+      "ocr_raw": "filters",
+      "row": 2,
+      "column": 6,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        816,
+        178,
+        944,
+        306
+      ],
+      "label_box": [
+        816,
+        312,
+        944,
+        320
+      ],
+      "center_x": 880,
+      "png": "vc-filters-r2c6.png",
+      "png_sha256": "7b651b201ab740e1d1978d38e3489b96709c0b2567e4bff18835d200a6627f0c",
+      "png_bytes": 23757,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-fullscreen-r3c1",
+      "label": "fullscreen",
+      "ocr_raw": "fullcreen",
+      "row": 3,
+      "column": 1,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        16,
+        348,
+        144,
+        476
+      ],
+      "label_box": [
+        16,
+        484,
+        144,
+        490
+      ],
+      "center_x": 80,
+      "png": "vc-fullscreen-r3c1.png",
+      "png_sha256": "38a72e0f4e81a5be4e37032081850c3af356bd7aa9fb4875349fd536d9c02613",
+      "png_bytes": 19876,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-help-r3c2",
+      "label": "help",
+      "ocr_raw": "help",
+      "row": 3,
+      "column": 2,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        176,
+        348,
+        304,
+        476
+      ],
+      "label_box": [
+        176,
+        484,
+        304,
+        490
+      ],
+      "center_x": 240,
+      "png": "vc-help-r3c2.png",
+      "png_sha256": "96a566adda32cadc3ff7d2d726a36bcc96c6aaac0571f859377fb6505474e648",
+      "png_bytes": 20124,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-minimize-r3c3",
+      "label": "minimize",
+      "ocr_raw": "minimize",
+      "row": 3,
+      "column": 3,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        336,
+        348,
+        464,
+        476
+      ],
+      "label_box": [
+        336,
+        484,
+        464,
+        490
+      ],
+      "center_x": 400,
+      "png": "vc-minimize-r3c3.png",
+      "png_sha256": "69c97d6761f74b375e4f7bd1575c047f4564ff67a65f988265c402a9ca5f744a",
+      "png_bytes": 17953,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-power-r3c4",
+      "label": "power",
+      "ocr_raw": "p'ver",
+      "row": 3,
+      "column": 4,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        496,
+        348,
+        624,
+        476
+      ],
+      "label_box": [
+        496,
+        484,
+        624,
+        490
+      ],
+      "center_x": 560,
+      "png": "vc-power-r3c4.png",
+      "png_sha256": "76ecc1fd117c8f01cc56d1acebf4552873d6fe3360a03718a7ba5eb85d7b24a9",
+      "png_bytes": 21233,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-restore-r3c5",
+      "label": "restore",
+      "ocr_raw": "restore",
+      "row": 3,
+      "column": 5,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        656,
+        348,
+        784,
+        476
+      ],
+      "label_box": [
+        656,
+        484,
+        784,
+        490
+      ],
+      "center_x": 720,
+      "png": "vc-restore-r3c5.png",
+      "png_sha256": "43452610e1fe7c6c0c5a52c814f6d6577fca64d2f54662e9114628e1dcc4a092",
+      "png_bytes": 19755,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-rooms-r3c6",
+      "label": "rooms",
+      "ocr_raw": "rooms",
+      "row": 3,
+      "column": 6,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        816,
+        348,
+        944,
+        476
+      ],
+      "label_box": [
+        816,
+        484,
+        944,
+        490
+      ],
+      "center_x": 880,
+      "png": "vc-rooms-r3c6.png",
+      "png_sha256": "1b3622f3b66c3bca5e52455db72df8b94e724a397c744f23f04b1f8b1dac1754",
+      "png_bytes": 21528,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-security-r4c1",
+      "label": "security",
+      "ocr_raw": "security",
+      "row": 4,
+      "column": 1,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        16,
+        518,
+        144,
+        646
+      ],
+      "label_box": [
+        16,
+        652,
+        144,
+        660
+      ],
+      "center_x": 80,
+      "png": "vc-security-r4c1.png",
+      "png_sha256": "882e1e1d8f6439763d83c4d172be273227b80c18117843288ea2e38b99e29031",
+      "png_bytes": 22892,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-settings-r4c2",
+      "label": "settings",
+      "ocr_raw": "ettings",
+      "row": 4,
+      "column": 2,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        176,
+        518,
+        304,
+        646
+      ],
+      "label_box": [
+        176,
+        652,
+        304,
+        660
+      ],
+      "center_x": 240,
+      "png": "vc-settings-r4c2.png",
+      "png_sha256": "327e8e7389bde2d7eb0387732ef257eb07e448e004b6e03c060fc11480616e92",
+      "png_bytes": 22675,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-share-files-r4c3",
+      "label": "share-files",
+      "ocr_raw": "share-files",
+      "row": 4,
+      "column": 3,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        336,
+        518,
+        464,
+        646
+      ],
+      "label_box": [
+        336,
+        652,
+        464,
+        660
+      ],
+      "center_x": 400,
+      "png": "vc-share-files-r4c3.png",
+      "png_sha256": "6992710724e762b4df92a47dfceef71184df04cde0d4cce2e89ae5b18141d58c",
+      "png_bytes": 17053,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-share-screen-r4c4",
+      "label": "share-screen",
+      "ocr_raw": "share-creen",
+      "row": 4,
+      "column": 4,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        496,
+        518,
+        624,
+        646
+      ],
+      "label_box": [
+        496,
+        652,
+        624,
+        660
+      ],
+      "center_x": 560,
+      "png": "vc-share-screen-r4c4.png",
+      "png_sha256": "a329a9e33c0e293b4bec90871fb1644eb97fc7c5cd486e717f20757c4db3cdfc",
+      "png_bytes": 19006,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-turnserver-r4c5",
+      "label": "turnserver",
+      "ocr_raw": "turn-enver",
+      "row": 4,
+      "column": 5,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        656,
+        518,
+        784,
+        646
+      ],
+      "label_box": [
+        656,
+        652,
+        784,
+        660
+      ],
+      "center_x": 720,
+      "png": "vc-turnserver-r4c5.png",
+      "png_sha256": "bb420967ffd364ba985dbcf42d6d0591c750ac457b679dc342ce4fd245969dda",
+      "png_bytes": 19755,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-video-call-r4c6",
+      "label": "video-call",
+      "ocr_raw": "videocall",
+      "row": 4,
+      "column": 6,
+      "source_sha256": "f6de30ffcc4f899addfd207760e08465ac3a2b366218752b9274471addd67464",
+      "source_file": "voiceconnect-controls-960x680.png",
+      "cell_box": [
+        816,
+        518,
+        944,
+        646
+      ],
+      "label_box": [
+        816,
+        652,
+        944,
+        660
+      ],
+      "center_x": 880,
+      "png": "vc-video-call-r4c6.png",
+      "png_sha256": "21d27ccc70796ae3483ae255d75b973e8f49ce4f565ea280f9416c8b4815b845",
+      "png_bytes": 15937,
+      "png_size": [
+        120,
+        120
+      ]
+    }
+  ],
+  "labels": {
+    "about": "vc-about-r1c1.png",
+    "audio-call": "vc-audio-call-r1c2.png",
+    "audio": "vc-audio-r1c3.png",
+    "camera": "vc-camera-r1c4.png",
+    "chat": "vc-chat-r1c5.png",
+    "close": "vc-close-r1c6.png",
+    "cloud-sync": "vc-cloud-sync-r2c1.png",
+    "contacts": "vc-contacts-r2c2.png",
+    "discovery": "vc-discovery-r2c3.png",
+    "effects": "vc-effects-r2c4.png",
+    "exit": "vc-exit-r2c5.png",
+    "filters": "vc-filters-r2c6.png",
+    "fullscreen": "vc-fullscreen-r3c1.png",
+    "help": "vc-help-r3c2.png",
+    "minimize": "vc-minimize-r3c3.png",
+    "power": "vc-power-r3c4.png",
+    "restore": "vc-restore-r3c5.png",
+    "rooms": "vc-rooms-r3c6.png",
+    "security": "vc-security-r4c1.png",
+    "settings": "vc-settings-r4c2.png",
+    "share-files": "vc-share-files-r4c3.png",
+    "share-screen": "vc-share-screen-r4c4.png",
+    "turnserver": "vc-turnserver-r4c5.png",
+    "video-call": "vc-video-call-r4c6.png"
+  }
+}

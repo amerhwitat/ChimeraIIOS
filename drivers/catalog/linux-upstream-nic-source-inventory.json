@@ -1,0 +1,967 @@
+{
+  "schema": "koronos-linux-nic-upstream-inventory/v1",
+  "upstream": {
+    "repository": "https://github.com/torvalds/linux",
+    "branch": "master",
+    "ethernet_directory": "drivers/net/ethernet",
+    "wireless_directory": "drivers/net/wireless",
+    "usb_directory": "drivers/net/usb",
+    "retrieved": "2026-12-15"
+  },
+  "status": "source-inventory-only-not-ported",
+  "policy": {
+    "linux_kernel_binaries_loadable_in_linuxkoronos_only": true,
+    "never_load_linux_kernel_modules_in_koronos": true,
+    "port_source_with_spdx_license_review": true,
+    "firmware_separate_license_and_hash": true,
+    "exact_pci_usb_id_match_required": true,
+    "device_io_dma_interrupt_hotplug_reset_tests_required": true,
+    "do_not_claim_native_support_without_hardware_evidence": true
+  },
+  "ethernet_vendor_directories": [
+    {
+      "name": "3com",
+      "path": "drivers/net/ethernet/3com",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/3com",
+      "status": "inventory-only"
+    },
+    {
+      "name": "8390",
+      "path": "drivers/net/ethernet/8390",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/8390",
+      "status": "inventory-only"
+    },
+    {
+      "name": "actions",
+      "path": "drivers/net/ethernet/actions",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/actions",
+      "status": "inventory-only"
+    },
+    {
+      "name": "adaptec",
+      "path": "drivers/net/ethernet/adaptec",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/adaptec",
+      "status": "inventory-only"
+    },
+    {
+      "name": "adi",
+      "path": "drivers/net/ethernet/adi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/adi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "aeroflex",
+      "path": "drivers/net/ethernet/aeroflex",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/aeroflex",
+      "status": "inventory-only"
+    },
+    {
+      "name": "agere",
+      "path": "drivers/net/ethernet/agere",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/agere",
+      "status": "inventory-only"
+    },
+    {
+      "name": "airoha",
+      "path": "drivers/net/ethernet/airoha",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/airoha",
+      "status": "inventory-only"
+    },
+    {
+      "name": "alacritech",
+      "path": "drivers/net/ethernet/alacritech",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/alacritech",
+      "status": "inventory-only"
+    },
+    {
+      "name": "alibaba",
+      "path": "drivers/net/ethernet/alibaba",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/alibaba",
+      "status": "inventory-only"
+    },
+    {
+      "name": "allwinner",
+      "path": "drivers/net/ethernet/allwinner",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/allwinner",
+      "status": "inventory-only"
+    },
+    {
+      "name": "altera",
+      "path": "drivers/net/ethernet/altera",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/altera",
+      "status": "inventory-only"
+    },
+    {
+      "name": "amazon",
+      "path": "drivers/net/ethernet/amazon",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/amazon",
+      "status": "inventory-only"
+    },
+    {
+      "name": "amd",
+      "path": "drivers/net/ethernet/amd",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/amd",
+      "status": "inventory-only"
+    },
+    {
+      "name": "apm",
+      "path": "drivers/net/ethernet/apm",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/apm",
+      "status": "inventory-only"
+    },
+    {
+      "name": "apple",
+      "path": "drivers/net/ethernet/apple",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/apple",
+      "status": "inventory-only"
+    },
+    {
+      "name": "aquantia",
+      "path": "drivers/net/ethernet/aquantia",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/aquantia",
+      "status": "inventory-only"
+    },
+    {
+      "name": "arc",
+      "path": "drivers/net/ethernet/arc",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/arc",
+      "status": "inventory-only"
+    },
+    {
+      "name": "asix",
+      "path": "drivers/net/ethernet/asix",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/asix",
+      "status": "inventory-only"
+    },
+    {
+      "name": "atheros",
+      "path": "drivers/net/ethernet/atheros",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/atheros",
+      "status": "inventory-only"
+    },
+    {
+      "name": "broadcom",
+      "path": "drivers/net/ethernet/broadcom",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/broadcom",
+      "status": "inventory-only"
+    },
+    {
+      "name": "brocade",
+      "path": "drivers/net/ethernet/brocade",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/brocade",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cadence",
+      "path": "drivers/net/ethernet/cadence",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/cadence",
+      "status": "inventory-only"
+    },
+    {
+      "name": "calxeda",
+      "path": "drivers/net/ethernet/calxeda",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/calxeda",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cavium",
+      "path": "drivers/net/ethernet/cavium",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/cavium",
+      "status": "inventory-only"
+    },
+    {
+      "name": "chelsio",
+      "path": "drivers/net/ethernet/chelsio",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/chelsio",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cirrus",
+      "path": "drivers/net/ethernet/cirrus",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/cirrus",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cisco",
+      "path": "drivers/net/ethernet/cisco",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/cisco",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cortina",
+      "path": "drivers/net/ethernet/cortina",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/cortina",
+      "status": "inventory-only"
+    },
+    {
+      "name": "davicom",
+      "path": "drivers/net/ethernet/davicom",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/davicom",
+      "status": "inventory-only"
+    },
+    {
+      "name": "dec",
+      "path": "drivers/net/ethernet/dec",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/dec",
+      "status": "inventory-only"
+    },
+    {
+      "name": "dlink",
+      "path": "drivers/net/ethernet/dlink",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/dlink",
+      "status": "inventory-only"
+    },
+    {
+      "name": "emulex",
+      "path": "drivers/net/ethernet/emulex",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/emulex",
+      "status": "inventory-only"
+    },
+    {
+      "name": "engleder",
+      "path": "drivers/net/ethernet/engleder",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/engleder",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ezchip",
+      "path": "drivers/net/ethernet/ezchip",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/ezchip",
+      "status": "inventory-only"
+    },
+    {
+      "name": "faraday",
+      "path": "drivers/net/ethernet/faraday",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/faraday",
+      "status": "inventory-only"
+    },
+    {
+      "name": "freescale",
+      "path": "drivers/net/ethernet/freescale",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/freescale",
+      "status": "inventory-only"
+    },
+    {
+      "name": "fungible",
+      "path": "drivers/net/ethernet/fungible",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/fungible",
+      "status": "inventory-only"
+    },
+    {
+      "name": "google",
+      "path": "drivers/net/ethernet/google",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/google",
+      "status": "inventory-only"
+    },
+    {
+      "name": "hisilicon",
+      "path": "drivers/net/ethernet/hisilicon",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/hisilicon",
+      "status": "inventory-only"
+    },
+    {
+      "name": "huawei",
+      "path": "drivers/net/ethernet/huawei",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/huawei",
+      "status": "inventory-only"
+    },
+    {
+      "name": "i825xx",
+      "path": "drivers/net/ethernet/i825xx",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/i825xx",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ibm",
+      "path": "drivers/net/ethernet/ibm",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/ibm",
+      "status": "inventory-only"
+    },
+    {
+      "name": "litex",
+      "path": "drivers/net/ethernet/litex",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/litex",
+      "status": "inventory-only"
+    },
+    {
+      "name": "marvell",
+      "path": "drivers/net/ethernet/marvell",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/marvell",
+      "status": "inventory-only"
+    },
+    {
+      "name": "mediatek",
+      "path": "drivers/net/ethernet/mediatek",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/mediatek",
+      "status": "inventory-only"
+    },
+    {
+      "name": "mellanox",
+      "path": "drivers/net/ethernet/mellanox",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/mellanox",
+      "status": "inventory-only"
+    },
+    {
+      "name": "meta",
+      "path": "drivers/net/ethernet/meta",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/meta",
+      "status": "inventory-only"
+    },
+    {
+      "name": "micrel",
+      "path": "drivers/net/ethernet/micrel",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/micrel",
+      "status": "inventory-only"
+    },
+    {
+      "name": "microchip",
+      "path": "drivers/net/ethernet/microchip",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/microchip",
+      "status": "inventory-only"
+    },
+    {
+      "name": "microsoft",
+      "path": "drivers/net/ethernet/microsoft",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/microsoft",
+      "status": "inventory-only"
+    },
+    {
+      "name": "moxa",
+      "path": "drivers/net/ethernet/moxa",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/moxa",
+      "status": "inventory-only"
+    },
+    {
+      "name": "mscc",
+      "path": "drivers/net/ethernet/mscc",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/mscc",
+      "status": "inventory-only"
+    },
+    {
+      "name": "mucse",
+      "path": "drivers/net/ethernet/mucse",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/mucse",
+      "status": "inventory-only"
+    },
+    {
+      "name": "myricom",
+      "path": "drivers/net/ethernet/myricom",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/myricom",
+      "status": "inventory-only"
+    },
+    {
+      "name": "natsemi",
+      "path": "drivers/net/ethernet/natsemi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/natsemi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "nebula-matrix",
+      "path": "drivers/net/ethernet/nebula-matrix",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/nebula-matrix",
+      "status": "inventory-only"
+    },
+    {
+      "name": "netronome",
+      "path": "drivers/net/ethernet/netronome",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/netronome",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ni",
+      "path": "drivers/net/ethernet/ni",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/ni",
+      "status": "inventory-only"
+    },
+    {
+      "name": "nvidia",
+      "path": "drivers/net/ethernet/nvidia",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/nvidia",
+      "status": "inventory-only"
+    },
+    {
+      "name": "nxp",
+      "path": "drivers/net/ethernet/nxp",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/nxp",
+      "status": "inventory-only"
+    },
+    {
+      "name": "oki-semi",
+      "path": "drivers/net/ethernet/oki-semi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/oki-semi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "pasemi",
+      "path": "drivers/net/ethernet/pasemi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/pasemi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "pensando",
+      "path": "drivers/net/ethernet/pensando",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/pensando",
+      "status": "inventory-only"
+    },
+    {
+      "name": "qlogic",
+      "path": "drivers/net/ethernet/qlogic",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/qlogic",
+      "status": "inventory-only"
+    },
+    {
+      "name": "qualcomm",
+      "path": "drivers/net/ethernet/qualcomm",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/qualcomm",
+      "status": "inventory-only"
+    },
+    {
+      "name": "rdc",
+      "path": "drivers/net/ethernet/rdc",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/rdc",
+      "status": "inventory-only"
+    },
+    {
+      "name": "realtek",
+      "path": "drivers/net/ethernet/realtek",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/realtek",
+      "status": "inventory-only"
+    },
+    {
+      "name": "renesas",
+      "path": "drivers/net/ethernet/renesas",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/renesas",
+      "status": "inventory-only"
+    },
+    {
+      "name": "rocker",
+      "path": "drivers/net/ethernet/rocker",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/rocker",
+      "status": "inventory-only"
+    },
+    {
+      "name": "samsung",
+      "path": "drivers/net/ethernet/samsung",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/samsung",
+      "status": "inventory-only"
+    },
+    {
+      "name": "seeq",
+      "path": "drivers/net/ethernet/seeq",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/seeq",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sfc",
+      "path": "drivers/net/ethernet/sfc",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/sfc",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sgi",
+      "path": "drivers/net/ethernet/sgi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/sgi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "silan",
+      "path": "drivers/net/ethernet/silan",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/silan",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sis",
+      "path": "drivers/net/ethernet/sis",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/sis",
+      "status": "inventory-only"
+    },
+    {
+      "name": "smsc",
+      "path": "drivers/net/ethernet/smsc",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/smsc",
+      "status": "inventory-only"
+    },
+    {
+      "name": "socionext",
+      "path": "drivers/net/ethernet/socionext",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/socionext",
+      "status": "inventory-only"
+    },
+    {
+      "name": "spacemit",
+      "path": "drivers/net/ethernet/spacemit",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/spacemit",
+      "status": "inventory-only"
+    },
+    {
+      "name": "stmicro",
+      "path": "drivers/net/ethernet/stmicro",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/stmicro",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sun",
+      "path": "drivers/net/ethernet/sun",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/sun",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sunplus",
+      "path": "drivers/net/ethernet/sunplus",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/sunplus",
+      "status": "inventory-only"
+    },
+    {
+      "name": "synopsys",
+      "path": "drivers/net/ethernet/synopsys",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/synopsys",
+      "status": "inventory-only"
+    },
+    {
+      "name": "tehuti",
+      "path": "drivers/net/ethernet/tehuti",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/tehuti",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ti",
+      "path": "drivers/net/ethernet/ti",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/ti",
+      "status": "inventory-only"
+    },
+    {
+      "name": "toshiba",
+      "path": "drivers/net/ethernet/toshiba",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/toshiba",
+      "status": "inventory-only"
+    },
+    {
+      "name": "tundra",
+      "path": "drivers/net/ethernet/tundra",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/tundra",
+      "status": "inventory-only"
+    },
+    {
+      "name": "vertexcom",
+      "path": "drivers/net/ethernet/vertexcom",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/vertexcom",
+      "status": "inventory-only"
+    },
+    {
+      "name": "via",
+      "path": "drivers/net/ethernet/via",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/via",
+      "status": "inventory-only"
+    },
+    {
+      "name": "wangxun",
+      "path": "drivers/net/ethernet/wangxun",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/wangxun",
+      "status": "inventory-only"
+    },
+    {
+      "name": "wiznet",
+      "path": "drivers/net/ethernet/wiznet",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/wiznet",
+      "status": "inventory-only"
+    },
+    {
+      "name": "xilinx",
+      "path": "drivers/net/ethernet/xilinx",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/xilinx",
+      "status": "inventory-only"
+    },
+    {
+      "name": "xircom",
+      "path": "drivers/net/ethernet/xircom",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/xircom",
+      "status": "inventory-only"
+    },
+    {
+      "name": "xscale",
+      "path": "drivers/net/ethernet/xscale",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/xscale",
+      "status": "inventory-only"
+    },
+    {
+      "name": "zte",
+      "path": "drivers/net/ethernet/zte",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/zte",
+      "status": "inventory-only"
+    }
+  ],
+  "wireless_vendor_directories": [
+    {
+      "name": "admtek",
+      "path": "drivers/net/wireless/admtek",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/admtek",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ath",
+      "path": "drivers/net/wireless/ath",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/ath",
+      "status": "inventory-only"
+    },
+    {
+      "name": "atmel",
+      "path": "drivers/net/wireless/atmel",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/atmel",
+      "status": "inventory-only"
+    },
+    {
+      "name": "broadcom",
+      "path": "drivers/net/wireless/broadcom",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/broadcom",
+      "status": "inventory-only"
+    },
+    {
+      "name": "intel",
+      "path": "drivers/net/wireless/intel",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/intel",
+      "status": "inventory-only"
+    },
+    {
+      "name": "intersil",
+      "path": "drivers/net/wireless/intersil",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/intersil",
+      "status": "inventory-only"
+    },
+    {
+      "name": "marvell",
+      "path": "drivers/net/wireless/marvell",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/marvell",
+      "status": "inventory-only"
+    },
+    {
+      "name": "mediatek",
+      "path": "drivers/net/wireless/mediatek",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/mediatek",
+      "status": "inventory-only"
+    },
+    {
+      "name": "microchip",
+      "path": "drivers/net/wireless/microchip",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/microchip",
+      "status": "inventory-only"
+    },
+    {
+      "name": "morsemicro",
+      "path": "drivers/net/wireless/morsemicro",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/morsemicro",
+      "status": "inventory-only"
+    },
+    {
+      "name": "nxp",
+      "path": "drivers/net/wireless/nxp",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/nxp",
+      "status": "inventory-only"
+    },
+    {
+      "name": "purelifi",
+      "path": "drivers/net/wireless/purelifi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/purelifi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "quantenna",
+      "path": "drivers/net/wireless/quantenna",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/quantenna",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ralink",
+      "path": "drivers/net/wireless/ralink",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/ralink",
+      "status": "inventory-only"
+    },
+    {
+      "name": "realtek",
+      "path": "drivers/net/wireless/realtek",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/realtek",
+      "status": "inventory-only"
+    },
+    {
+      "name": "rsi",
+      "path": "drivers/net/wireless/rsi",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/rsi",
+      "status": "inventory-only"
+    },
+    {
+      "name": "silabs",
+      "path": "drivers/net/wireless/silabs",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/silabs",
+      "status": "inventory-only"
+    },
+    {
+      "name": "st",
+      "path": "drivers/net/wireless/st",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/st",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ti",
+      "path": "drivers/net/wireless/ti",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/ti",
+      "status": "inventory-only"
+    },
+    {
+      "name": "virtual",
+      "path": "drivers/net/wireless/virtual",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/virtual",
+      "status": "inventory-only"
+    },
+    {
+      "name": "zydas",
+      "path": "drivers/net/wireless/zydas",
+      "url": "https://github.com/torvalds/linux/tree/master/drivers/net/wireless/zydas",
+      "status": "inventory-only"
+    }
+  ],
+  "usb_driver_families": [
+    {
+      "name": "aqc111",
+      "path": "drivers/net/usb/aqc111.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/aqc111.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "asix_common",
+      "path": "drivers/net/usb/asix_common.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/asix_common.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "asix_devices",
+      "path": "drivers/net/usb/asix_devices.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/asix_devices.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ax88172a",
+      "path": "drivers/net/usb/ax88172a.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/ax88172a.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ax88179_178a",
+      "path": "drivers/net/usb/ax88179_178a.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/ax88179_178a.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "catc",
+      "path": "drivers/net/usb/catc.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/catc.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cdc_ether",
+      "path": "drivers/net/usb/cdc_ether.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/cdc_ether.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cdc_eem",
+      "path": "drivers/net/usb/cdc_eem.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/cdc_eem.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cdc_mbim",
+      "path": "drivers/net/usb/cdc_mbim.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/cdc_mbim.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cdc_ncm",
+      "path": "drivers/net/usb/cdc_ncm.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/cdc_ncm.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ch9200",
+      "path": "drivers/net/usb/ch9200.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/ch9200.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "cx82310_eth",
+      "path": "drivers/net/usb/cx82310_eth.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/cx82310_eth.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "dm9601",
+      "path": "drivers/net/usb/dm9601.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/dm9601.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "gl620a",
+      "path": "drivers/net/usb/gl620a.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/gl620a.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "hso",
+      "path": "drivers/net/usb/hso.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/hso.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "huawei_cdc_ncm",
+      "path": "drivers/net/usb/huawei_cdc_ncm.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/huawei_cdc_ncm.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "int51x1",
+      "path": "drivers/net/usb/int51x1.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/int51x1.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "ipheth",
+      "path": "drivers/net/usb/ipheth.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/ipheth.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "kalmia",
+      "path": "drivers/net/usb/kalmia.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/kalmia.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "kaweth",
+      "path": "drivers/net/usb/kaweth.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/kaweth.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "lan78xx",
+      "path": "drivers/net/usb/lan78xx.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/lan78xx.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "lg-vl600",
+      "path": "drivers/net/usb/lg-vl600.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/lg-vl600.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "mcs7830",
+      "path": "drivers/net/usb/mcs7830.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/mcs7830.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "net1080",
+      "path": "drivers/net/usb/net1080.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/net1080.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "pegasus",
+      "path": "drivers/net/usb/pegasus.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/pegasus.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "plusb",
+      "path": "drivers/net/usb/plusb.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/plusb.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "qmi_wwan",
+      "path": "drivers/net/usb/qmi_wwan.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/qmi_wwan.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "r8152",
+      "path": "drivers/net/usb/r8152.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/r8152.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "r8153_ecm",
+      "path": "drivers/net/usb/r8153_ecm.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/r8153_ecm.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "rtl8150",
+      "path": "drivers/net/usb/rtl8150.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/rtl8150.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "rndis_host",
+      "path": "drivers/net/usb/rndis_host.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/rndis_host.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sierra_net",
+      "path": "drivers/net/usb/sierra_net.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/sierra_net.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "smsc75xx",
+      "path": "drivers/net/usb/smsc75xx.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/smsc75xx.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "smsc95xx",
+      "path": "drivers/net/usb/smsc95xx.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/smsc95xx.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sr9700",
+      "path": "drivers/net/usb/sr9700.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/sr9700.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "sr9800",
+      "path": "drivers/net/usb/sr9800.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/sr9800.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "usbnet",
+      "path": "drivers/net/usb/usbnet.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/usbnet.c",
+      "status": "inventory-only"
+    },
+    {
+      "name": "zaurus",
+      "path": "drivers/net/usb/zaurus.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/net/usb/zaurus.c",
+      "status": "inventory-only"
+    }
+  ],
+  "porting_order": [
+    "virtio-net",
+    "e1000/e1000e",
+    "r8169",
+    "igc/igb",
+    "ixgbe/i40e/ice",
+    "tg3/bnx2/bnxt_en",
+    "atlantic/aqc111",
+    "CDC-ECM/NCM and USB NICs",
+    "iwlwifi",
+    "ath9k/ath10k/ath11k",
+    "rtw88/rtw89",
+    "mt76",
+    "brcmfmac"
+  ],
+  "note": "This inventory enumerates upstream source locations; it does not mean these drivers have been converted, built, or validated for Koronos."
+}

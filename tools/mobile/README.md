@@ -56,3 +56,7 @@ userdata is never reformatted, so contacts and installed apps remain in place.
 A plan is only valid for the live serial it names. Changing the device, image
 hash, partition list or expected fingerprint invalidates the reviewed plan.
 
+
+## GUI usability
+
+The desktop flash GUI provides independent vertical and horizontal scrollbars in both the device-information and build/flash-log panes. Long USB identifiers, partition details, diagnostic output and command lines remain reachable without resizing the whole window. The panes use non-wrapping text so horizontal scrolling preserves the original diagnostic line.
