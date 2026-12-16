@@ -104,3 +104,52 @@ def test_rtl_and_language_switch_contract():
 
     apps = read(DESKTOP / "assets" / "apps.js")
     assert "A.applyLanguage" in apps
+
+
+def test_authenticated_room_directory_is_opt_in_and_persisted():
+    source = read(DESKTOP / "assets" / "voiceconnect-transport.js")
+    for token in (
+        "async discoverPeers(options)",
+        "async publishPeer(options)",
+        "async discoverRooms(options)",
+        "async publishRoom(options)",
+        "directory_publish_http",
+        "async fetchTurnCredentials(options)",
+        "async _fetchSignalingTicket()",
+        "signaling_ticket_missing",
+        "signaling_endpoint_mismatch",
+        "vc-ticket.",
+        "turnCredentials",
+        "turn_credentials_invalid",
+        "directory_https_required",
+        "directory_token_invalid",
+        'redirect: "error"',
+        'cache: "no-store"',
+        "VC-ROOM-CACHE-1",
+        "aurora.voiceconnect.rooms.v1",
+        'this.emit("rooms"',
+    ):
+        assert token in source, token
+    # Credentials must be passed per request; they are not written to browser storage.
+    app = read(DESKTOP / "assets" / "apps-voiceconnect.js")
+    assert "Discoverable internet rooms" in app
+    assert "T.discoverPeers" in app
+    assert "T.publishPeer" in app
+    assert "Discover internet peers" in app
+    assert "Pending approval; identity not verified" in app
+    assert "T.discoverRooms" in app
+    assert "T.publishRoom" in app
+    assert "Publish room" in app
+    assert "Stop publishing" in app
+    assert "T.fetchTurnCredentials" in app
+    assert "Fetch TURN credentials" in app
+    assert 'directoryToken.type = "password"' in app
+    assert "directoryToken.value = \"\"" in app
+    method = source[source.index("async discoverRooms(options)"):source.index("async connect(")]
+    assert "bearerToken" in method
+    assert "writeJson" in method
+    assert "Authorization" in method
+    cache_write = method[method.index("writeJson"):method.index('this.emit("rooms"')]
+    assert "bearerToken" not in cache_write
+    assert "Authorization" not in cache_write
+

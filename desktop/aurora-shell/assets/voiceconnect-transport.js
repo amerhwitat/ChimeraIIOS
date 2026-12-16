@@ -86,6 +86,11 @@
       this.peer = null;
       this.error = null;
       this.nodes = [];
+      this.rooms = [];
+      this.discoveredPeers = [];
+      this.turnCredentials = null;
+      this.serviceToken = "";
+      this.directoryUrl = "";
       this.log = [];
       this.models = {};
       this.modelConsent = false;
@@ -126,6 +131,14 @@
         if (saved.config) this.configOverride = saved.config;
       }
       await this.loadConfig();
+      const cachedPeers = readJson("aurora.voiceconnect.peers.v1", null);
+      if (cachedPeers && cachedPeers.schema === "VC-PEER-CACHE-1" && Array.isArray(cachedPeers.peers)) {
+        this.discoveredPeers = cachedPeers.peers.filter((peer) => peer && Number(peer.expires_at) > Date.now());
+      }
+      const cachedRooms = readJson("aurora.voiceconnect.rooms.v1", null);
+      if (cachedRooms && cachedRooms.schema === "VC-ROOM-CACHE-1" && Array.isArray(cachedRooms.rooms)) {
+        this.rooms = cachedRooms.rooms.filter((room) => room && Number(room.expires_at) > Date.now());
+      }
       this.emit("ready", { identity: this.identity, config: this.publicConfig() });
       return this;
     }
@@ -194,6 +207,7 @@
       return {
         source: this.configSource,
         signaling_url_configured: Boolean(signalingUrl),
+        directory_configured: Boolean(config.directory && config.directory.url),
         signaling_url: signalingUrl,
         auto_connect: Boolean(config.signaling && config.signaling.auto_connect),
         ice_server_count: allServers.length,
@@ -260,19 +274,312 @@
 
     _iceConfig(turnOnly) {
       const ice = this.config.ice || {};
+      const dynamic = this.turnCredentials && this.turnCredentials.expiresAt > Math.floor(Date.now() / 1000)
+        ? this.turnCredentials.iceServers : [];
       if (turnOnly) {
         const profile = ice.turn_only_profile || {};
-        const servers = (profile.ice_servers || []).map(normaliseServer).filter(Boolean);
+        const servers = (profile.ice_servers || []).map(normaliseServer).filter(Boolean).concat(dynamic);
         if (!servers.length || !servers.some((server) => server.urls.some((url) => /^turns?:/i.test(url)))) {
-          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification needs at least one turn:/turns: server in ice.turn_only_profile.ice_servers.");
+          throw new VoiceConnectError("turn_not_configured", "TURN-only qualification needs configured or freshly issued TURN credentials.");
         }
         return { iceServers: servers, iceTransportPolicy: "relay" };
       }
-      const servers = (ice.ice_servers || []).map(normaliseServer).filter(Boolean);
+      const servers = (ice.ice_servers || []).map(normaliseServer).filter(Boolean).concat(dynamic);
       if (!servers.length) {
-        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers to ice.ice_servers.");
+        throw new VoiceConnectError("ice_not_configured", "No ICE servers are configured. Add STUN and/or TURN servers or fetch short-lived TURN credentials.");
       }
       return { iceServers: servers, iceTransportPolicy: ice.ice_transport_policy === "relay" ? "relay" : "all" };
+    }
+
+    async publishRoom(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const sourceUrl = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      const roomId = String(opts.roomId || "");
+      if (!/^[A-Za-z0-9_.-]{1,64}$/.test(roomId))
+        throw new VoiceConnectError("room_id_invalid", "Room ID must be 1–64 letters, digits, dots, underscores or hyphens.");
+      let endpoint;
+      try {
+        endpoint = new URL(sourceUrl);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password)
+          throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/discovery/rooms";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("directory_https_required", "Room publishing requires a valid HTTPS directory URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = sourceUrl;
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({
+          room: roomId,
+          clientId: this.identity && this.identity.node_id,
+          discoverable: opts.discoverable !== false
+        })
+      });
+      if (!response.ok) throw new VoiceConnectError("directory_publish_http", "Room publish service HTTP " + response.status);
+      const result = await response.json();
+      this.emit("room-published", { roomId, discoverable: opts.discoverable !== false, expiresAt: result.expiresAt });
+      return result;
+    }
+
+    async fetchTurnCredentials(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const sourceUrl = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let endpoint;
+      try {
+        endpoint = new URL(sourceUrl);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password)
+          throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/turn-credentials";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("turn_endpoint_invalid", "Configure a valid HTTPS rendezvous URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("turn_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = sourceUrl;
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({ clientId: this.identity && this.identity.node_id })
+      });
+      if (!response.ok) throw new VoiceConnectError("turn_credentials_http", "TURN credential service HTTP " + response.status);
+      const declared = Number(response.headers.get("content-length") || 0);
+      if (declared > 65536) throw new VoiceConnectError("turn_credentials_large", "TURN credential response is too large.");
+      const document = await response.json();
+      const now = Math.floor(Date.now() / 1000);
+      if (!Number.isSafeInteger(document.expiresAt) || document.expiresAt <= now ||
+          document.expiresAt > now + 3600 || !Array.isArray(document.iceServers) || !document.iceServers.length) {
+        throw new VoiceConnectError("turn_credentials_invalid", "TURN credential response is invalid or expired.");
+      }
+      const servers = document.iceServers.map(normaliseServer).filter(Boolean);
+      if (!servers.length || !servers.some((server) => server.urls.some((url) => /^turns?:/i.test(url)))) {
+        throw new VoiceConnectError("turn_credentials_invalid", "No TURN relay URL was returned.");
+      }
+      this.turnCredentials = { iceServers: servers, expiresAt: document.expiresAt };
+      this.emit("turn-credentials", { expiresAt: document.expiresAt, serverCount: servers.length });
+      return { expiresAt: document.expiresAt, serverCount: servers.length };
+    }
+
+    async discoverPeers(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const url = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let endpoint;
+      try {
+        endpoint = new URL(url);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/discovery/peers";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("peer_directory_https_required", "Peer discovery requires a valid HTTPS directory URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = url;
+      const response = await fetch(endpoint.href, {
+        method: "GET",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: { Authorization: "Bearer " + token, Accept: "application/json", "Cache-Control": "no-store" }
+      });
+      if (!response.ok) throw new VoiceConnectError("peer_directory_http", "Peer directory HTTP " + response.status);
+      const body = await response.text();
+      if (new TextEncoder().encode(body).length > 1024 * 1024)
+        throw new VoiceConnectError("peer_directory_large", "Peer directory response exceeds 1 MiB.");
+      const document = JSON.parse(body);
+      if (!document || document.version !== 1 || !Array.isArray(document.peers) || document.peers.length > 10000)
+        throw new VoiceConnectError("peer_directory_schema", "Peer directory schema is invalid.");
+      this.discoveredPeers = document.peers.map((peer) => {
+        if (!peer || !/^[A-Za-z0-9_-]{1,64}$/.test(peer.peerId) ||
+            typeof peer.displayName !== "string" || peer.displayName.length > 128 ||
+            !Number.isSafeInteger(peer.expiresAt) || peer.expiresAt <= Date.now()) {
+          throw new VoiceConnectError("peer_directory_entry", "Peer directory contains an invalid or expired entry.");
+        }
+        return {
+          peer_id: peer.peerId,
+          display_name: peer.displayName,
+          last_seen_at: peer.lastSeenAt,
+          expires_at: peer.expiresAt,
+          trust_state: "pending"
+        };
+      });
+      writeJson("aurora.voiceconnect.peers.v1", {
+        schema: "VC-PEER-CACHE-1",
+        updated_at: Date.now(),
+        peers: this.discoveredPeers.map(({ peer_id, display_name, last_seen_at, expires_at, trust_state }) =>
+          ({ peer_id, display_name, last_seen_at, expires_at, trust_state }))
+      });
+      this.emit("internet-peers", { peers: this.discoveredPeers.slice() });
+      return this.discoveredPeers.slice();
+    }
+
+    async publishPeer(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const sourceUrl = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let endpoint;
+      try {
+        endpoint = new URL(sourceUrl);
+        if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) throw new Error("unsafe URL");
+        endpoint.pathname = "/v1/discovery/peers";
+        endpoint.search = "";
+        endpoint.hash = "";
+      } catch (_) {
+        throw new VoiceConnectError("peer_publish_https_required", "Peer publication requires a valid HTTPS directory URL.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token))
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required.");
+      this.serviceToken = token;
+      this.directoryUrl = sourceUrl;
+      const peerId = this.identity.node_id;
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token, Accept: "application/json",
+          "Content-Type": "application/json", "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({
+          peerId, clientId: peerId,
+          displayName: this.identity.display_name || this.identity.nickname || peerId,
+          discoverable: opts.discoverable !== false
+        })
+      });
+      if (!response.ok) throw new VoiceConnectError("peer_publish_http", "Peer publication HTTP " + response.status);
+      return response.json();
+    }
+
+    async discoverRooms(options) {
+      const opts = options || {};
+      const configured = (this.config && this.config.directory) || {};
+      const url = String(opts.url || configured.url || "");
+      const token = String(opts.bearerToken || "");
+      let parsed;
+      try { parsed = new URL(url); } catch (_) {
+        throw new VoiceConnectError("directory_url_invalid", "Configure a valid HTTPS room directory URL.");
+      }
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+        throw new VoiceConnectError("directory_https_required", "Room directory must use HTTPS without embedded credentials.");
+      }
+      if (token.length < 32 || token.length > 4096 || /[\\r\\n]/.test(token)) {
+        throw new VoiceConnectError("directory_token_invalid", "A valid bearer token is required for room discovery.");
+      }
+      this.serviceToken = token;
+      this.directoryUrl = parsed.href;
+      const response = await fetch(parsed.href, {
+        method: "GET",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/json",
+          "Cache-Control": "no-store"
+        }
+      });
+      if (!response.ok) throw new VoiceConnectError("directory_http", "Room directory HTTP " + response.status);
+      const declared = Number(response.headers.get("content-length") || 0);
+      if (declared > 1024 * 1024) throw new VoiceConnectError("directory_too_large", "Room directory response exceeds 1 MiB.");
+      const body = await response.text();
+      if (new TextEncoder().encode(body).length > 1024 * 1024)
+        throw new VoiceConnectError("directory_too_large", "Room directory response exceeds 1 MiB.");
+      let document;
+      try { document = JSON.parse(body); } catch (_) {
+        throw new VoiceConnectError("directory_invalid_json", "Room directory returned invalid JSON.");
+      }
+      if (!document || document.version !== 1 || !Array.isArray(document.rooms) || document.rooms.length > 4096)
+        throw new VoiceConnectError("directory_schema_invalid", "Room directory schema is not supported.");
+      const now = Date.now();
+      const rooms = document.rooms.map((room) => {
+        if (!room || typeof room.room !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(room.room) ||
+            !Number.isSafeInteger(room.updatedAt) || room.updatedAt <= 0 ||
+            !Number.isInteger(room.peerCount) || room.peerCount < 0 || room.peerCount > 65535) {
+          throw new VoiceConnectError("directory_entry_invalid", "Room directory contains an invalid room entry.");
+        }
+        return {
+          room_id: room.room,
+          peer_count: Math.min(64, room.peerCount),
+          updated_at: room.updatedAt,
+          last_seen_at: now,
+          expires_at: now + 300000
+        };
+      });
+      this.rooms = rooms;
+      writeJson("aurora.voiceconnect.rooms.v1", {
+        schema: "VC-ROOM-CACHE-1",
+        updated_at: now,
+        rooms
+      });
+      this.emit("rooms", { rooms: this.rooms.slice(), source: "authenticated-directory" });
+      return this.rooms.slice();
+    }
+
+    async _fetchSignalingTicket() {
+      if (!this.serviceToken || !this.directoryUrl)
+        throw new VoiceConnectError("signaling_ticket_missing", "Authenticate once in the room directory panel before connecting.");
+      const endpoint = new URL(this.directoryUrl);
+      endpoint.pathname = "/v1/signaling-ticket";
+      endpoint.search = "";
+      endpoint.hash = "";
+      const signalingUrl = new URL(this.config.signaling && this.config.signaling.url || "");
+      if (signalingUrl.hostname !== endpoint.hostname || signalingUrl.port !== endpoint.port)
+        throw new VoiceConnectError("signaling_endpoint_mismatch", "Signaling and discovery endpoints must share the same host and port for ticket validation.");
+      const response = await fetch(endpoint.href, {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + this.serviceToken,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        },
+        body: JSON.stringify({ clientId: this.identity.node_id })
+      });
+      if (!response.ok) throw new VoiceConnectError("signaling_ticket_http", "Signaling ticket service HTTP " + response.status);
+      const result = await response.json();
+      if (typeof result.ticket !== "string" || !/^[A-Za-z0-9_-]{32,64}$/.test(result.ticket) ||
+          !Number.isSafeInteger(result.expiresAt) || result.expiresAt <= Date.now() ||
+          result.expiresAt > Date.now() + 60000) {
+        throw new VoiceConnectError("signaling_ticket_invalid", "Signaling ticket response is invalid or expired.");
+      }
+      return result.ticket;
     }
 
     async connect(node, options) {
@@ -375,7 +682,11 @@
           }
         });
 
-        ws = await this._openSocket(url, (this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]);
+        const ticket = await this._fetchSignalingTicket();
+        const protocols = ((this.config.signaling && this.config.signaling.protocols) || ["chm-vc-signal-1"]).slice();
+        if (!protocols.includes("chm-vc-signal-1")) protocols.unshift("chm-vc-signal-1");
+        protocols.push("vc-ticket." + ticket);
+        ws = await this._openSocket(url, protocols);
         this.ws = ws;
         const connected = new Promise((resolve, reject) => {
           const onState = () => {

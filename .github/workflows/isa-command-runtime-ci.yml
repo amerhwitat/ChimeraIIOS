@@ -61,6 +61,8 @@ on:
       - 'tools/commands/import_command_candidates.py'
       - 'tools/commands/command_candidate_router.py'
       - 'tools/commands/test_import_command_candidates.py'
+      - 'tools/commands/test_native_multicall_contract.py'
+      - 'system/commands/native-multicall-commands.txt'
       - 'tools/commands/test_command_candidate_router.py'
       - 'tools/isa/run_import_pipeline.py'
       - 'tools/isa/isa_candidate_router.py'
@@ -177,7 +179,13 @@ jobs:
           d=json.loads(Path("system/commands/command-runtime-capabilities.json").read_text(encoding="utf-8"))
           assert d["command_count"] == len(d["commands"]) and d["command_count"] >= 800
           # The 15 C-native built-ins remain present; the new native dispatcher adds its own registered entry.
-          assert d["mode_counts"].get("native", 0) >= 15
+          native_manifest = Path("system/commands/native-multicall-commands.txt")
+          native_names = {line.split("#", 1)[0].strip().strip("[]{} ,\\\"").casefold()
+                          for line in native_manifest.read_text(encoding="utf-8").splitlines()}
+          native_names.discard("")
+          actual_native = {c["name"].casefold() for c in d["commands"] if c.get("mode") == "native"}
+          assert actual_native == native_names, (sorted(native_names - actual_native), sorted(actual_native - native_names))
+          assert d["mode_counts"].get("native", 0) == len(native_names)
           assert all(c.get("provider") and c.get("mode") for c in d["commands"])
           print("Command capability inventory valid:", d["command_count"], d["mode_counts"])
           PY
@@ -196,13 +204,18 @@ jobs:
           python3 tools/commands/import_command_candidates.py
           python3 -m py_compile tools/commands/import_command_candidates.py tools/commands/command_candidate_router.py tools/commands/test_import_command_candidates.py tools/commands/test_command_candidate_router.py
           python3 -m unittest tools.commands.test_import_command_candidates tools.commands.test_command_candidate_router -v
+          python3 -m unittest tools.commands.test_native_multicall_contract -v
           python3 tools/commands/command_candidate_router.py "list files" --limit 10
           python3 - <<'PY'
           import json
           from pathlib import Path
           p=json.loads(Path("system/commands/native-command-candidates.json").read_text(encoding="utf-8"))
           assert p["counts"]["total"] == len(p["commands"])
-          assert p["counts"]["native_implemented"] == 15
+          native_names = {line.split("#", 1)[0].strip().strip("[]{} ,\\\"").casefold()
+                          for line in Path("system/commands/native-multicall-commands.txt").read_text(encoding="utf-8").splitlines()}
+          native_names.discard("")
+          assert p["counts"]["native_implemented"] == len(native_names)
+          assert {c["normalized_name"] for c in p["commands"] if c["status"] == "native-implemented"} == native_names
           assert p["counts"]["candidate_only"] > 1000
           assert all((c["execution_allowed"] is False and c["learning"]["state"] == "unresolved") for c in p["commands"] if c["status"] == "candidate-only")
           print("Imported native/candidate command inventory:", p["counts"])

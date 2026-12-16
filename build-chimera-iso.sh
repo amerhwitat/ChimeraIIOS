@@ -1597,7 +1597,16 @@ rows=d.get("commands",[])
 names=[str(x.get("name","")).casefold() for x in rows]
 if not rows or len(names)!=len(set(names)): raise SystemExit("Command manifest empty or contains duplicate names")
 if any(not x.get("mode") or not x.get("provider") for x in rows): raise SystemExit("Command missing runtime/provider classification")
-expected_native = {"pwd", "echo", "ls", "cp", "mv", "touch", "mkdir", "rm", "cat", "clear", "whoami", "hostname", "date", "true", "false"}
+native_manifest = Path(sys.argv[1]).with_name("native-multicall-commands.txt")
+if not native_manifest.is_file():
+    raise SystemExit(f"Native multicall manifest missing: {native_manifest}")
+expected_native = set()
+for raw in native_manifest.read_text(encoding="utf-8").splitlines():
+    name = raw.split("#", 1)[0].strip().strip("[]{} ,\\\"")
+    if name:
+        expected_native.add(name.casefold())
+if not expected_native:
+    raise SystemExit("Native multicall manifest is empty")
 actual_native = {str(x.get("name", "")).casefold() for x in rows if x.get("mode") == "native"}
 if actual_native != expected_native:
     missing = sorted(expected_native - actual_native)
@@ -1608,7 +1617,7 @@ if actual_native != expected_native:
         f"missing={missing} extra={extra}"
     )
 if d.get("mode_counts",{}).get("native") != len(expected_native):
-    raise SystemExit("Native command mode_counts does not match the compiled multicall contract")
+    raise SystemExit("Native command mode_counts does not match the compiled multicall manifest")
 print(f"[COMMANDS] catalogued={len(rows)} native={len(actual_native)} compatibility={d['mode_counts'].get('compatibility-provider-required',0)}")
 PYCOMMANDS
 }
@@ -1674,7 +1683,9 @@ main(){
     log_info "Appending source-backed ISA discoveries and command references to the local catalogs"
     python3 "$SCRIPT_DIR/tools/catalogs/merge_online_catalogs.py" || { log_error "Online catalog merge failed"; return 1; }
   fi
+  CURRENT_STAGE="catalog-validation"
   scan_isa_and_commands_before_network_crawl
+  CURRENT_STAGE=""
   [[ "$CLEAN_STATE" == 1 ]] && state_reset
   CURRENT_STAGE="preflight"
   preflight

@@ -347,6 +347,121 @@
       main.appendChild(el("div", "status", "No live nodes. Start the system manager / node fabric service, then refresh. No placeholder peers are shown."));
     }
     nodes.forEach((node) => main.appendChild(nodeRow(node)));
+
+    main.appendChild(el("h4", "", "Discoverable internet rooms"));
+    main.appendChild(el("p", "sub", "Only rooms explicitly published by their participants appear. The bearer token is used once and is never saved."));
+    const directoryBar = el("div", "toolbar");
+    const directoryUrl = el("input");
+    directoryUrl.type = "url";
+    directoryUrl.placeholder = "https://host/v1/discovery/rooms";
+    directoryUrl.value = (T.config && T.config.directory && T.config.directory.url) || "";
+    directoryUrl.setAttribute("aria-label", "HTTPS room directory URL");
+    const roomIdInput = el("input");
+    roomIdInput.placeholder = "Room ID to publish";
+    roomIdInput.setAttribute("aria-label", "Room ID to publish");
+    const directoryToken = el("input");
+    directoryToken.type = "password";
+    directoryToken.autocomplete = "off";
+    directoryToken.placeholder = "Bearer token";
+    directoryToken.setAttribute("aria-label", "Room directory bearer token");
+    const discoverRooms = el("button", "btn", "Discover rooms");
+    discoverRooms.addEventListener("click", () => {
+      discoverRooms.disabled = true;
+      T.discoverRooms({ url: directoryUrl.value, bearerToken: directoryToken.value })
+        .then((rooms) => A.toast(rooms.length + " discoverable rooms received", 4500))
+        .catch((error) => A.toast("Room discovery failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          discoverRooms.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const discoverPeers = el("button", "btn", "Discover internet peers");
+    discoverPeers.addEventListener("click", () => {
+      discoverPeers.disabled = true;
+      T.discoverPeers({ url: directoryUrl.value, bearerToken: directoryToken.value })
+        .then((peers) => A.toast(peers.length + " discoverable peers received", 4500))
+        .catch((error) => A.toast("Peer discovery failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          discoverPeers.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const publishPeer = el("button", "btn", "Publish this device");
+    publishPeer.addEventListener("click", () => {
+      publishPeer.disabled = true;
+      T.publishPeer({ url: directoryUrl.value, bearerToken: directoryToken.value, discoverable: true })
+        .then((result) => A.toast("This device is discoverable until " + new Date(result.expiresAt).toLocaleTimeString(), 5000))
+        .catch((error) => A.toast("Peer publication failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          publishPeer.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const withdrawPeer = el("button", "btn", "Stop publishing device");
+    withdrawPeer.addEventListener("click", () => {
+      withdrawPeer.disabled = true;
+      T.publishPeer({ url: directoryUrl.value, bearerToken: directoryToken.value, discoverable: false })
+        .then(() => A.toast("This device is no longer discoverable", 4500))
+        .catch((error) => A.toast("Peer withdrawal failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          withdrawPeer.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const publishRoom = el("button", "btn", "Publish room");
+    publishRoom.addEventListener("click", () => {
+      publishRoom.disabled = true;
+      const request = { url: directoryUrl.value, bearerToken: directoryToken.value, roomId: roomIdInput.value.trim() };
+      T.publishRoom(request).then(async (result) => {
+        await T.discoverRooms({ url: request.url, bearerToken: request.bearerToken });
+        A.toast("Room published until " + new Date(result.expiresAt).toLocaleTimeString(), 5000);
+      }).catch((error) => A.toast("Room publish failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          publishRoom.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const unpublishRoom = el("button", "btn", "Stop publishing");
+    unpublishRoom.addEventListener("click", () => {
+      unpublishRoom.disabled = true;
+      const request = { url: directoryUrl.value, bearerToken: directoryToken.value, roomId: roomIdInput.value.trim(), discoverable: false };
+      T.publishRoom(request).then(() => A.toast("Room is no longer discoverable", 4500))
+        .catch((error) => A.toast("Room update failed: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          unpublishRoom.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    const fetchTurn = el("button", "btn", "Fetch TURN credentials");
+    fetchTurn.addEventListener("click", () => {
+      fetchTurn.disabled = true;
+      T.fetchTurnCredentials({ url: directoryUrl.value, bearerToken: directoryToken.value })
+        .then((result) => A.toast("Temporary TURN credentials ready until " + new Date(result.expiresAt * 1000).toLocaleTimeString(), 5000))
+        .catch((error) => A.toast("TURN credentials unavailable: " + error.message, 6000))
+        .finally(() => {
+          directoryToken.value = "";
+          fetchTurn.disabled = false;
+          render(state.body, state.context);
+        });
+    });
+    directoryBar.append(directoryUrl, roomIdInput, directoryToken, discoverRooms, publishRoom, unpublishRoom, discoverPeers, publishPeer, withdrawPeer, fetchTurn);
+    main.appendChild(directoryBar);
+    const rooms = (T.rooms || []).filter((room) => room.expires_at > Date.now());
+    if (!rooms.length) main.appendChild(el("div", "status", "No discoverable internet rooms cached."));
+    rooms.forEach((room) => main.appendChild(el("div", "node-row",
+      room.room_id + " · " + room.peer_count + " registered participants")));
+    main.appendChild(el("h4", "", "Internet peers (unverified)"));
+    const internetPeers = (T.discoveredPeers || []).filter((peer) => peer.expires_at > Date.now());
+    if (!internetPeers.length) main.appendChild(el("div", "status", "No discoverable internet peers cached."));
+    internetPeers.forEach((peer) => main.appendChild(el("div", "node-row",
+      peer.display_name + " · " + peer.peer_id + " · Pending approval; identity not verified")));
+
   }
 
   function renderModel(main) {

@@ -8,14 +8,22 @@
   "channels": 1,
   "frame_samples": 960,
   "default_port": 43000,
-  "audio_backends": ["PipeWire", "ALSA", "WASAPI", "CoreAudio", "external"],
+  "audio_backends": [
+    "PipeWire",
+    "ALSA",
+    "WASAPI",
+    "CoreAudio",
+    "external"
+  ],
   "directx_dependency": false,
   "directplay_dependency": false,
   "p2p_transport": "webrtc",
   "signaling": {
     "schema": "chm-vc-signal-1",
     "url": "",
-    "protocols": ["chm-vc-signal-1"],
+    "protocols": [
+      "chm-vc-signal-1"
+    ],
     "auto_connect": false,
     "requires_explicit_connect": true,
     "handshake_timeout_ms": 15000,
@@ -48,11 +56,25 @@
   "model_exchange": {
     "requires_consent": true,
     "default_consent": false,
-    "fields": ["name", "version", "family", "parameters", "capabilities", "policy"]
+    "fields": [
+      "name",
+      "version",
+      "family",
+      "parameters",
+      "capabilities",
+      "policy"
+    ]
   },
   "node_map": {
     "api_base": "https://127.0.0.1:9443/api/node-fabric/v1",
     "scope": "same system nodes as the Trusted Node Fabric panel",
     "requires_approved_trust": true
+  },
+  "directory": {
+    "url": "",
+    "requires_authentication": true,
+    "requires_explicit_user_action": true,
+    "discoverable_rooms_only": true,
+    "cache_ttl_ms": 300000
   }
 }
