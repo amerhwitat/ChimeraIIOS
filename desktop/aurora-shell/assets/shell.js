@@ -62,6 +62,9 @@
   const INIT_SEQUENCE_URLS = location.protocol === "file:"
     ? ["file:///usr/share/chimera/aurora/assets/Init.mp4", "../aurora/assets/Init.mp4"]
     : ["../aurora/assets/Init.mp4"];
+  const INIT_FRAME_BASES = location.protocol === "file:"
+    ? ["file:///usr/share/chimera/aurora/assets/init-frames/", "../aurora/assets/init-frames/"]
+    : ["../aurora/assets/init-frames/"];
   let initOverlay = null;
   let initSequenceBusy = false;
   const initSequenceQueue = [];
@@ -82,7 +85,10 @@
 
   // ---------------------------------------------------------- boot film / UX
   function playInitSequence(stage, done) {
+    let finished = false;
     const complete = () => {
+      if (finished) return;
+      finished = true;
       if (initOverlay) {
         const node = initOverlay;
         initOverlay = null;
@@ -146,6 +152,52 @@
         fill.style.width = Math.round(((index + 1) / stages.length) * 100) + "%";
       }, 900);
       const finish = () => { clearInterval(timer); complete(); };
+      let fallbackStarted = false;
+      const playFrameFallback = async () => {
+        video.pause();
+        video.hidden = true;
+        const frame = el("img", "init-sequence-frame");
+        frame.alt = "";
+        frame.setAttribute("aria-hidden", "true");
+        overlay.insertBefore(frame, shade);
+        title.textContent = "Init.mp4 unavailable — SVGA fallback";
+        detail.textContent = "Playing the bundled 12-frame 800×600 initialization sequence";
+        const frameNames = Array.from({ length: 12 }, (_, i) =>
+          "frame-" + String(i + 1).padStart(2, "0") + ".png");
+        let frames = null;
+        for (const base of INIT_FRAME_BASES) {
+          const candidates = await Promise.all(frameNames.map((name) =>
+            new Promise((resolve) => {
+              const probe = new Image();
+              probe.onload = () => resolve(base + name);
+              probe.onerror = () => resolve(null);
+              probe.src = base + name;
+            })));
+          if (candidates.every(Boolean)) {
+            frames = candidates;
+            break;
+          }
+        }
+        if (frames) {
+          for (let i = 0; i < frames.length; i += 1) {
+            if (finished) return;
+            frame.src = frames[i];
+            fill.style.width = Math.round(((i + 1) / frames.length) * 100) + "%";
+            await new Promise((resolve) => setTimeout(resolve, 300));
+          }
+        } else {
+          detail.textContent = "SVGA fallback frames are unavailable; continuing to the desktop";
+        }
+        finish();
+      };
+      const startFrameFallback = () => {
+        if (fallbackStarted || finished) return;
+        fallbackStarted = true;
+        playFrameFallback().catch((error) => {
+          console.warn("Aurora SVGA intro fallback failed", error);
+          finish();
+        });
+      };
       const attemptPlay = (onFailure) => {
         try {
           const result = video.play();
@@ -156,12 +208,13 @@
       };
       video.addEventListener("ended", finish, { once: true });
       video.addEventListener("error", () => {
+        if (fallbackStarted || finished) return;
         sourceIndex += 1;
         if (sourceIndex < INIT_SEQUENCE_URLS.length) {
           video.src = INIT_SEQUENCE_URLS[sourceIndex];
-          attemptPlay(finish);
+          attemptPlay(startFrameFallback);
         } else {
-          finish();
+          startFrameFallback();
         }
       });
       attemptPlay(() => { video.dispatchEvent(new Event("error")); });
