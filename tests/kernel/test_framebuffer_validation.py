@@ -20,6 +20,8 @@ class FramebufferContractTests(unittest.TestCase):
     def test_live_boot_calls_graphical_backend_and_keeps_fallback(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
         self.assertIn("chimera_framebuffer_init()", source)
+        self.assertIn("chimera_framebuffer_present_boot_ui", source)
+        self.assertIn("type 5", (ROOT / "boot/iso/multiboot2.S").read_text())
         self.assertIn("FRAMEBUFFER unavailable; retaining VGA/serial console", source)
         self.assertIn("FRAMEBUFFER graphical boot surface initialized", source)
 
