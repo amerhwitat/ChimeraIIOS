@@ -18,6 +18,12 @@ static bool range_ok(uint64_t address, uint64_t length) {
     return address >= 0x100000ull && length != 0 &&
            address < 0x100000000ull && length <= 0x100000000ull - address;
 }
+static bool channel_masks_overlap(const chimera_framebuffer_info& fb) {
+    const uint32_t red = ((1u << fb.red_mask_size) - 1u) << fb.red_position;
+    const uint32_t green = ((1u << fb.green_mask_size) - 1u) << fb.green_position;
+    const uint32_t blue = ((1u << fb.blue_mask_size) - 1u) << fb.blue_position;
+    return (red & green) != 0u || (red & blue) != 0u || (green & blue) != 0u;
+}
 static void put_pixel(uint32_t x, uint32_t y, uint32_t rgb) {
     if (!pixels || x >= info.width || y >= info.height) return;
     volatile uint8_t *p = pixels + (uint64_t)y * info.pitch + (uint64_t)x * bytes_per_pixel;
@@ -97,8 +103,9 @@ extern "C" int chimera_framebuffer_init(void){
        boot->red_position+boot->red_mask_size>boot->bpp||
        boot->green_position+boot->green_mask_size>boot->bpp||
        boot->blue_position+boot->blue_mask_size>boot->bpp||
-       boot->width<320||boot->height<200||boot->width>4096||boot->height>2160||
-       boot->pitch < boot->width * bpp_bytes||boot->pitch>4096u*4u)return -2;
+       channel_masks_overlap(*boot)||
+       boot->width < 320 || boot->height < 200 || boot->width > 4096 || boot->height > 2160 ||
+       boot->pitch < boot->width * bpp_bytes || boot->pitch > 4096u*4u)return -2;
     const uint64_t length=(uint64_t)boot->pitch*boot->height;
     if(!range_ok(boot->address,length))return -3;
     info=*boot;bytes_per_pixel=bpp_bytes;
