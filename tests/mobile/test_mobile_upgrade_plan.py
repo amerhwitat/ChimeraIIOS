@@ -13,6 +13,7 @@ import tempfile
 import unittest
 import subprocess
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "tools/mobile/chimera-mobile-upgrade.py"
@@ -99,7 +100,7 @@ class MobileUpgradePlanTests(unittest.TestCase):
             upgrade.preflight(plan, {"flash_locked": "", "fingerprint": "vendor/build"})
         self.assertIn("not verified", str(exc.exception))
 
-    def test_apply_rechecks_fastboot_unlock_and_product_before_flash(self, monkeypatch):
+    def test_apply_rechecks_fastboot_unlock_and_product_before_flash(self):
         plan = upgrade.load_plan(self.plan(expected_product="test-device"))
         facts = {"flash_locked": "0", "device": "test-device", "fingerprint": "vendor/build"}
         calls = []
@@ -112,15 +113,15 @@ class MobileUpgradePlanTests(unittest.TestCase):
             if args[-2:] == ["getvar", "product"]:
                 return subprocess.CompletedProcess(args, 0, "product: test-device\n")
             return subprocess.CompletedProcess(args, 0, "")
-        monkeypatch.setattr(upgrade, "run", fake_run)
-        monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
-        monkeypatch.setattr(upgrade.time, "sleep", lambda _seconds: None)
-        upgrade.apply_plan("ABC123", plan, None, facts)
+        with mock.patch.object(upgrade, "run", fake_run), \
+                mock.patch.object(upgrade, "require_tool", lambda _name: None), \
+                mock.patch.object(upgrade.time, "sleep", lambda _seconds: None):
+            upgrade.apply_plan("ABC123", plan, None, facts)
         flash_index = next(i for i, command in enumerate(calls) if "flash" in command)
         self.assertLess(next(i for i, command in enumerate(calls) if command[-2:] == ["getvar", "unlocked"]), flash_index)
         self.assertLess(next(i for i, command in enumerate(calls) if command[-2:] == ["getvar", "product"]), flash_index)
 
-    def test_apply_rehashes_image_before_partition_write(self, monkeypatch):
+    def test_apply_rehashes_image_before_partition_write(self):
         plan_path = self.plan(expected_product="test-device")
         plan = upgrade.load_plan(plan_path)
         image_path = Path(plan["images"][0]["path"])
@@ -136,14 +137,14 @@ class MobileUpgradePlanTests(unittest.TestCase):
             if args[-2:] == ["getvar", "product"]:
                 return subprocess.CompletedProcess(args, 0, "product: test-device\n")
             return subprocess.CompletedProcess(args, 0, "")
-        monkeypatch.setattr(upgrade, "run", fake_run)
-        monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
-        monkeypatch.setattr(upgrade.time, "sleep", lambda _seconds: None)
-        with self.assertRaisesRegex(upgrade.UpgradeError, "changed after plan validation"):
+        with mock.patch.object(upgrade, "run", fake_run), \
+                mock.patch.object(upgrade, "require_tool", lambda _name: None), \
+                mock.patch.object(upgrade.time, "sleep", lambda _seconds: None), \
+                self.assertRaisesRegex(upgrade.UpgradeError, "changed after plan validation"):
             upgrade.apply_plan("ABC123", plan, None, facts)
         self.assertFalse(any("flash" in command for command in calls))
 
-    def test_apply_refuses_locked_fastboot_before_any_partition_write(self, monkeypatch):
+    def test_apply_refuses_locked_fastboot_before_any_partition_write(self):
         plan = upgrade.load_plan(self.plan(expected_product="test-device"))
         facts = {"flash_locked": "0", "device": "test-device"}
         calls = []
@@ -154,10 +155,10 @@ class MobileUpgradePlanTests(unittest.TestCase):
             if args[-2:] == ["getvar", "unlocked"]:
                 return subprocess.CompletedProcess(args, 0, "unlocked: no\n")
             return subprocess.CompletedProcess(args, 0, "")
-        monkeypatch.setattr(upgrade, "run", fake_run)
-        monkeypatch.setattr(upgrade, "require_tool", lambda _name: None)
-        monkeypatch.setattr(upgrade.time, "sleep", lambda _seconds: None)
-        with self.assertRaises(upgrade.UpgradeError):
+        with mock.patch.object(upgrade, "run", fake_run), \
+                mock.patch.object(upgrade, "require_tool", lambda _name: None), \
+                mock.patch.object(upgrade.time, "sleep", lambda _seconds: None), \
+                self.assertRaises(upgrade.UpgradeError):
             upgrade.apply_plan("ABC123", plan, None, facts)
         self.assertFalse(any("flash" in command for command in calls))
 
