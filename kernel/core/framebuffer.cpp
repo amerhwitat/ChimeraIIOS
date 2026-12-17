@@ -91,14 +91,14 @@ extern "C" int chimera_framebuffer_init(void){
     const chimera_framebuffer_info *boot=chimera_multiboot_framebuffer();
     if(!boot||!boot->valid)return -1;
     const uint32_t bpp_bytes=(boot->bpp+7u)/8u;
-    if((boot->bpp!=16&&boot->bpp!=24&&boot->bpp!=32)||boot->type!=1||
+    if((boot->bpp != 16 && boot->bpp != 24 && boot->bpp != 32)||boot->type != 1||
        !boot->red_mask_size||!boot->green_mask_size||!boot->blue_mask_size||
        boot->red_mask_size>8||boot->green_mask_size>8||boot->blue_mask_size>8||
        boot->red_position+boot->red_mask_size>boot->bpp||
        boot->green_position+boot->green_mask_size>boot->bpp||
        boot->blue_position+boot->blue_mask_size>boot->bpp||
        boot->width<320||boot->height<200||boot->width>4096||boot->height>2160||
-       boot->pitch<boot->width*bpp_bytes||boot->pitch>4096u*4u)return -2;
+       boot->pitch < boot->width * bpp_bytes||boot->pitch>4096u*4u)return -2;
     const uint64_t length=(uint64_t)boot->pitch*boot->height;
     if(!range_ok(boot->address,length))return -3;
     info=*boot;bytes_per_pixel=bpp_bytes;
