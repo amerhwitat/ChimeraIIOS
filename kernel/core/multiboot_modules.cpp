@@ -37,6 +37,7 @@ static uint32_t classify(const char* s){
  if(has(s,"chimera-install-phases")||has(s,"install-phases.json"))return CHIMERA_MODULE_INSTALL_PHASES;
  if(has(s,"chimera-installer-profiles")||has(s,"installer-profiles.json"))return CHIMERA_MODULE_INSTALL_PROFILES;
  if(has(s,"ai-knowledge-db")||has(s,"knowledge-db.json")||has(s,"knowledge_db.json"))return CHIMERA_MODULE_AI_KNOWLEDGE_DB;
+ if(has(s,"octavian-desktop-sessions")||has(s,"desktop-sessions.json"))return CHIMERA_MODULE_DESKTOP_SESSIONS;
  return CHIMERA_MODULE_OTHER;
 }
 }
