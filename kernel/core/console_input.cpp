@@ -16,6 +16,56 @@ char translate_set1(uint8_t code,bool upper){
     switch(code){case 0x39:return ' ';case 0x1C:return 10;case 0x0E:return 8;case 0x0F:return 9;default:return 0;}
 }
 void echo_byte(uint8_t byte){koronos_console_write_bytes(&byte,1u);}
+
+volatile uint8_t keyboard_ready=0;
+inline void pause_io(){__asm__ volatile("pause");}
+bool ps2_wait_input_empty(){
+    for(uint32_t n=0;n<100000u;++n){if((in8(0x64u)&0x02u)==0u)return true;pause_io();}
+    return false;
+}
+bool ps2_wait_output_full(){
+    for(uint32_t n=0;n<100000u;++n){if((in8(0x64u)&0x01u)!=0u)return true;pause_io();}
+    return false;
+}
+bool ps2_command(uint8_t value){
+    if(!ps2_wait_input_empty())return false;
+    out8(0x64u,value);
+    return true;
+}
+bool ps2_data(uint8_t value){
+    if(!ps2_wait_input_empty())return false;
+    out8(0x60u,value);
+    return true;
+}
+bool ps2_read(uint8_t *value){
+    if(!value||!ps2_wait_output_full())return false;
+    *value=in8(0x60u);
+    return true;
+}
+bool ps2_device_byte(uint8_t value){
+    for(uint32_t attempt=0;attempt<3u;++attempt){
+        if(!ps2_data(value))return false;
+        uint8_t response=0;
+        if(!ps2_read(&response))return false;
+        if(response==0xFAu)return true;
+        if(response!=0xFEu)return false;
+    }
+    return false;
+}
+bool ps2_keyboard_init(){
+    if(!ps2_command(0xADu))return false; /* disable first PS/2 port */
+    for(uint32_t n=0;n<64u&&(in8(0x64u)&1u);++n)(void)in8(0x60u);
+    if(!ps2_command(0x20u))return false; /* read controller configuration */
+    uint8_t config=0;
+    if(!ps2_read(&config))return false;
+    config=(uint8_t)((config|0x41u)&~0x10u); /* IRQ1 + translation, port enabled */
+    if(!ps2_command(0x60u)||!ps2_data(config))return false;
+    if(!ps2_command(0xAEu))return false; /* enable first PS/2 port */
+    if(!ps2_device_byte(0xF5u))return false; /* disable scanning during setup */
+    if(!ps2_device_byte(0xF0u)||!ps2_device_byte(0x01u))return false; /* Set 1 */
+    if(!ps2_device_byte(0xF4u))return false; /* enable scanning */
+    return true;
+}
 }
 extern "C" void koronos_console_input_push(uint8_t byte){
     const uint32_t h=head,next=(h+1u)%CAP;
@@ -50,12 +100,19 @@ extern "C" void koronos_keyboard_input_irq(void){
     out8(0x20u,0x20u);
 }
 extern "C" void koronos_console_start(void){
+    keyboard_ready=ps2_keyboard_init()?1u:0u;
     out8(0x3F9u,0x01u);out8(0x3FCu,0x0Bu);
     for(uint32_t guard=0;guard<64u;++guard){if((in8(0x3FDu)&1u)==0u)break;(void)in8(0x3F8u);}
-    /* IRQ0 PIT, IRQ1 PS/2 keyboard and IRQ4 COM1 RX. */
-    out8(0x21u,0xECu);out8(0xA1u,0xFFu);
+    /* IRQ0 PIT and IRQ4 COM1 are always enabled; expose IRQ1 only after the
+     * controller and device acknowledge Set-1 scanning successfully. */
+    out8(0x21u,keyboard_ready?0xECu:0xEEu);out8(0xA1u,0xFFu);
 }
-extern "C" void koronos_console_stop(void){out8(0x3F9u,0);out8(0x21u,0xFFu);out8(0xA1u,0xFFu);}
+extern "C" uint32_t koronos_keyboard_input_ready(void){return keyboard_ready;}
+extern "C" void koronos_console_stop(void){
+    (void)ps2_command(0xADu);
+    keyboard_ready=0;
+    out8(0x3F9u,0);out8(0x21u,0xFFu);out8(0xA1u,0xFFu);
+}
 extern "C" int64_t koronos_console_read_user(uint64_t address,uint64_t length){
     if(!length)return 0;if(length>4096u)return -22;
     uint64_t root=0;__asm__ volatile("mov %%cr3,%0":"=r"(root));
