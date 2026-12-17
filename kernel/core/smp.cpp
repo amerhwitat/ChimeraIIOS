@@ -31,8 +31,8 @@ constexpr uintptr_t AP_TRAMPOLINE_PHYS = 0x7000u;
 constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
 constexpr uint64_t BOOT_DELAY = 5000000ull;
-constexpr uint64_t ONLINE_TIMEOUT = 50000000ull;
-constexpr uint64_t ROUND_TIMEOUT = 500000ull;
+constexpr uint64_t ONLINE_TIMEOUT = 5000000ull;
+constexpr uint64_t ROUND_TIMEOUT = 100000ull;
 
 struct SharedState {
     volatile uint32_t ap_online;        /* 0  */
@@ -251,15 +251,20 @@ static bool xapic_init() {
 }
 
 static bool xapic_wait_delivery() {
-    /* A wedged/unmapped ICR must never stall the BSP before userspace boot.
-     * Two million bounded polls are enough for QEMU and physical APIC MMIO;
-     * report an unavailable AP path rather than waiting hundreds of millions. */
-    for (uint32_t wait = 0; wait < 2000000u; ++wait) {
-        const uint32_t icr = lapic_read(0x300u);
-        if (icr == 0xFFFFFFFFu) return false;
-        if ((icr & (1u << 12u)) == 0) return true;
+    /* ICR delivery status should clear promptly after a local MMIO write.
+     * Keep the poll short under QEMU TCG: a stuck bit must not consume the
+     * entire userspace-start deadline before the BSP-only fallback runs. */
+    uint32_t last = 0xFFFFFFFFu;
+    for (uint32_t wait = 0; wait < 100000u; ++wait) {
+        last = lapic_read(0x300u);
+        if (last == 0xFFFFFFFFu) {
+            debug_write("[SMP ] xAPIC ICR MMIO read returned all ones");
+            return false;
+        }
+        if ((last & (1u << 12u)) == 0) return true;
         pause_cpu();
     }
+    debug_u32("[SMP ] xAPIC ICR remained busy; last value=", last);
     return false;
 }
 
