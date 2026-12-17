@@ -28,6 +28,38 @@
     body: null
   };
 
+  // Attached-artifact icon tiles sliced by tools/assets/slice_voiceconnect_app_icons.py;
+  // provenance (source sheet hashes, cell boxes, per-tile hashes) lives in
+  // voice/assets/icons/apps/manifest-apps.json. The sheets carry no readable text, so
+  // tile ids are grid positions only and the text labels below stay authoritative.
+  const ICON_BASE = "assets/icons/voiceconnect/";
+  const BTN_ICONS = {
+    call: "vc-btn-r1c1.png",
+    mute: "vc-btn-r1c2.png",
+    share: "vc-btn-r1c3.png",
+    refresh: "vc-btn-r2c1.png",
+    exportState: "vc-btn-r2c2.png",
+    importState: "vc-btn-r2c3.png"
+  };
+
+  function iconImg(name, alt) {
+    const img = document.createElement("img");
+    img.className = "vc-icon";
+    img.src = ICON_BASE + name;
+    img.alt = alt || "";
+    img.width = 16;
+    img.height = 16;
+    img.draggable = false;
+    img.loading = "lazy";
+    img.decoding = "async";
+    return img;
+  }
+
+  function withIcon(button, name, alt) {
+    button.insertBefore(iconImg(name, alt), button.firstChild);
+    return button;
+  }
+
   function initials(name) {
     return String(name || "?").split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
   }
@@ -275,8 +307,9 @@
 
     const controls = el("div");
     controls.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
-    const call = el("button", "btn " + (T.state === "connected" ? "danger" : "primary"), T.state === "connected" ? "◼ End call" : "☎ Connect");
+    const call = el("button", "btn " + (T.state === "connected" ? "danger" : "primary"), T.state === "connected" ? "End call" : "Connect");
     call.disabled = state.busy || !node;
+    withIcon(call, BTN_ICONS.call, "Call");
     call.addEventListener("click", () => {
       if (T.state === "connected") {
         T.disconnect();
@@ -288,15 +321,17 @@
         beginCall(node);
       }
     });
-    const mute = el("button", "btn", T.state === "connected" ? "🎙 Mute" : "🎙 Mute (idle)");
+    const mute = el("button", "btn", T.state === "connected" ? "Mute" : "Mute (idle)");
     mute.disabled = T.state !== "connected";
+    withIcon(mute, BTN_ICONS.mute, "Mute");
     mute.addEventListener("click", () => {
       if (!T.stream) return;
       const live = T.stream.getAudioTracks().some((track) => track.enabled);
       T.stream.getAudioTracks().forEach((track) => { track.enabled = !live; });
       A.toast(live ? "Microphone muted" : "Microphone unmuted");
     });
-    const share = el("button", "btn", "🖥 Share");
+    const share = el("button", "btn", "Share");
+    withIcon(share, BTN_ICONS.share, "Share screen");
     share.addEventListener("click", () => A.toast("Screen sharing is not enabled in this image."));
     controls.append(call, mute, share);
     main.append(card, controls);
@@ -332,6 +367,7 @@
     const intro = el("p", "", "The map and list are fed by the same Trusted Node Fabric service as the rest of the desktop. VoiceConnect never invents peers: if the service is unavailable the map stays empty.");
     const toolbar = el("div", "toolbar");
     const refresh = el("button", "btn", "Refresh from node fabric");
+    withIcon(refresh, BTN_ICONS.refresh, "Refresh");
     refresh.addEventListener("click", () => {
       refresh.disabled = true;
       T.refreshNodes().then((result) => {
@@ -375,6 +411,7 @@
       }
     });
     const exportState = el("button", "btn", "Export JSON");
+    withIcon(exportState, BTN_ICONS.exportState, "Export");
     exportState.addEventListener("click", () => {
       const blob = new Blob([T.exportJson()], { type: "application/json" });
       const link = document.createElement("a");
@@ -385,6 +422,7 @@
       A.toast("VoiceConnect state exported as JSON");
     });
     const importState = el("button", "btn", "Import JSON");
+    withIcon(importState, BTN_ICONS.importState, "Import");
     importState.addEventListener("click", () => {
       const input = document.createElement("input");
       input.type = "file";
@@ -537,5 +575,11 @@
     }
   });
 
-  A.registerPanel({ id: "voiceconnect", name: "VoiceConnect", glyph: "🎙", category: "communication" });
+  A.registerPanel({
+    id: "voiceconnect",
+    name: "VoiceConnect",
+    glyph: "🎙",
+    category: "communication",
+    image: "assets/icons/voiceconnect/vc-app-videocall.png"
+  });
 })();

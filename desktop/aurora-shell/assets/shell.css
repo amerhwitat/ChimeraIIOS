@@ -756,3 +756,6 @@ img.glyph.art {
 .sm-app .glyph.art { width: 40px; height: 40px; }
 .settings .profile-card .glyph.art { width: 40px; height: 40px; }
 .icon .glyph.art { width: var(--icon-size); height: var(--icon-size); }
+
+/* VoiceConnect attached-artifact icon tiles (voice/assets/icons/apps) */
+.vc-icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
