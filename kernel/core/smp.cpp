@@ -255,7 +255,7 @@ static bool xapic_wait_delivery() {
      * Keep the poll short under QEMU TCG: a stuck bit must not consume the
      * entire userspace-start deadline before the BSP-only fallback runs. */
     uint32_t last = 0xFFFFFFFFu;
-    for (uint32_t wait = 0; wait < 100000u; ++wait) {
+    for (uint32_t wait = 0; wait < 4096u; ++wait) {
         last = lapic_read(0x300u);
         if (last == 0xFFFFFFFFu) {
             debug_write("[SMP ] xAPIC ICR MMIO read returned all ones");
@@ -269,9 +269,11 @@ static bool xapic_wait_delivery() {
 }
 
 static bool xapic_send_all_except_self(uint32_t icr_low) {
+    debug_write("[SMP ] xAPIC ICR pre-send poll");
     if (!xapic_wait_delivery()) return false;
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
+    debug_write("[SMP ] xAPIC ICR command written");
     return xapic_wait_delivery();
 }
 
