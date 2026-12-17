@@ -1,5 +1,6 @@
 # Koronos core objects (generated from the vendored build-koronos.sh source list)
 # Multiboot2 linear framebuffer boot surface and glyph-based console renderer.
+# Keep this object in both Kbuild and the legacy freestanding build source list.
 obj-y += framebuffer.o
 obj-y += koronos.o
 obj-y += initramfs_newc.o
