@@ -14,7 +14,7 @@ class FramebufferContractTests(unittest.TestCase):
         source = (ROOT / "kernel/core/framebuffer.cpp").read_text()
         for token in ("boot->type != 1", "boot->bpp != 16", "boot->bpp != 24", "boot->bpp != 32",
                       "boot->pitch < boot->width * bpp_bytes", "range_ok(boot->address, length)",
-                      "0x100000000ull - address"):
+                      "0x100000000ull - address", "channel_masks_overlap(*boot)"):
             self.assertIn(token, source)
 
     def test_framebuffer_console_has_bitmap_text_and_scrolling(self):
