@@ -45,7 +45,8 @@ extern "C" int chimera_framebuffer_init(void) {
     const uint32_t bpp_bytes = (boot->bpp + 7u) / 8u;
     if ((boot->bpp != 16 && boot->bpp != 24 && boot->bpp != 32) ||
         boot->type != 1 || boot->red_mask_size == 0 || boot->green_mask_size == 0 ||
-        boot->blue_mask_size == 0 || boot->red_position + boot->red_mask_size > boot->bpp ||
+        boot->blue_mask_size == 0 || boot->red_mask_size > 8 ||
+        boot->green_mask_size > 8 || boot->blue_mask_size > 8 || boot->red_position + boot->red_mask_size > boot->bpp ||
         boot->green_position + boot->green_mask_size > boot->bpp ||
         boot->blue_position + boot->blue_mask_size > boot->bpp ||
         boot->width < 320 || boot->height < 200 ||
