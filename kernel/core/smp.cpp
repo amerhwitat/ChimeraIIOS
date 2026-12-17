@@ -195,7 +195,9 @@ static void lapic_write(uint32_t reg, uint32_t value) {
 }
 
 static bool xapic_init() {
+    debug_write("[SMP ] xAPIC init: reading IA32_APIC_BASE");
     const uint64_t base = rdmsr64(0x1Bu);
+    debug_write("[SMP ] xAPIC init: APIC base MSR read");
     /* Never try to leave x2APIC here. AMD raises #GP when EXTD (bit 10) is
      * cleared after x2APIC was enabled, which previously wedged the second
      * boot of the native-stack gate at RIP 0. The only caller that reaches
@@ -203,12 +205,20 @@ static bool xapic_init() {
     if (base & (1ull << 10u)) return false;
     uint64_t address = base & 0xFFFFF000ull;
     if (address == 0) address = 0xFEE00000ull; /* reset default LAPIC window */
-    if (!(base & (1ull << 11u))) wrmsr64(0x1Bu, address | (1ull << 11u));
+    if (!(base & (1ull << 11u))) {
+        wrmsr64(0x1Bu, address | (1ull << 11u));
+        debug_write("[SMP ] xAPIC init: local APIC enabled in MSR");
+    }
+    debug_write("[SMP ] xAPIC init: accessing LAPIC MMIO window");
     xapic_mmio = reinterpret_cast<volatile uint32_t *>(address);
     lapic_write(0x080u, 0u);     /* TPR: accept all priorities */
+    debug_write("[SMP ] xAPIC init: TPR written");
     lapic_write(0x0F0u, 0x1FFu); /* SVR: enable, spurious vector 0xFF */
+    debug_write("[SMP ] xAPIC init: SVR written");
     lapic_write(0x0B0u, 0u);     /* clear any stale EOI */
+    debug_write("[SMP ] xAPIC init: EOI written");
     const uint32_t svr = lapic_read(0x0F0u);
+    debug_write("[SMP ] xAPIC init: SVR read");
     /* An unmapped LAPIC window reads back all ones; report it instead of
      * spinning on ICR.DELIVERY_STATUS for 200M iterations. */
     return svr != 0xFFFFFFFFu && (svr & 0xFFu) == 0xFFu;
