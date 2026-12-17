@@ -307,6 +307,11 @@ static void launch_target_init(const char *target) {
 
 static void task_live(void *) {
     if (live_task_runs++ == 0) {
+        const chimera_boot_module *desktop_sessions = chimera_multiboot_find(CHIMERA_MODULE_DESKTOP_SESSIONS);
+        if (desktop_sessions) {
+            console_write("[DESK] Desktop session manifest discovered");
+            console_write("[DESK] Native display/session supervisor is not registered; retaining text console");
+        }
         if (find_target_init("live")) {
             launch_target_init("live");
             chimera_sched_block();
