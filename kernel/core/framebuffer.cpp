@@ -16,15 +16,17 @@ static bool range_ok(uint64_t address, uint64_t length) {
 static void put_pixel(uint32_t x, uint32_t y, uint32_t rgb) {
     if (!pixels || x >= info.width || y >= info.height) return;
     volatile uint8_t *p = pixels + (uint64_t)y * info.pitch + (uint64_t)x * bytes_per_pixel;
-    const uint8_t r = (uint8_t)(rgb >> 16), g = (uint8_t)(rgb >> 8), b = (uint8_t)rgb;
-    if (info.bpp == 32) {
-        p[0] = b; p[1] = g; p[2] = r; p[3] = 0;
-    } else if (info.bpp == 24) {
-        p[0] = b; p[1] = g; p[2] = r;
-    } else if (info.bpp == 16) {
-        const uint16_t c = (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
-        *reinterpret_cast<volatile uint16_t *>(p) = c;
+    const uint8_t channels[3] = {(uint8_t)(rgb >> 16), (uint8_t)(rgb >> 8), (uint8_t)rgb};
+    const uint8_t positions[3] = {info.red_position, info.green_position, info.blue_position};
+    const uint8_t sizes[3] = {info.red_mask_size, info.green_mask_size, info.blue_mask_size};
+    uint32_t packed = 0;
+    for (uint32_t c = 0; c < 3; ++c) {
+        const uint32_t max_value = (1u << sizes[c]) - 1u;
+        const uint32_t scaled = ((uint32_t)channels[c] * max_value + 127u) / 255u;
+        packed |= scaled << positions[c];
     }
+    for (uint32_t byte = 0; byte < bytes_per_pixel; ++byte)
+        p[byte] = (uint8_t)(packed >> (byte * 8u));
 }
 static void fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t color) {
     if (x >= info.width || y >= info.height) return;
@@ -42,7 +44,11 @@ extern "C" int chimera_framebuffer_init(void) {
     if (!boot || !boot->valid) return -1;
     const uint32_t bpp_bytes = (boot->bpp + 7u) / 8u;
     if ((boot->bpp != 16 && boot->bpp != 24 && boot->bpp != 32) ||
-        boot->type != 1 || boot->width < 320 || boot->height < 200 ||
+        boot->type != 1 || boot->red_mask_size == 0 || boot->green_mask_size == 0 ||
+        boot->blue_mask_size == 0 || boot->red_position + boot->red_mask_size > boot->bpp ||
+        boot->green_position + boot->green_mask_size > boot->bpp ||
+        boot->blue_position + boot->blue_mask_size > boot->bpp ||
+        boot->width < 320 || boot->height < 200 ||
         boot->width > 4096 || boot->height > 2160 ||
         boot->pitch < boot->width * bpp_bytes ||
         boot->pitch > 4096u * 4u) return -2;
