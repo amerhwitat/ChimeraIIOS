@@ -9,7 +9,7 @@ The framebuffer patch on this branch:
 - paints a primitive boot surface after the physical map check;
 - preserves VGA/serial as a fallback.
 
-It does **not** implement a text glyph renderer, a graphical console, a compositor/window manager, a native display/session daemon, a keyboard event path for that daemon, or an Aurora process launch after PID 1 readiness.
+It still does **not** implement a compositor/window manager, a native display/session daemon, a keyboard event path for a graphical session, or an Aurora process launch after PID 1 readiness. The PS/2 path is text-console input only; it is not a GUI event protocol.
 
 ## Evidence from QEMU firmware acceptance run 50085116459
 
