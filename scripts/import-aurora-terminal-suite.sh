@@ -86,6 +86,43 @@ require_native_build_arch() {
   [[ "$host" == "$target" ]] || { log "Refusing host-native source build for target $TARGET_ARCH (build host $(uname -m)); use a real cross toolchain or target provider package"; return 1; }
 }
 install_existing(){ local b="$1"; local p; for p in "$PREFIX/bin/$b" "$DEST/bin/$b" "$DEST/usr/local/bin/$b"; do if [[ -x "$p" ]] && verify_target_binary "$p"; then log "Verified target-rootfs provider: $p"; return 0; fi; done; log "$b has no verified target-rootfs provider"; return 1; }
+# Failure forensics for the pkg-header gate: report which layer actually broke
+# (pkg-config binary, module metadata, -I include directories, or the header
+# files on disk) plus the dpkg state of the dev packages, so a CI run log alone
+# is enough to root-cause environment damage. This never substitutes metadata
+# for real headers; the gate still requires readable files on disk.
+diagnose_pkg_headers() {
+  local module rc header
+  local -a modules=(fontconfig freetype2 gtk4 libadwaita-1 harfbuzz)
+  local -a headers=(/usr/include/fontconfig/fontconfig.h /usr/include/freetype2/ft2build.h
+                    /usr/include/gtk-4.0/gtk/gtk.h /usr/include/libadwaita-1/adwaita.h
+                    /usr/include/harfbuzz/hb.h)
+  if command -v pkg-config >/dev/null 2>&1; then
+    log "pkg-header diagnosis: pkg-config=$(command -v pkg-config) version=$(pkg-config --version 2>/dev/null || printf unknown)"
+  else
+    log "pkg-header diagnosis: pkg-config MISSING from PATH=$PATH"
+  fi
+  log "pkg-header diagnosis: PKG_CONFIG_PATH=${PKG_CONFIG_PATH:-<unset>} PKG_CONFIG_LIBDIR=${PKG_CONFIG_LIBDIR:-<unset>} CPATH=${CPATH:-<unset>} C_INCLUDE_PATH=${C_INCLUDE_PATH:-<unset>}"
+  for module in "${modules[@]}"; do
+    rc=0
+    pkg-config --exists "$module" 2>/dev/null || rc=$?
+    if (( rc == 0 )); then
+      log "pkg-header diagnosis: $module --exists ok; cflags-only-I=$(pkg-config --cflags-only-I "$module" 2>/dev/null || printf '<cflags query failed>')"
+    else
+      log "pkg-header diagnosis: $module pkg-config --exists FAILED rc=$rc"
+    fi
+  done
+  for header in "${headers[@]}"; do
+    if [[ -r "$header" ]]; then
+      log "pkg-header diagnosis: header present $header"
+    else
+      log "pkg-header diagnosis: header MISSING $header"
+    fi
+  done
+  dpkg-query -W -f='pkg-header diagnosis: dpkg ${binary:Package} ${db:Status-Abbrev} ${Version}\n' \
+    libgtk-4-dev libfreetype-dev libharfbuzz-dev libadwaita-1-dev libfontconfig1-dev 2>/dev/null \
+    || log "pkg-header diagnosis: dpkg-query could not report dev package state"
+}
 ensure_terminal_build_dependencies() {
   # Ghostty 1.3.x is the supported line for Ubuntu 24.04's GTK 4.14 /
   # libadwaita 1.5 runtime. Check both pkg-config metadata AND real headers:
@@ -127,6 +164,26 @@ ensure_terminal_build_dependencies() {
     log "Installing missing terminal source-build dependencies: ${missing[*]}"
     apt-get update -o Acquire::Retries=5
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+  fi
+  # Run 49764195415 showed all four dev-package checks failing while dpkg
+  # still reported every package installed ("already the newest version"),
+  # with only ghostty's zig build in between: the package database was intact
+  # but the files pkg-header reads were not. Diagnose the exact layer, then
+  # restore the REAL files from the pinned distro archive with --reinstall.
+  # The checks below remain authoritative: readable headers on disk are still
+  # required, and no metadata-only path can satisfy them.
+  if ! pkg_header fontconfig fontconfig/fontconfig.h || ! pkg_header freetype2 ft2build.h || \
+     ! pkg_header gtk4 gtk/gtk.h || ! pkg_header libadwaita-1 adwaita.h || ! pkg_header harfbuzz hb.h; then
+    diagnose_pkg_headers
+    if [[ "$(id -u)" == 0 ]]; then
+      log "Repairing terminal build dependency files from the pinned distro archive"
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall --no-install-recommends \
+        libfontconfig1-dev libfreetype-dev libgtk-4-dev libadwaita-1-dev libharfbuzz-dev \
+        || log "Terminal build dependency repair install failed; see diagnosis above"
+      diagnose_pkg_headers
+    else
+      log "Terminal build dependency repair requires root; see diagnosis above"
+    fi
   fi
   pkg_header gtk4 gtk/gtk.h || { log "GTK4 pkg-config metadata/header still missing after installation"; return 1; }
   pkg_header libadwaita-1 adwaita.h || { log "libadwaita pkg-config metadata/header still missing after installation"; return 1; }
@@ -194,14 +251,14 @@ source_build(){
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
           log "Installing Qt6 development files required by Contour renderer"
-          apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends qt6-base-dev qt6-base-dev-tools qt6-tools-dev libsystemd-dev || { log "Unable to install Qt6 development files"; return 1; }
+          apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-declarative-dev qt6-multimedia-dev libsystemd-dev || { log "Unable to install Qt6 development files"; return 1; }
         else
           log "Qt6Config.cmake is missing and apt-get is unavailable; Contour cannot be built"
           return 1
         fi
       fi
       log "Building Contour without optional bundled WASI status-line extensions (native terminal remains enabled)"
-      (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF && cmake --build build -j"$(nproc)")
+      (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF && cmake --build build -j"$(nproc)") || { log "Contour CMake configure/build failed (Qt6 component missing)"; return 1; }
       find "$src/build" -type f -name contour -perm -111 -exec cp {} "$PREFIX/bin/contour" \; -quit ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
