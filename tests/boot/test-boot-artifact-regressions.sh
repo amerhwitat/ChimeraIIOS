@@ -34,5 +34,5 @@ grep -Eq 'CHIMERA_SYSCALL_VECTOR 0x80u' "$ROOT/kernel/include/chimera/interrupt.
 grep -Eq 'CHIMERA_BIOS_INT_DOS_COMPAT' "$ROOT/kernel/include/chimera/interrupt.h"
 grep -Eq 'set gfxmode=1920x1080,1600x900,1440x900,1280x1024,1024x768,800x600,auto' "$ROOT/boot/iso/grub.cfg"
 grep -Eq 'set gfxpayload=keep' "$ROOT/boot/iso/grub.cfg"
-grep -Eq 'UEFI.*GOP|UEFI boot.*GOP' "$ROOT/kernel/include/chimera/FIRMWARE-INTERRUPT-MAP.md"
+grep -Eq 'EFI_GRAPHICS_OUTPUT_PROTOCOL|GOP-backed mode' "$ROOT/kernel/include/chimera/FIRMWARE-INTERRUPT-MAP.md"
 echo "boot artifact regressions: OK"
