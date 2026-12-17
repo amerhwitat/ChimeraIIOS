@@ -107,7 +107,7 @@ extern "C" int chimera_framebuffer_init(void){
        boot->width < 320 || boot->height < 200 || boot->width > 4096 || boot->height > 2160 ||
        boot->pitch < boot->width * bpp_bytes || boot->pitch > 4096u*4u)return -2;
     const uint64_t length=(uint64_t)boot->pitch*boot->height;
-    if(!range_ok(boot->address,length))return -3;
+    if (!range_ok(boot->address, length)) return -3;
     info=*boot;bytes_per_pixel=bpp_bytes;
     pixels=reinterpret_cast<volatile uint8_t*>(static_cast<uintptr_t>(info.address));
     fill(0,0,info.width,info.height,0x101827);
