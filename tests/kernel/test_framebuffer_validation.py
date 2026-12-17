@@ -20,6 +20,7 @@ class FramebufferContractTests(unittest.TestCase):
     def test_desktop_session_module_has_a_human_readable_boot_label(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
         self.assertIn('case CHIMERA_MODULE_DESKTOP_SESSIONS: return "DESKTOP SESSIONS";', source)
+        self.assertIn('Native display/session supervisor is not registered; retaining text console', source)
 
     def test_live_boot_calls_graphical_backend_and_keeps_fallback(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
