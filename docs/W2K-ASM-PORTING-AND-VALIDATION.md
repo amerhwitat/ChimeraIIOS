@@ -72,3 +72,26 @@ This repository is a Linux-hosted process runtime. Linux owns process execution,
 ## Merge / release rule
 
 Do not claim W2K-ASM compatibility, publish a production assembler, or merge a W2K implementation until the original source has been ingested, every applicable requirement has a page reference and test, Linux and Windows CI pass, and the relevant native-OS boot/session acceptance gates pass. This contract itself is documentation-only and does not satisfy those gates.
+
+
+## Existing project and library references reviewed (2026-12-17)
+
+These are related engineering references, not the missing W2K-ASM source PDF:
+
+### Connected Notion library
+- [Chimera II OS — Comprehensive Technical Re-Design Document](https://app.notion.com/p/3481509d18fb41f4a5be6bddcf3aa8c1): architecture, toolchain and platform integration context. Workspace page is marked unverified; use as design context, not a normative ISA specification.
+- [Current Priorities & Next Steps — October 2026](https://app.notion.com/p/3f036c4bfc0781c9b0f1dd326ba02cce): identifies outstanding build/boot validation and Windows SDK limitations in earlier work. Historical status only; re-check current CI before relying on it.
+
+### ChimeraIIOS repository
+- [Toolchain reference matrix](https://github.com/amerhwitat/ChimeraIIOS/blob/main/docs/TOOLCHAIN_REFERENCE_MATRIX.md): Linux assembler/disassembler references include GNU as/binutils, NASM, YASM, FASM, LLVM MC, objdump, llvm-objdump, GDB/LLDB and Capstone; target requirements include ELF/COFF emitters, relocations, DWARF and ABI validation.
+- [Machine-code toolchain contract](https://github.com/amerhwitat/ChimeraIIOS/blob/main/tools/isa/MACHINE-CODE-TOOLCHAIN.md): Clang/LLVM MC object generation, GNU/LLVM disassembly, recognized format identification and explicit refusal of unknown formats; compilation/provider discovery are not proof of target conformance.
+- [Command and ISA provider audit](https://github.com/amerhwitat/ChimeraIIOS/blob/main/docs/research/COMMAND_ISA_PROVIDER_AUDIT_2026-11-09.md): architecture smoke tests and target-triple/ABI provenance rules.
+
+### LinuxKoronos repository
+- [Linux userspace and cross-platform command mapping](https://github.com/amerhwitat/LinuxKoronos/blob/main/docs/COMMAND_AND_USERSPACE_MAPPING.md): hosted process/runtime boundary, POSIX/Linux versus Windows CMD/PowerShell distinctions, licensing and per-provider acceptance evidence.
+- [Firmware boot map](https://github.com/amerhwitat/LinuxKoronos/blob/main/docs/FIRMWARE-BOOT-MAP.md): separates firmware services and native kernel interrupt mapping from the Linux-hosted runtime.
+- LinuxKoronos remains a Linux-hosted process runtime. Its assembler adapters, if added, must invoke explicit host toolchains and must not claim freestanding Koronos execution.
+
+### Source availability and build status
+- OneDrive searches for `W2K-ASM`, `W2K ASM Notepad`, and assembler/Windows 2000 variants returned no results. No source PDF or verified 26 MB artifact was available to extract.
+- Consequently this document records reference mapping only. The PDF-specific requirement ledger, instruction semantics and compatibility certification remain blocked on the source artifact.
