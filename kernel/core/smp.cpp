@@ -220,10 +220,14 @@ static bool xapic_init() {
      * boot of the native-stack gate at RIP 0. The only caller that reaches
      * this path has already established that x2APIC is unavailable. */
     if (base & (1ull << 10u)) return false;
-    uint64_t address = base & 0xFFFFF000ull;
+    uint64_t address = base & 0x0000000FFFFFF000ull;
     if (address == 0) address = 0xFEE00000ull; /* reset default LAPIC window */
+    if (address >= 0x100000000ull) {
+        debug_write("[SMP ] xAPIC base is above the bootstrap identity-map ceiling");
+        return false;
+    }
     if (!(base & (1ull << 11u))) {
-        wrmsr64(0x1Bu, address | (1ull << 11u));
+        wrmsr64(0x1Bu, base | (1ull << 11u)); /* preserve BSP and reserved state */
         debug_write("[SMP ] xAPIC init: local APIC enabled in MSR");
     }
     debug_write("[SMP ] xAPIC init: accessing LAPIC MMIO window");
