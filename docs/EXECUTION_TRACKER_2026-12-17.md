@@ -64,7 +64,7 @@ The latest Linux builder run [50008288557](https://github.com/amerhwitat/LinuxKo
 
 ### Website deployment
 
-The Chimera GitHub Pages workflow validates the static web tree, but its deploy job is skipped when GitHub Pages is not enabled for the repository. No connected WordPress site is available in WPWriter, and the external demo source snapshots listed in `docs/DEMO_SITES.md` were not available for inspection. Live website repair/verification therefore remains blocked on the actual site URL/source and an enabled deployment target.
+The Chimera GitHub Pages workflow validates the static web tree, but its deploy job is skipped when GitHub Pages is not enabled for the repository. The PR bot reports a Vercel preview deployment as Ready at `https://chimera-iios-git-execution-cross-os-deliver-7b8891-chimera-iios.vercel.app/`; the Netlify preview was still processing when checked. These are preview deployments, not proof of a production website repair, and the preview URL was not accessible through the available browser fetch. No connected WordPress site is available in WPWriter, and the external demo source snapshots listed in `docs/DEMO_SITES.md` were not available for inspection. Production website repair/verification therefore still needs the actual site URL/source and a production deployment target.
 
 ### Remaining release blockers
 
