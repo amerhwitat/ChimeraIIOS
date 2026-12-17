@@ -139,8 +139,9 @@ static void vga_write(const char *s) {
 }
 
 static void console_write(const char *s) {
-    /* Never let a diagnostic UART hold up the visible kernel console. */
+    /* Mirror output to the validated linear framebuffer and legacy consoles. */
     vga_write(s);
+    chimera_framebuffer_console_write(s);
     vga_write("\r\n");
     serial_write(s);
 }
@@ -148,6 +149,7 @@ static void console_write(const char *s) {
 static void console_raw(const char *s) {
     if (!s) return;
     vga_write(s);
+    chimera_framebuffer_console_write(s);
     while (*s) serial_write8((uint8_t)*s++);
 }
 
@@ -494,6 +496,8 @@ extern "C" void koronos_console_write_bytes(const uint8_t *bytes, uint64_t lengt
     for (uint64_t i = 0; i < length; ++i) {
         const char c = static_cast<char>(bytes[i]);
         vga_putc(c);
+        char glyph[2] = {c, 0};
+        chimera_framebuffer_console_write(glyph);
         serial_write8(static_cast<uint8_t>(c));
     }
 }
