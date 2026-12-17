@@ -1,4 +1,5 @@
 # Koronos core objects (generated from the vendored build-koronos.sh source list)
+obj-y += framebuffer.o
 obj-y += koronos.o
 obj-y += initramfs_newc.o
 obj-y += initramfs_fs.o
