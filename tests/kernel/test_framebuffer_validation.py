@@ -29,7 +29,10 @@ class FramebufferContractTests(unittest.TestCase):
         keyboard = (ROOT / "kernel/core/console_input.cpp").read_text()
         self.assertIn("vector == 0x21u", source)
         self.assertIn("koronos_keyboard_input_irq", keyboard)
-        self.assertIn("out8(0x21u,0xECu)", keyboard)
+        self.assertIn("ps2_keyboard_init()", keyboard)
+        self.assertIn("ps2_device_byte(0xF0u)", keyboard)
+        self.assertIn("ps2_device_byte(0xF4u)", keyboard)
+        self.assertIn("out8(0x21u,keyboard_ready?0xECu:0xEEu)", keyboard)
 
     def test_desktop_session_module_has_a_human_readable_boot_label(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
