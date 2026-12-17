@@ -4,6 +4,7 @@
 #include "chimera/driver.h"
 #include "chimera/learning.h"
 #include "chimera/multiboot_modules.h"
+#include "chimera/framebuffer.h"
 #include "chimera/frame_allocator.h"
 #include "chimera/physmap.h"
 #include "chimera/address_space.h"
@@ -555,6 +556,17 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
         console_write("[MM  ] Verified four-GiB supervisor identity map");
     } else {
         console_write("[MM  ] ERROR: bootstrap physical mapping contract is invalid");
+    }
+    if (physmap_init == 0) {
+        const int fb_init = chimera_framebuffer_init();
+        if (fb_init == 0) {
+            (void)chimera_framebuffer_present_boot_ui("Chimera II OS", "Native Live graphical boot surface");
+            console_write("[GFX ] FRAMEBUFFER graphical boot surface initialized");
+        } else {
+            console_write("[GFX ] FRAMEBUFFER unavailable; retaining VGA/serial console");
+        }
+    } else {
+        console_write("[GFX ] FRAMEBUFFER skipped: physical mapping contract unavailable");
     }
     const int frame_init = (physmap_init == 0)
         ? koronos_frame_allocator_init(ctx->boot_info, ctx->kernel_base, ctx->kernel_end) : -6;
