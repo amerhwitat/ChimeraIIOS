@@ -38,3 +38,27 @@ These are reference points, not code imported into Koronos. Review each upstream
 
 ## Merge/release policy
 Keep all existing acceptance assertions. A source-level grep or successful kernel compile is not runtime proof. Required evidence includes exact commit SHA, clean build, QEMU BIOS and UEFI traces, real CPL3 PID 1 handshake, SMP/preemption tests, QMP input injection, graphical screenshot assertions, forced service-failure fallback, and six target-specific userspace readiness reports. Merge only when repository-required checks pass on the exact PR head and review is complete.
+
+
+## Refined synchronization and handoff requirements from Linux kernel documentation
+
+The current Linux kernel memory-barrier guide (https://docs.kernel.org/core-api/wrappers/memory-barriers.html) makes an important implementation point: setting a task's sleeping state and testing the event must be ordered, and the waker must publish the event before changing the task to runnable. A naive "check condition, enqueue, sleep" sequence can lose a wakeup. Koronos must implement the equivalent under its own lock/atomic model, not assume x86 ordering is sufficient.
+
+Required Koronos primitive contract:
+- Waiter acquires the wait-queue lock, checks the predicate while protected, links itself, publishes its blocked state with the required release ordering, then rechecks the predicate before scheduling.
+- Waker publishes payload/state before acquiring the queue lock and marking eligible waiters runnable; the lock/atomic protocol must provide the matching acquire ordering.
+- The scheduler transition must be atomic with respect to wakeup: a task may not become permanently blocked after its event has already been published.
+- Define interrupt-context wake semantics separately from sleepable operations; IRQ handlers may only use bounded, IRQ-safe wake paths.
+- A timeout, signal/cancel, task exit, and queue teardown must remove waiter nodes exactly once and hold task references until wake processing completes.
+- SMP tests must force both interleavings (wake-before-enqueue and wake-after-block-publication), plus repeated wake, spurious wake, timeout-vs-wake, cancellation-vs-wake and waiter-exit races.
+- Use explicit acquire/release or stronger ordering at the shared event/payload boundary; interrupt masking alone is not a substitute for SMP/device memory barriers.
+
+This section is an implementation specification derived from Linux's documented behavioral contract. It does not assert that Koronos currently implements these primitives. Verify architecture-specific ordering for x86-64 and any future target independently; DMA/device ordering requires the relevant I/O/DMA barrier contract as well.
+
+## Handoff state machine and trace format
+
+Every kernel-to-PID1 and service-to-service handoff should emit structured trace fields: `boot_id`, `target`, `service`, `generation`, `sender_pid`, `receiver_pid`, `abi_version`, `capability_set`, `state`, `deadline_ns`, `ack_status`, and `failure_reason`. Do not log secrets or raw capability tokens.
+
+Legal transition graph: `CREATED -> OFFERED -> ACCEPTED -> READY`; terminal failures are `REJECTED`, `TIMED_OUT`, `PEER_EXITED`, and `CANCELLED`. Reject duplicate or stale generations, unknown ABI versions, unowned handles, and acknowledgements from a PID other than the expected receiver. Readiness is only true after the receiver completes its own initialization and returns a matching acknowledgement. Keep the serial/text console available when graphical services fail.
+
+Reference: Linux memory-barrier and wait/wakeup documentation above; systemd's service readiness contract (https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html) is a useful user-space lifecycle comparison. Do not copy Linux/systemd ABI or claim binary compatibility.
