@@ -27,7 +27,7 @@ class FramebufferContractTests(unittest.TestCase):
     def test_keyboard_irq_is_routed_to_bounded_stdin_ring(self):
         source = (ROOT / "kernel/core/interrupt.cpp").read_text()
         keyboard = (ROOT / "kernel/core/console_input.cpp").read_text()
-        self.assertIn("vector == 0x21u", source)
+        self.assertIn("vector == 0x31u", source)
         self.assertIn("koronos_keyboard_input_irq", keyboard)
         self.assertIn("ps2_keyboard_init()", keyboard)
         self.assertIn("ps2_device_byte(0xF0u)", keyboard)
