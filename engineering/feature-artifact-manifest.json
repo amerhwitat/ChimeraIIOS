@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "project": "ChimeraIIOS",
+  "edition": "research-os-source-and-migration",
+  "status": "scaffold-only",
+  "artifacts": [
+    {
+      "name": "live-amd64",
+      "formats": [
+        "iso",
+        "sha256",
+        "boot-report"
+      ],
+      "gate": "separate evidence labels for Linux-hosted payload vs native Koronos kernel"
+    },
+    {
+      "name": "desktop-gallery",
+      "formats": [
+        "html",
+        "css",
+        "svg"
+      ],
+      "gate": "offline visual previews; no native-runtime claim"
+    },
+    {
+      "name": "hosted-tools",
+      "formats": [
+        "wheel",
+        "tar.gz"
+      ],
+      "gate": "host compatibility and process-boundary tests"
+    }
+  ],
+  "features": [
+    [
+      "koronos-microkernel",
+      "native boot, scheduler, memory, interrupts, userspace",
+      "must be validated independently from hosted Linux image"
+    ],
+    [
+      "c8192-r8192-isa",
+      "catalogue, decode, execute, conformance",
+      "catalogued opcode != implemented opcode"
+    ],
+    [
+      "hosted-edition",
+      "cross-platform host adapter and command aliases",
+      "does not replace host kernel"
+    ],
+    [
+      "desktop-editions",
+      "Aurora and Marine identities and UI payloads",
+      "GUI preview != native desktop acceptance"
+    ],
+    [
+      "p2p-and-trust",
+      "authenticated peer metadata and capability exchange",
+      "opt-in; no remote code execution"
+    ],
+    [
+      "mobile-and-tooling",
+      "portable application/toolchain integration",
+      "platform-specific builds and signing gates"
+    ]
+  ],
+  "acceptance": [
+    "Track documented/cataloged/encoded/decoded/executed/conformance-tested states independently",
+    "Build cleanly on supported hosts",
+    "Attach native-kernel QEMU traces separately from Linux live image traces",
+    "No release claims above the evidence level"
+  ],
+  "security": [
+    "No arbitrary remote execution",
+    "No bypass of secure boot or device locks",
+    "Explicit trust and capability checks"
+  ]
+}
