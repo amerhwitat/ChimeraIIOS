@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "ChimeraIIOS",
   "edition": "research-os-source-and-migration",
-  "status": "scaffold-only",
+  "status": "partial-implementation",
   "artifacts": [
     {
       "name": "live-amd64",
@@ -67,7 +67,8 @@
     "Track documented/cataloged/encoded/decoded/executed/conformance-tested states independently",
     "Build cleanly on supported hosts",
     "Attach native-kernel QEMU traces separately from Linux live image traces",
-    "No release claims above the evidence level"
+    "No release claims above the evidence level",
+    "Framebuffer 8x8 text rendering and PS/2 text-input paths compile and pass source-level regression tests; graphical session acceptance remains separate"
   ],
   "security": [
     "No arbitrary remote execution",
