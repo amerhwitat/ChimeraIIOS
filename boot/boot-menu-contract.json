@@ -29,7 +29,7 @@
     "desktop": "/usr/share/chimera/aurora/ChimeraIIOS-Aurora-Wayland-Glass.jpg",
     "fallback": "desktop/aurora/assets/aurora-desktop.svg"
   },
-  "handoff": "Spit Fire -> Jasper/Gates -> Multiboot2/CHMBOOT1 -> Koronos -> hardware/driver discovery -> Aurora session",
+  "handoff": "Spit Fire -> Jasper/Gates -> Multiboot2/CHMBOOT1 -> Koronos -> hardware/driver discovery -> framebuffer text console -> Aurora only after display/input/session readiness",
   "linux_vmlinuz": false,
   "menu_input_grace_seconds": 120,
   "auto_select_default_after_seconds": 0,
