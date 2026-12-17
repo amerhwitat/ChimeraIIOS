@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "chimera/framebuffer.h"
 #include "chimera/multiboot_modules.h"
+#include "chimera/font8x8_basic.h"
 
 /* The bootstrap identity map currently covers the first 4 GiB only. Never
  * dereference an unvalidated or out-of-map framebuffer address. */
@@ -9,6 +10,9 @@ namespace {
 chimera_framebuffer_info info{};
 volatile uint8_t *pixels = nullptr;
 uint32_t bytes_per_pixel = 0;
+uint32_t text_x = 24, text_y = 88;
+uint32_t text_color = 0xE8F0FA, text_background = 0x172235;
+static constexpr uint32_t TEXT_LEFT = 24, TEXT_TOP = 88, TEXT_MARGIN = 24, FONT_W = 8, FONT_H = 8;
 static bool range_ok(uint64_t address, uint64_t length) {
     return address >= 0x100000ull && length != 0 &&
            address < 0x100000000ull && length <= 0x100000000ull - address;
@@ -63,6 +67,9 @@ extern "C" int chimera_framebuffer_init(void) {
     fill(24, 76, info.width > 48 ? info.width - 48 : 0, 3, 0x36b7a0);
     fill(24, 104, info.width > 48 ? info.width - 48 : 0, info.height > 128 ? info.height - 128 : 0, 0x172235);
     fill(40, 128, info.width > 80 ? info.width - 80 : 0, 2, 0x34506b);
+    text_x = TEXT_LEFT; text_y = TEXT_TOP;
+    write_text("CHIMERA II OS - NATIVE GRAPHICAL CONSOLE\\n");
+    write_text("Framebuffer validated; VGA/serial fallback remains active.\\n");
     return 0;
 }
 extern "C" int chimera_framebuffer_present_boot_ui(const char *, const char *) {
@@ -71,5 +78,11 @@ extern "C" int chimera_framebuffer_present_boot_ui(const char *, const char *) {
        console until the glyph renderer and user-session compositor are ready. */
     fill(24, 76, info.width > 48 ? info.width - 48 : 0, 3, 0x36b7a0);
     fill(40, 160, info.width > 80 ? info.width - 80 : 0, 2, 0x4c6884);
+    write_text(title ? title : "Chimera II OS");
+    write_text(" - ");
+    write_text(status ? status : "Live session");
+    write_text("\\n");
     return 0;
 }
+
+extern "C" void chimera_framebuffer_console_write(const char *text) { write_text(text); }
