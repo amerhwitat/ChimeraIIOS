@@ -17,6 +17,20 @@ class FramebufferContractTests(unittest.TestCase):
                       "0x100000000ull - address"):
             self.assertIn(token, source)
 
+    def test_framebuffer_console_has_bitmap_text_and_scrolling(self):
+        source = (ROOT / "kernel/core/framebuffer.cpp").read_text()
+        font = (ROOT / "kernel/include/chimera/font8x8_basic.h").read_text()
+        self.assertIn("chimera_font8x8_basic", font)
+        self.assertIn("scroll_text()", source)
+        self.assertIn("chimera_framebuffer_console_write", source)
+
+    def test_keyboard_irq_is_routed_to_bounded_stdin_ring(self):
+        source = (ROOT / "kernel/core/interrupt.cpp").read_text()
+        keyboard = (ROOT / "kernel/core/console_input.cpp").read_text()
+        self.assertIn("vector == 0x21u", source)
+        self.assertIn("koronos_keyboard_input_irq", keyboard)
+        self.assertIn("out8(0x21u,0xECu)", keyboard)
+
     def test_desktop_session_module_has_a_human_readable_boot_label(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
         self.assertIn('case CHIMERA_MODULE_DESKTOP_SESSIONS: return "DESKTOP SESSIONS";', source)
