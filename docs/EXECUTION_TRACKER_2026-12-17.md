@@ -44,3 +44,32 @@ Do not claim a complete source review or port until the exact library artifact i
 ## Security boundary
 
 The mobile tool may identify devices, back up data, construct vendor-compatible packages, and flash only through supported OEM-authorized paths. It must not bypass bootloader authorization, Verified Boot, FRP, or other anti-theft controls.
+
+
+## Evidence refresh — 2026-12-17
+
+### Koronos CPL3 smoke acceptance
+
+OctavianOS run [50016031053](https://github.com/amerhwitat/OctavianOS/actions/runs/50016031053) completed successfully for all six BIOS/UEFI × Live/Installer/Recovery smoke-init combinations. The logs prove a kernel-owned nonzero PID 1, CPL3-originated INT 0x80 acknowledgement, the target-specific userspace-ready write, syscall return to ring 3, and persistent PID 1. The hostile no-syscall timeout-abort probe passed in the three BIOS jobs; it was skipped in the three UEFI jobs. This is kernel smoke-init acceptance, not production desktop, installer transaction, or recovery/repair acceptance.
+
+The OctavianOS native ISO candidate workflow [50016030866](https://github.com/amerhwitat/OctavianOS/actions/runs/50016030866) succeeded. The artifact includes a BIOS/UEFI-capable candidate ISO, SHA-256 file, boot report and E1000/VirtIO packet-I/O evidence. ISO SHA-256: `1974ca68d80516fcad0a7238122587d8f095b07c0c7046107f78bf3e7e6041ff`. The artifact is a candidate, not a production release.
+
+### ChimeraIIOS
+
+ChimeraIIOS run [50012272323](https://github.com/amerhwitat/ChimeraIIOS/actions/runs/50012272323) successfully built and uploaded the large Live/Installer ISO artifact. However, the production-readiness manifest gate explicitly rejected Live, Installer and Recovery as probe-only or carrying unresolved limitations. The separate canonical clean-state build job was interrupted by a runner shutdown (exit 143) and is being retried. The uploaded ISO must not be labelled a production-certified three-target release.
+
+### LinuxKoronos
+
+The latest Linux builder run [50008288557](https://github.com/amerhwitat/LinuxKoronos/actions/runs/50008288557) passed CMake, CTest, host-runtime smoke, desktop GUI contract, browser preview, and package creation. It produces a Linux-hosted runtime package and host executable, not a freestanding Koronos OS ISO. A prior hosted-runtime live-media artifact exists, but it does not change this repository's declared Linux-kernel-hosted architecture boundary.
+
+### Website deployment
+
+The Chimera GitHub Pages workflow validates the static web tree, but its deploy job is skipped when GitHub Pages is not enabled for the repository. No connected WordPress site is available in WPWriter, and the external demo source snapshots listed in `docs/DEMO_SITES.md` were not available for inspection. Live website repair/verification therefore remains blocked on the actual site URL/source and an enabled deployment target.
+
+### Remaining release blockers
+
+- Real AP startup, per-CPU state/stacks, cross-CPU dispatch and concurrent SMP tests remain unimplemented; Koronos deliberately reports one scheduler CPU.
+- Production Live desktop/session, Installer disk-write/reboot, and Recovery/repair behavior remain unaccepted.
+- The requested W2K-ASM corpus is still not present in the accessible library/repository; do not claim W2K-derived integration.
+- Complete desktop/driver integration and three independently verified OS release images remain outstanding.
+- Website repairs need the exact production URL/source and a working deployment target.
