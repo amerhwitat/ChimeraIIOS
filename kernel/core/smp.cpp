@@ -31,7 +31,7 @@ constexpr uintptr_t AP_TRAMPOLINE_PHYS = 0x7000u;
 constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
 constexpr uint64_t BOOT_DELAY = 5000000ull;
-constexpr uint64_t ONLINE_TIMEOUT = 5000000ull;
+constexpr uint64_t ONLINE_TIMEOUT = 5000000ull; /* bounded so a missing AP cannot block ring-3 startup */
 constexpr uint64_t ROUND_TIMEOUT = 100000ull;
 
 struct SharedState {
