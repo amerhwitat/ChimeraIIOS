@@ -143,6 +143,7 @@ static void console_write(const char *s) {
     vga_write(s);
     chimera_framebuffer_console_write(s);
     vga_write("\r\n");
+    chimera_framebuffer_console_write("\n");
     serial_write(s);
 }
 
@@ -155,6 +156,7 @@ static void console_raw(const char *s) {
 
 static void console_endline() {
     vga_write("\r\n");
+    chimera_framebuffer_console_write("\n");
     serial_write8('\r');
     serial_write8('\n');
 }
