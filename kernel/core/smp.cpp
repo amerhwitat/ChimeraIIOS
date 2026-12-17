@@ -214,13 +214,24 @@ static bool xapic_init() {
     return svr != 0xFFFFFFFFu && (svr & 0xFFu) == 0xFFu;
 }
 
-static void xapic_send_all_except_self(uint32_t icr_low) {
-    uint64_t wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+static bool xapic_wait_delivery() {
+    /* A wedged/unmapped ICR must never stall the BSP before userspace boot.
+     * Two million bounded polls are enough for QEMU and physical APIC MMIO;
+     * report an unavailable AP path rather than waiting hundreds of millions. */
+    for (uint32_t wait = 0; wait < 2000000u; ++wait) {
+        const uint32_t icr = lapic_read(0x300u);
+        if (icr == 0xFFFFFFFFu) return false;
+        if ((icr & (1u << 12u)) == 0) return true;
+        pause_cpu();
+    }
+    return false;
+}
+
+static bool xapic_send_all_except_self(uint32_t icr_low) {
+    if (!xapic_wait_delivery()) return false;
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
-    wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    return xapic_wait_delivery();
 }
 
 static bool x2apic_init() {
@@ -287,8 +298,12 @@ extern "C" int koronos_smp_selftest(void) {
          * halts the vCPU first, making the counter reset and the rewrite below
          * race-free; the INIT/SIPI pair further down then restarts it cleanly. */
         if (attempt > 0) {
-            if (use_x2apic) send_all_except_self(0x000C4500u);
-            else xapic_send_all_except_self(0x000C4500u);
+            if (use_x2apic) {
+                send_all_except_self(0x000C4500u);
+            } else if (!xapic_send_all_except_self(0x000C4500u)) {
+                debug_write("[SMP ] AP quiesce ICR timed out; continuing with BSP only");
+                break;
+            }
             spin_delay(BOOT_DELAY);
         }
         state.ap_online = 0;
@@ -324,18 +339,33 @@ extern "C" int koronos_smp_selftest(void) {
         }
 
         const auto send = [use_x2apic](uint32_t icr_low) {
-            if (use_x2apic) send_all_except_self(icr_low);
-            else xapic_send_all_except_self(icr_low);
+            if (use_x2apic) {
+                send_all_except_self(icr_low);
+                return true;
+            }
+            return xapic_send_all_except_self(icr_low);
         };
 
         const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
-        send(0x000C4500u);
+        if (!send(0x000C4500u)) {
+            debug_write("[SMP ] INIT assert ICR timed out; AP startup unavailable");
+            break;
+        }
         spin_delay(settle);
-        send(0x000C0500u);
+        if (!send(0x000C0500u)) {
+            debug_write("[SMP ] INIT deassert ICR timed out; AP startup unavailable");
+            break;
+        }
         spin_delay(settle);
-        send(0x000C0600u | SIPI_VECTOR);
+        if (!send(0x000C0600u | SIPI_VECTOR)) {
+            debug_write("[SMP ] first SIPI ICR timed out; AP startup unavailable");
+            break;
+        }
         spin_delay(settle);
-        send(0x000C0600u | SIPI_VECTOR);
+        if (!send(0x000C0600u | SIPI_VECTOR)) {
+            debug_write("[SMP ] second SIPI ICR timed out; AP startup unavailable");
+            break;
+        }
 
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
