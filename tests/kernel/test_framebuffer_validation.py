@@ -1,0 +1,27 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+class FramebufferContractTests(unittest.TestCase):
+    def test_multiboot_framebuffer_tag_is_parsed_and_exposed(self):
+        source = (ROOT / "kernel/core/multiboot_modules.cpp").read_text()
+        header = (ROOT / "kernel/include/chimera/multiboot_modules.h").read_text()
+        self.assertIn("type==8", source)
+        self.assertIn("chimera_multiboot_framebuffer", header)
+
+    def test_driver_validates_rgb_modes_and_identity_map_bounds(self):
+        source = (ROOT / "kernel/core/framebuffer.cpp").read_text()
+        for token in ("boot->type != 1", "boot->bpp != 16", "boot->bpp != 24", "boot->bpp != 32",
+                      "boot->pitch < boot->width * bpp_bytes", "range_ok(boot->address, length)",
+                      "0x100000000ull - address"):
+            self.assertIn(token, source)
+
+    def test_live_boot_calls_graphical_backend_and_keeps_fallback(self):
+        source = (ROOT / "kernel/core/koronos.cpp").read_text()
+        self.assertIn("chimera_framebuffer_init()", source)
+        self.assertIn("FRAMEBUFFER unavailable; retaining VGA/serial console", source)
+        self.assertIn("FRAMEBUFFER graphical boot surface initialized", source)
+
+if __name__ == "__main__":
+    unittest.main()
