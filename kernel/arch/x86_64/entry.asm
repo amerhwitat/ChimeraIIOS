@@ -163,7 +163,9 @@ global koronos_bootstrap_pml4
 pml4_table:
 koronos_bootstrap_pml4: resb 4096
 pdpt_table: resb 4096
-pd_table: resb 16384
+pd_table:
+global koronos_bootstrap_pd_table
+koronos_bootstrap_pd_table: resb 16384
 alignb 16
 boot_context: resb 88
 multiboot_magic: resd 1
