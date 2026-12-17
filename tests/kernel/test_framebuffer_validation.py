@@ -17,6 +17,10 @@ class FramebufferContractTests(unittest.TestCase):
                       "0x100000000ull - address"):
             self.assertIn(token, source)
 
+    def test_desktop_session_module_has_a_human_readable_boot_label(self):
+        source = (ROOT / "kernel/core/koronos.cpp").read_text()
+        self.assertIn('case CHIMERA_MODULE_DESKTOP_SESSIONS: return "DESKTOP SESSIONS";', source)
+
     def test_live_boot_calls_graphical_backend_and_keeps_fallback(self):
         source = (ROOT / "kernel/core/koronos.cpp").read_text()
         self.assertIn("chimera_framebuffer_init()", source)
