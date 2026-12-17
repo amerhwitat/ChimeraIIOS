@@ -17,8 +17,8 @@ constexpr uint32_t TIMER_QUANTUM_TICKS = 1u;
 constexpr uint32_t WATCHDOG_SWITCHES = 1024u;
 constexpr uint32_t TASK_ITERATIONS = 8u;
 constexpr uint32_t TASK_SPIN = 2000000u;
-constexpr uint64_t VECTOR_PIT = 32u;
-constexpr uint64_t VECTOR_YIELD = 33u;
+constexpr uint64_t VECTOR_PIT = 48u;
+constexpr uint64_t VECTOR_YIELD = 240u;
 constexpr uint32_t TASK_READY = 0u;
 constexpr uint32_t TASK_RUNNING = 1u;
 constexpr uint32_t TASK_EXITED = 2u;
@@ -200,8 +200,8 @@ static uint64_t select_next_context() {
 static void timer_setup() {
     out8(0x20, 0x11); io_wait();
     out8(0xA0, 0x11); io_wait();
-    out8(0x21, 0x20); io_wait();
-    out8(0xA1, 0x28); io_wait();
+    out8(0x21, 0x30); io_wait();
+    out8(0xA1, 0x38); io_wait();
     out8(0x21, 0x04); io_wait();
     out8(0xA1, 0x02); io_wait();
     out8(0x21, 0x01); io_wait();
@@ -224,7 +224,7 @@ static void timer_stop() {
 
 extern "C" void koronos_preempt_yield(void) {
     /* Dedicated supervisor software gate; no PIC EOI, unlike PIT vector 32. */
-    __asm__ volatile("int $0x21" ::: "memory");
+    __asm__ volatile("int $0xF0" ::: "memory");
 }
 
 extern "C" void koronos_uptime_tick(void);
