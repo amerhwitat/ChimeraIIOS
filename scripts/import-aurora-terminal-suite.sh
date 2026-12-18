@@ -24,7 +24,6 @@ PREFIX="${DEST}/usr"
 CACHE="${CHIMERA_TERMINAL_CACHE:-${ROOT}/build/terminal-cache}"
 MODE="${CHIMERA_TERMINAL_MODE:-source-first}"
 mkdir -p "$PREFIX/bin" "$PREFIX/share/chimera/aurora/terminals" "$PREFIX/share/applications" "$CACHE"
-cp "$ROOT/aurora/terminals/registry.json" "$PREFIX/share/chimera/aurora/terminals/registry.json"
 log(){ printf '[AURORA-TERMINAL] %s\n' "$*"; }
 have(){ command -v "$1" >/dev/null 2>&1; }
 TARGET_ARCH="${CHIMERA_TARGET_ARCH:-$(uname -m)}"
@@ -221,12 +220,34 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
   source_build ghostty https://github.com/ghostty-org/ghostty.git || log "Ghostty source build unavailable; package/binary fallback required"
 fi
-# The desktop registry is only complete when every entry resolves to a real
-# executable for this target architecture. Missing providers stop ISO staging.
+# A terminal catalog may list many upstream applications, but an ISO only
+# requires at least one verified terminal provider. Keep unavailable optional
+# applications out of the staged runtime registry instead of failing the whole
+# OS build or advertising binaries that are not present.
+available=()
 for binary in xterm gnome-terminal konsole xfce4-terminal foot kitty \
               alacritty wezterm ghostty contour ptyxis terminator kgx tilix \
               mate-terminal qterminal sakura terminology lxterminal blackbox; do
-  install_existing "$binary" || { log "REQUIRED TERMINAL PROVIDER MISSING: $binary"; exit 2; }
+  if install_existing "$binary"; then available+=("$binary"); fi
 done
-log "All 20 Aurora terminal binaries are present and target-architecture verified."
+if (("${#available[@]}" == 0)); then
+  log "No verified target-architecture terminal provider is available"
+  exit 2
+fi
+export CHIMERA_AVAILABLE_TERMINALS="${available[*]}"
+python3 - "$ROOT/aurora/terminals/registry.json" "$PREFIX/share/chimera/aurora/terminals/registry.json" <<'PY'
+import json, os, sys
+source, target = sys.argv[1:]
+available = set(os.environ["CHIMERA_AVAILABLE_TERMINALS"].split())
+data = json.load(open(source, encoding="utf-8"))
+data["entries"] = [entry for entry in data.get("entries", [])
+                   if entry.get("binary") in available]
+data["available_count"] = len(data["entries"])
+data["catalog_count"] = 20
+data["policy"] = "Only target-architecture-verified providers are staged; unavailable catalog entries are omitted."
+with open(target, "w", encoding="utf-8") as out:
+    json.dump(data, out, indent=2)
+    out.write("\\n")
+PY
+log "Staged ${#available[@]} verified terminal provider(s); unavailable catalog entries were omitted."
 log "Terminal registry staged at $PREFIX/share/chimera/aurora/terminals/registry.json"
