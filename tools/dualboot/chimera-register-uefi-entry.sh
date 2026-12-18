@@ -7,7 +7,8 @@ while (($#)); do
   case "$1" in
     --esp) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; ESP="$2"; shift 2 ;;
     --loader) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; LOADER="$2"; shift 2 ;;
-    --label) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; LABEL="$2"; shift 2 ;;\n    --target-root) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; TARGET_ROOT="$2"; shift 2 ;;
+    --label) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; LABEL="$2"; shift 2 ;;
+    --target-root) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; TARGET_ROOT="$2"; shift 2 ;;
     --apply) APPLY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -33,7 +34,8 @@ echo "ESP: $SOURCE (disk $DISK, partition $PART)"
 echo "EFI loader: $LOADER"
 echo "Existing BootOrder: ${BEFORE:-<empty>}"
 echo "The new Chimera entry will be appended; existing entries are not intentionally reordered."
-if (( ! APPLY )); then echo "DRY RUN: no EFI variables changed. Re-run with --apply --target-root INSTALLED_ROOT."; exit 0; fi\n[[ -n "$TARGET_ROOT" && -d "$TARGET_ROOT" ]] || { echo "--apply requires an existing --target-root for the installed OS." >&2; exit 10; }
+if (( ! APPLY )); then echo "DRY RUN: no EFI variables changed. Re-run with --apply --target-root INSTALLED_ROOT."; exit 0; fi
+[[ -n "$TARGET_ROOT" && -d "$TARGET_ROOT" ]] || { echo "--apply requires an existing --target-root for the installed OS." >&2; exit 10; }
 efibootmgr --create --disk "$DISK" --part "$PART" --label "$LABEL" --loader "$LOADER"
 AFTER="$(efibootmgr | sed -n 's/^BootOrder: *//p' | head -n1)"
 if [[ -n "$BEFORE" && "$AFTER" != "$BEFORE,"* ]]; then
@@ -41,4 +43,14 @@ if [[ -n "$BEFORE" && "$AFTER" != "$BEFORE,"* ]]; then
   efibootmgr --bootorder "$BEFORE" || true
   exit 9
 fi
-STATE_DIR="$TARGET_ROOT/var/lib/chimera/boot"\nmkdir -p "$STATE_DIR"\n{\n  echo "boot_order_before=${BEFORE}"\n  echo "boot_order_after=${AFTER}"\n  echo\n  efibootmgr -v\n} > "$STATE_DIR/firmware-boot-order.txt"\nsync\necho "Registered Chimera UEFI entry and saved firmware boot order to $STATE_DIR/firmware-boot-order.txt"\necho "Verified BootOrder: ${AFTER:-<empty>}"
+STATE_DIR="$TARGET_ROOT/var/lib/chimera/boot"
+mkdir -p "$STATE_DIR"
+{
+  echo "boot_order_before=${BEFORE}"
+  echo "boot_order_after=${AFTER}"
+  echo
+  efibootmgr -v
+} > "$STATE_DIR/firmware-boot-order.txt"
+sync
+echo "Registered Chimera UEFI entry and saved firmware boot order to $STATE_DIR/firmware-boot-order.txt"
+echo "Verified BootOrder: ${AFTER:-<empty>}"
