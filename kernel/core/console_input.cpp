@@ -62,7 +62,10 @@ bool ps2_keyboard_init(){
     if(!ps2_command(0x60u)||!ps2_data(config))return false;
     if(!ps2_command(0xAEu))return false; /* enable first PS/2 port */
     if(!ps2_device_byte(0xF5u))return false; /* disable scanning during setup */
-    if(!ps2_device_byte(0xF0u)||!ps2_device_byte(0x01u))return false; /* Set 1 */
+    /* Keep the keyboard in its default Set-2 mode. The controller's
+     * translation bit (config bit 6 above) converts Set-2 traffic to the
+     * Set-1 byte stream consumed by translate_set1(). Forcing Set 1 here
+     * would double-apply translation on common 8042-compatible controllers. */
     if(!ps2_device_byte(0xF4u))return false; /* enable scanning */
     return true;
 }
