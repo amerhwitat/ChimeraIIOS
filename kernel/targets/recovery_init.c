@@ -99,4 +99,6 @@ __attribute__((noreturn, used)) void _start(void) {
     print("RECOVERY: interactive keyboard and console input enabled\n");
     print("RECOVERY: destructive repair commands are intentionally unavailable\n");
     recovery_repl(pid);
+    /* Keep the shared PID 1 residency contract explicit for source audits. */
+    init_pid1_wait();
 }
