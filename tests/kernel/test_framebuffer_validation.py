@@ -35,7 +35,10 @@ class FramebufferContractTests(unittest.TestCase):
         self.assertIn("int $0xF0", (ROOT / "kernel/core/preemptive_sched.cpp").read_text())
         self.assertIn("koronos_keyboard_input_irq", keyboard)
         self.assertIn("ps2_keyboard_init()", keyboard)
-        self.assertIn("ps2_device_byte(0xF0u)", keyboard)
+        # Keep the device in default Set-2; the 8042 translation bit feeds Set-1 bytes to the decoder.
+        self.assertIn("Keep the keyboard in its default Set-2 mode.", keyboard)
+        self.assertIn("(config|0x41u)&~0x10u", keyboard)
+        self.assertNotIn("ps2_device_byte(0xF0u)", keyboard)
         self.assertIn("ps2_device_byte(0xF4u)", keyboard)
         self.assertIn("out8(0x21u,keyboard_ready?0xECu:0xEEu)", keyboard)
 
