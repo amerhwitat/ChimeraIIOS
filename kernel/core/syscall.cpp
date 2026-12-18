@@ -289,7 +289,7 @@ extern "C" uint64_t koronos_syscall_user_dispatch(const koronos_user_syscall_fra
                 frame->rdi,static_cast<int64_t>(frame->rsi),frame->rdx,
                 koronos_target_active_pid()));
         case CHM_SYS_READ: {
-            /* fd 0 is the kernel-owned console. This blocks (HLT) until IRQ4
+            /* fd 0 is the kernel-owned console. This blocks (HLT) until IRQ1 (PS/2) or IRQ4 (COM1)
              * delivers a line, so an idle PID 1 consumes no CPU. */
             if (frame->rdi == 0u)
                 return static_cast<uint64_t>(

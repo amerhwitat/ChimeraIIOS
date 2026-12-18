@@ -14,6 +14,16 @@ mb2_header:
     dd 0
     dd mb2_header_end - mb2_header
     dd -(MULTIBOOT2_MAGIC + 0 + (mb2_header_end - mb2_header))
+    ; Request a 1024x768x32 linear framebuffer when the bootloader can
+    ; provide one. Optional preserves the VGA/serial fallback on firmware
+    ; that cannot satisfy the request.
+    dw 5
+    dw 1
+    dd 20
+    dd 1024
+    dd 768
+    dd 32
+    align 8
     dw 0
     dw 0
     dd 8
@@ -163,7 +173,9 @@ global koronos_bootstrap_pml4
 pml4_table:
 koronos_bootstrap_pml4: resb 4096
 pdpt_table: resb 4096
-pd_table: resb 16384
+pd_table:
+global koronos_bootstrap_pd_table
+koronos_bootstrap_pd_table: resb 16384
 alignb 16
 boot_context: resb 88
 multiboot_magic: resd 1

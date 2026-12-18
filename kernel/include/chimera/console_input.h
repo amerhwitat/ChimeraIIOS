@@ -19,10 +19,14 @@ void koronos_console_start(void);
 
 /* Mask console IRQs and disable UART RX interrupts. */
 void koronos_console_stop(void);
+/* Returns nonzero only after PS/2 controller and keyboard acknowledge Set-1. */
+uint32_t koronos_keyboard_input_ready(void);
 
 /* Producer side (interrupt context). Drops bytes when the ring is full. */
 void koronos_console_input_push(uint8_t byte);
 void koronos_console_input_irq(void);
+/* IRQ1 PS/2 set-1 keyboard path; translated bytes share the bounded stdin ring. */
+void koronos_keyboard_input_irq(void);
 
 /* Consumer side. pop() returns -1 when empty; get() blocks with STI/HLT. */
 int koronos_console_input_pop(void);

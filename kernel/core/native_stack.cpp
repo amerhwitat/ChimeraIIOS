@@ -19,6 +19,7 @@ constexpr uint32_t SECTOR_SIZE = 512u;
 constexpr uint16_t MAX_QUEUE = 256u;
 constexpr uint16_t DESC_NEXT = 1u;
 constexpr uint16_t DESC_WRITE = 2u;
+constexpr uint64_t BLOCK_IO_TIMEOUT_SPINS = 5000000ull;
 
 constexpr uint32_t SUPERBLOCK_SECTOR = 1u;
 constexpr uint32_t DATA_SECTOR = 2u;
@@ -240,8 +241,11 @@ static bool block_transfer_(uint32_t type, uint32_t sector, uint8_t *buffer) {
     out16_(static_cast<uint16_t>(io_base_ + 0x10u), 0u);
 
     uint64_t spins = 0;
-    while (*used_index_() <= used_seen_ && spins++ < 2000000000ull) pause_();
-    if (*used_index_() <= used_seen_) return false;
+    while (*used_index_() <= used_seen_ && spins++ < BLOCK_IO_TIMEOUT_SPINS) pause_();
+    if (*used_index_() <= used_seen_) {
+        debug_("[NST ] virtio queue completion timed out");
+        return false;
+    }
     const UsedEntry entry = used_ring_()[used_seen_ % queue_size_];
     used_seen_ = *used_index_();
     fence_();

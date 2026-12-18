@@ -21,6 +21,7 @@ extern uint8_t koronos_ap_trampoline_state_imm[];
 extern uint8_t koronos_ap_trampoline_tsc_lo_imm[];
 extern uint8_t koronos_ap_trampoline_tsc_hi_imm[];
 extern uint8_t koronos_bootstrap_pml4[];
+extern uint64_t koronos_bootstrap_pd_table[];
 extern uint8_t koronos_bootstrap_gdt_ptr[];
 }
 
@@ -30,8 +31,8 @@ constexpr uintptr_t AP_TRAMPOLINE_PHYS = 0x7000u;
 constexpr uint32_t SIPI_VECTOR = AP_TRAMPOLINE_PHYS >> 12;
 constexpr uint32_t ROUNDS = 256u;
 constexpr uint64_t BOOT_DELAY = 5000000ull;
-constexpr uint64_t ONLINE_TIMEOUT = 50000000ull;
-constexpr uint64_t ROUND_TIMEOUT = 500000ull;
+constexpr uint64_t ONLINE_TIMEOUT = 5000000ull; /* bounded so a missing AP cannot block ring-3 startup */
+constexpr uint64_t ROUND_TIMEOUT = 100000ull;
 
 struct SharedState {
     volatile uint32_t ap_online;        /* 0  */
@@ -194,33 +195,86 @@ static void lapic_write(uint32_t reg, uint32_t value) {
         reinterpret_cast<volatile uint8_t *>(xapic_mmio) + reg) = value;
 }
 
+/* The bootstrap identity map uses 2-MiB leaves. Local APIC registers are
+ * device memory and must not be accessed through a write-back cached mapping.
+ * Mark the containing huge-page leaf PCD|PWT and invalidate its translation
+ * before the first MMIO read/write. */
+static bool map_lapic_uncached(uint64_t physical) {
+    if (physical >= 0x100000000ull || (physical & 0xFFFu) != 0u) return false;
+    const uint64_t index = physical >> 21u;
+    if (index >= 2048u) return false;
+    volatile uint64_t *pde = &koronos_bootstrap_pd_table[index];
+    const uint64_t entry = *pde;
+    if ((entry & 0x83u) != 0x83u) return false; /* present, writable, 2-MiB leaf */
+    *pde = entry | (1ull << 3u) | (1ull << 4u); /* PWT | PCD => uncached PAT index */
+    __asm__ volatile("invlpg (%0)" : : "r"(static_cast<uintptr_t>(physical)) : "memory");
+    return true;
+}
+
 static bool xapic_init() {
+    debug_write("[SMP ] xAPIC init: reading IA32_APIC_BASE");
     const uint64_t base = rdmsr64(0x1Bu);
+    debug_write("[SMP ] xAPIC init: APIC base MSR read");
     /* Never try to leave x2APIC here. AMD raises #GP when EXTD (bit 10) is
      * cleared after x2APIC was enabled, which previously wedged the second
      * boot of the native-stack gate at RIP 0. The only caller that reaches
      * this path has already established that x2APIC is unavailable. */
     if (base & (1ull << 10u)) return false;
-    uint64_t address = base & 0xFFFFF000ull;
+    uint64_t address = base & 0x0000000FFFFFF000ull;
     if (address == 0) address = 0xFEE00000ull; /* reset default LAPIC window */
-    if (!(base & (1ull << 11u))) wrmsr64(0x1Bu, address | (1ull << 11u));
+    if (address >= 0x100000000ull) {
+        debug_write("[SMP ] xAPIC base is above the bootstrap identity-map ceiling");
+        return false;
+    }
+    if (!(base & (1ull << 11u))) {
+        wrmsr64(0x1Bu, base | (1ull << 11u)); /* preserve BSP and reserved state */
+        debug_write("[SMP ] xAPIC init: local APIC enabled in MSR");
+    }
+    debug_write("[SMP ] xAPIC init: accessing LAPIC MMIO window");
+    if (!map_lapic_uncached(address)) {
+        debug_write("[SMP ] xAPIC MMIO identity leaf unavailable; AP startup disabled");
+        return false;
+    }
+    debug_write("[SMP ] xAPIC MMIO mapping set uncached");
     xapic_mmio = reinterpret_cast<volatile uint32_t *>(address);
     lapic_write(0x080u, 0u);     /* TPR: accept all priorities */
+    debug_write("[SMP ] xAPIC init: TPR written");
     lapic_write(0x0F0u, 0x1FFu); /* SVR: enable, spurious vector 0xFF */
+    debug_write("[SMP ] xAPIC init: SVR written");
     lapic_write(0x0B0u, 0u);     /* clear any stale EOI */
+    debug_write("[SMP ] xAPIC init: EOI written");
     const uint32_t svr = lapic_read(0x0F0u);
+    debug_write("[SMP ] xAPIC init: SVR read");
     /* An unmapped LAPIC window reads back all ones; report it instead of
      * spinning on ICR.DELIVERY_STATUS for 200M iterations. */
     return svr != 0xFFFFFFFFu && (svr & 0xFFu) == 0xFFu;
 }
 
-static void xapic_send_all_except_self(uint32_t icr_low) {
-    uint64_t wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+static bool xapic_wait_delivery() {
+    /* ICR delivery status should clear promptly after a local MMIO write.
+     * Keep the poll short under QEMU TCG: a stuck bit must not consume the
+     * entire userspace-start deadline before the BSP-only fallback runs. */
+    uint32_t last = 0xFFFFFFFFu;
+    for (uint32_t wait = 0; wait < 4096u; ++wait) {
+        last = lapic_read(0x300u);
+        if (last == 0xFFFFFFFFu) {
+            debug_write("[SMP ] xAPIC ICR MMIO read returned all ones");
+            return false;
+        }
+        if ((last & (1u << 12u)) == 0) return true;
+        pause_cpu();
+    }
+    debug_u32("[SMP ] xAPIC ICR remained busy; last value=", last);
+    return false;
+}
+
+static bool xapic_send_all_except_self(uint32_t icr_low) {
+    debug_write("[SMP ] xAPIC ICR pre-send poll");
+    if (!xapic_wait_delivery()) return false;
     lapic_write(0x310u, 0u); /* destination ignored under shorthand */
     lapic_write(0x300u, icr_low);
-    wait = 0;
-    while ((lapic_read(0x300u) & (1u << 12u)) && wait++ < 200000000ull) pause_cpu();
+    debug_write("[SMP ] xAPIC ICR command written");
+    return xapic_wait_delivery();
 }
 
 static bool x2apic_init() {
@@ -287,8 +341,12 @@ extern "C" int koronos_smp_selftest(void) {
          * halts the vCPU first, making the counter reset and the rewrite below
          * race-free; the INIT/SIPI pair further down then restarts it cleanly. */
         if (attempt > 0) {
-            if (use_x2apic) send_all_except_self(0x000C4500u);
-            else xapic_send_all_except_self(0x000C4500u);
+            if (use_x2apic) {
+                send_all_except_self(0x000C4500u);
+            } else if (!xapic_send_all_except_self(0x000C4500u)) {
+                debug_write("[SMP ] AP quiesce ICR timed out; continuing with BSP only");
+                break;
+            }
             spin_delay(BOOT_DELAY);
         }
         state.ap_online = 0;
@@ -324,18 +382,33 @@ extern "C" int koronos_smp_selftest(void) {
         }
 
         const auto send = [use_x2apic](uint32_t icr_low) {
-            if (use_x2apic) send_all_except_self(icr_low);
-            else xapic_send_all_except_self(icr_low);
+            if (use_x2apic) {
+                send_all_except_self(icr_low);
+                return true;
+            }
+            return xapic_send_all_except_self(icr_low);
         };
 
         const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
-        send(0x000C4500u);
+        if (!send(0x000C4500u)) {
+            debug_write("[SMP ] INIT assert ICR timed out; AP startup unavailable");
+            break;
+        }
         spin_delay(settle);
-        send(0x000C0500u);
+        if (!send(0x000C0500u)) {
+            debug_write("[SMP ] INIT deassert ICR timed out; AP startup unavailable");
+            break;
+        }
         spin_delay(settle);
-        send(0x000C0600u | SIPI_VECTOR);
+        if (!send(0x000C0600u | SIPI_VECTOR)) {
+            debug_write("[SMP ] first SIPI ICR timed out; AP startup unavailable");
+            break;
+        }
         spin_delay(settle);
-        send(0x000C0600u | SIPI_VECTOR);
+        if (!send(0x000C0600u | SIPI_VECTOR)) {
+            debug_write("[SMP ] second SIPI ICR timed out; AP startup unavailable");
+            break;
+        }
 
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();

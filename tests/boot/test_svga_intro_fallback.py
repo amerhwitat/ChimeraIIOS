@@ -18,7 +18,7 @@ class SvgaIntroFallbackTests(unittest.TestCase):
         grub = (ROOT / "boot/iso/grub.cfg").read_text(encoding="utf-8")
         self.assertIn('mkdir -p "$VISUAL_OUT/init-frames"', build)
         self.assertIn('"$VISUAL_OUT/init-frames/frame-$frame.png"', build)
-        self.assertIn("set gfxmode=800x600,", grub)
+        self.assertIn("set gfxmode=1920x1080,1600x900,1440x900,1280x1024,1024x768,800x600,auto", grub)
         self.assertIn("/boot/visual/init-frames/frame-$f.png", grub)
 
 

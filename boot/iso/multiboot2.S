@@ -1,9 +1,19 @@
 .section .multiboot
 .align 8
+.global multiboot_header
+multiboot_header:
 .long 0xE85250D6
 .long 0
 .long header_end - multiboot_header
 .long -(0xE85250D6 + 0 + (header_end - multiboot_header))
+# Request an RGB linear framebuffer from GRUB (Multiboot2 header tag type 5).
+.word 5
+.word 0
+.long 20
+.long 800
+.long 600
+.long 32
+.align 8
 .word 0
 .word 0
 .long 8

@@ -13,9 +13,9 @@ global chimera_isr_table
 global chimera_isr_%+v
 chimera_isr_%+v:
     push qword v
-%if v = 32
+%if v = 48
     jmp koronos_timer_irq_common
-%elif v = 33
+%elif v = 240
     jmp koronos_preempt_yield_common
 %else
     jmp chimera_interrupt_common
@@ -28,19 +28,19 @@ extern koronos_preempt_current_ctx
 extern koronos_user_timeout_irq
 extern koronos_user_timeout_abort
 
-; Vector 32 is both the relocatable PIT IRQ0 and the kernel timer-preemption
+; Vector 48 is the remapped PIC IRQ0 and the kernel timer-preemption
 ; gate. Kernel-mode entries save the full GPR set and may switch stacks before
 ; IRETQ; CPL3 entries retain the userspace timeout path below.
 koronos_timer_irq_common:
     test qword [rsp + 16], 3          ; CPU-saved CS.RPL
     jnz koronos_timer_user_path
-    mov rdi, 32
+    mov rdi, 48
     jmp koronos_preempt_common
 
-; Dedicated supervisor software gate used by a task to yield or exit. It uses
+; Dedicated supervisor software gate at vector 0xF0 used by a task to yield or exit. It uses
 ; the same save/switch/IRETQ epilogue but does not send a PIC EOI.
 koronos_preempt_yield_common:
-    mov rdi, 33
+    mov rdi, 240
     jmp koronos_preempt_common
 
 koronos_preempt_common:

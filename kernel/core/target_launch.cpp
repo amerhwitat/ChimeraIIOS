@@ -184,6 +184,10 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
            COM1 RX (IRQ4) and the tick (IRQ0) so read(0) can block and be
            woken by the UART instead of spinning. */
         koronos_console_start();
+        if (koronos_keyboard_input_ready())
+            koronos_target_log("[KBD ] PS/2 Set-1 keyboard initialized; IRQ1 input enabled");
+        else
+            koronos_target_log("[KBD ] PS/2 keyboard unavailable; retaining serial console input");
         log_pid1_active(static_cast<Target>(active_target), active_pid);
         return 1;
     }
