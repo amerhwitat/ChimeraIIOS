@@ -177,6 +177,27 @@ else
   exit 2
 fi
 
+# Optional Spit Fire EFI front-end. Keep the standalone GRUB image as a
+# separately named payload; when GNU-EFI is present Spit Fire becomes the
+# removable-media entry point and chainloads that exact GRUB image.
+if [[ -s "$OUT/uefi/BOOTX64.EFI" ]]; then
+  cp -f "$OUT/uefi/BOOTX64.EFI" "$OUT/uefi/grubx64.efi"
+  if bash "$ROOT/boot/spitfire/build-spitfire-uefi.sh" "$OUT/uefi"; then
+    if [[ -s "$OUT/uefi/spitfire-uefi.efi" ]]; then
+      cp -f "$OUT/uefi/spitfire-uefi.efi" "$OUT/uefi/BOOTX64.EFI"
+      echo "Spit Fire UEFI front-end enabled; GRUB staged as EFI/CHIMERA/grubx64.efi"
+    fi
+  fi
+  ISO_STAGE="${CHIMERA_BUILD_DIR:-$ROOT/build}/iso"
+  if [[ -d "$ISO_STAGE" ]]; then
+    mkdir -p "$ISO_STAGE/EFI/BOOT" "$ISO_STAGE/EFI/CHIMERA"
+    cp -f "$OUT/uefi/BOOTX64.EFI" "$ISO_STAGE/EFI/BOOT/BOOTX64.EFI"
+    if [[ -s "$OUT/uefi/grubx64.efi" ]]; then
+      cp -f "$OUT/uefi/grubx64.efi" "$ISO_STAGE/EFI/CHIMERA/grubx64.efi"
+    fi
+  fi
+fi
+
 find "$ROOT/build" -type f \( -name "*.elf" -o -name "*.bin" -o -name "*.efi" -o -name "*.img" \) -not -path "$ROOT/build/iso/*" -not -path "$ROOT/build/boot-artifacts/*" -print0 2>/dev/null | while IFS= read -r -d "" f; do
   base="$(basename "$f")"
   case "$f" in *.elf) cp -f "$f" "$OUT/all-elf/$base";; *) cp -f "$f" "$OUT/all-bin/$base";; esac
