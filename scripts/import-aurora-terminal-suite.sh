@@ -247,7 +247,7 @@ data["catalog_count"] = 20
 data["policy"] = "Only target-architecture-verified providers are staged; unavailable catalog entries are omitted."
 with open(target, "w", encoding="utf-8") as out:
     json.dump(data, out, indent=2)
-    out.write("\\n")
+    out.write("\n")
 PY
 log "Staged ${#available[@]} verified terminal provider(s); unavailable catalog entries were omitted."
 log "Terminal registry staged at $PREFIX/share/chimera/aurora/terminals/registry.json"
