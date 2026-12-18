@@ -18,7 +18,7 @@ static int probe_firmware_framebuffer(const void *opaque) {
 
     const chimera_framebuffer_info *fb = chimera_framebuffer_get_info();
     if (!fb || !fb->valid || !fb->address || fb->width < 320u ||
-        fb->height < 200u || fb->pitch < fb->width * 3u ||
+        fb->height < 200u || fb->pitch / fb->width < 3u ||
         (fb->bpp != 24u && fb->bpp != 32u))
         return -1;
     return 0;
