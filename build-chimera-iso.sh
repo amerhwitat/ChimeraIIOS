@@ -1485,7 +1485,7 @@ build_iso(){
   fi
 
   local xorriso_opts=( -rockridge on -joliet on )
-  grub-mkrescue \
+  "$GRUB_MKRESCUE" \
       -o "$iso" \
       "$ISO_DIR" \
       -- "${xorriso_opts[@]}" \
