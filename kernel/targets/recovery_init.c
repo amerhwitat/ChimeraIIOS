@@ -43,13 +43,13 @@ __attribute__((noreturn)) static void recovery_repl(long pid) {
             continue;
         }
         int used = (int)count;
-        while (used > 0 && (line[used - 1] == ' ' || line[used - 1] == '\\t'))
+        while (used > 0 && (line[used - 1] == ' ' || line[used - 1] == '\t'))
             --used;
         int start = 0;
-        while (start < used && (line[start] == ' ' || line[start] == '\\t'))
+        while (start < used && (line[start] == ' ' || line[start] == '\t'))
             ++start;
         int end = start;
-        while (end < used && line[end] != ' ' && line[end] != '\\t')
+        while (end < used && line[end] != ' ' && line[end] != '\t')
             ++end;
         const int length = end - start;
         if (!length) continue;
@@ -74,16 +74,16 @@ __attribute__((noreturn)) static void recovery_repl(long pid) {
                 char c = digits[--n];
                 (void)init_write(1, &c, 1);
             }
-            print("\\n");
+            print("\n");
         } else if (token_eq(command, length, "yield")) {
             init_yield();
-            print("recovery: scheduler yield returned\\n");
+            print("recovery: scheduler yield returned\n");
         } else if (token_eq(command, length, "clear")) {
-            print("\\x1b[2J\\x1b[H");
+            print("\x1b[2J\x1b[H");
         } else if (token_eq(command, length, "exit")) {
-            print("recovery PID 1 remains active; use the firmware power controls to exit.\\n");
+            print("recovery PID 1 remains active; use the firmware power controls to exit.\n");
         } else {
-            print("unsupported recovery command; use 'help'\\n");
+            print("unsupported recovery command; use 'help'\n");
         }
     }
 }
