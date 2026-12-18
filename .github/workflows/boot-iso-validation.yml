@@ -108,6 +108,7 @@ jobs:
           bash -n boot/iso/build-iso.sh
           bash -n boot/iso/prepare-layout.sh
           bash -n boot/spitfire/build-spitfire.sh
+          bash -n tools/dualboot/chimera-register-uefi-entry.sh
           bash -n kernel/build-koronos.sh
           python3 tests/kernel/test_framebuffer_validation.py
       - name: Validate artwork XML and manifests
