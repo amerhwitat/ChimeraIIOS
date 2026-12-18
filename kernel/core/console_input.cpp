@@ -3,8 +3,8 @@
 
 namespace {
 constexpr uint32_t CAP=KORONOS_CONSOLE_INPUT_CAPACITY;
-volatile uint8_t ring[CAP];
-volatile uint32_t head=0,tail=0,dropped=0;
+uint8_t ring[CAP];
+uint32_t head=0,tail=0,dropped=0;
 volatile uint8_t keyboard_shift=0,keyboard_caps=0,keyboard_extended=0;
 inline void out8(uint16_t port,uint8_t value){__asm__ volatile("outb %0, %1"::"a"(value),"Nd"(port));}
 inline uint8_t in8(uint16_t port){uint8_t v;__asm__ volatile("inb %1, %0":"=a"(v):"Nd"(port));return v;}
@@ -67,17 +67,34 @@ bool ps2_keyboard_init(){
     return true;
 }
 }
+/* Single-producer (IRQ) / single-consumer (syscall) ring. Publish the
+ * byte before head with release semantics; consumer acquires head before
+ * reading the slot and publishes tail only after consuming it. Volatile
+ * alone does not provide the C++ inter-context ordering contract. */
 extern "C" void koronos_console_input_push(uint8_t byte){
-    const uint32_t h=head,next=(h+1u)%CAP;
-    if(next==tail){++dropped;return;}
-    ring[h]=byte;head=next;
+    const uint32_t h=__atomic_load_n(&head,__ATOMIC_RELAXED);
+    const uint32_t next=(h+1u)%CAP;
+    const uint32_t t=__atomic_load_n(&tail,__ATOMIC_ACQUIRE);
+    if(next==t){__atomic_fetch_add(&dropped,1u,__ATOMIC_RELAXED);return;}
+    ring[h]=byte;
+    __atomic_store_n(&head,next,__ATOMIC_RELEASE);
 }
 extern "C" int koronos_console_input_pop(void){
-    const uint32_t t=tail;if(t==head)return -1;
-    const uint8_t value=ring[t];tail=(t+1u)%CAP;return (int)value;
+    const uint32_t t=__atomic_load_n(&tail,__ATOMIC_RELAXED);
+    const uint32_t h=__atomic_load_n(&head,__ATOMIC_ACQUIRE);
+    if(t==h)return -1;
+    const uint8_t value=ring[t];
+    __atomic_store_n(&tail,(t+1u)%CAP,__ATOMIC_RELEASE);
+    return (int)value;
 }
-extern "C" uint32_t koronos_console_input_available(void){return (head+CAP-tail)%CAP;}
-extern "C" uint32_t koronos_console_input_dropped(void){return dropped;}
+extern "C" uint32_t koronos_console_input_available(void){
+    const uint32_t h=__atomic_load_n(&head,__ATOMIC_ACQUIRE);
+    const uint32_t t=__atomic_load_n(&tail,__ATOMIC_ACQUIRE);
+    return (h+CAP-t)%CAP;
+}
+extern "C" uint32_t koronos_console_input_dropped(void){
+    return __atomic_load_n(&dropped,__ATOMIC_RELAXED);
+}
 extern "C" int koronos_console_input_get(void){
     for(;;){int value=koronos_console_input_pop();if(value>=0)return value;
         __asm__ volatile("sti; hlt; cli":::"memory");}
