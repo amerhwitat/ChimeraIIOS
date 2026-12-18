@@ -43,7 +43,7 @@ static EFI_STATUS read_boot_order(UINT16 **Order, UINTN *Count) {
 
 static EFI_STATUS read_boot_entry(UINT16 Number, CHM_BOOT_ENTRY *Entry) {
   CHAR16 Name[9] = L"Boot0000";
-  UINTN Size = 0, DescChars = 0, Remaining;
+  UINTN Size = 0, Remaining;
   UINT8 *Buffer = NULL, *Cursor;
   CHM_EFI_LOAD_OPTION *Option;
   EFI_STATUS Status;
@@ -69,7 +69,7 @@ static EFI_STATUS read_boot_entry(UINT16 Number, CHM_BOOT_ENTRY *Entry) {
   Remaining = Size - sizeof(CHM_EFI_LOAD_OPTION);
   while (Remaining >= sizeof(CHAR16)) {
     if (*(CHAR16 *)Cursor == 0) break;
-    Cursor += sizeof(CHAR16); Remaining -= sizeof(CHAR16); DescChars++;
+    Cursor += sizeof(CHAR16); Remaining -= sizeof(CHAR16);
   }
   if (Remaining < sizeof(CHAR16)) {
     uefi_call_wrapper(BS->FreePool, 1, Buffer); return EFI_COMPROMISED_DATA;
