@@ -25,13 +25,13 @@ PARENT="$(lsblk -n -o PKNAME "$SOURCE" | head -n1 | tr -d ' ')"
 [[ -n "$PART" && -n "$PARENT" ]] || { echo "Cannot safely resolve ESP disk/partition." >&2; exit 7; }
 DISK="/dev/$PARENT"
 [[ -b "$DISK" ]] || { echo "Resolved parent disk is not a block device: $DISK" >&2; exit 7; }
-REL="\${LOADER//\\\\//}"
-REL="\${REL#/}"
+REL="${LOADER//\\//}"
+REL="${REL#/}"
 [[ -f "$ESP/$REL" ]] || { echo "EFI loader not found: $ESP/$REL" >&2; exit 8; }
 BEFORE="$(efibootmgr | sed -n 's/^BootOrder: *//p' | head -n1)"
 echo "ESP: $SOURCE (disk $DISK, partition $PART)"
 echo "EFI loader: $LOADER"
-echo "Existing BootOrder: \${BEFORE:-<empty>}"
+echo "Existing BootOrder: ${BEFORE:-<empty>}"
 echo "The new Chimera entry will be appended; existing entries are not intentionally reordered."
 if (( ! APPLY )); then echo "DRY RUN: no EFI variables changed. Re-run with --apply."; exit 0; fi
 efibootmgr --create --disk "$DISK" --part "$PART" --label "$LABEL" --loader "$LOADER"
@@ -41,4 +41,4 @@ if [[ -n "$BEFORE" && "$AFTER" != "$BEFORE,"* ]]; then
   efibootmgr --bootorder "$BEFORE" || true
   exit 9
 fi
-echo "Registered Chimera UEFI entry. Verified BootOrder: \${AFTER:-<empty>}"
+echo "Registered Chimera UEFI entry. Verified BootOrder: ${AFTER:-<empty>}"
