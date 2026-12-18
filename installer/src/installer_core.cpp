@@ -92,12 +92,49 @@ static std::string capture_command(const std::string& cmd) {
   CHIMERA_PCLOSE(pipe);
   return out;
 }
+static bool path_contains(const fs::path& parent,const fs::path& child) {
+  auto p=parent.begin(), c=child.begin();
+  for(;p!=parent.end();++p,++c) if(c==child.end() || *p!=*c) return false;
+  return true;
+}
 int Installer::copy_tree(const fs::path& src,const fs::path& dst) const {
-  if(!fs::exists(src)) return 2; fs::create_directories(dst);
-  for(auto& e:fs::recursive_directory_iterator(src)){ auto out=dst/fs::relative(e.path(),src);
-    if(e.is_directory()) fs::create_directories(out);
-    else if(e.is_regular_file()){fs::create_directories(out.parent_path());fs::copy_file(e.path(),out,fs::copy_options::overwrite_existing);}
-  } return 0;
+  std::error_code ec;
+  const fs::path source=fs::canonical(src,ec);
+  if(ec || !fs::is_directory(source)) return 2;
+  const fs::path target=fs::weakly_canonical(dst,ec);
+  if(ec || target.empty()) return 2;
+  // Copying into the source (or replacing an ancestor of it) can recurse into
+  // newly-created output or overwrite the input tree. Reject both directions.
+  if(path_contains(source,target) || path_contains(target,source)) return 2;
+
+  // Preflight the complete source before creating output. Do not follow or
+  // copy symlinks: a source tree must not redirect deployment outside its root.
+  for(fs::recursive_directory_iterator it(source,ec),end;it!=end && !ec;it.increment(ec)) {
+    const fs::file_status status=it->symlink_status(ec);
+    if(ec) return 3;
+    if(fs::is_symlink(status) || (!fs::is_directory(status) && !fs::is_regular_file(status)))
+      return 3;
+  }
+  if(ec) return 3;
+
+  const fs::file_status target_status=fs::symlink_status(dst,ec);
+  if(!ec && fs::is_symlink(target_status)) return 4;
+  ec.clear();
+  fs::create_directories(dst,ec);
+  if(ec) return 4;
+  for(fs::recursive_directory_iterator it(source,ec),end;it!=end && !ec;it.increment(ec)) {
+    const fs::file_status status=it->symlink_status(ec);
+    if(ec || fs::is_symlink(status)) return 3;
+    const fs::path out=dst/fs::relative(it->path(),source,ec);
+    if(ec) return 4;
+    if(fs::is_directory(status)) fs::create_directories(out,ec);
+    else if(fs::is_regular_file(status)) {
+      fs::create_directories(out.parent_path(),ec);
+      if(!ec) fs::copy_file(it->path(),out,fs::copy_options::overwrite_existing,ec);
+    }
+    if(ec) return 4;
+  }
+  return ec ? 4 : 0;
 }
 int Installer::execute(const InstallPlan& p,bool confirmed) {
   std::cout<<"Chimera II Setup — Koronos installation transaction\n";
