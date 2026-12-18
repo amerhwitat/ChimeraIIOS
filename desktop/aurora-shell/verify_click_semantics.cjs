@@ -403,7 +403,9 @@ async function main() {
       await sleep(55);
       await input.click(rect.x, rect.y);
       await waitFor("!!document.querySelector('#dialogLayer .dialog')", 5000);
-      await sleep(80);
+      // let the 160 ms win-in animation settle: aiming the close click while
+      // the dialog is still scaling in lands where the button was, not is.
+      await sleep(250);
       observations.triple_click = {
         windows: await evalJS(windowObs()),
         selected: await evalJS(selectedObs()),

@@ -167,7 +167,7 @@
     "desktop_gadgets": {
       "first": {
         "cards": 3,
-        "clock": "Dec 18, 2026, 9:50:09 AM",
+        "clock": "Dec 18, 2026, 10:29:30 AM",
         "session": null,
         "weather": "Choose location to request local forecast",
         "place": "Not shared",
@@ -176,7 +176,7 @@
         "dir": "ltr"
       },
       "later": {
-        "clock": "Dec 18, 2026, 9:50:10 AM",
+        "clock": "Dec 18, 2026, 10:29:32 AM",
         "geo": 0
       },
       "clicked": {
@@ -234,14 +234,14 @@
     "desktop": {
       "path": "evidence/clicks-chimera.png",
       "filename": "clicks-chimera.png",
-      "bytes": 217913,
-      "sha256": "3c269f1cdabc307ea07bed82b93eb1f2bb71e2518c16fc876ae96be029308d43"
+      "bytes": 218128,
+      "sha256": "94c9bfd2b0d698a08a0244fe6c9f0b1f87b297ef2bdf5f3bc15f7a92f63ff41a"
     },
     "compact_scrollbars": {
       "path": "evidence/clicks-chimera-compact.png",
       "filename": "clicks-chimera-compact.png",
-      "bytes": 120505,
-      "sha256": "a2bb71cdca027f9f993cd50ea7a750bc3564f8e54650ba50701c1c0417ece57f"
+      "bytes": 120720,
+      "sha256": "0a0b53986000073f413faef313279a5c4089a7e23644e1c4fa153dff1268c3e1"
     }
   }
 }
