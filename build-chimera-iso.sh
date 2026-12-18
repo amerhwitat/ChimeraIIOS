@@ -501,20 +501,30 @@ run_stage(){ CURRENT_STAGE="$1"; log_info "Starting stage: $1"; "$2"; state_mark
 
 check_deps(){
   header 'BUILD DEPENDENCIES'
-  if ! command -v docker >/dev/null || ! command -v cpio >/dev/null || ! command -v grub-mkrescue >/dev/null || ! command -v xorriso >/dev/null || ! command -v mksquashfs >/dev/null; then
+  # GRUB names this utility grub-mkrescue on Debian and grub2-mkrescue on
+  # several RPM-based distributions. Accept both without weakening other gates.
+  GRUB_MKRESCUE="$(command -v grub-mkrescue 2>/dev/null || command -v grub2-mkrescue 2>/dev/null || true)"
+  local missing=()
+  command -v docker >/dev/null 2>&1 || missing+=(docker)
+  command -v cpio >/dev/null 2>&1 || missing+=(cpio)
+  [[ -n "$GRUB_MKRESCUE" ]] || missing+=("grub-mkrescue/grub2-mkrescue")
+  command -v xorriso >/dev/null 2>&1 || missing+=(xorriso)
+  command -v mksquashfs >/dev/null 2>&1 || missing+=(mksquashfs)
+  if (("${#missing[@]}" > 0)); then
+    log_error "Missing required build tools: ${missing[*]}"
     if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
       bash "$SCRIPT_DIR/tools/chimera-build-deps.sh" || { log_error 'Build dependency fallback installer failed'; exit 2; }
+      GRUB_MKRESCUE="$(command -v grub-mkrescue 2>/dev/null || command -v grub2-mkrescue 2>/dev/null || true)"
     else
-      log_error 'Required build tools are missing. Install Docker, cpio, grub-mkrescue, xorriso and mksquashfs; optional fallback: CHIMERA_INSTALL_BUILD_DEPS=1.'
+      log_error 'Install the missing tools, or rerun with --install-build-deps (requires root/sudo and package-manager access).'
       exit 2
     fi
   fi
-  command -v docker >/dev/null || { log_error 'Docker is required'; exit 2; }
-  command -v cpio >/dev/null || { log_error 'cpio is required'; exit 2; }
-  command -v grub-mkrescue >/dev/null || { log_error 'grub-mkrescue is required'; exit 2; }
-  command -v xorriso >/dev/null || { log_error 'xorriso is required'; exit 2; }
-  command -v mksquashfs >/dev/null || { log_error 'mksquashfs is required'; exit 2; }
-  command -v busybox >/dev/null || log_warning 'busybox unavailable on host; create_installer currently requires host BusyBox. Install busybox-static (Debian/Ubuntu) before the installer stage.'
+  command -v docker >/dev/null 2>&1 || { log_error "Docker CLI is required"; exit 2; }
+  command -v cpio >/dev/null 2>&1 || { log_error "cpio is required"; exit 2; }
+  [[ -n "$GRUB_MKRESCUE" ]] || { log_error "grub-mkrescue or grub2-mkrescue is required"; exit 2; }
+  command -v xorriso >/dev/null 2>&1 || { log_error "xorriso is required"; exit 2; }
+  command -v mksquashfs >/dev/null 2>&1 || { log_error "mksquashfs is required"; exit 2; }
   # Docker CLI presence does not imply that a daemon is running. Diagnose the
   # endpoint and optionally start a local Linux daemon when explicitly enabled.
   if ! docker info >/dev/null 2>&1; then
