@@ -1,6 +1,6 @@
 # W2K-ASM reference audit and native-port plan
 
-Source: user-provided `W2K-ASM.txt` (27,751,702 bytes; 921,434 lines; SHA-256 to be recorded from the original upload by the maintainer). This file is a heterogeneous legacy source collection, not a buildable OS or a complete desktop/userspace implementation. It contains Microsoft/IBM-era code and documentation with architecture-specific assumptions. Treat it as a behavioral/specification reference only. Do not copy source verbatim without a licensing/provenance review.
+Source: user-provided `W2K-ASM.txt` (27,751,702 bytes; 921,434 lines; SHA-256 `58bc2023274e8c805e6c8bf55e5a8a30f255718bf64e0f50acbe7a0315abb64c` (recorded in `docs/reference/W2K-ASM.txt.manifest`)). This file is a heterogeneous legacy source collection, not a buildable OS or a complete desktop/userspace implementation. It contains Microsoft/IBM-era code and documentation with architecture-specific assumptions. Treat it as a behavioral/specification reference only. Do not copy source verbatim without a licensing/provenance review.
 
 ## Source inventory observed
 
@@ -59,3 +59,8 @@ This audit is a shared reference baseline only. It does not claim that any of th
 ## Original attachment preservation
 
 The original upload is 27,751,702 bytes. This Markdown audit is not a replacement for the original source. Preserve the original file as a versioned Git LFS artifact or release asset after checking repository LFS policy, storage quota, licensing/provenance, and checksum. Do not silently substitute this audit for the source attachment.
+
+
+## Repository availability clarification
+
+The original attachment is not checked into this repository. The SHA-256/size/line-count manifest records the user-provided artifact, and this audit records observations from the previously surfaced excerpts; it is not a substitute for re-opening and tracing the complete original bytes. No W2K-ASM source has been copied into this repository, and no routine is claimed as a direct port. See `docs/engineering/CROSS_OS_W2K_LINUX_IMPLEMENTATION_GAP_AUDIT_2026-12-18.md` for the current source-to-code gap matrix and Linux reference paths.
