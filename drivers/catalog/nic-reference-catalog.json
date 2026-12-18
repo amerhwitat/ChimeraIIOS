@@ -141,6 +141,55 @@
       "port": "USB host controller, CDC descriptor parsing, endpoints, packet framing and hotplug"
     },
     {
+      "id": "vmware-vmxnet3",
+      "vendor": "VMware",
+      "pci": [
+        "15ad:07b0"
+      ],
+      "linux": "vmxnet3",
+      "priority": "P0",
+      "scope": "VMware Workstation/Player/ESXi virtual Ethernet",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/vmxnet3",
+      "port": "VMware shared-memory command path, TX/RX rings, DMA mapping, interrupt moderation, feature negotiation and reset; native implementation required"
+    },
+    {
+      "id": "vmware-e1000",
+      "vendor": "Intel / VMware virtual hardware",
+      "pci": [
+        "8086:100e",
+        "8086:100f"
+      ],
+      "linux": "e1000",
+      "priority": "P0",
+      "scope": "VMware legacy E1000 virtual Ethernet",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000",
+      "port": "MMIO BAR, bus mastering, descriptor rings, DMA buffers, link state, interrupt/poll path and reset"
+    },
+    {
+      "id": "vmware-e1000e",
+      "vendor": "Intel / VMware virtual hardware",
+      "pci": [
+        "8086:10d3"
+      ],
+      "linux": "e1000e",
+      "priority": "P1",
+      "scope": "VMware E1000E virtual Ethernet",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/intel/e1000e",
+      "port": "MAC/PHY initialization, descriptor rings, DMA, link negotiation, interrupts and power/reset handling"
+    },
+    {
+      "id": "vmware-pcnet",
+      "vendor": "AMD / VMware legacy virtual hardware",
+      "pci": [
+        "1022:2000"
+      ],
+      "linux": "pcnet32",
+      "priority": "P2",
+      "scope": "VMware legacy PCnet virtual Ethernet",
+      "source": "https://github.com/torvalds/linux/tree/master/drivers/net/ethernet/amd/pcnet32.c",
+      "port": "LANCE descriptor rings, shared DMA memory, initialization block, CSR access, interrupts and reset"
+    },
+    {
       "id": "virtio-net",
       "vendor": "VirtIO/QEMU",
       "pci": [

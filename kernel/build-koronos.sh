@@ -23,6 +23,7 @@ BUILD="$ROOT/build/koronos/x86_64"
 mkdir -p "$BUILD"
 "$ROOT/tests/kernel/run-frame-allocator-host-tests.sh"
 bash "$ROOT/tests/kernel/run-initramfs-newc-tests.sh"
+bash "$ROOT/tests/kernel/run-nic-detection-tests.sh"
 python3 "$ROOT/tools/isa/generate_registry.py"
 CXX="${CXX:-g++}"; NASM="${NASM:-nasm}"; LD="${LD:-ld}"
 # Koronos boot code must run on the architectural x86-64 baseline used by
