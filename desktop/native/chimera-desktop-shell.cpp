@@ -102,7 +102,9 @@ void taskbar_hover_enter(GtkEventControllerMotion*,double,double,gpointer data){
 void taskbar_hover_leave(GtkEventControllerMotion*,gpointer data){auto*button=GTK_WIDGET(data);gpointer stored=g_object_get_data(G_OBJECT(button),"chm-hover-timer");if(stored){g_source_remove(GPOINTER_TO_UINT(stored));g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);}}
 GdkContentProvider* prepare_app_drag(GtkDragSource*,double,double,gpointer data){const char*action=static_cast<const char*>(data);std::string payload="app:"+std::string(action?action:"");return gdk_content_provider_new_typed(G_TYPE_STRING,payload.c_str());}
 gboolean accept_shortcut_drop(GtkDropTarget*,const GValue*value,double,double,gpointer data){
- if(!G_VALUE_HOLDS_STRING(value))return FALSE;const char*payload=g_value_get_string(value);if(!payload||std::strncmp(payload,"app:",4)!=0)return FALSE;
+ if(!G_VALUE_HOLDS_STRING(value)) return FALSE;
+ const char*payload=g_value_get_string(value);
+ if(!payload||std::strncmp(payload,"app:",4)!=0) return FALSE;
  chm::shell::DropRequest request;request.same_session=true;request.source_exists=true;request.target_is_directory=true;request.target_is_desktop=true;
  if(chm::shell::evaluate_drop(request)!=chm::shell::DropAction::CreateSessionShortcut)return FALSE;
  auto*box=GTK_BOX(data);GtkWidget*label=gtk_label_new((std::string("Shortcut: ")+payload+ "  •  session only").c_str());gtk_widget_set_halign(label,GTK_ALIGN_START);gtk_box_append(box,label);return TRUE;
