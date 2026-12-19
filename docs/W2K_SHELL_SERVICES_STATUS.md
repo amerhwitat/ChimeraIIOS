@@ -41,9 +41,9 @@ This is an initramfs-backed VFS foundation, not a persistent disk filesystem. Th
 
 ## Display/compositor boundary
 
-The 800x600 choice is currently a GTK window-size fallback and a tested mode-selection policy. It does not reprogram GOP/VGA or change the physical scanout mode. The supplied W2K VFLAT/VxD code is not used.
+The Multiboot2 header now requests an 800x600x32 RGB framebuffer. The kernel parses and validates the bootloader's actual framebuffer tag, maps it through the verified physical map, and exposes a clipped fill-rectangle API. If the bootloader cannot honor the request, the backend reports the actual supported RGB mode; it does not attempt unsafe VGA/VxD programming. The GTK host shell also retains an 800x600 window-size fallback. The supplied W2K VFLAT/VxD code is not used.
 
-The freestanding kernel still lacks a production graphics mode-setting API, input-to-window routing, compositor surface protocol, focus/z-order manager, and a ring-3 desktop client ABI. The generic VGA registration is not a native compositor. These components require a separate kernel graphics/input/window-server implementation and hardware/VM acceptance; this change does not pretend otherwise.
+The freestanding kernel still lacks input-to-window routing, compositor surface protocol, focus/z-order manager, and a ring-3 desktop client ABI. The framebuffer backend is a low-level display surface, not a native compositor. These components require a separate kernel graphics/input/window-server implementation and hardware/VM acceptance; this change does not pretend otherwise.
 
 ## Validation
 
