@@ -7,7 +7,7 @@ namespace fs=std::filesystem;
 static void check(bool b,const char*x,int n){if(!b){std::cerr<<"failed "<<x<<" line "<<n<<'\n';std::exit(1);}}
 #define CHECK(x) check(static_cast<bool>(x),#x,__LINE__)
 int main(){
- chm::shell::ChangeBroker b(2);auto a=b.publish("A","created","fs:/a");b.publish("B","deleted","fs:/b");b.publish("A","changed","fs:/c");b.publish("A","renamed","fs:/d");auto ev=b.poll("A",a,8);CHECK(ev.size()==2&&ev[0].kind=="changed");CHECK(b.poll("B",0,8).size()==1&&b.poll("C",0,8).empty());
+ chm::shell::ChangeBroker b(2);auto a=b.publish("A","created","fs:/a");b.publish("B","deleted","fs:/b");b.publish("A","changed","fs:/c");b.publish("A","renamed","fs:/d");auto ev=b.poll("A",a,2);CHECK(ev.size()==2&&ev[0].kind=="changed");CHECK(b.poll("B",0,2).size()==1&&b.poll("C",0,2).empty());
  chm::shell::TaskbarHoverActivator h(500);h.enter(1000);CHECK(!h.should_activate(1499)&&h.should_activate(1500));h.leave();CHECK(!h.should_activate(2000));
  using chm::shell::DropAction;chm::shell::DropRequest d;d.same_session=d.source_exists=d.target_is_directory=d.target_is_desktop=true;CHECK(chm::shell::evaluate_drop(d)==DropAction::CreateSessionShortcut);d.source_is_symlink=true;CHECK(chm::shell::evaluate_drop(d)==DropAction::Reject);d.source_is_symlink=false;d.same_session=false;CHECK(chm::shell::evaluate_drop(d)==DropAction::Reject);
  auto m=chm::shell::choose_display_mode({{1920,1080},{800,600},{640,480}});CHECK(m.width==800&&m.height==600);m=chm::shell::choose_display_mode({{1024,768},{640,480}});CHECK(m.width==640&&m.height==480);
