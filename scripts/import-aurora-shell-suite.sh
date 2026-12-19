@@ -25,8 +25,21 @@ CACHE="${CHIMERA_SHELL_CACHE:-/var/tmp/chimera-shell-cache-${UID:-$(id -u)}}"
 MODE="${CHIMERA_SHELL_MODE:-source-first}"
 mkdir -p "$PREFIX/bin" "$PREFIX/share/chimera/aurora/shells" "$CACHE"
 cp "$ROOT/aurora/shells/registry.json" "$PREFIX/share/chimera/aurora/shells/registry.json"
-log(){ printf '[AURORA-SHELL] %s\n' "$*"; }
+# Logging must stay on stderr: build_source captures clone() output with
+# src="$(clone ...)", and stdout log lines would corrupt the captured path
+# (cold CI caches always hit "Cloning <id>" first, which broke zsh staging).
+log(){ printf '[AURORA-SHELL] %s\n' "$*" >&2; }
 have(){ command -v "$1" >/dev/null 2>&1; }
+# The terminal suite bootstraps rustup into $HOME/.cargo/bin for WezTerm and
+# Alacritty; sudo's secure_path omits that directory. Nushell's source build
+# needs cargo on PATH, and rustup then applies nushell's pinned
+# rust-toolchain.toml channel instead of whatever the host distro ships.
+if [[ -d "${HOME:-}/.cargo/bin" ]]; then
+  case ":$PATH:" in
+    *":$HOME/.cargo/bin:"*) ;;
+    *) export PATH="$HOME/.cargo/bin:$PATH" ;;
+  esac
+fi
 TARGET_ARCH="${CHIMERA_TARGET_ARCH:-$(uname -m)}"
 normalize_arch() {
   case "$1" in
