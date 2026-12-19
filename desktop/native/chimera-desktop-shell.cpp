@@ -23,6 +23,17 @@ const char* desktop_name() {
   return "Aurora Wayland Glass Desktop";
 }
 
+chm::shell::ChangeBroker change_broker(256);
+std::string shell_session_id="gtk-session-"+std::to_string(static_cast<unsigned long long>(getpid()));
+void home_changed(GFileMonitor*,GFile*file,GFile*,GFileMonitorEvent event,gpointer){
+ const char*kind="changed";
+ if(event==G_FILE_MONITOR_EVENT_CREATED)kind="created";
+ else if(event==G_FILE_MONITOR_EVENT_DELETED)kind="deleted";
+ else if(event==G_FILE_MONITOR_EVENT_MOVED||event==G_FILE_MONITOR_EVENT_RENAMED)kind="renamed";
+ gchar*path=file?g_file_get_path(file):nullptr;std::string item="fs:/";
+ if(path){const std::string root=g_get_home_dir();std::string full(path);if(full.rfind(root+"/",0)==0)item+=full.substr(root.size()+1);else if(full!=root)item+="external";g_free(path);}
+ change_broker.publish(shell_session_id,kind,item);
+}
 void set_status(const std::string& text) {
   if (status_label) gtk_label_set_text(status_label, text.c_str());
 }
@@ -422,6 +433,11 @@ void activate(GtkApplication* app, gpointer) {
   gtk_label_set_wrap(status_label, TRUE);
   gtk_box_append(GTK_BOX(footer), GTK_WIDGET(status_label));
   gtk_box_append(GTK_BOX(root), footer);
+  GFile* home=g_file_new_for_path(g_get_home_dir());GError* monitor_error=nullptr;
+  GFileMonitor* monitor=g_file_monitor_directory(home,G_FILE_MONITOR_WATCH_MOVES,nullptr,&monitor_error);
+  g_object_unref(home);
+  if(monitor){g_signal_connect(monitor,"changed",G_CALLBACK(home_changed),nullptr);g_object_set_data_full(G_OBJECT(window),"chm-home-change-monitor",monitor,g_object_unref);}
+  if(monitor_error){g_warning("Home change notifications unavailable: %s",monitor_error->message);g_error_free(monitor_error);}
   gtk_window_present(GTK_WINDOW(window));
   if (self_test) g_idle_add([](gpointer data) -> gboolean {
     g_application_quit(G_APPLICATION(data));
