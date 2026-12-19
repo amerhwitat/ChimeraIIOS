@@ -2,9 +2,9 @@ name: W2K read-only namespace provider
 on:
   push:
     paths:
-      - "desktop/native/chm_namespace*"
-      - "tools/chm_namespace*"
-      - "tests/chm_namespace_tests.cpp"
+      - "desktop/native/chm_namespace*"\n      - "desktop/native/chm_shell_services*"
+      - "tools/chm_namespace*"\n      - "tools/chm_shell_services*"
+      - "tests/chm_namespace_tests.cpp"\n      - "tests/chm_shell_services_tests.cpp"\n      - "desktop/native/chm_shell_services_tests.cpp"
       - "desktop/native/chimera-desktop-shell.cpp"
       - "desktop/native/CMakeLists.txt"
       - "CMakeLists.txt"
