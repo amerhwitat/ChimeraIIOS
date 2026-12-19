@@ -64,10 +64,10 @@ class ReadOnlyFilesystemNamespace {
     if(id.rfind("fs:/",0)!=0)throw std::invalid_argument("namespace ID has an unsupported provider prefix");
     std::string decoded;const std::string encoded=id.substr(4);
     for(std::size_t i=0;i<encoded.size();++i){if(encoded[i]!='%'){decoded.push_back(encoded[i]);continue;}if(i+2>=encoded.size())throw std::invalid_argument("malformed namespace ID");int hi=hex_value(encoded[i+1]),lo=hex_value(encoded[i+2]);if(hi<0||lo<0)throw std::invalid_argument("malformed namespace ID");decoded.push_back(static_cast<char>((hi<<4)|lo));i+=2;}
-    fs::path rel=fs::u8path(decoded);if(rel.is_absolute())throw std::invalid_argument("absolute namespace path rejected");for(const auto&part:rel)if(part==".."||part==".")throw std::invalid_argument("path traversal rejected");return decoded;
+    fs::path rel=fs::path(decoded);if(rel.is_absolute())throw std::invalid_argument("absolute namespace path rejected");for(const auto&part:rel)if(part==".."||part==".")throw std::invalid_argument("path traversal rejected");return decoded;
   }
   fs::path checked_path(const std::string& text)const{
-    fs::path rel=fs::u8path(text);if(rel.is_absolute())throw std::invalid_argument("absolute namespace path rejected");fs::path current=root_;
+    fs::path rel=fs::path(text);if(rel.is_absolute())throw std::invalid_argument("absolute namespace path rejected");fs::path current=root_;
     for(const auto&part:rel){if(part==".."||part==".")throw std::invalid_argument("path traversal rejected");current/=part;std::error_code ec;auto st=fs::symlink_status(current,ec);if(ec||fs::is_symlink(st))throw std::runtime_error("symlink or inaccessible path component rejected");}
     std::error_code ec;fs::path canonical=fs::canonical(current,ec);if(ec)throw std::runtime_error("namespace item does not exist");fs::path within=canonical.lexically_relative(root_);
     if(canonical!=root_&&(within.empty()||*within.begin()=="..")) {
