@@ -557,7 +557,7 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     } else {
         console_write("[MM  ] ERROR: bootstrap physical mapping contract is invalid");
     }
-    const int display_init = (physmap_init == 0) ? koronos_display_init(ctx->boot_info) : -1;
+    const int display_init = (physmap_init == 0) ? koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info))) : -1;
     if (display_init == 0) {
         const koronos_display_info *display = koronos_display_get_info();
         console_write("[GFX ] Multiboot RGB framebuffer backend ready");
