@@ -1,0 +1,136 @@
+{
+  "schema": "CHIMERA-VOICECONNECT-APPICON-SOURCES-1",
+  "method": "Cell boxes were measured from the committed sheets with detect_voiceconnect_app_icons.py: ink mask against the modal background, then connected components in row-major order (purple button sheet) or the largest component (video-call badge). Windows.Media.Ocr returned no readable label on any sheet, so every id is a grid position (or the badge's operator-described subject) and `label` stays null - no icon name is invented.",
+  "tile": {
+    "size": 112,
+    "pad": 4,
+    "corner_radius": 24,
+    "feather": 1.2
+  },
+  "sources": [
+    {
+      "file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "width": 2048,
+      "height": 1451,
+      "rows": 2,
+      "columns": 3,
+      "id_prefix": "vc-btn",
+      "attachment_description": "purple 3x2 circular buttons",
+      "ocr": "Windows.Media.Ocr (en-US): no readable label in this sheet",
+      "labels": [
+        {
+          "id": "vc-btn-r1c1",
+          "label": null,
+          "ocr_raw": "",
+          "row": 1,
+          "column": 1,
+          "cell_box": [
+            198,
+            182,
+            705,
+            689
+          ],
+          "detection": "connected components (row-major)"
+        },
+        {
+          "id": "vc-btn-r1c2",
+          "label": null,
+          "ocr_raw": "",
+          "row": 1,
+          "column": 2,
+          "cell_box": [
+            770,
+            181,
+            1278,
+            689
+          ],
+          "detection": "connected components (row-major)"
+        },
+        {
+          "id": "vc-btn-r1c3",
+          "label": null,
+          "ocr_raw": "",
+          "row": 1,
+          "column": 3,
+          "cell_box": [
+            1342,
+            180,
+            1852,
+            690
+          ],
+          "detection": "connected components (row-major)"
+        },
+        {
+          "id": "vc-btn-r2c1",
+          "label": null,
+          "ocr_raw": "",
+          "row": 2,
+          "column": 1,
+          "cell_box": [
+            198,
+            778,
+            705,
+            1285
+          ],
+          "detection": "connected components (row-major)"
+        },
+        {
+          "id": "vc-btn-r2c2",
+          "label": null,
+          "ocr_raw": "",
+          "row": 2,
+          "column": 2,
+          "cell_box": [
+            770,
+            778,
+            1278,
+            1286
+          ],
+          "detection": "connected components (row-major)"
+        },
+        {
+          "id": "vc-btn-r2c3",
+          "label": null,
+          "ocr_raw": "",
+          "row": 2,
+          "column": 3,
+          "cell_box": [
+            1342,
+            777,
+            1852,
+            1287
+          ],
+          "detection": "connected components (row-major)"
+        }
+      ]
+    },
+    {
+      "file": "voiceconnect-videocall-glossy-1254.jpg",
+      "sha256": "54de7425269dc0e9bca51fb430511b244dfe10b845e42310ca8c512c47c73bd8",
+      "width": 1254,
+      "height": 1254,
+      "rows": 1,
+      "columns": 1,
+      "id_prefix": "vc-app",
+      "attachment_description": "blue glossy video-call icon (globe + camera + four people)",
+      "ocr": "Windows.Media.Ocr (en-US): no readable label in this sheet",
+      "labels": [
+        {
+          "id": "vc-app-videocall",
+          "label": null,
+          "ocr_raw": "",
+          "row": 1,
+          "column": 1,
+          "cell_box": [
+            172,
+            276,
+            994,
+            1098
+          ],
+          "detection": "largest connected component"
+        }
+      ]
+    }
+  ]
+}
