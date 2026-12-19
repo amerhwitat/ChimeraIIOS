@@ -10,6 +10,9 @@
 #include <string>
 #include <vector>
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <cstdlib>
 
 namespace {
 const char* desktop_id = "aurora";
@@ -97,17 +100,43 @@ void search_changed(GtkSearchEntry* entry,gpointer data){
  try{chm::namespace_fs::ReadOnlyFilesystemNamespace fs(g_get_home_dir());chm::shell::FilesystemQueryProvider query(fs);auto hits=query.search(raw,40,12);std::string summary=std::to_string(hits.size())+" match(es): ";for(std::size_t i=0;i<hits.size()&&i<6;++i){if(i)summary+=", ";summary+=hits[i].entry.name;}if(hits.size()>6)summary+=" …";gtk_label_set_text(state->result,summary.c_str());}
  catch(const std::exception&e){gtk_label_set_text(state->result,e.what());}
 }
-gboolean hover_open_menu(gpointer data){auto*button=GTK_WIDGET(data);g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);gtk_menu_button_popup(GTK_MENU_BUTTON(button));return G_SOURCE_REMOVE;}
-void taskbar_hover_enter(GtkEventControllerMotion*,double,double,gpointer data){auto*button=GTK_WIDGET(data);if(g_object_get_data(G_OBJECT(button),"chm-hover-timer"))return;guint id=g_timeout_add(500,hover_open_menu,button);g_object_set_data(G_OBJECT(button),"chm-hover-timer",GUINT_TO_POINTER(id));}
-void taskbar_hover_leave(GtkEventControllerMotion*,gpointer data){auto*button=GTK_WIDGET(data);gpointer stored=g_object_get_data(G_OBJECT(button),"chm-hover-timer");if(stored){g_source_remove(GPOINTER_TO_UINT(stored));g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);}}
+gboolean hover_open_menu(gpointer data){auto*button=GTK_WIDGET(data);g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);if(taskbar_hover.should_activate(static_cast<std::uint64_t>(g_get_monotonic_time()/1000)))gtk_menu_button_popup(GTK_MENU_BUTTON(button));return G_SOURCE_REMOVE;}
+void taskbar_hover_enter(GtkEventControllerMotion*,double,double,gpointer data){auto*button=GTK_WIDGET(data);if(g_object_get_data(G_OBJECT(button),"chm-hover-timer"))return;taskbar_hover.enter(static_cast<std::uint64_t>(g_get_monotonic_time()/1000));guint id=g_timeout_add(500,hover_open_menu,button);g_object_set_data(G_OBJECT(button),"chm-hover-timer",GUINT_TO_POINTER(id));}
+void taskbar_hover_leave(GtkEventControllerMotion*,gpointer data){taskbar_hover.leave();auto*button=GTK_WIDGET(data);gpointer stored=g_object_get_data(G_OBJECT(button),"chm-hover-timer");if(stored){g_source_remove(GPOINTER_TO_UINT(stored));g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);}}
+chm::shell::TaskbarHoverActivator taskbar_hover(500);
 GdkContentProvider* prepare_app_drag(GtkDragSource*,double,double,gpointer data){const char*action=static_cast<const char*>(data);std::string payload="app:"+std::string(action?action:"");return gdk_content_provider_new_typed(G_TYPE_STRING,payload.c_str());}
+bool create_desktop_shortcut(const std::string& action){
+ const char*exec=nullptr;const char*name=nullptr;
+ if(action=="terminal"){exec="x-terminal-emulator";name="Terminal";}
+ else if(action=="files"){exec="xdg-open";name="Files";}
+ else if(action=="browser"){exec="xdg-open https://www.example.com";name="Web";}
+ else if(action=="settings"){exec="gnome-control-center";name="Settings";}
+ else if(action=="dos"){exec="dosbox";name="DOS Applications";}
+ else return false;
+ const char*desktop=g_get_user_special_dir(G_USER_DIRECTORY_DESKTOP);if(!desktop||!*desktop)return false;
+ struct stat st{};if(lstat(desktop,&st)!=0||!S_ISDIR(st.st_mode))return false;
+ char*real_desktop=realpath(desktop,nullptr);char*real_home=realpath(g_get_home_dir(),nullptr);
+ if(!real_desktop||!real_home){free(real_desktop);free(real_home);return false;}
+ std::string dir(real_desktop),home(real_home);free(real_desktop);free(real_home);
+ if(dir.size()<=home.size()||dir.compare(0,home.size(),home)!=0||dir[home.size()]!='/')return false;
+ const std::string file=dir+"/Chimera-"+action+".desktop";
+ const int fd=open(file.c_str(),O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0700);
+ if(fd<0)return false;
+ const std::string body=std::string("[Desktop Entry]\nType=Application\nName=")+name+"\nExec="+exec+"\nTerminal=false\n";
+ std::size_t done=0;while(done<body.size()){const ssize_t n=write(fd,body.data()+done,body.size()-done);if(n<=0){close(fd);unlink(file.c_str());return false;}done+=static_cast<std::size_t>(n);}
+ const bool ok=fsync(fd)==0&&close(fd)==0;if(!ok)unlink(file.c_str());return ok;
+}
 gboolean accept_shortcut_drop(GtkDropTarget*,const GValue*value,double,double,gpointer data){
  if(!G_VALUE_HOLDS_STRING(value)) return FALSE;
  const char*payload=g_value_get_string(value);
  if(!payload||std::strncmp(payload,"app:",4)!=0) return FALSE;
  chm::shell::DropRequest request;request.same_session=true;request.source_exists=true;request.target_is_directory=true;request.target_is_desktop=true;
  if(chm::shell::evaluate_drop(request)!=chm::shell::DropAction::CreateSessionShortcut)return FALSE;
- auto*box=GTK_BOX(data);GtkWidget*label=gtk_label_new((std::string("Shortcut: ")+payload+ "  •  session only").c_str());gtk_widget_set_halign(label,GTK_ALIGN_START);gtk_box_append(box,label);return TRUE;
+ const std::string action=payload+4;
+ const bool persisted=create_desktop_shortcut(action);
+ auto*box=GTK_BOX(data);GtkWidget*label=gtk_label_new((std::string("Shortcut: ")+action+(persisted?"  •  Desktop":"  •  session only")).c_str());gtk_widget_set_halign(label,GTK_ALIGN_START);gtk_box_append(box,label);
+ if(persisted)set_status("Desktop shortcut created without overwriting an existing file.");else set_status("Desktop folder unavailable or shortcut already exists; kept a session shortcut.");
+ return TRUE;
 }
 void enable_app_drag(GtkWidget*card,const char*action){GtkDragSource*source=gtk_drag_source_new();gtk_drag_source_set_actions(source,GDK_ACTION_COPY);g_signal_connect(source,"prepare",G_CALLBACK(prepare_app_drag),const_cast<char*>(action));gtk_widget_add_controller(card,GTK_EVENT_CONTROLLER(source));}
 
