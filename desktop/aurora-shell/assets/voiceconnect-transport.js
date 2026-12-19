@@ -297,6 +297,7 @@
     }
 
     async _turnCredentials() {
+      // The operator config supplies the HTTPS route (commonly /v1/turn-credentials); it is deliberately not hard-coded here.
       const endpoint = (this.config.ice && this.config.ice.credentials_endpoint) || "";
       if (!endpoint) return [];
       if (!/^https:\/\//i.test(endpoint)) {
