@@ -4,7 +4,8 @@
 #include <cstring>
 static uint32_t framebuffer[800u*600u];
 extern "C" void* koronos_phys_to_virt(uint64_t physical,uint64_t length){
- if(physical!=0x100000u||length>sizeof(framebuffer))return nullptr;return framebuffer;
+ if(physical!=0x100000u||length>sizeof(framebuffer)) return nullptr;
+ return framebuffer;
 }
 static void w32(uint8_t*p,uint32_t v){p[0]=v&255u;p[1]=(v>>8)&255u;p[2]=(v>>16)&255u;p[3]=(v>>24)&255u;}
 static void w64(uint8_t*p,uint64_t v){w32(p,static_cast<uint32_t>(v));w32(p+4,static_cast<uint32_t>(v>>32));}
