@@ -14,6 +14,14 @@ mb2_header:
     dd 0
     dd mb2_header_end - mb2_header
     dd -(MULTIBOOT2_MAGIC + 0 + (mb2_header_end - mb2_header))
+    ; Request a 800x600x32 RGB framebuffer when the bootloader can provide it.
+    dw 5
+    dw 0
+    dd 20
+    dd 800
+    dd 600
+    dd 32
+    align 8
     dw 0
     dw 0
     dd 8
