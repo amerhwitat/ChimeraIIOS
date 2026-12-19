@@ -562,7 +562,7 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
         const koronos_display_info *display = koronos_display_get_info();
         console_write("[GFX ] Multiboot RGB framebuffer backend ready");
         console_write("[GFX ] Current mode width x height: ");
-        console_u32(display->width);
+        console_u32_raw(display->width);
         console_raw(" x ");
         console_u32_raw(display->height);
         console_endline();
