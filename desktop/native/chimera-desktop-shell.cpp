@@ -100,15 +100,15 @@ void search_changed(GtkSearchEntry* entry,gpointer data){
  try{chm::namespace_fs::ReadOnlyFilesystemNamespace fs(g_get_home_dir());chm::shell::FilesystemQueryProvider query(fs);auto hits=query.search(raw,40,12);std::string summary=std::to_string(hits.size())+" match(es): ";for(std::size_t i=0;i<hits.size()&&i<6;++i){if(i)summary+=", ";summary+=hits[i].entry.name;}if(hits.size()>6)summary+=" …";gtk_label_set_text(state->result,summary.c_str());}
  catch(const std::exception&e){gtk_label_set_text(state->result,e.what());}
 }
+chm::shell::TaskbarHoverActivator taskbar_hover(500);
 gboolean hover_open_menu(gpointer data){auto*button=GTK_WIDGET(data);g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);if(taskbar_hover.should_activate(static_cast<std::uint64_t>(g_get_monotonic_time()/1000)))gtk_menu_button_popup(GTK_MENU_BUTTON(button));return G_SOURCE_REMOVE;}
 void taskbar_hover_enter(GtkEventControllerMotion*,double,double,gpointer data){auto*button=GTK_WIDGET(data);if(g_object_get_data(G_OBJECT(button),"chm-hover-timer"))return;taskbar_hover.enter(static_cast<std::uint64_t>(g_get_monotonic_time()/1000));guint id=g_timeout_add(500,hover_open_menu,button);g_object_set_data(G_OBJECT(button),"chm-hover-timer",GUINT_TO_POINTER(id));}
 void taskbar_hover_leave(GtkEventControllerMotion*,gpointer data){taskbar_hover.leave();auto*button=GTK_WIDGET(data);gpointer stored=g_object_get_data(G_OBJECT(button),"chm-hover-timer");if(stored){g_source_remove(GPOINTER_TO_UINT(stored));g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);}}
-chm::shell::TaskbarHoverActivator taskbar_hover(500);
 GdkContentProvider* prepare_app_drag(GtkDragSource*,double,double,gpointer data){const char*action=static_cast<const char*>(data);std::string payload="app:"+std::string(action?action:"");return gdk_content_provider_new_typed(G_TYPE_STRING,payload.c_str());}
 bool create_desktop_shortcut(const std::string& action){
- const char*exec=nullptr;const char*name=nullptr;
+ std::string exec;const char*name=nullptr;
  if(action=="terminal"){exec="x-terminal-emulator";name="Terminal";}
- else if(action=="files"){exec="xdg-open";name="Files";}
+ else if(action=="files"){gchar*uri=g_filename_to_uri(g_get_home_dir(),nullptr,nullptr);if(!uri)return false;exec=std::string("xdg-open ")+uri;g_free(uri);name="Files";}
  else if(action=="browser"){exec="xdg-open https://www.example.com";name="Web";}
  else if(action=="settings"){exec="gnome-control-center";name="Settings";}
  else if(action=="dos"){exec="dosbox";name="DOS Applications";}
@@ -124,7 +124,7 @@ bool create_desktop_shortcut(const std::string& action){
  if(fd<0)return false;
  const std::string body=std::string("[Desktop Entry]\nType=Application\nName=")+name+"\nExec="+exec+"\nTerminal=false\n";
  std::size_t done=0;while(done<body.size()){const ssize_t n=write(fd,body.data()+done,body.size()-done);if(n<=0){close(fd);unlink(file.c_str());return false;}done+=static_cast<std::size_t>(n);}
- const bool ok=fsync(fd)==0&&close(fd)==0;if(!ok)unlink(file.c_str());return ok;
+ const bool synced=fsync(fd)==0;const bool closed=close(fd)==0;const bool ok=synced&&closed;if(!ok)unlink(file.c_str());return ok;
 }
 gboolean accept_shortcut_drop(GtkDropTarget*,const GValue*value,double,double,gpointer data){
  if(!G_VALUE_HOLDS_STRING(value)) return FALSE;
