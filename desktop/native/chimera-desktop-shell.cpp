@@ -3,8 +3,11 @@
 // syscall port. Koronos GUI readiness remains gated on real process execution,
 // graphics/input services, and an OS-native compositor/session implementation.
 #include <gtk/gtk.h>
+#include "chm_namespace.hpp"
 #include <cstring>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace {
 const char* desktop_id = "aurora";
@@ -43,6 +46,51 @@ bool spawn_command(const char* program, const char* argument) {
   return started;
 }
 
+
+struct NamespaceBrowserState {
+  std::unique_ptr<chm::namespace_fs::ReadOnlyFilesystemNamespace> provider;
+  std::vector<std::string> history{"fs:/"};
+  GtkWidget* list=nullptr; GtkWidget* location=nullptr; GtkWidget* status=nullptr;
+};
+struct NamespaceRowData { std::string id; std::string kind; };
+void render_namespace(NamespaceBrowserState* state) {
+  GtkWidget* child=gtk_widget_get_first_child(state->list);
+  while(child){GtkWidget* next=gtk_widget_get_next_sibling(child);gtk_list_box_remove(GTK_LIST_BOX(state->list),child);child=next;}
+  const std::string parent=state->history.back();gtk_label_set_text(GTK_LABEL(state->location),parent.c_str());
+  try{
+    const auto page=state->provider->enumerate(parent,0,256);
+    for(const auto&item:page.entries){
+      const std::string detail=item.name+"  ·  "+item.kind+(item.kind=="file"?"  ·  "+std::to_string(item.size)+" bytes":"");
+      GtkWidget* row=gtk_list_box_row_new();GtkWidget* label=gtk_label_new(detail.c_str());gtk_label_set_xalign(GTK_LABEL(label),0.0f);
+      gtk_widget_set_margin_start(label,10);gtk_widget_set_margin_end(label,10);gtk_widget_set_margin_top(label,8);gtk_widget_set_margin_bottom(label,8);
+      gtk_list_box_row_set_child(GTK_LIST_BOX_ROW(row),label);
+      auto* data=new NamespaceRowData{item.id,item.kind};g_object_set_data_full(G_OBJECT(row),"chm-namespace-row",data,[](gpointer v){delete static_cast<NamespaceRowData*>(v);});
+      gtk_list_box_append(GTK_LIST_BOX(state->list),row);
+    }
+    gtk_label_set_text(GTK_LABEL(state->status),page.has_more?"Read-only view: first 256 entries shown.":"Read-only view: file contents and write operations are not exposed.");
+  }catch(const std::exception&e){gtk_label_set_text(GTK_LABEL(state->status),e.what());}
+}
+void namespace_row_activated(GtkListBox*,GtkListBoxRow*row,gpointer data){
+ auto*state=static_cast<NamespaceBrowserState*>(data);auto*item=static_cast<NamespaceRowData*>(g_object_get_data(G_OBJECT(row),"chm-namespace-row"));if(!item)return;
+ if(item->kind=="directory"){state->history.push_back(item->id);render_namespace(state);}
+ else if(item->kind=="symlink")gtk_label_set_text(GTK_LABEL(state->status),"Symlinks are shown but never followed.");
+ else gtk_label_set_text(GTK_LABEL(state->status),"Read-only item selected. File contents are not opened by this provider.");
+}
+void namespace_back_clicked(GtkButton*,gpointer data){auto*state=static_cast<NamespaceBrowserState*>(data);if(state->history.size()>1)state->history.pop_back();render_namespace(state);}
+void open_files_window(){
+ auto*state=new NamespaceBrowserState();
+ try{state->provider=std::make_unique<chm::namespace_fs::ReadOnlyFilesystemNamespace>(g_get_home_dir());}
+ catch(const std::exception&e){set_status(std::string("Read-only file browser unavailable: ")+e.what());delete state;return;}
+ GtkWidget*window=gtk_application_window_new(GTK_APPLICATION(g_application_get_default()));gtk_window_set_title(GTK_WINDOW(window),"Files — Read-only namespace");gtk_window_set_default_size(GTK_WINDOW(window),720,520);
+ GtkWidget*box=gtk_box_new(GTK_ORIENTATION_VERTICAL,8);gtk_widget_set_margin_start(box,14);gtk_widget_set_margin_end(box,14);gtk_widget_set_margin_top(box,14);gtk_widget_set_margin_bottom(box,14);gtk_window_set_child(GTK_WINDOW(window),box);
+ GtkWidget*toolbar=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);GtkWidget*back=gtk_button_new_with_label("Back");state->location=gtk_label_new("fs:/");gtk_label_set_xalign(GTK_LABEL(state->location),0.0f);gtk_widget_set_hexpand(state->location,TRUE);gtk_box_append(GTK_BOX(toolbar),back);gtk_box_append(GTK_BOX(toolbar),state->location);gtk_box_append(GTK_BOX(box),toolbar);
+ GtkWidget*scroll=gtk_scrolled_window_new();gtk_widget_set_vexpand(scroll,TRUE);state->list=gtk_list_box_new();gtk_list_box_set_selection_mode(GTK_LIST_BOX(state->list),GTK_SELECTION_SINGLE);gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll),state->list);gtk_box_append(GTK_BOX(box),scroll);
+ state->status=gtk_label_new("Read-only filesystem namespace");gtk_label_set_xalign(GTK_LABEL(state->status),0.0f);gtk_label_set_wrap(GTK_LABEL(state->status),TRUE);gtk_box_append(GTK_BOX(box),state->status);
+ g_signal_connect(back,"clicked",G_CALLBACK(namespace_back_clicked),state);g_signal_connect(state->list,"row-activated",G_CALLBACK(namespace_row_activated),state);
+ g_object_set_data_full(G_OBJECT(window),"chm-namespace-browser-state",state,[](gpointer v){delete static_cast<NamespaceBrowserState*>(v);});
+ render_namespace(state);gtk_window_present(GTK_WINDOW(window));
+}
+
 void launch_clicked(GtkButton*, gpointer data) {
   const char* action = static_cast<const char*>(data);
   if (std::strcmp(action, "terminal") == 0) {
@@ -55,10 +103,9 @@ void launch_clicked(GtkButton*, gpointer data) {
       }
     }
   } else if (std::strcmp(action, "files") == 0) {
-    if (spawn_command("xdg-open", g_get_home_dir())) {
-      set_status("Home folder opened through the host file handler.");
-      return;
-    }
+    open_files_window();
+    set_status("Read-only filesystem namespace browser opened.");
+    return;
   } else if (std::strcmp(action, "browser") == 0) {
     if (spawn_command("xdg-open", "https://www.example.com")) {
       set_status("Browser request delegated to the host URL handler.");
