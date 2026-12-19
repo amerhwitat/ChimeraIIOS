@@ -19,7 +19,7 @@ extern "C" int koronos_display_init(const void*multiboot2_info){
  if(!found)return -5;
  if(info.format!=1u||info.bpp!=32u||!info.width||!info.height||info.width>8192u||info.height>8192u)return -6;
  const uint64_t row_bytes=static_cast<uint64_t>(info.width)*4u,total_bytes=static_cast<uint64_t>(info.pitch)*info.height;
- if(info.pitch<row_bytes||!total_bytes||total_bytes>0xFFFFFFFFull)return -7;
+ if(info.pitch<row_bytes||(info.pitch%4u)!=0||!total_bytes||total_bytes>0xFFFFFFFFull)return -7;
  if(info.red_mask==0||info.green_mask==0||info.blue_mask==0||
     info.red_position+info.red_mask>32u||info.green_position+info.green_mask>32u||info.blue_position+info.blue_mask>32u)return -8;
  pixels=static_cast<volatile uint32_t*>(koronos_phys_to_virt(info.framebuffer_physical,total_bytes));
@@ -27,8 +27,10 @@ extern "C" int koronos_display_init(const void*multiboot2_info){
 }
 extern "C" const koronos_display_info*koronos_display_get_info(void){return info.ready?&info:nullptr;}
 extern "C" int koronos_display_fill_rect(uint32_t x,uint32_t y,uint32_t width,uint32_t height,uint8_t r,uint8_t g,uint8_t b){
- if(!info.ready||!pixels)return -1;if(x>=info.width||y>=info.height||!width||!height)return 0;
- if(width>info.width-x)width=info.width-x;if(height>info.height-y)height=info.height-y;
+ if(!info.ready||!pixels)return -1;
+ if(x>=info.width||y>=info.height||!width||!height)return 0;
+ if(width>info.width-x)width=info.width-x;
+ if(height>info.height-y)height=info.height-y;
  const uint32_t color=component(r,info.red_position,info.red_mask)|component(g,info.green_position,info.green_mask)|component(b,info.blue_position,info.blue_mask);
  const uint32_t stride=info.pitch/4u;
  for(uint32_t row=0;row<height;++row)for(uint32_t col=0;col<width;++col)pixels[(y+row)*stride+x+col]=color;
