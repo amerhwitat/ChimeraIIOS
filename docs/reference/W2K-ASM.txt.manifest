@@ -1,0 +1,9 @@
+# W2K-ASM.txt source artifact manifest
+
+- Original filename: W2K-ASM.txt
+- Original size: 27,751,702 bytes
+- Original line count: 921,434
+- SHA-256: 58bc2023274e8c805e6c8bf55e5a8a30f255718bf64e0f50acbe7a0315abb64c
+- Provenance: user-provided conversation attachment, received 2026-12-17.
+- Status: source artifact not yet copied into this repository. The audit at docs/reference/W2K-ASM-audit.md is an analysis only and is not a substitute for the original.
+- Required next step: preserve the exact bytes as a Git LFS object or release asset after checking licensing/provenance, repository LFS policy and quota; verify downloaded bytes against the SHA-256 above.
