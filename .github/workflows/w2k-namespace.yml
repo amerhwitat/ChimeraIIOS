@@ -1,22 +1,18 @@
-name: W2K read-only namespace provider
+name: W2K shell services
 on:
   push:
     paths:
       - "desktop/native/chm_namespace*"
-      - "tools/chm_namespace*"
-      - "tests/chm_namespace_tests.cpp"
+      - "desktop/native/chm_shell_services*"
       - "desktop/native/chimera-desktop-shell.cpp"
       - "desktop/native/CMakeLists.txt"
-      - "CMakeLists.txt"
       - ".github/workflows/w2k-namespace.yml"
   pull_request:
     paths:
       - "desktop/native/chm_namespace*"
-      - "tools/chm_namespace*"
-      - "tests/chm_namespace_tests.cpp"
+      - "desktop/native/chm_shell_services*"
       - "desktop/native/chimera-desktop-shell.cpp"
       - "desktop/native/CMakeLists.txt"
-      - "CMakeLists.txt"
       - ".github/workflows/w2k-namespace.yml"
 permissions:
   contents: read
@@ -25,12 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build namespace CLI and tests
-        shell: bash
+      - name: Build namespace and shell service tests
         run: |
           set -euo pipefail
-          if [[ -f desktop/native/chm_namespace_tests.cpp ]]; then src=desktop/native; cli=desktop/native/chm_namespace_cli.cpp; else src=tools; cli=tools/chm_namespace_cli.cpp; fi
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -I"$src" "$cli" -o /tmp/chm-namespace
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -I"$src" "$src/chm_namespace_tests.cpp" -o /tmp/chm-namespace-tests
+          cd desktop/native
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror chm_namespace_cli.cpp -o /tmp/chm-namespace
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror chm_namespace_tests.cpp -o /tmp/chm-namespace-tests
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror chm_shell_services_tests.cpp -o /tmp/chm-shell-services-tests
           /tmp/chm-namespace-tests
+          /tmp/chm-shell-services-tests
           /tmp/chm-namespace --root "$RUNNER_TEMP" --limit 8

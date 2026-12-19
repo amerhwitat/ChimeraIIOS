@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include "chimera/target_launch.h"
 #include "chimera/multiboot_modules.h"
-#include "chimera/initramfs_fs.h"
+#include "chimera/vfs.h"
 #include "chimera/process_loader.h"
 #include "chimera/process.h"
 #include "chimera/user_entry.h"
@@ -223,7 +223,7 @@ extern "C" int koronos_launch_selected_userspace(void) {
         return -16;
     }
     const void *root_archive = koronos_phys_to_virt(root_module->base,root_module->size);
-    if (!root_archive || koronos_initramfs_mount(root_archive,root_module->size)!=0) {
+    if (!root_archive || koronos_vfs_mount_initramfs(root_archive,root_module->size)!=0) {
         koronos_target_log("[RUN ] ERROR: target initramfs failed newc validation or RAM namespace mount");
         return -17;
     }

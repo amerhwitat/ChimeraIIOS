@@ -17,6 +17,7 @@
 #include "chimera/process.h"
 #include "chimera/console_input.h"
 #include "chimera/native_net.h"
+#include "chimera/display.h"
 
 extern "C" void koronos_outb(uint16_t port, uint8_t value);
 extern "C" void koronos_target_log(const char *message);
@@ -555,6 +556,18 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
         console_write("[MM  ] Verified four-GiB supervisor identity map");
     } else {
         console_write("[MM  ] ERROR: bootstrap physical mapping contract is invalid");
+    }
+    const int display_init = (physmap_init == 0) ? koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info))) : -1;
+    if (display_init == 0) {
+        const koronos_display_info *display = koronos_display_get_info();
+        console_write("[GFX ] Multiboot RGB framebuffer backend ready");
+        console_write("[GFX ] Current mode width x height: ");
+        console_u32_raw(display->width);
+        console_raw(" x ");
+        console_u32_raw(display->height);
+        console_endline();
+    } else {
+        console_write("[GFX ] Framebuffer unavailable or unsupported; VGA text console remains active");
     }
     const int frame_init = (physmap_init == 0)
         ? koronos_frame_allocator_init(ctx->boot_info, ctx->kernel_base, ctx->kernel_end) : -6;
