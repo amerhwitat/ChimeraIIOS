@@ -4,6 +4,7 @@
 // graphics/input services, and an OS-native compositor/session implementation.
 #include <gtk/gtk.h>
 #include "chm_namespace.hpp"
+#include "chm_shell_services.hpp"
 #include <cstring>
 #include <memory>
 #include <string>
@@ -77,6 +78,25 @@ void namespace_row_activated(GtkListBox*,GtkListBoxRow*row,gpointer data){
  else gtk_label_set_text(GTK_LABEL(state->status),"Read-only item selected. File contents are not opened by this provider.");
 }
 void namespace_back_clicked(GtkButton*,gpointer data){auto*state=static_cast<NamespaceBrowserState*>(data);if(state->history.size()>1)state->history.pop_back();render_namespace(state);}
+struct SearchUiState { GtkLabel* result=nullptr; };
+void search_changed(GtkSearchEntry* entry,gpointer data){
+ auto*state=static_cast<SearchUiState*>(data);const char*raw=gtk_editable_get_text(GTK_EDITABLE(entry));
+ if(!raw||!*raw){gtk_label_set_text(state->result,"Search files and folders in your home directory.");return;}
+ try{chm::namespace_fs::ReadOnlyFilesystemNamespace fs(g_get_home_dir());chm::shell::FilesystemQueryProvider query(fs);auto hits=query.search(raw,40,12);std::string summary=std::to_string(hits.size())+" match(es): ";for(std::size_t i=0;i<hits.size()&&i<6;++i){if(i)summary+=", ";summary+=hits[i].entry.name;}if(hits.size()>6)summary+=" …";gtk_label_set_text(state->result,summary.c_str());}
+ catch(const std::exception&e){gtk_label_set_text(state->result,e.what());}
+}
+gboolean hover_open_menu(gpointer data){auto*button=GTK_WIDGET(data);g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);gtk_menu_button_popup(GTK_MENU_BUTTON(button));return G_SOURCE_REMOVE;}
+void taskbar_hover_enter(GtkEventControllerMotion*,double,double,gpointer data){auto*button=GTK_WIDGET(data);if(g_object_get_data(G_OBJECT(button),"chm-hover-timer"))return;guint id=g_timeout_add(500,hover_open_menu,button);g_object_set_data(G_OBJECT(button),"chm-hover-timer",GUINT_TO_POINTER(id));}
+void taskbar_hover_leave(GtkEventControllerMotion*,gpointer data){auto*button=GTK_WIDGET(data);gpointer stored=g_object_get_data(G_OBJECT(button),"chm-hover-timer");if(stored){g_source_remove(GPOINTER_TO_UINT(stored));g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);}}
+GdkContentProvider* prepare_app_drag(GtkDragSource*,double,double,gpointer data){const char*action=static_cast<const char*>(data);std::string payload="app:"+std::string(action?action:"");return gdk_content_provider_new_typed(G_TYPE_STRING,payload.c_str());}
+gboolean accept_shortcut_drop(GtkDropTarget*,const GValue*value,double,double,gpointer data){
+ if(!G_VALUE_HOLDS_STRING(value))return FALSE;const char*payload=g_value_get_string(value);if(!payload||std::strncmp(payload,"app:",4)!=0)return FALSE;
+ chm::shell::DropRequest request;request.same_session=true;request.source_exists=true;request.target_is_directory=true;request.target_is_desktop=true;
+ if(chm::shell::evaluate_drop(request)!=chm::shell::DropAction::CreateSessionShortcut)return FALSE;
+ auto*box=GTK_BOX(data);GtkWidget*label=gtk_label_new((std::string("Shortcut: ")+payload+ "  •  session only").c_str());gtk_widget_set_halign(label,GTK_ALIGN_START);gtk_box_append(box,label);return TRUE;
+}
+void enable_app_drag(GtkWidget*card,const char*action){GtkDragSource*source=gtk_drag_source_new();gtk_drag_source_set_actions(source,GDK_ACTION_COPY);g_signal_connect(source,"prepare",G_CALLBACK(prepare_app_drag),const_cast<char*>(action));gtk_widget_add_controller(card,GTK_EVENT_CONTROLLER(source));}
+
 void open_files_window(){
  auto*state=new NamespaceBrowserState();
  try{state->provider=std::make_unique<chm::namespace_fs::ReadOnlyFilesystemNamespace>(g_get_home_dir());}
@@ -172,6 +192,7 @@ GtkWidget* app_card(const char* glyph, const char* title, const char* detail,
   gtk_box_append(GTK_BOX(card), name);
   gtk_box_append(GTK_BOX(card), description);
   gtk_box_append(GTK_BOX(card), action_button("Open", action, "accent"));
+  enable_app_drag(card, action);
   return card;
 }
 
@@ -256,7 +277,11 @@ void activate(GtkApplication* app, gpointer) {
   install_style();
   GtkWidget* window = gtk_application_window_new(app);
   gtk_window_set_title(GTK_WINDOW(window), desktop_name());
-  gtk_window_set_default_size(GTK_WINDOW(window), 1280, 800);
+  int display_width=1280,display_height=800;
+  GdkDisplay* active_display=gdk_display_get_default();
+  GListModel* monitors=active_display?gdk_display_get_monitors(active_display):nullptr;
+  if(monitors&&g_list_model_get_n_items(monitors)>0){auto*monitor=GDK_MONITOR(g_list_model_get_item(monitors,0));GdkRectangle geometry{};gdk_monitor_get_geometry(monitor,&geometry);if(geometry.width<1280||geometry.height<800){display_width=800;display_height=600;}g_object_unref(monitor);}
+  gtk_window_set_default_size(GTK_WINDOW(window), display_width, display_height);
   const bool marine = std::strcmp(desktop_id, "marine") == 0;
   const bool freexp = std::strcmp(desktop_id, "freexp") == 0;
   const bool freewin11 = std::strcmp(desktop_id, "freewin11") == 0;
@@ -315,6 +340,23 @@ void activate(GtkApplication* app, gpointer) {
   gtk_widget_set_halign(subtitle, GTK_ALIGN_START);
   gtk_widget_add_css_class(subtitle, "muted");
   gtk_box_append(GTK_BOX(content), subtitle);
+  GtkWidget* search_entry=gtk_search_entry_new();
+  gtk_search_entry_set_placeholder_text(GTK_SEARCH_ENTRY(search_entry),"Search files and folders…");
+  gtk_box_append(GTK_BOX(content),search_entry);
+  GtkWidget* search_result=gtk_label_new("Search files and folders in your home directory.");
+  gtk_label_set_xalign(GTK_LABEL(search_result),0.0f);gtk_label_set_wrap(GTK_LABEL(search_result),TRUE);
+  gtk_box_append(GTK_BOX(content),search_result);
+  auto* search_state=new SearchUiState{GTK_LABEL(search_result)};
+  g_object_set_data_full(G_OBJECT(window),"chm-search-state",search_state,[](gpointer p){delete static_cast<SearchUiState*>(p);});
+  g_signal_connect(search_entry,"search-changed",G_CALLBACK(search_changed),search_state);
+  GtkWidget* shortcuts=gtk_box_new(GTK_ORIENTATION_VERTICAL,4);
+  gtk_widget_add_css_class(shortcuts,"muted");
+  GtkWidget* shortcuts_title=gtk_label_new("Session shortcuts — drag an app card here");
+  gtk_label_set_xalign(GTK_LABEL(shortcuts_title),0.0f);gtk_box_append(GTK_BOX(shortcuts),shortcuts_title);
+  GtkDropTarget* shortcut_drop=gtk_drop_target_new(G_TYPE_STRING,GDK_ACTION_COPY);
+  g_signal_connect(shortcut_drop,"drop",G_CALLBACK(accept_shortcut_drop),shortcuts);
+  gtk_widget_add_controller(shortcuts,GTK_EVENT_CONTROLLER(shortcut_drop));
+  gtk_box_append(GTK_BOX(content),shortcuts);
 
   GtkWidget* grid = gtk_grid_new();
   gtk_grid_set_row_spacing(GTK_GRID(grid), 16);
@@ -355,6 +397,10 @@ void activate(GtkApplication* app, gpointer) {
     else gtk_box_append(GTK_BOX(start_menu), action_button("Quick Settings", "settings", "freewin11-quick"));
     gtk_popover_set_child(GTK_POPOVER(popover), start_menu);
     gtk_menu_button_set_popover(GTK_MENU_BUTTON(start_button), popover);
+    GtkEventController* hover=gtk_event_controller_motion_new();
+    g_signal_connect(hover,"enter",G_CALLBACK(taskbar_hover_enter),start_button);
+    g_signal_connect(hover,"leave",G_CALLBACK(taskbar_hover_leave),start_button);
+    gtk_widget_add_controller(start_button,hover);
     gtk_box_append(GTK_BOX(taskbar), start_button);
     gtk_box_append(GTK_BOX(taskbar), action_button("Files", "files", freewin11 ? "freewin11-quick" : "freexp-quick"));
     gtk_box_append(GTK_BOX(taskbar), action_button("Terminal", "terminal", freewin11 ? "freewin11-quick" : "freexp-quick"));
