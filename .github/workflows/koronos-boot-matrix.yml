@@ -66,7 +66,7 @@ jobs:
           set -euo pipefail
           set +e
           timeout 15s qemu-system-x86_64 -machine pc -cpu max -smp 2 -m 1024 \
-            -cdrom build/koronos-qemu-smoke.iso -boot d -serial stdio \
+            -cdrom build/koronos-qemu-smoke.iso -boot d -vga std -serial stdio \
             -debugcon file:qemu-debug.log -global isa-debugcon.iobase=0xe9 \
             -display none -no-reboot 2>&1 | tee qemu-koronos.log
           qemu_rc=${PIPESTATUS[0]}
@@ -82,6 +82,10 @@ jobs:
           # timer-preemption, native-stack and installer/recovery gates remain
           # separate Outstanding runtime checks and are not claimed here.
           grep -Fq "[KRN ] KORONOS READY" qemu-debug.log
+          # QEMU std VGA is PCI 1234:1111; require the guest to set the actual
+          # Bochs VBE DISPI mode and report the resulting 800x600 framebuffer.
+          grep -Fq "[GFX ] Bochs VBE PCI driver mode-set backend ready" qemu-debug.log
+          grep -Fq "800 x 600" qemu-debug.log
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
