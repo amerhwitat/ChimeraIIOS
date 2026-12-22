@@ -46,6 +46,8 @@ static int consume(chimera_waitable *o, chimera_thread_id tid) {
             o->owner_thread = tid; o->recursion = 1; return 1;
         }
         if (o->owner_thread == tid) {
+            // Do not let recursive ownership wrap to zero and appear unlocked.
+            if (o->recursion == UINT32_MAX) return 0;
             ++o->recursion; return 1;
         }
         return 0;
