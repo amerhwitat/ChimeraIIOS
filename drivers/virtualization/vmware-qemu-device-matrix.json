@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-22",
+  "os": "ChimeraIIOS",
+  "kernel_model": "Freestanding Koronos",
+  "execution_boundary": "Only Koronos-native drivers can be bound. Linux .ko modules, Xorg DDX and Linux DRM modules cannot be loaded into this kernel.",
+  "coverage_note": "Existing VirtIO descriptors are inventory-only and lack probe callbacks. The VMware helper configures a VMXNET3 virtual NIC but does not implement its guest driver.",
+  "device_id_note": "Common virtual PCI IDs for test planning; verify exact IDs with guest lspci -nn and hypervisor version.",
+  "devices": [
+    {
+      "class": "nic",
+      "device": "VMware VMXNET3",
+      "driver": "vmxnet3",
+      "vendor_id": "15ad",
+      "device_id": "07b0",
+      "hypervisor": "VMware",
+      "status": "inventory_only"
+    },
+    {
+      "class": "nic",
+      "device": "Intel 82545EM",
+      "driver": "e1000",
+      "vendor_id": "8086",
+      "device_id": "100f",
+      "hypervisor": "QEMU/VMware",
+      "status": "not_implemented"
+    },
+    {
+      "class": "nic",
+      "device": "Intel 82574L",
+      "driver": "e1000e",
+      "vendor_id": "8086",
+      "device_id": "10d3",
+      "hypervisor": "QEMU/VMware",
+      "status": "not_implemented"
+    },
+    {
+      "class": "nic",
+      "device": "VirtIO network modern",
+      "driver": "virtio_net",
+      "vendor_id": "1af4",
+      "device_id": "1041",
+      "hypervisor": "QEMU",
+      "status": "inventory_only"
+    },
+    {
+      "class": "nic",
+      "device": "VirtIO network legacy",
+      "driver": "virtio_net",
+      "vendor_id": "1af4",
+      "device_id": "1000",
+      "hypervisor": "QEMU",
+      "status": "inventory_only"
+    },
+    {
+      "class": "display",
+      "device": "VMware SVGA II",
+      "driver": "vmwgfx",
+      "vendor_id": "15ad",
+      "device_id": "0405",
+      "hypervisor": "VMware",
+      "status": "not_implemented"
+    },
+    {
+      "class": "display",
+      "device": "VirtIO GPU",
+      "driver": "virtio_gpu",
+      "vendor_id": "1af4",
+      "device_id": "1050",
+      "hypervisor": "QEMU",
+      "status": "not_implemented"
+    },
+    {
+      "class": "display",
+      "device": "QXL",
+      "driver": "qxl",
+      "vendor_id": "1b36",
+      "device_id": "0100",
+      "hypervisor": "QEMU",
+      "status": "not_implemented"
+    },
+    {
+      "class": "display",
+      "device": "Standard VGA",
+      "driver": "bochs_drm",
+      "vendor_id": "1234",
+      "device_id": "1111",
+      "hypervisor": "QEMU",
+      "status": "firmware_framebuffer_fallback_only"
+    },
+    {
+      "class": "storage",
+      "device": "VMware PVSCSI",
+      "driver": "vmw_pvscsi",
+      "vendor_id": "15ad",
+      "device_id": "07c0",
+      "hypervisor": "VMware",
+      "status": "not_implemented"
+    },
+    {
+      "class": "storage",
+      "device": "VirtIO block modern",
+      "driver": "virtio_blk",
+      "vendor_id": "1af4",
+      "device_id": "1042",
+      "hypervisor": "QEMU",
+      "status": "inventory_only"
+    },
+    {
+      "class": "storage",
+      "device": "VirtIO block legacy",
+      "driver": "virtio_blk",
+      "vendor_id": "1af4",
+      "device_id": "1001",
+      "hypervisor": "QEMU",
+      "status": "inventory_only"
+    },
+    {
+      "class": "storage",
+      "device": "VirtIO SCSI",
+      "driver": "virtio_scsi",
+      "vendor_id": "1af4",
+      "device_id": "1048",
+      "hypervisor": "QEMU",
+      "status": "not_implemented"
+    },
+    {
+      "class": "storage",
+      "device": "QEMU NVMe",
+      "driver": "nvme",
+      "vendor_id": "1b36",
+      "device_id": "0010",
+      "hypervisor": "QEMU",
+      "status": "not_implemented"
+    },
+    {
+      "class": "storage",
+      "device": "Intel AHCI",
+      "driver": "ahci",
+      "vendor_id": "8086",
+      "device_id": "2922",
+      "hypervisor": "QEMU/VMware",
+      "status": "not_implemented"
+    },
+    {
+      "class": "storage",
+      "device": "LSI Logic SCSI",
+      "driver": "mptspi",
+      "vendor_id": "1000",
+      "device_id": "0030",
+      "hypervisor": "VMware",
+      "status": "not_implemented"
+    }
+  ],
+  "acceptance": [
+    "Boot each VM device model; record PCI IDs and bound driver.",
+    "NIC: DHCP, ARP, DNS, TX/RX, link changes and reset.",
+    "Display: Live/Installer/Recovery console, resize/modeset, module identity and screenshots.",
+    "Storage: disposable-disk enumeration, read/write, flush, reboot persistence; no destructive action on unapproved disks.",
+    "Record kernel/build, firmware, hypervisor version, VM config, logs and ISO SHA256.",
+    "Keep source validation, QEMU runtime, VMware runtime and physical hardware evidence separate."
+  ],
+  "status_vocabulary": [
+    "not_implemented",
+    "inventory_only",
+    "device_recognition_only",
+    "firmware_framebuffer_fallback_only",
+    "native_legacy_virtio_net_existing_qemu_gate",
+    "native_e1000_family_existing_qemu_gate",
+    "native_modern_virtio_net_not_implemented",
+    "linux_kernel_module_expected_package_or_builtin_best_effort"
+  ]
+}
