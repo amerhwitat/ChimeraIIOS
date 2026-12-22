@@ -181,6 +181,8 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
             return 0;
         }
         ready_seen=1;
+        if (koronos_supervisor_text_fallback_active())
+            koronos_target_log("[SUPV] PID 1 ready; text fallback remains active until display and input services are independently supervised");
         /* The startup deadline ends only after kernel-verified readiness.
            The current synchronous entry remains occupied by PID 1; this does
            not yet provide scheduling or child supervision. */
