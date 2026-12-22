@@ -16,14 +16,25 @@ on:
 permissions:
   contents: read
 jobs:
-  source-checks:
+  build-gui:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Check GUI and helper syntax
+      - name: Install GUI packager
+        run: python -m pip install --upgrade pyinstaller
+      - name: Source checks
         run: tools/mobile/build-mobile-flash-gui.sh --check
       - name: Packaging contract tests
         run: python -m unittest discover -s tests/mobile -v
+      - name: Build standalone GUI directory
+        run: tools/mobile/build-mobile-flash-gui.sh --build
+      - name: Upload GUI package
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-mobile-flash-gui-linux-x86_64
+          path: build/mobile/flash-gui/ChimeraMobileFlashTool/
+          if-no-files-found: error
+          retention-days: 30
