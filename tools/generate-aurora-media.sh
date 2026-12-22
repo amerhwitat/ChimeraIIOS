@@ -127,16 +127,16 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
   printf '%s\n' '[ERROR] ffmpeg is required to generate SVGA Init.mp4 fallback frames.' >&2
   exit 1
 fi
-mkdir -p "$OUT/frames"
-rm -f "$OUT"/frames/frame-*.png
+mkdir -p "$OUT/init-frames"
+rm -f "$OUT"/init-frames/frame-*.png
 ffmpeg -y -loglevel error -i "$OUT/Init.mp4" \
   -vf "tpad=stop_mode=clone:stop_duration=12,fps=1,scale=800:600:force_original_aspect_ratio=decrease,pad=800:600:(ow-iw)/2:(oh-ih)/2,format=rgb24" \
-  -frames:v 12 -start_number 1 "$OUT/frames/frame-%02d.png"
+  -frames:v 12 -start_number 1 "$OUT/init-frames/frame-%02d.png"
 for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
-  test -s "$OUT/frames/frame-$frame.png" || {
+  test -s "$OUT/init-frames/frame-$frame.png" || {
     printf '%s\n' "[ERROR] SVGA fallback frame missing: frame-$frame.png" >&2
     exit 1
   }
 done
-echo "[INFO] Generated 12 SVGA fallback frames from Init.mp4 in $OUT/frames"
+echo "[INFO] Generated 12 SVGA fallback frames from Init.mp4 in $OUT/init-frames"
 echo "[INFO] Aurora Init.mp4 ready: $OUT/Init.mp4"
