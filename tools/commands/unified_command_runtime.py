@@ -25,6 +25,31 @@ LINUX_COMMANDS = set("""[
   vi vim vmstat w wall watch wc wget whereis which who whoami xargs xxd yes zcat
 ]""".replace("[","").replace("]","").split())
 
+def load_catalog_commands():
+ """Load canonical Linux/Bash command names from catalogs vendored in this repository."""
+ root = Path(__file__).resolve().parents[2]
+ candidates = [root/"system"/"commands"/"chimera-command-list.json",
+               root/"catalogs"/"chimera-command-list.json",
+               root/"catalogs"/"command-catalog.json"]
+ catalog_dir = root/"catalogs"
+ if catalog_dir.is_dir():
+  candidates.extend(catalog_dir.rglob("*.json"))
+ names = set()
+ for path in dict.fromkeys(candidates):
+  try:
+   data=json.loads(path.read_text(encoding="utf-8"))
+   values=data.get("linux_bash", [])
+   if isinstance(values,list):
+    for item in values:
+     value=item if isinstance(item,str) else (item.get("name") or item.get("command") or item.get("id")) if isinstance(item,dict) else None
+     if isinstance(value,str) and value and not any(ch.isspace() for ch in value):
+      names.add(value)
+  except (OSError,ValueError,TypeError):
+   continue
+ return names
+
+LINUX_COMMANDS.update(load_catalog_commands())
+
 def host_profile():
  return "windows" if sys.platform=="win32" else ("macos" if sys.platform=="darwin" else "linux")
 def provider_path(names):
@@ -111,7 +136,8 @@ def resolve_executable(command, provider="auto", profile=None):
    # Linux PATH has already been searched. BusyBox/Toybox applets are checked above.
    return None,None
   if kind=="wsl":
-   return (path,["--exec",command])
+   # Fixed Bash program; user command and arguments remain distinct argv values.
+   return (path,["--exec","bash","-c",'command "$@"',"_",command])
  return None,None
 
 def run_command(command,args,profile=None,provider="auto"):
