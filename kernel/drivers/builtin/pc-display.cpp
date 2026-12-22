@@ -42,13 +42,16 @@ static int vmware_svga_probe(const void *raw){
  if(command==0xFFFFFFFFu||chimera_pci_config_write32(d->bdf,0x04u,(command&0xFFFFu)|0x0005u))return -4;
  svga_write(base,0u,0x90000002u);
  if(svga_read(base,0u)!=0x90000002u)return -5;
+ svga_write(base,23u,1u); /* SVGA_GUEST_OS_OTHER */
  svga_write(base,1u,0u);
  svga_write(base,2u,800u);svga_write(base,3u,600u);svga_write(base,7u,32u);
  svga_write(base,1u,1u);
  svga_write(base,20u,1u);
  if(svga_read(base,2u)!=800u||svga_read(base,3u)!=600u||svga_read(base,7u)!=32u)return -6;
- const uint64_t fb=svga_read(base,13u);
- if(fb<0x100000u||fb>=0x100000000ull)return -7;
+ const uint32_t fb_start=svga_read(base,13u),fb_offset=svga_read(base,14u);
+ const uint32_t fb_size=svga_read(base,16u);
+ const uint64_t fb=static_cast<uint64_t>(fb_start)+fb_offset;
+ if(fb<0x100000u||fb>=0x100000000ull||fb_size<3200u*600u||fb+3200u*600u>0x100000000ull)return -7;
  return koronos_display_set_framebuffer(fb,800u,600u,3200u,32u,1u,16u,8u,8u,8u,0u,8u);
 }
 static chimera_driver_descriptor bochs_vbe{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_DRV_DISPLAY,0,0x1234u,0x1111u,0,"bochs-vbe-dispi","bochs-vbe","1",0x03u,0,0,0,"native",bochs_vbe_probe};
