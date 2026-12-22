@@ -16,6 +16,9 @@ typedef struct chimera_device_inventory { uint32_t count; chimera_device devices
 int chimera_hardware_enumerate_devices(chimera_device_inventory *out);
 const chimera_device_inventory *chimera_hardware_inventory(void);
 int chimera_hardware_device_class(uint8_t base_class, uint8_t subclass);
+/* PCI configuration mechanism #1. bdf uses bus<<8 | device<<3 | function. */
+uint32_t chimera_pci_config_read32(uint32_t bdf, uint8_t offset);
+int chimera_pci_config_write32(uint32_t bdf, uint8_t offset, uint32_t value);
 #ifdef __cplusplus
 }
 #endif
