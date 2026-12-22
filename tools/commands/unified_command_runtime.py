@@ -1,15 +1,30 @@
 #!/usr/bin/env python3
-"""Shared, shell-free command dispatcher for Koronos-family hosted environments."""
+"""Shared command dispatcher with native, Linux-userland, BusyBox and Toybox providers."""
 from __future__ import annotations
 import argparse, datetime, json, os, platform, shutil, socket, subprocess, sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 ALIASES = {"dir":"ls","ll":"ls","type":"cat","Get-Content":"cat","copy":"cp","Copy-Item":"cp","move":"mv","Move-Item":"mv","del":"rm","erase":"rm","Remove-Item":"rm","cls":"clear"}
 PROVIDERS = {
  "linux":{"bash":["bash"],"sh":["sh"],"zsh":["zsh"],"fish":["fish"],"powershell":["pwsh","powershell"],"cmd":[]},
  "macos":{"bash":["bash"],"sh":["sh"],"zsh":["zsh"],"fish":["fish"],"powershell":["pwsh"],"cmd":[]},
  "windows":{"bash":["bash"],"sh":["sh"],"zsh":[],"fish":["fish"],"powershell":["pwsh","powershell"],"cmd":["cmd.exe"]}}
+# Names here identify Linux userland commands, not a claim that each is installed.
+LINUX_COMMANDS = set("""[
+  ac awk basename bash bc bzip2 cal cat chgrp chmod chown chroot cksum clear cmp comm cp cpio
+  crontab curl cut date dd df diff dirname dmesg du echo egrep env expand expr factor fallocate
+  false fdisk file find flock fmt fold free fsck fuser getopt getconf getent grep groups gunzip
+  gzip head host hostname id ifconfig install ip ipcrm ipcs jobs join kill killall less ln logger
+  logname ls lsattr lsblk lscpu lsmod lsof lspci lsusb make md5sum mkdir mkfifo mknod mktemp
+  modinfo modprobe more mount mountpoint mv nc netstat nice nl nohup nproc nsenter od paste
+  patch pgrep pidof ping pkill pmap pr printenv printf ps ptx pwd readlink realpath renice reset
+  rev rm rmdir route rsync runuser sed seq sha1sum sha256sum sha512sum shred shuf sleep sort split
+  ss stat strings stty su sudo sum sync tac tail tar tee test time timeout touch tr traceroute
+  tree true tty uname unexpand uniq unlink unshare uptime users uudecode uuencode uuidgen vdir
+  vi vim vmstat w wall watch wc wget whereis which who whoami xargs xxd yes zcat
+]""".replace("[","").replace("]","").split())
+
 def host_profile():
  return "windows" if sys.platform=="win32" else ("macos" if sys.platform=="darwin" else "linux")
 def provider_path(names):
@@ -29,7 +44,7 @@ def builtin(name,args):
    elif "-n" in args: print(platform.node())
    elif "-r" in args: print(platform.release())
    elif "-s" in args or not args: print(platform.system())
-   else: print("usage: uname [-asnmr]"); return 2
+   else: print("usage: uname [-asnmr]",file=sys.stderr); return 2
    return 0
   if name=="whoami": print(os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"); return 0
   if name=="hostname": print(socket.gethostname()); return 0
@@ -50,15 +65,15 @@ def builtin(name,args):
    for raw in args: Path(raw).mkdir(parents=False,exist_ok=False)
    return 0
   if name=="cp":
-   if len(args)!=2: print("cp: usage: cp SOURCE DEST",file=sys.stderr); return 2
+   if len(args)!=2: print("cp: usage: cp SOURCE DEST (full GNU options require a Linux provider)",file=sys.stderr); return 2
    src,dst=map(Path,args)
-   if src.is_dir(): print("cp: directory copy unsupported by builtin",file=sys.stderr); return 2
+   if src.is_dir(): print("cp: directory copy requires a Linux provider",file=sys.stderr); return 2
    shutil.copy2(src,dst); return 0
   if name=="mv":
-   if len(args)!=2: print("mv: usage: mv SOURCE DEST",file=sys.stderr); return 2
+   if len(args)!=2: print("mv: usage: mv SOURCE DEST (full GNU options require a Linux provider)",file=sys.stderr); return 2
    shutil.move(args[0],args[1]); return 0
   if name=="rm":
-   if len(args)!=1: print("rm: usage: rm FILE (directories require a host provider)",file=sys.stderr); return 2
+   if len(args)!=1: print("rm: usage: rm FILE (recursive/options require a Linux provider)",file=sys.stderr); return 2
    Path(args[0]).unlink(); return 0
   if name=="clear":
    if os.environ.get("TERM"): print("\033[2J\033[H",end="")
@@ -66,39 +81,102 @@ def builtin(name,args):
  except (OSError,ValueError) as exc:
   print(f"{name}: {exc}",file=sys.stderr); return 1
  return None
-def resolve(command,profile=None):
- return ALIASES.get(command,command),profile or host_profile()
-def run_command(command,args,profile=None):
- canonical,selected=resolve(command,profile)
- if selected not in PROVIDERS: print(f"koronos: unsupported host profile: {selected}",file=sys.stderr); return 2
+
+def linux_provider(profile=None):
+ selected=profile or host_profile()
+ if selected=="linux":
+  return ("native-linux",None)
+ if selected=="windows":
+  wsl=provider_path(["wsl.exe","wsl"])
+  if wsl:return ("wsl",wsl)
+ return (None,None)
+
+def resolve_executable(command, provider="auto", profile=None):
+ selected=profile or host_profile()
+ if provider not in ("auto","native","linux","busybox","toybox"):
+  return None,None
+ if provider in ("auto","native"):
+  found=shutil.which(command)
+  if found:return (found,[])
+  if provider=="native": return None,None
+ if provider in ("auto","busybox"):
+  found=shutil.which("busybox")
+  if found:return (found,[command])
+ if provider in ("auto","toybox"):
+  found=shutil.which("toybox")
+  if found:return (found,[command])
+ if provider in ("auto","linux"):
+  kind,path=linux_provider(selected)
+  if kind=="native-linux":
+   # Linux PATH has already been searched. BusyBox/Toybox applets are checked above.
+   return None,None
+  if kind=="wsl":
+   return (path,["--exec",command])
+ return None,None
+
+def run_command(command,args,profile=None,provider="auto"):
+ canonical=ALIASES.get(command,command)
+ selected=profile or host_profile()
+ if selected not in PROVIDERS:
+  print(f"koronos: unsupported host profile: {selected}",file=sys.stderr); return 2
+ # Prefer real Linux utilities on Linux hosts; this preserves GNU options and semantics.
+ if provider in ("auto","linux") and selected=="linux":
+  executable=shutil.which(canonical)
+  if executable:
+   try:return subprocess.run([executable,*args],check=False).returncode
+   except OSError as exc: print(f"koronos: cannot execute {executable}: {exc}",file=sys.stderr); return 126
+ if provider in ("auto","linux") and canonical in LINUX_COMMANDS:
+  executable,prefix=resolve_executable(canonical,"linux",selected)
+  if executable:
+   try:return subprocess.run([executable,*(prefix or []),*args],check=False).returncode
+   except OSError as exc: print(f"koronos: cannot execute Linux provider {executable}: {exc}",file=sys.stderr); return 126
+ if provider in ("auto","native"):
+  executable=shutil.which(canonical)
+  if executable:
+   try:return subprocess.run([executable,*args],check=False).returncode
+   except OSError as exc: print(f"koronos: cannot execute {executable}: {exc}",file=sys.stderr); return 126
+ if provider in ("auto","busybox","toybox"):
+  executable,prefix=resolve_executable(canonical,provider,selected)
+  if executable:
+   try:return subprocess.run([executable,*(prefix or []),*args],check=False).returncode
+   except OSError as exc: print(f"koronos: cannot execute applet provider {executable}: {exc}",file=sys.stderr); return 126
  result=builtin(canonical,args)
  if result is not None:return result
- executable=shutil.which(canonical)
- if executable is None: print(f"koronos: command '{command}' unavailable on {selected}; install a provider",file=sys.stderr); return 127
- try:return subprocess.run([executable,*args],check=False).returncode
- except OSError as exc: print(f"koronos: cannot execute {executable}: {exc}",file=sys.stderr); return 126
+ print(f"koronos: command '{command}' unavailable for {selected}; install a native/Linux provider or enable WSL on Windows",file=sys.stderr)
+ return 127
+
 def capabilities():
  profile=host_profile()
- return {"schema":"KORONOS-COMMAND-CAPABILITIES-1","version":VERSION,"host_profile":profile,"execution_model":"argv-no-shell",
- "native_builtins":["pwd","echo","true","false","uname","whoami","hostname","date","ls","cat","mkdir","cp","mv","rm","clear"],
- "provider_shells":{k:provider_path(v) if v else None for k,v in PROVIDERS[profile].items()},
- "not_supported":["shell-language parsing","cross-OS syscall emulation","PowerShell/CMD/Bash syntax translation","privilege escalation"]}
+ linux_kind,linux_path=linux_provider(profile)
+ linux_exec=bool(shutil.which("bash")) if profile=="linux" else bool(linux_path)
+ return {"schema":"KORONOS-COMMAND-CAPABILITIES-2","version":VERSION,"host_profile":profile,
+  "execution_model":"argv-no-shell","linux_command_catalog_count":len(LINUX_COMMANDS),
+  "linux_userland_provider":{"kind":linux_kind or ("native-linux" if profile=="linux" else None),"path":linux_path or shutil.which("bash"),"available":linux_exec},
+  "native_builtins":["pwd","echo","true","false","uname","whoami","hostname","date","ls","cat","mkdir","cp","mv","rm","clear"],
+  "provider_shells":{k:provider_path(v) if v else None for k,v in PROVIDERS[profile].items()},
+  "applets":{"busybox":provider_path(["busybox"]),"toybox":provider_path(["toybox"])},
+  "not_supported":["shell-language parsing","cross-OS syscall emulation","PowerShell/CMD/Bash syntax translation","privilege escalation","Linux-only kernel interfaces on non-Linux hosts"]}
+
 def main(argv=None):
- p=argparse.ArgumentParser(prog="koronos",description="Shell-free cross-platform command adapter")
+ p=argparse.ArgumentParser(prog="koronos",description="Cross-platform command dispatcher; Linux tools require a Linux userland provider")
  sub=p.add_subparsers(dest="action",required=True)
  sub.add_parser("capabilities")
  providers=sub.add_parser("providers"); providers.add_argument("--json",action="store_true")
- run=sub.add_parser("run"); run.add_argument("--profile",choices=sorted(PROVIDERS),default=None); run.add_argument("command"); run.add_argument("args",nargs=argparse.REMAINDER)
+ run=sub.add_parser("run"); run.add_argument("--profile",choices=sorted(PROVIDERS),default=None); run.add_argument("--provider",choices=["auto","native","linux","busybox","toybox"],default="auto"); run.add_argument("command"); run.add_argument("args",nargs=argparse.REMAINDER)
  shell=sub.add_parser("shell"); shell.add_argument("name",choices=["bash","sh","zsh","fish","powershell","cmd"]); shell.add_argument("args",nargs=argparse.REMAINDER)
  ns=p.parse_args(argv)
  if ns.action=="capabilities": print(json.dumps(capabilities(),indent=2)); return 0
  if ns.action=="providers":
-  data=capabilities()["provider_shells"]
-  if ns.json: print(json.dumps(data,indent=2))
+  data=capabilities()
+  output={"shells":data["provider_shells"],"linux_userland":data["linux_userland_provider"],"applets":data["applets"]}
+  if ns.json: print(json.dumps(output,indent=2))
   else:
-   for name,path in data.items(): print(f"{name}\t{path or 'not installed'}")
+   for group,items in output.items():
+    if isinstance(items,dict):
+     for name,value in items.items(): print(f"{group}.{name}\t{value or 'not installed'}")
+    else: print(f"{group}\t{items}")
   return 0
- if ns.action=="run": return run_command(ns.command,ns.args,ns.profile)
+ if ns.action=="run": return run_command(ns.command,ns.args,ns.profile,ns.provider)
  executable=provider_path(PROVIDERS[host_profile()].get(ns.name,[]))
  if not executable: print(f"koronos: shell provider '{ns.name}' is not installed",file=sys.stderr); return 127
  try:return subprocess.run([executable,*ns.args],check=False).returncode
