@@ -7,6 +7,25 @@ static uint32_t read32(const uint8_t*p){return static_cast<uint32_t>(p[0])|(stat
 static uint64_t read64(const uint8_t*p){return static_cast<uint64_t>(read32(p))|(static_cast<uint64_t>(read32(p+4))<<32);}
 static uint32_t component(uint8_t value,uint8_t position,uint8_t bits){if(bits==0||bits>8||position>=32||position+bits>32)return 0;const uint32_t max=(1u<<bits)-1u;return ((static_cast<uint32_t>(value)*max+127u)/255u)<<position;}
 }
+extern "C" int koronos_display_set_framebuffer(uint64_t physical,uint32_t width,uint32_t height,
+ uint32_t pitch,uint32_t bpp,uint32_t format,uint8_t rp,uint8_t rm,uint8_t gp,uint8_t gm,uint8_t bp,uint8_t bm){
+ info={};pixels=nullptr;
+ if(!width||!height||width>8192u||height>8192u||bpp!=32u||format!=1u)return -1;
+ if(rm==0||gm==0||bm==0||rm>8u||gm>8u||bm>8u||
+    rp+rm>32u||gp+gm>32u||bp+bm>32u)return -2;
+ const uint32_t rmask=((1u<<rm)-1u)<<rp, gmask=((1u<<gm)-1u)<<gp, bmask=((1u<<bm)-1u)<<bp;
+ if((rmask&gmask)||(rmask&bmask)||(gmask&bmask))return -3;
+ const uint64_t row=static_cast<uint64_t>(width)*4u;
+ const uint64_t bytes=static_cast<uint64_t>(pitch)*height;
+ if(pitch<row||(pitch&3u)||!bytes||bytes>0xFFFFFFFFull||
+    koronos_physmap_validate_range(physical,bytes)!=0)return -4;
+ pixels=static_cast<volatile uint32_t*>(koronos_phys_to_virt(physical,bytes));
+ if(!pixels)return -5;
+ info.framebuffer_physical=physical;info.width=width;info.height=height;info.pitch=pitch;
+ info.bpp=bpp;info.format=format;info.red_position=rp;info.red_mask=rm;
+ info.green_position=gp;info.green_mask=gm;info.blue_position=bp;info.blue_mask=bm;
+ info.ready=1;return 0;
+}
 extern "C" int koronos_display_init(const void*multiboot2_info){
  info={};pixels=nullptr;if(!multiboot2_info)return -1;
  const auto*base=static_cast<const uint8_t*>(multiboot2_info);const uint32_t total=read32(base);
