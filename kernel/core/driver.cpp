@@ -44,6 +44,12 @@ extern "C" int chimera_driver_probe_all() {
         const chimera_device *device = &inventory.devices[i];
         for (uint32_t j = 0; j < g_count; ++j) {
             chimera_driver_descriptor *driver = &g_drivers[j];
+            /* A successfully initialized device stays bound across later
+               registry passes; never reset a live driver to PROBED twice. */
+            if (driver->state == 2u || driver->state == 3u) {
+                ++g_last_probe_count;
+                continue;
+            }
             if (!match(driver, device)) continue;
             if (driver->probe(device) == 0) {
                 driver->state = 2; /* probed, not yet active */
