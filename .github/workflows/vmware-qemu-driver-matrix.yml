@@ -1,0 +1,24 @@
+name: VMware QEMU virtual driver matrix
+on:
+  pull_request:
+    paths:
+      - "drivers/virtualization/**"
+      - "docs/VMWARE_QEMU_VIRTUAL_HARDWARE_DRIVER_MATRIX.md"
+      - "tools/validate_vmware_qemu_driver_matrix.py"
+      - ".github/workflows/vmware-qemu-driver-matrix.yml"
+  push:
+    branches: [main]
+    paths:
+      - "drivers/virtualization/**"
+      - "docs/VMWARE_QEMU_VIRTUAL_HARDWARE_DRIVER_MATRIX.md"
+      - "tools/validate_vmware_qemu_driver_matrix.py"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate device matrix
+        run: python tools/validate_vmware_qemu_driver_matrix.py
