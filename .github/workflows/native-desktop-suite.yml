@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'desktop/**'
+      - 'tools/convert-init-video-to-svga-frames.sh'
+      - 'tests/desktop/test_responsive_desktop_contract.py'
       - 'desktop/native/**'
       - 'desktop/sessions/**'
       - 'tools/desktop/**'
@@ -32,6 +34,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Validate responsive desktop, icon sizing and SVGA fallback contracts
+        run: |
+          python3 tests/desktop/test_responsive_desktop_contract.py
+          bash -n tools/convert-init-video-to-svga-frames.sh
       - name: Test user-selectable default desktop profile
         run: bash tests/desktop/test_default_desktop_selector.sh
       - name: Validate desktop session launcher syntax
