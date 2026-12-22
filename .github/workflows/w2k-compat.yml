@@ -1,0 +1,26 @@
+name: W2K portable compatibility primitives
+on:
+  push:
+    paths:
+      - "compat/w2k/**"
+      - "tests/w2k/**"
+      - "tools/w2k-compat/**"
+      - "docs/W2K_ASM_COMPAT_PORT.md"
+      - ".github/workflows/w2k-compat.yml"
+  pull_request:
+    paths:
+      - "compat/w2k/**"
+      - "tests/w2k/**"
+      - "tools/w2k-compat/**"
+      - "docs/W2K_ASM_COMPAT_PORT.md"
+      - ".github/workflows/w2k-compat.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-primitives:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test portable W2K compatibility subset
+        run: tools/w2k-compat/build-portable-primitives.sh
