@@ -71,7 +71,7 @@ jobs:
           assert gates["idle_timeout_action"] == "return_to_open_menu"
           assert gates["reset_idle_timeout_on_input"] is True
           assert contract["menu_input_grace_seconds"] == 120
-          assert contract["auto_select_default_after_seconds"] == 120
+          assert contract["auto_select_default_after_seconds"] == 0
           PY
       - name: Validate Koronos Multiboot2 header
         run: grub-file --is-x86-multiboot2 build/boot-artifacts/koronos/koronos.elf
