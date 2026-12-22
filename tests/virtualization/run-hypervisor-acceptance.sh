@@ -64,9 +64,9 @@ PY
    -debugcon "file:$OUT/qemu-$TARGET-$STAMP-debugcon.log" -global isa-debugcon.iobase=0xe9 \
    -cdrom "$ISO" -vga std \
    -drive "file=$DISK,if=none,id=disposable,format=qcow2" \
-   -device virtio-blk-pci,drive=disposable \
+   -device virtio-blk-pci,drive=disposable,disable-modern=on \
    -netdev user,id=net0 -device e1000,netdev=net0 \
-   -netdev user,id=net1 -device virtio-net-pci,netdev=net1 \
+   -netdev user,id=net1 -device virtio-net-pci,netdev=net1,disable-modern=on \
    >"$OUT/qemu-$TARGET-$STAMP.stdout" 2>"$OUT/qemu-$TARGET-$STAMP.stderr" &
  QEMU_PID=$!
  # Wait for GRUB's explicit ready marker before injecting keys; otherwise a
