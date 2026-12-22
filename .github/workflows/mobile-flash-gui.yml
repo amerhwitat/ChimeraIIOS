@@ -1,0 +1,29 @@
+name: Mobile flash GUI packaging checks
+on:
+  push:
+    paths:
+      - "tools/mobile/**"
+      - "tools/aurora/**"
+      - "tests/mobile/**"
+      - ".github/workflows/mobile-flash-gui.yml"
+  pull_request:
+    paths:
+      - "tools/mobile/**"
+      - "tools/aurora/**"
+      - "tests/mobile/**"
+      - ".github/workflows/mobile-flash-gui.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check GUI and helper syntax
+        run: tools/mobile/build-mobile-flash-gui.sh --check
+      - name: Packaging contract tests
+        run: python -m unittest discover -s tests/mobile -v
