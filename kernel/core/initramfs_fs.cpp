@@ -167,6 +167,19 @@ extern "C" int koronos_initramfs_read(uint32_t id,uint64_t offset,void *buffer,
     for(uint64_t i=0;i<count;i++) dst[i]=n.data[offset+i];
     *read_count=count; return 0;
 }
+extern "C" int koronos_initramfs_readdir(uint32_t directory_id,uint32_t index,koronos_initramfs_dirent *out) {
+    if(!mounted || !out || directory_id>=KORONOS_INITRAMFS_MAX_NODES ||
+       !nodes[directory_id].used || nodes[directory_id].type!=NODE_DIR) return -1;
+    uint32_t seen=0;
+    for(uint32_t i=1;i<=node_count;i++) {
+        if(!nodes[i].used || nodes[i].parent!=directory_id) continue;
+        if(seen++!=index) continue;
+        out->node_id=i;out->type=nodes[i].type;out->size=nodes[i].size;
+        uint32_t j=0;for(;j<=KORONOS_INITRAMFS_NAME_MAX&&nodes[i].name[j];++j)out->name[j]=nodes[i].name[j];
+        out->name[j]=0;return 1;
+    }
+    return 0;
+}
 extern "C" uint32_t koronos_initramfs_node_count(void) {
     if (!mounted) return 0;
     uint32_t count=0;

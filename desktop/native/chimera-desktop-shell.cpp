@@ -3,8 +3,16 @@
 // syscall port. Koronos GUI readiness remains gated on real process execution,
 // graphics/input services, and an OS-native compositor/session implementation.
 #include <gtk/gtk.h>
+#include "chm_namespace.hpp"
+#include "chm_shell_services.hpp"
 #include <cstring>
+#include <memory>
 #include <string>
+#include <vector>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <cstdlib>
 
 namespace {
 const char* desktop_id = "aurora";
@@ -19,6 +27,17 @@ const char* desktop_name() {
   return "Aurora Wayland Glass Desktop";
 }
 
+chm::shell::ChangeBroker change_broker(256);
+std::string shell_session_id="gtk-session-"+std::to_string(static_cast<unsigned long long>(getpid()));
+void home_changed(GFileMonitor*,GFile*file,GFile*,GFileMonitorEvent event,gpointer){
+ const char*kind="changed";
+ if(event==G_FILE_MONITOR_EVENT_CREATED)kind="created";
+ else if(event==G_FILE_MONITOR_EVENT_DELETED)kind="deleted";
+ else if(event==G_FILE_MONITOR_EVENT_MOVED||event==G_FILE_MONITOR_EVENT_RENAMED)kind="renamed";
+ gchar*path=file?g_file_get_path(file):nullptr;std::string item="fs:/";
+ if(path){const std::string root=g_get_home_dir();std::string full(path);if(full.rfind(root+"/",0)==0)item+=full.substr(root.size()+1);else if(full!=root)item+="external";g_free(path);}
+ change_broker.publish(shell_session_id,kind,item);
+}
 void set_status(const std::string& text) {
   if (status_label) gtk_label_set_text(status_label, text.c_str());
 }
@@ -43,6 +62,98 @@ bool spawn_command(const char* program, const char* argument) {
   return started;
 }
 
+
+struct NamespaceBrowserState {
+  std::unique_ptr<chm::namespace_fs::ReadOnlyFilesystemNamespace> provider;
+  std::vector<std::string> history{"fs:/"};
+  GtkWidget* list=nullptr; GtkWidget* location=nullptr; GtkWidget* status=nullptr;
+};
+struct NamespaceRowData { std::string id; std::string kind; };
+void render_namespace(NamespaceBrowserState* state) {
+  GtkWidget* child=gtk_widget_get_first_child(state->list);
+  while(child){GtkWidget* next=gtk_widget_get_next_sibling(child);gtk_list_box_remove(GTK_LIST_BOX(state->list),child);child=next;}
+  const std::string parent=state->history.back();gtk_label_set_text(GTK_LABEL(state->location),parent.c_str());
+  try{
+    const auto page=state->provider->enumerate(parent,0,256);
+    for(const auto&item:page.entries){
+      const std::string detail=item.name+"  ·  "+item.kind+(item.kind=="file"?"  ·  "+std::to_string(item.size)+" bytes":"");
+      GtkWidget* row=gtk_list_box_row_new();GtkWidget* label=gtk_label_new(detail.c_str());gtk_label_set_xalign(GTK_LABEL(label),0.0f);
+      gtk_widget_set_margin_start(label,10);gtk_widget_set_margin_end(label,10);gtk_widget_set_margin_top(label,8);gtk_widget_set_margin_bottom(label,8);
+      gtk_list_box_row_set_child(GTK_LIST_BOX_ROW(row),label);
+      auto* data=new NamespaceRowData{item.id,item.kind};g_object_set_data_full(G_OBJECT(row),"chm-namespace-row",data,[](gpointer v){delete static_cast<NamespaceRowData*>(v);});
+      gtk_list_box_append(GTK_LIST_BOX(state->list),row);
+    }
+    gtk_label_set_text(GTK_LABEL(state->status),page.has_more?"Read-only view: first 256 entries shown.":"Read-only view: file contents and write operations are not exposed.");
+  }catch(const std::exception&e){gtk_label_set_text(GTK_LABEL(state->status),e.what());}
+}
+void namespace_row_activated(GtkListBox*,GtkListBoxRow*row,gpointer data){
+ auto*state=static_cast<NamespaceBrowserState*>(data);auto*item=static_cast<NamespaceRowData*>(g_object_get_data(G_OBJECT(row),"chm-namespace-row"));if(!item)return;
+ if(item->kind=="directory"){state->history.push_back(item->id);render_namespace(state);}
+ else if(item->kind=="symlink")gtk_label_set_text(GTK_LABEL(state->status),"Symlinks are shown but never followed.");
+ else gtk_label_set_text(GTK_LABEL(state->status),"Read-only item selected. File contents are not opened by this provider.");
+}
+void namespace_back_clicked(GtkButton*,gpointer data){auto*state=static_cast<NamespaceBrowserState*>(data);if(state->history.size()>1)state->history.pop_back();render_namespace(state);}
+struct SearchUiState { GtkLabel* result=nullptr; };
+void search_changed(GtkSearchEntry* entry,gpointer data){
+ auto*state=static_cast<SearchUiState*>(data);const char*raw=gtk_editable_get_text(GTK_EDITABLE(entry));
+ if(!raw||!*raw){gtk_label_set_text(state->result,"Search files and folders in your home directory.");return;}
+ try{chm::namespace_fs::ReadOnlyFilesystemNamespace fs(g_get_home_dir());chm::shell::FilesystemQueryProvider query(fs);auto hits=query.search(raw,40,12);std::string summary=std::to_string(hits.size())+" match(es): ";for(std::size_t i=0;i<hits.size()&&i<6;++i){if(i)summary+=", ";summary+=hits[i].entry.name;}if(hits.size()>6)summary+=" …";gtk_label_set_text(state->result,summary.c_str());}
+ catch(const std::exception&e){gtk_label_set_text(state->result,e.what());}
+}
+chm::shell::TaskbarHoverActivator taskbar_hover(500);
+gboolean hover_open_menu(gpointer data){auto*button=GTK_WIDGET(data);g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);if(taskbar_hover.should_activate(static_cast<std::uint64_t>(g_get_monotonic_time()/1000)))gtk_menu_button_popup(GTK_MENU_BUTTON(button));return G_SOURCE_REMOVE;}
+void taskbar_hover_enter(GtkEventControllerMotion*,double,double,gpointer data){auto*button=GTK_WIDGET(data);if(g_object_get_data(G_OBJECT(button),"chm-hover-timer"))return;taskbar_hover.enter(static_cast<std::uint64_t>(g_get_monotonic_time()/1000));guint id=g_timeout_add(500,hover_open_menu,button);g_object_set_data(G_OBJECT(button),"chm-hover-timer",GUINT_TO_POINTER(id));}
+void taskbar_hover_leave(GtkEventControllerMotion*,gpointer data){taskbar_hover.leave();auto*button=GTK_WIDGET(data);gpointer stored=g_object_get_data(G_OBJECT(button),"chm-hover-timer");if(stored){g_source_remove(GPOINTER_TO_UINT(stored));g_object_set_data(G_OBJECT(button),"chm-hover-timer",nullptr);}}
+GdkContentProvider* prepare_app_drag(GtkDragSource*,double,double,gpointer data){const char*action=static_cast<const char*>(data);std::string payload="app:"+std::string(action?action:"");return gdk_content_provider_new_typed(G_TYPE_STRING,payload.c_str());}
+bool create_desktop_shortcut(const std::string& action){
+ std::string exec;const char*name=nullptr;
+ if(action=="terminal"){exec="x-terminal-emulator";name="Terminal";}
+ else if(action=="files"){gchar*uri=g_filename_to_uri(g_get_home_dir(),nullptr,nullptr);if(!uri)return false;exec=std::string("xdg-open ")+uri;g_free(uri);name="Files";}
+ else if(action=="browser"){exec="xdg-open https://www.example.com";name="Web";}
+ else if(action=="settings"){exec="gnome-control-center";name="Settings";}
+ else if(action=="dos"){exec="dosbox";name="DOS Applications";}
+ else return false;
+ const char*desktop=g_get_user_special_dir(G_USER_DIRECTORY_DESKTOP);if(!desktop||!*desktop)return false;
+ struct stat st{};if(lstat(desktop,&st)!=0||!S_ISDIR(st.st_mode))return false;
+ char*real_desktop=realpath(desktop,nullptr);char*real_home=realpath(g_get_home_dir(),nullptr);
+ if(!real_desktop||!real_home){free(real_desktop);free(real_home);return false;}
+ std::string dir(real_desktop),home(real_home);free(real_desktop);free(real_home);
+ if(dir.size()<=home.size()||dir.compare(0,home.size(),home)!=0||dir[home.size()]!='/')return false;
+ const std::string file=dir+"/Chimera-"+action+".desktop";
+ const int fd=open(file.c_str(),O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0700);
+ if(fd<0)return false;
+ const std::string body=std::string("[Desktop Entry]\nType=Application\nName=")+name+"\nExec="+exec+"\nTerminal=false\n";
+ std::size_t done=0;while(done<body.size()){const ssize_t n=write(fd,body.data()+done,body.size()-done);if(n<=0){close(fd);unlink(file.c_str());return false;}done+=static_cast<std::size_t>(n);}
+ const bool synced=fsync(fd)==0;const bool closed=close(fd)==0;const bool ok=synced&&closed;if(!ok)unlink(file.c_str());return ok;
+}
+gboolean accept_shortcut_drop(GtkDropTarget*,const GValue*value,double,double,gpointer data){
+ if(!G_VALUE_HOLDS_STRING(value)) return FALSE;
+ const char*payload=g_value_get_string(value);
+ if(!payload||std::strncmp(payload,"app:",4)!=0) return FALSE;
+ chm::shell::DropRequest request;request.same_session=true;request.source_exists=true;request.target_is_directory=true;request.target_is_desktop=true;
+ if(chm::shell::evaluate_drop(request)!=chm::shell::DropAction::CreateSessionShortcut)return FALSE;
+ const std::string action=payload+4;
+ const bool persisted=create_desktop_shortcut(action);
+ auto*box=GTK_BOX(data);GtkWidget*label=gtk_label_new((std::string("Shortcut: ")+action+(persisted?"  •  Desktop":"  •  session only")).c_str());gtk_widget_set_halign(label,GTK_ALIGN_START);gtk_box_append(box,label);
+ if(persisted)set_status("Desktop shortcut created without overwriting an existing file.");else set_status("Desktop folder unavailable or shortcut already exists; kept a session shortcut.");
+ return TRUE;
+}
+void enable_app_drag(GtkWidget*card,const char*action){GtkDragSource*source=gtk_drag_source_new();gtk_drag_source_set_actions(source,GDK_ACTION_COPY);g_signal_connect(source,"prepare",G_CALLBACK(prepare_app_drag),const_cast<char*>(action));gtk_widget_add_controller(card,GTK_EVENT_CONTROLLER(source));}
+
+void open_files_window(){
+ auto*state=new NamespaceBrowserState();
+ try{state->provider=std::make_unique<chm::namespace_fs::ReadOnlyFilesystemNamespace>(g_get_home_dir());}
+ catch(const std::exception&e){set_status(std::string("Read-only file browser unavailable: ")+e.what());delete state;return;}
+ GtkWidget*window=gtk_application_window_new(GTK_APPLICATION(g_application_get_default()));gtk_window_set_title(GTK_WINDOW(window),"Files — Read-only namespace");gtk_window_set_default_size(GTK_WINDOW(window),720,520);
+ GtkWidget*box=gtk_box_new(GTK_ORIENTATION_VERTICAL,8);gtk_widget_set_margin_start(box,14);gtk_widget_set_margin_end(box,14);gtk_widget_set_margin_top(box,14);gtk_widget_set_margin_bottom(box,14);gtk_window_set_child(GTK_WINDOW(window),box);
+ GtkWidget*toolbar=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);GtkWidget*back=gtk_button_new_with_label("Back");state->location=gtk_label_new("fs:/");gtk_label_set_xalign(GTK_LABEL(state->location),0.0f);gtk_widget_set_hexpand(state->location,TRUE);gtk_box_append(GTK_BOX(toolbar),back);gtk_box_append(GTK_BOX(toolbar),state->location);gtk_box_append(GTK_BOX(box),toolbar);
+ GtkWidget*scroll=gtk_scrolled_window_new();gtk_widget_set_vexpand(scroll,TRUE);state->list=gtk_list_box_new();gtk_list_box_set_selection_mode(GTK_LIST_BOX(state->list),GTK_SELECTION_SINGLE);gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll),state->list);gtk_box_append(GTK_BOX(box),scroll);
+ state->status=gtk_label_new("Read-only filesystem namespace");gtk_label_set_xalign(GTK_LABEL(state->status),0.0f);gtk_label_set_wrap(GTK_LABEL(state->status),TRUE);gtk_box_append(GTK_BOX(box),state->status);
+ g_signal_connect(back,"clicked",G_CALLBACK(namespace_back_clicked),state);g_signal_connect(state->list,"row-activated",G_CALLBACK(namespace_row_activated),state);
+ g_object_set_data_full(G_OBJECT(window),"chm-namespace-browser-state",state,[](gpointer v){delete static_cast<NamespaceBrowserState*>(v);});
+ render_namespace(state);gtk_window_present(GTK_WINDOW(window));
+}
+
 void launch_clicked(GtkButton*, gpointer data) {
   const char* action = static_cast<const char*>(data);
   if (std::strcmp(action, "terminal") == 0) {
@@ -55,10 +166,9 @@ void launch_clicked(GtkButton*, gpointer data) {
       }
     }
   } else if (std::strcmp(action, "files") == 0) {
-    if (spawn_command("xdg-open", g_get_home_dir())) {
-      set_status("Home folder opened through the host file handler.");
-      return;
-    }
+    open_files_window();
+    set_status("Read-only filesystem namespace browser opened.");
+    return;
   } else if (std::strcmp(action, "browser") == 0) {
     if (spawn_command("xdg-open", "https://www.example.com")) {
       set_status("Browser request delegated to the host URL handler.");
@@ -125,6 +235,7 @@ GtkWidget* app_card(const char* glyph, const char* title, const char* detail,
   gtk_box_append(GTK_BOX(card), name);
   gtk_box_append(GTK_BOX(card), description);
   gtk_box_append(GTK_BOX(card), action_button("Open", action, "accent"));
+  enable_app_drag(card, action);
   return card;
 }
 
@@ -209,7 +320,11 @@ void activate(GtkApplication* app, gpointer) {
   install_style();
   GtkWidget* window = gtk_application_window_new(app);
   gtk_window_set_title(GTK_WINDOW(window), desktop_name());
-  gtk_window_set_default_size(GTK_WINDOW(window), 1280, 800);
+  int display_width=1280,display_height=800;
+  GdkDisplay* active_display=gdk_display_get_default();
+  GListModel* monitors=active_display?gdk_display_get_monitors(active_display):nullptr;
+  if(monitors&&g_list_model_get_n_items(monitors)>0){auto*monitor=GDK_MONITOR(g_list_model_get_item(monitors,0));GdkRectangle geometry{};gdk_monitor_get_geometry(monitor,&geometry);if(geometry.width<1280||geometry.height<800){display_width=800;display_height=600;}g_object_unref(monitor);}
+  gtk_window_set_default_size(GTK_WINDOW(window), display_width, display_height);
   const bool marine = std::strcmp(desktop_id, "marine") == 0;
   const bool freexp = std::strcmp(desktop_id, "freexp") == 0;
   const bool freewin11 = std::strcmp(desktop_id, "freewin11") == 0;
@@ -268,6 +383,23 @@ void activate(GtkApplication* app, gpointer) {
   gtk_widget_set_halign(subtitle, GTK_ALIGN_START);
   gtk_widget_add_css_class(subtitle, "muted");
   gtk_box_append(GTK_BOX(content), subtitle);
+  GtkWidget* search_entry=gtk_search_entry_new();
+  gtk_search_entry_set_placeholder_text(GTK_SEARCH_ENTRY(search_entry),"Search files and folders…");
+  gtk_box_append(GTK_BOX(content),search_entry);
+  GtkWidget* search_result=gtk_label_new("Search files and folders in your home directory.");
+  gtk_label_set_xalign(GTK_LABEL(search_result),0.0f);gtk_label_set_wrap(GTK_LABEL(search_result),TRUE);
+  gtk_box_append(GTK_BOX(content),search_result);
+  auto* search_state=new SearchUiState{GTK_LABEL(search_result)};
+  g_object_set_data_full(G_OBJECT(window),"chm-search-state",search_state,[](gpointer p){delete static_cast<SearchUiState*>(p);});
+  g_signal_connect(search_entry,"search-changed",G_CALLBACK(search_changed),search_state);
+  GtkWidget* shortcuts=gtk_box_new(GTK_ORIENTATION_VERTICAL,4);
+  gtk_widget_add_css_class(shortcuts,"muted");
+  GtkWidget* shortcuts_title=gtk_label_new("Session shortcuts — drag an app card here");
+  gtk_label_set_xalign(GTK_LABEL(shortcuts_title),0.0f);gtk_box_append(GTK_BOX(shortcuts),shortcuts_title);
+  GtkDropTarget* shortcut_drop=gtk_drop_target_new(G_TYPE_STRING,GDK_ACTION_COPY);
+  g_signal_connect(shortcut_drop,"drop",G_CALLBACK(accept_shortcut_drop),shortcuts);
+  gtk_widget_add_controller(shortcuts,GTK_EVENT_CONTROLLER(shortcut_drop));
+  gtk_box_append(GTK_BOX(content),shortcuts);
 
   GtkWidget* grid = gtk_grid_new();
   gtk_grid_set_row_spacing(GTK_GRID(grid), 16);
@@ -308,6 +440,10 @@ void activate(GtkApplication* app, gpointer) {
     else gtk_box_append(GTK_BOX(start_menu), action_button("Quick Settings", "settings", "freewin11-quick"));
     gtk_popover_set_child(GTK_POPOVER(popover), start_menu);
     gtk_menu_button_set_popover(GTK_MENU_BUTTON(start_button), popover);
+    GtkEventController* hover=gtk_event_controller_motion_new();
+    g_signal_connect(hover,"enter",G_CALLBACK(taskbar_hover_enter),start_button);
+    g_signal_connect(hover,"leave",G_CALLBACK(taskbar_hover_leave),start_button);
+    gtk_widget_add_controller(start_button,hover);
     gtk_box_append(GTK_BOX(taskbar), start_button);
     gtk_box_append(GTK_BOX(taskbar), action_button("Files", "files", freewin11 ? "freewin11-quick" : "freexp-quick"));
     gtk_box_append(GTK_BOX(taskbar), action_button("Terminal", "terminal", freewin11 ? "freewin11-quick" : "freexp-quick"));
@@ -329,6 +465,11 @@ void activate(GtkApplication* app, gpointer) {
   gtk_label_set_wrap(status_label, TRUE);
   gtk_box_append(GTK_BOX(footer), GTK_WIDGET(status_label));
   gtk_box_append(GTK_BOX(root), footer);
+  GFile* home=g_file_new_for_path(g_get_home_dir());GError* monitor_error=nullptr;
+  GFileMonitor* monitor=g_file_monitor_directory(home,G_FILE_MONITOR_WATCH_MOVES,nullptr,&monitor_error);
+  g_object_unref(home);
+  if(monitor){g_signal_connect(monitor,"changed",G_CALLBACK(home_changed),nullptr);g_object_set_data_full(G_OBJECT(window),"chm-home-change-monitor",monitor,g_object_unref);}
+  if(monitor_error){g_warning("Home change notifications unavailable: %s",monitor_error->message);g_error_free(monitor_error);}
   gtk_window_present(GTK_WINDOW(window));
   if (self_test) g_idle_add([](gpointer data) -> gboolean {
     g_application_quit(G_APPLICATION(data));

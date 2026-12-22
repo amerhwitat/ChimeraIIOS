@@ -297,6 +297,7 @@
     }
 
     async _turnCredentials() {
+<<<<<<< HEAD
       const configured = (this.config.ice && this.config.ice.credentials_endpoint) || "";
       if (!configured) return [];
       let endpoint = configured;
@@ -314,6 +315,11 @@
         endpoint = new URL(signaling.replace(/^ws/i, "http")).origin +
           (endpoint.charAt(0) === "/" ? endpoint : "/" + endpoint);
       }
+=======
+      // The operator config supplies the HTTPS route (commonly /v1/turn-credentials); it is deliberately not hard-coded here.
+      const endpoint = (this.config.ice && this.config.ice.credentials_endpoint) || "";
+      if (!endpoint) return [];
+>>>>>>> origin/main
       if (!/^https:\/\//i.test(endpoint)) {
         throw new VoiceConnectError("turn_endpoint_insecure", "The TURN credential endpoint must use HTTPS.");
       }
