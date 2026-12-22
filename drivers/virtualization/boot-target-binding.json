@@ -1,0 +1,20 @@
+{
+  "schema": "KORONOS-NATIVE-BOOT-DRIVER-BINDING-1",
+  "os": "ChimeraIIOS",
+  "boot_targets": ["live", "recovery", "installer", "installed"],
+  "detection": {"bus": "PCI", "required": ["vendor_id", "device_id", "class_code", "subclass", "prog_if", "BARs", "interrupt_line"], "registry_api": "chimera_driver_probe_all"},
+  "policy": {"probe_before_userspace": true, "bind_only_after_probe_success": true, "fallback": "firmware_framebuffer_and_no_network", "storage_writes_before_explicit_install_confirmation": false},
+  "native_driver_status": {
+    "e1000": "not_verified_in_ChimeraIIOS",
+    "virtio_net_legacy": "inventory_only_no_queue_probe",
+    "virtio_net_modern": "inventory_only_no_queue_probe",
+    "vmxnet3": "not_implemented",
+    "vmwgfx": "not_implemented_linux_module_incompatible",
+    "virtio_gpu": "not_implemented",
+    "qxl": "not_implemented_linux_module_incompatible",
+    "virtio_blk": "inventory_only_no_queue_probe",
+    "vmw_pvscsi": "not_implemented"
+  },
+  "acceptance": {"live": "PCI enumeration and bound-driver report", "recovery": "PCI enumeration without writes", "installer": "NIC and display probe before UI; no storage writes before confirmation", "installed": "probe on every boot and report actual binding"},
+  "status": "contract_only_until_native_pci_enumerator_and_probe_callbacks_are_wired"
+}
