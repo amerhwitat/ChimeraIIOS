@@ -23,4 +23,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and test portable W2K compatibility subset
-        run: tools/w2k-compat/build-portable-primitives.sh
+        run: bash tools/w2k-compat/build-portable-primitives.sh
