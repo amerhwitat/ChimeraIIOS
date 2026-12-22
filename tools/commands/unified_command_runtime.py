@@ -33,7 +33,7 @@ def load_catalog_commands():
                root/"catalogs"/"command-catalog.json"]
  catalog_dir = root/"catalogs"
  if catalog_dir.is_dir():
-  candidates.extend(catalog_dir.rglob("*.json"))
+  candidates.extend(catalog_dir.rglob("*command*.json"))
  names = set()
  for path in dict.fromkeys(candidates):
   try:
@@ -114,6 +114,9 @@ def linux_provider(profile=None):
  if selected=="windows":
   wsl=provider_path(["wsl.exe","wsl"])
   if wsl:return ("wsl",wsl)
+ if selected in ("windows","macos") and os.environ.get("KORONOS_LINUX_CONTAINER_IMAGE","").strip():
+  container=provider_path(["podman","docker"])
+  if container:return ("container",container)
  return (None,None)
 
 def resolve_executable(command, provider="auto", profile=None):
@@ -138,6 +141,9 @@ def resolve_executable(command, provider="auto", profile=None):
   if kind=="wsl":
    # Fixed Bash program; user command and arguments remain distinct argv values.
    return (path,["--exec","bash","-c",'command "$@"',"_",command])
+  if kind=="container":
+   image=os.environ.get("KORONOS_LINUX_CONTAINER_IMAGE","").strip()
+   return (path,["run","--rm","-i","-v",f"{Path.cwd()}:/work","-w","/work",image,command])
  return None,None
 
 def run_command(command,args,profile=None,provider="auto"):
