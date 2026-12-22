@@ -42,3 +42,8 @@ def test_svga_frame_sequence_is_valid_when_present():
         assert data[:8]==b"\x89PNG\r\n\x1a\n"
         width,height=struct.unpack(">II",data[16:24])
         assert (width,height)==(800,600), f"{p}: {(width,height)}"
+
+if __name__ == "__main__":
+    test_desktop_assets_and_interaction_contract()
+    test_svga_frame_sequence_is_valid_when_present()
+    print("Responsive desktop and SVGA fallback contracts: PASS")
