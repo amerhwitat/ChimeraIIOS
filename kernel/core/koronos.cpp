@@ -570,7 +570,7 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     if (display_init == 0) {
         const koronos_display_info *display = koronos_display_get_info();
         console_write(display_bindings > 0
-            ? "[GFX ] Bochs VBE PCI driver mode-set backend ready"
+            ? "[GFX ] Native PCI display driver mode-set backend ready"
             : "[GFX ] Multiboot RGB framebuffer fallback ready");
         console_write("[GFX ] Current mode width x height: ");
         console_u32_raw(display->width);
