@@ -1,0 +1,33 @@
+name: Unified command runtime
+on:
+  push:
+    paths:
+      - "tools/commands/**"
+      - "tests/commands/**"
+      - "docs/UNIFIED_COMMAND_RUNTIME.md"
+      - ".github/workflows/unified-command-runtime.yml"
+  pull_request:
+    paths:
+      - "tools/commands/**"
+      - "tests/commands/**"
+      - "docs/UNIFIED_COMMAND_RUNTIME.md"
+      - ".github/workflows/unified-command-runtime.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  command-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compile
+        run: python -m py_compile tools/commands/unified_command_runtime.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests/commands -v
+      - name: CLI smoke
+        run: |
+          python tools/commands/unified_command_runtime.py capabilities
+          python tools/commands/unified_command_runtime.py run echo "Koronos command runtime OK"
