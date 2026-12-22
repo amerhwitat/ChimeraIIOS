@@ -34,12 +34,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test user-selectable default desktop profile
         run: bash tests/desktop/test_default_desktop_selector.sh
-      - name: Test Arabic RTL, opacity and desktop drag/drop contracts
-        run: python3 -m pytest -q tests/desktop/test_arabic_desktop_contract.py tests/desktop/test_aurora_opacity_drag_drop.py
       - name: Validate desktop session launcher syntax
         run: bash -n desktop/x11/start-session.sh tools/desktop/set-default-desktop.sh
       - name: Install native build tools
         run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config python3-pytest
+      - name: Test Arabic RTL, opacity and desktop drag/drop contracts
+        run: python3 -m pytest -q tests/desktop/test_arabic_desktop_contract.py tests/desktop/test_aurora_opacity_drag_drop.py
       - name: Compile Aurora native desktop components
         env:
           CHIMERA_DESKTOP_BUILD_DIR: ${{ runner.temp }}/chimera-desktop
