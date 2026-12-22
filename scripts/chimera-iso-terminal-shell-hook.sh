@@ -27,6 +27,21 @@ export CHIMERA_SHELL_MODE="${CHIMERA_SHELL_MODE:-source-first}"
 export CHIMERA_TERMINAL_CACHE="${CHIMERA_TERMINAL_CACHE:-/var/tmp/chimera-terminal-cache-${UID:-$(id -u)}}"
 export CHIMERA_SHELL_CACHE="${CHIMERA_SHELL_CACHE:-/var/tmp/chimera-shell-cache-${UID:-$(id -u)}}"
 mkdir -p "$CHIMERA_ROOTFS_DIR"
+
+# WezTerm's X11 backend probes x11-xcb through pkg-config. Ubuntu's base
+# runner can have X11 itself but omit the x11-xcb development package,
+# causing the Rust build to fail before it emits the terminal executable.
+# This is a build-host dependency only; target-rootfs provider validation
+# still requires the resulting ELF to match CHIMERA_TARGET_ARCH.
+if command -v apt-get >/dev/null 2>&1 && ! pkg-config --exists x11-xcb 2>/dev/null; then
+  if [[ "$(id -u)" != 0 ]]; then
+    echo "[CHIMERA-TERMINAL] libx11-xcb-dev is missing and cannot be installed without root" >&2
+    exit 2
+  fi
+  apt-get update -o Acquire::Retries=5
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libx11-xcb-dev
+fi
+
 bash "$ROOT/scripts/import-aurora-terminal-shell-suite.sh"
 bash "$ROOT/aurora/terminals/install-desktop-entries.sh"
 # Copy the shell launcher into the image.
