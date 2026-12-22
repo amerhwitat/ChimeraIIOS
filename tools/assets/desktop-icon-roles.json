@@ -1,0 +1,33 @@
+{
+  "apps": {
+    "files": "s1-file-manager-r1c4",
+    "terminal": "s1-terminal-r1c5",
+    "network": "s1-network-manager-r3c3",
+    "settings": "s1-settings-r1c3",
+    "system": "s1-system-monitor-r2c7",
+    "media": "s1-media-player-r1c9",
+    "store": "s1-package-manager-r2c9",
+    "packages": "s2-package-manager-r5c5",
+    "drivers": "s2-advanced-tools-r5c10",
+    "about": "s1-help-r4c1",
+    "docs": "s1-user-manual-r4c2",
+    "gadgets": "s1-date-and-time-r4c6",
+    "processes": "s1-diagnostics-r4c3",
+    "wallpapers": "s1-photos-r2c1",
+    "systemmetrics": "s1-system-monitor-r2c7",
+    "shellprefs": "s1-code-editor-r2c5",
+    "browsers": "s1-web-browser-r1c6",
+    "terminals": "s1-terminal-r1c5",
+    "nic": "s1-network-manager-r3c3",
+    "commands": "s2-terminal-r1c3",
+    "voiceconnect": {
+      "external": "../voiceconnect/vc-app-videocall.png",
+      "label": "VoiceConnect"
+    }
+  },
+  "profiles": {
+    "aurora": "s1-aurora-desktop-r1c1",
+    "marine": "s1-marine-desktop-r1c2",
+    "gates": "s2-gates-desktop-r3c1"
+  }
+}

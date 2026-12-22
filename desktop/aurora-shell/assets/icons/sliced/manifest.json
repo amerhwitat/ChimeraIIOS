@@ -1,6 +1,6 @@
 {
   "schema": "CHIMERA-DESKTOP-ICON-MANIFEST-1",
-  "generated_at": "2026-12-07T16:16:47Z",
+  "generated_at": "2026-12-18T06:58:09Z",
   "tile": {
     "size": 112,
     "top_offset": 124,
@@ -2306,6 +2306,10 @@
       "commands": {
         "png": "s2-terminal-r1c3.png",
         "label": "Terminal"
+      },
+      "voiceconnect": {
+        "png": "../voiceconnect/vc-app-videocall.png",
+        "label": "VoiceConnect"
       }
     },
     "profiles": {

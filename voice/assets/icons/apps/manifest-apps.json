@@ -1,0 +1,197 @@
+{
+  "schema": "CHIMERA-VOICECONNECT-APPICON-MANIFEST-1",
+  "generated_at": "2026-12-17T09:37:57Z",
+  "tile": {
+    "size": 112,
+    "pad": 4,
+    "corner_radius": 24,
+    "feather": 1.2
+  },
+  "sources": [
+    {
+      "file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "width": 2048,
+      "height": 1451,
+      "cells": 6,
+      "labels": null,
+      "ocr": "Windows.Media.Ocr (en-US): no readable label in this sheet",
+      "attachment_description": "purple 3x2 circular buttons"
+    },
+    {
+      "file": "voiceconnect-videocall-glossy-1254.jpg",
+      "sha256": "54de7425269dc0e9bca51fb430511b244dfe10b845e42310ca8c512c47c73bd8",
+      "width": 1254,
+      "height": 1254,
+      "cells": 1,
+      "labels": null,
+      "ocr": "Windows.Media.Ocr (en-US): no readable label in this sheet",
+      "attachment_description": "blue glossy video-call icon (globe + camera + four people)"
+    }
+  ],
+  "icons": [
+    {
+      "id": "vc-btn-r1c1",
+      "label": null,
+      "ocr_raw": "",
+      "row": 1,
+      "column": 1,
+      "source_sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "source_file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "cell_box": [
+        198,
+        182,
+        705,
+        689
+      ],
+      "detection": "connected components (row-major)",
+      "png": "vc-btn-r1c1.png",
+      "png_sha256": "97709d4cb843b53c2f99cc6f07d9ac1007055f4d2904ad24bf6dd8d3cd33edce",
+      "png_bytes": 12408,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-btn-r1c2",
+      "label": null,
+      "ocr_raw": "",
+      "row": 1,
+      "column": 2,
+      "source_sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "source_file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "cell_box": [
+        770,
+        181,
+        1278,
+        689
+      ],
+      "detection": "connected components (row-major)",
+      "png": "vc-btn-r1c2.png",
+      "png_sha256": "99d5649d48e46db95f5f4a5c26e5538bcf80163dbcb4e3cda9a4b6985a67672a",
+      "png_bytes": 13769,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-btn-r1c3",
+      "label": null,
+      "ocr_raw": "",
+      "row": 1,
+      "column": 3,
+      "source_sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "source_file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "cell_box": [
+        1342,
+        180,
+        1852,
+        690
+      ],
+      "detection": "connected components (row-major)",
+      "png": "vc-btn-r1c3.png",
+      "png_sha256": "fc7e31af77d009320a78064bcd0a1a3e45be59c963749a12ffe39bd2e50d2745",
+      "png_bytes": 13237,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-btn-r2c1",
+      "label": null,
+      "ocr_raw": "",
+      "row": 2,
+      "column": 1,
+      "source_sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "source_file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "cell_box": [
+        198,
+        778,
+        705,
+        1285
+      ],
+      "detection": "connected components (row-major)",
+      "png": "vc-btn-r2c1.png",
+      "png_sha256": "63f39cfe7dde4079714417e881ad6890658fd0cb23a1b123fd76eb492fea097a",
+      "png_bytes": 14065,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-btn-r2c2",
+      "label": null,
+      "ocr_raw": "",
+      "row": 2,
+      "column": 2,
+      "source_sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "source_file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "cell_box": [
+        770,
+        778,
+        1278,
+        1286
+      ],
+      "detection": "connected components (row-major)",
+      "png": "vc-btn-r2c2.png",
+      "png_sha256": "096bbdeb762bae58caa192d956455579902c51298dbb001c3626135b946d1b2c",
+      "png_bytes": 14428,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-btn-r2c3",
+      "label": null,
+      "ocr_raw": "",
+      "row": 2,
+      "column": 3,
+      "source_sha256": "0715047ee3b21db5911fa9d843492f0cae42b5770c2da8ba8a43f134ead12d93",
+      "source_file": "voiceconnect-purple-buttons-2048x1451.jpg",
+      "cell_box": [
+        1342,
+        777,
+        1852,
+        1287
+      ],
+      "detection": "connected components (row-major)",
+      "png": "vc-btn-r2c3.png",
+      "png_sha256": "bfbd87f82fd5efca70ef611d816371d40b2702faa010b9836de6dfb572b457bd",
+      "png_bytes": 13260,
+      "png_size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "vc-app-videocall",
+      "label": null,
+      "ocr_raw": "",
+      "row": 1,
+      "column": 1,
+      "source_sha256": "54de7425269dc0e9bca51fb430511b244dfe10b845e42310ca8c512c47c73bd8",
+      "source_file": "voiceconnect-videocall-glossy-1254.jpg",
+      "cell_box": [
+        172,
+        276,
+        994,
+        1098
+      ],
+      "detection": "largest connected component",
+      "png": "vc-app-videocall.png",
+      "png_sha256": "5cd0764820244a8759a2bd91b0d5d1ade8582d2e7caf9b6258fbbaec5771a6c0",
+      "png_bytes": 21072,
+      "png_size": [
+        120,
+        120
+      ]
+    }
+  ],
+  "labels": {},
+  "labels_note": "Source sheets carry no readable text; ids are grid positions only and `label` is null for every tile."
+}

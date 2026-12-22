@@ -297,9 +297,29 @@
     }
 
     async _turnCredentials() {
+<<<<<<< HEAD
+      const configured = (this.config.ice && this.config.ice.credentials_endpoint) || "";
+      if (!configured) return [];
+      let endpoint = configured;
+      if (!/^https:\/\//i.test(endpoint)) {
+        // A relative route — the standard /v1/turn-credentials on the
+        // rendezvous host — resolves against the signalling origin so the
+        // two settings cannot drift apart.
+        const signaling = (this.config.signaling && this.config.signaling.url) || "";
+        if (!signaling) {
+          throw new VoiceConnectError(
+            "turn_endpoint_unresolved",
+            "Set ice.credentials_endpoint to an HTTPS URL or to a path such as /v1/turn-credentials on the signalling host, and provision signaling.url."
+          );
+        }
+        endpoint = new URL(signaling.replace(/^ws/i, "http")).origin +
+          (endpoint.charAt(0) === "/" ? endpoint : "/" + endpoint);
+      }
+=======
       // The operator config supplies the HTTPS route (commonly /v1/turn-credentials); it is deliberately not hard-coded here.
       const endpoint = (this.config.ice && this.config.ice.credentials_endpoint) || "";
       if (!endpoint) return [];
+>>>>>>> origin/main
       if (!/^https:\/\//i.test(endpoint)) {
         throw new VoiceConnectError("turn_endpoint_insecure", "The TURN credential endpoint must use HTTPS.");
       }

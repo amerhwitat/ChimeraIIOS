@@ -117,7 +117,21 @@ def build(sources_path: Path, source_dir: Path, out_dir: Path, map_path: Path | 
         by_id = {icon["id"]: icon for icon in manifest["icons"]}
         resolved = {"apps": {}, "profiles": {}}
         for section in ("apps", "profiles"):
-            for role, icon_id in roles.get(section, {}).items():
+            for role, spec in roles.get(section, {}).items():
+                if isinstance(spec, dict):
+                    # external tile shipped outside this manifest's sheets
+                    # (e.g. the VoiceConnect badge sliced by
+                    # slice_voiceconnect_app_icons.py); path is relative to
+                    # the output directory.
+                    png = spec.get("external")
+                    label = (spec.get("label") or "").strip()
+                    if not png or not label:
+                        raise SystemExit(f"role {role} external entry needs 'external' and 'label'")
+                    if not (out_dir / png).is_file():
+                        raise SystemExit(f"role {role} references missing tile {png}")
+                    resolved[section][role] = {"png": png, "label": label}
+                    continue
+                icon_id = spec
                 if icon_id not in by_id:
                     raise SystemExit(f"role {role} references unknown icon id {icon_id}")
                 resolved[section][role] = {"png": by_id[icon_id]["png"], "label": by_id[icon_id]["label"]}
