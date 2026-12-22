@@ -756,3 +756,68 @@ img.glyph.art {
 .sm-app .glyph.art { width: 40px; height: 40px; }
 .settings .profile-card .glyph.art { width: 40px; height: 40px; }
 .icon .glyph.art { width: var(--icon-size); height: var(--icon-size); }
+
+/* Responsive desktop overflow and icon-density contract (SVGA and larger). */
+#desktop {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+#desktopIcons {
+  min-width: max-content;
+  min-height: max-content;
+  width: max-content;
+  max-width: none;
+  overflow: visible;
+}
+.icon, .icon .glyph {
+  flex: 0 0 auto;
+}
+.icon img, .icon .glyph img, .dock-icon img, .app-icon img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.window {
+  min-width: min(320px, calc(100vw - 24px));
+  min-height: min(180px, calc(100vh - 24px));
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 12px);
+}
+.window .content, .window .body, .window .window-content,
+.window .app-content, .window iframe {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: auto;
+  scrollbar-color: var(--accent-2) rgba(8, 18, 32, .5);
+}
+.window:not(.maximized) { resize: both; }
+#dock, #taskbar, #tbTasks, #windows, #startMenu, #overview,
+#dialogLayer, #ctxMenu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-2) rgba(8, 18, 32, .5);
+}
+#dock, #taskbar, #tbTasks { min-width: 0; min-height: 0; }
+#desktop::-webkit-scrollbar, #desktopIcons::-webkit-scrollbar,
+.window *::-webkit-scrollbar, #dock::-webkit-scrollbar,
+#taskbar::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+#desktop::-webkit-scrollbar-thumb, #desktopIcons::-webkit-scrollbar-thumb,
+.window *::-webkit-scrollbar-thumb, #dock::-webkit-scrollbar-thumb,
+#taskbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+@media (max-width: 700px) {
+  #desktop { padding: 10px; }
+  .window { min-width: min(280px, calc(100vw - 16px)); }
+}
