@@ -20,6 +20,7 @@ obj-y += hardware.o
 obj-y += nbit.o
 obj-y += firmware.o
 obj-y += device.o
+obj-y += display.o
 obj-y += multiboot_modules.o
 obj-y += parallel.o
 obj-y += driver.o

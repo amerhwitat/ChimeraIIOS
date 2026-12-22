@@ -3,6 +3,9 @@
 #include <cstdint>
 #include <cstring>
 static uint32_t framebuffer[800u*600u];
+extern "C" int koronos_physmap_validate_range(uint64_t physical,uint64_t length){
+ return (physical==0x100000u&&length<=sizeof(framebuffer))?0:-1;
+}
 extern "C" void* koronos_phys_to_virt(uint64_t physical,uint64_t length){
  if(physical!=0x100000u||length>sizeof(framebuffer)) return nullptr;
  return framebuffer;
@@ -14,6 +17,12 @@ int main(){
  assert(koronos_display_init(info)==0);const auto*d=koronos_display_get_info();assert(d&&d->width==800&&d->height==600&&d->ready);
  assert(koronos_display_fill_rect(1,2,2,1,255,0,0)==0);assert(framebuffer[2u*800u+1u]==0x00FF0000u);assert(framebuffer[2u*800u+2u]==0x00FF0000u);
  assert(koronos_display_fill_rect(799,599,10,10,0,255,0)==0);assert(framebuffer[599u*800u+799u]==0x0000FF00u);
- assert(koronos_display_fill_rect(800,600,1,1,1,1,1)==0);assert(koronos_display_init(nullptr)==-1);assert(koronos_display_get_info()==nullptr);
+ assert(koronos_display_fill_rect(800,600,1,1,1,1,1)==0);
+ assert(koronos_display_set_framebuffer(0x100000u,800u,600u,3200u,32u,1u,16u,8u,8u,8u,0u,8u)==0);
+ d=koronos_display_get_info();assert(d&&d->ready&&d->width==800&&d->height==600);
+ assert(koronos_display_fill_rect(4,4,1,1,0,0,255)==0);assert(framebuffer[4u*800u+4u]==0x000000FFu);
+ assert(koronos_display_set_framebuffer(0x100000u,800u,600u,3200u,24u,1u,16u,8u,8u,8u,0u,8u)==-1);
+ assert(koronos_display_get_info()==nullptr);
+ assert(koronos_display_init(nullptr)==-1);assert(koronos_display_get_info()==nullptr);
  return 0;
 }

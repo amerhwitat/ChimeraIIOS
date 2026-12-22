@@ -1,0 +1,19 @@
+name: Hypervisor acceptance harness validation
+on:
+  pull_request:
+    paths:
+      - "tests/virtualization/run-hypervisor-acceptance.sh"
+      - ".github/workflows/hypervisor-harness-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tests/virtualization/run-hypervisor-acceptance.sh"
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: bash -n tests/virtualization/run-hypervisor-acceptance.sh
+      - name: Validate help path
+        run: tests/virtualization/run-hypervisor-acceptance.sh --help

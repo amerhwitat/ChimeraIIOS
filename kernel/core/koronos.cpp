@@ -20,6 +20,7 @@
 #include "chimera/display.h"
 
 extern "C" void koronos_outb(uint16_t port, uint8_t value);
+extern "C" void chimera_register_display_drivers(void);
 extern "C" void koronos_target_log(const char *message);
 
 /* Monitor task id, used by the idle loop to drive a periodic diagnostic tick.
@@ -469,7 +470,6 @@ static void koronos_submit_bootstrap_tasks() {
 }
 
 extern "C" void chimera_register_virtio_drivers(void);
-extern "C" void chimera_register_display_drivers(void);
 extern "C" void chimera_register_pci_generic_drivers(void);
 extern "C" int koronos_preemptive_selftest(void);
 extern "C" int koronos_smp_selftest(void);
@@ -557,10 +557,22 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     } else {
         console_write("[MM  ] ERROR: bootstrap physical mapping contract is invalid");
     }
-    const int display_init = (physmap_init == 0) ? koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info))) : -1;
+    int display_bindings = 0;
+    if (physmap_init == 0) {
+        /* Probe the native PCI display backend before accepting the firmware
+           framebuffer. A successful Bochs VBE probe performs a real 800x600
+           linear-framebuffer mode set through the adapter's DISPI registers. */
+        chimera_register_display_drivers();
+        display_bindings = chimera_driver_probe_all();
+    }
+    const bool native_display_ready = koronos_display_get_info() != nullptr;
+    const int display_init = native_display_ready ? 0 :
+        ((physmap_init == 0) ? koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info))) : -1);
     if (display_init == 0) {
         const koronos_display_info *display = koronos_display_get_info();
-        console_write("[GFX ] Multiboot RGB framebuffer backend ready");
+        console_write(native_display_ready
+            ? "[GFX ] Native PCI display driver mode-set backend ready"
+            : "[GFX ] Multiboot RGB framebuffer fallback ready");
         console_write("[GFX ] Current mode width x height: ");
         console_u32_raw(display->width);
         console_raw(" x ");
@@ -620,7 +632,6 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
 
     console_write("[IO  ] Initializing virtual I/O drivers...");
     chimera_register_virtio_drivers();
-    chimera_register_display_drivers();
     chimera_register_pci_generic_drivers();
     console_progress(45, "Display and PCI driver registries populated");
 
