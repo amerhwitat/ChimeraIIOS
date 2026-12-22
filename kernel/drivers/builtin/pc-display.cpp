@@ -28,7 +28,7 @@ static int bochs_vbe_probe(const void *raw){
     if(framebuffer<0x100000u||framebuffer>=0x100000000ull)return -3;
     const uint32_t command=chimera_pci_config_read32(device->bdf,0x04u);
     if(command==0xFFFFFFFFu)return -4;
-    if(chimera_pci_config_write32(device->bdf,0x04u,command|0x0002u)!=0)return -5;
+    if(chimera_pci_config_write32(device->bdf,0x04u,(command&0x0000FFFFu)|0x0002u)!=0)return -5;
 
     uint16_t id=vbe_read(0u);
     if(id<0xB0C0u)return -6;
@@ -47,7 +47,7 @@ static int bochs_vbe_probe(const void *raw){
     vbe_write(9u,0u);
     vbe_write(4u,0x0041u);
     if(vbe_read(1u)!=800u||vbe_read(2u)!=600u||vbe_read(3u)!=32u||
-       (vbe_read(4u)&0x0001u)==0u)return -8;
+       (vbe_read(4u)&0x0041u)!=0x0041u)return -8;
 
     return koronos_display_set_framebuffer(framebuffer,800u,600u,3200u,32u,1u,
                                             16u,8u,8u,8u,0u,8u);
