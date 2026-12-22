@@ -21,6 +21,9 @@ fi
 # Source this hook immediately before the rootfs is packaged into squashfs/ISO.
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# sudo -E may preserve the caller's HOME while the process runs as root.
+# Rustup refuses that mismatch; use root's real home for build-host tools.
+if [[ "$(id -u)" == 0 && "${HOME:-/root}" != "/root" ]]; then export HOME=/root; fi
 export CHIMERA_ROOTFS_DIR="${CHIMERA_ROOTFS_DIR:?build-chimera-iso.sh must export CHIMERA_ROOTFS_DIR}"
 export CHIMERA_TERMINAL_MODE="${CHIMERA_TERMINAL_MODE:-source-first}"
 export CHIMERA_SHELL_MODE="${CHIMERA_SHELL_MODE:-source-first}"
@@ -39,7 +42,7 @@ if command -v apt-get >/dev/null 2>&1 && ! pkg-config --exists x11-xcb 2>/dev/nu
     exit 2
   fi
   apt-get update -o Acquire::Retries=5
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libx11-xcb-dev
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pkg-config libx11-xcb-dev
 fi
 
 bash "$ROOT/scripts/import-aurora-terminal-shell-suite.sh"
