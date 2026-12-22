@@ -3,6 +3,9 @@
 #include <cstdint>
 #include <cstring>
 static uint32_t framebuffer[800u*600u];
+extern "C" int koronos_physmap_validate_range(uint64_t physical,uint64_t length){
+ return (physical==0x100000u&&length<=sizeof(framebuffer))?0:-1;
+}
 extern "C" void* koronos_phys_to_virt(uint64_t physical,uint64_t length){
  if(physical!=0x100000u||length>sizeof(framebuffer)) return nullptr;
  return framebuffer;
