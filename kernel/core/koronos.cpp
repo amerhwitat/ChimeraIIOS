@@ -565,11 +565,12 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
         chimera_register_display_drivers();
         display_bindings = chimera_driver_probe_all();
     }
-    const int display_init = koronos_display_get_info() ? 0 :
+    const bool native_display_ready = koronos_display_get_info() != nullptr;
+    const int display_init = native_display_ready ? 0 :
         ((physmap_init == 0) ? koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info))) : -1);
     if (display_init == 0) {
         const koronos_display_info *display = koronos_display_get_info();
-        console_write(display_bindings > 0
+        console_write(native_display_ready
             ? "[GFX ] Native PCI display driver mode-set backend ready"
             : "[GFX ] Multiboot RGB framebuffer fallback ready");
         console_write("[GFX ] Current mode width x height: ");
