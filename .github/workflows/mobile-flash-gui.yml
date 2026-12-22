@@ -1,0 +1,40 @@
+name: Mobile flash GUI packaging checks
+on:
+  push:
+    paths:
+      - "tools/mobile/**"
+      - "tools/aurora/**"
+      - "tests/mobile/**"
+      - ".github/workflows/mobile-flash-gui.yml"
+  pull_request:
+    paths:
+      - "tools/mobile/**"
+      - "tools/aurora/**"
+      - "tests/mobile/**"
+      - ".github/workflows/mobile-flash-gui.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-gui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install GUI packager
+        run: python -m pip install --upgrade pyinstaller
+      - name: Source checks
+        run: bash tools/mobile/build-mobile-flash-gui.sh --check
+      - name: Packaging contract tests
+        run: python -m unittest discover -s tests/mobile -v
+      - name: Build standalone GUI directory
+        run: bash tools/mobile/build-mobile-flash-gui.sh --build
+      - name: Upload GUI package
+        uses: actions/upload-artifact@v4
+        with:
+          name: chimera-mobile-flash-gui-linux-x86_64
+          path: build/mobile/flash-gui/ChimeraMobileFlashTool/
+          if-no-files-found: error
+          retention-days: 30
