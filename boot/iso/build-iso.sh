@@ -166,7 +166,7 @@ cp -f "$MEDIA/Init.mp4" "$VISUAL_OUT/Init.mp4"
 # Keep the firmware-independent SVGA intro fallback alongside the video.
 mkdir -p "$VISUAL_OUT/init-frames"
 for frame in 01 02 03 04 05 06 07 08 09 10 11 12; do
-  src="$MEDIA/frames/frame-$frame.png"
+  src="$MEDIA/init-frames/frame-$frame.png"
   test -s "$src" || { echo "ERROR: SVGA intro fallback frame missing: $src" >&2; exit 2; }
   cp -f "$src" "$VISUAL_OUT/init-frames/frame-$frame.png"
 done
