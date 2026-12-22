@@ -10,6 +10,7 @@ obj-y += runtime.o
 obj-y += runtime_loop.o
 obj-y += scheduler.o
 obj-y += process.o
+obj-y += process_supervisor.o
 obj-y += process_loader.o
 obj-y += thread.o
 obj-y += sync.o
