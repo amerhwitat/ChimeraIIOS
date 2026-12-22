@@ -98,6 +98,15 @@ extern "C" int chimera_mutex_init(chimera_waitable *m) {
     m->type = CHIMERA_WAITABLE_MUTEX;
     return 0;
 }
+extern "C" int chimera_mutex_try_enter(chimera_waitable *m) {
+    if (!m || m->type != CHIMERA_WAITABLE_MUTEX) return -1;
+    chimera_thread_id tid = 0;
+    if (current_id(&tid) != 0 || tid == 0) return -2;
+    lock();
+    const int acquired = consume(m, tid);
+    unlock();
+    return acquired ? 0 : 1;
+}
 extern "C" int chimera_mutex_release(chimera_waitable *m) {
     if (!m || m->type != CHIMERA_WAITABLE_MUTEX) return -1;
     chimera_thread_id tid; if (current_id(&tid) != 0) return -2;
