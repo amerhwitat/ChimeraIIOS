@@ -6,6 +6,11 @@ on:
     paths:
       - "kernel/**"
       - "boot/iso/**"
+      - "boot/jasper/**"
+      - "boot/grub/themes/**"
+      - "boot/recovery/**"
+      - "tests/boot/**"
+      - "tools/boot/chimera-recovery-console.sh"
       - "desktop/**"
       - "tools/build-koronos-targets.sh"
       - "tools/build-desktop-binaries.sh"
@@ -35,6 +40,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ nasm binutils grub-common grub-pc-bin grub-efi-amd64-bin mtools xorriso qemu-system-x86 file
+      - name: Validate GRUB and recovery UI contracts
+        run: python3 tests/boot/test_koronos_boot_ui.py
+      - name: Validate recovery console shell syntax
+        run: sh -n tools/boot/chimera-recovery-console.sh
       - name: Build Koronos
         run: |
           chmod +x kernel/build-koronos.sh tools/build-desktop-binaries.sh tools/build-koronos-targets.sh
