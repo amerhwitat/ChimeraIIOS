@@ -213,6 +213,19 @@ while :; do
     case "$cmd" in
         ""|help|?) show_help ;;
         status) status ;;
+        ps) process_view ;;
+        top) if command -v top >/dev/null 2>&1; then top -b -n 1 2>/dev/null | head -n 18; else process_view; fi ;;
+        free) memory_view ;;
+        uname) uname "$arg1" "$arg2" 2>/dev/null || uname -a ;;
+        df) df -h "$arg1" 2>/dev/null || df -h ;;
+        nodes) device_nodes ;;
+        flash) flash_disabled ;;
+        desktop) desktop_handoff ;;
+        echo) say "$arg1 $arg2 $rest" ;;
+        cat) cat "$arg1" ;;
+        kill) kill "$arg1" ;;
+        iconsize) case "$arg1" in ''|*[!0-9]*) say "Usage: iconsize 16..256" ;; *) [ "$arg1" -ge 16 ] && [ "$arg1" -le 256 ] && say "Icon size preference: $arg1" || say "Icon size must be 16..256" ;; esac ;;
+        rtl) case "$arg1" in on) export CHIMERA_RTL=1; say "RTL preference enabled for compatible clients." ;; off) unset CHIMERA_RTL; say "RTL preference disabled." ;; *) say "Usage: rtl on|off" ;; esac ;;
         disks|lsblk) disks ;;
         mounts|mount) mounts ;;
         logs|log) logs ;;
