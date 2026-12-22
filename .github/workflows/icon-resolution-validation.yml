@@ -1,0 +1,25 @@
+name: Chimera desktop icon resolution validation
+on:
+  push:
+    paths:
+      - "desktop/aurora-shell/assets/icons/sliced/**"
+      - "tools/desktop/verify-sliced-icons.py"
+      - ".github/workflows/icon-resolution-validation.yml"
+  pull_request:
+    paths:
+      - "desktop/aurora-shell/assets/icons/sliced/**"
+      - "tools/desktop/verify-sliced-icons.py"
+      - ".github/workflows/icon-resolution-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify all icon images
+        run: python tools/desktop/verify-sliced-icons.py
