@@ -24,7 +24,7 @@ static chimera_driver_descriptor e1000_82540{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_
 static chimera_driver_descriptor e1000_82545{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_DRV_NET,0,0x8086u,0x100Fu,0,"intel-82545em","native-e1000","1",0x02u,0,0,0,"native",bind_native_net};
 static chimera_driver_descriptor e1000_82574{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_DRV_NET,0,0x8086u,0x10D3u,0,"intel-82574l","native-e1000","1",0x02u,0,0,0,"native",bind_native_net};
 static chimera_driver_descriptor virtio_net_legacy{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_DRV_NET,0,0x1AF4u,0x1000u,0,"virtio-net-legacy","native-virtio","1",0x02u,0,0,0,"native",bind_native_net};
-static chimera_driver_descriptor virtio_blk_legacy{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_DRV_STORAGE,0,0x1AF4u,0x1001u,0,"virtio-blk-legacy","native-virtio","1",0x01u,0,0,0,"native",bind_native_virtio_block};
+static chimera_driver_descriptor virtio_blk_legacy{KORONOS_DRIVER_ABI,CHM_BUS_PCI,CHM_DRV_STORAGE,0,0x1AF4u,0x1001u,0,"virtio-blk-legacy-acceptance","native-virtio","1",0x01u,0,0,0,"acceptance-only",bind_native_virtio_block};
 
 /* Inventory-only class descriptors are retained for devices with no native
  * driver implementation. They have no probe callback and cannot bind. */
