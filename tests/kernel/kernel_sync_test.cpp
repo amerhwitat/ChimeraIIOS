@@ -27,15 +27,15 @@ static void wait_task(void*) {
         assert(chimera_mutex_release(&mutex_obj) == 0);
 
         // A different owner token must produce a non-blocking busy result.
-        mutex_obj.owner_thread = UINT32_MAX;
+        chimera_thread_id current = 0;
+        assert(chimera_thread_current(&current) == 0);
+        mutex_obj.owner_thread = current ^ 0x80000000u;
         mutex_obj.recursion = 1;
         assert(chimera_mutex_try_enter(&mutex_obj) == 1);
         mutex_obj.owner_thread = 0;
         mutex_obj.recursion = 0;
 
         // Refuse recursive depth overflow instead of wrapping the owner count.
-        chimera_thread_id current = 0;
-        assert(chimera_thread_current(&current) == 0);
         mutex_obj.owner_thread = current;
         mutex_obj.recursion = UINT32_MAX;
         assert(chimera_mutex_try_enter(&mutex_obj) == 1);
