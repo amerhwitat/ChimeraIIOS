@@ -92,7 +92,7 @@ ensure_terminal_build_dependencies() {
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
   local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
-    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev)
+    libgtk-4-dev libgtk4-layer-shell-dev libadwaita-1-dev libharfbuzz-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
@@ -106,6 +106,7 @@ ensure_terminal_build_dependencies() {
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
+      libgtk4-layer-shell-dev) pkg-config --exists gtk4-layer-shell-0 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
       libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
     esac
