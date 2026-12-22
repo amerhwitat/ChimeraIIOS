@@ -91,12 +91,12 @@ ensure_terminal_build_dependencies() {
   # text shaping must be present before Zig translate-c runs. Alacritty also
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
+  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev libpng-dev gettext
     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
-    log "apt-get unavailable; cannot provision GTK4/libadwaita/HarfBuzz/fontconfig/freetype build dependencies"
+    log "apt-get unavailable; cannot provision GTK4/libadwaita/HarfBuzz/fontconfig/freetype/PNG build dependencies"
     return 1
   fi
   for package in "${packages[@]}"; do
