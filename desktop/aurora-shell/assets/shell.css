@@ -759,3 +759,60 @@ img.glyph.art {
 
 /* VoiceConnect attached-artifact icon tiles (voice/assets/icons/apps) */
 .vc-icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
+
+
+/* Desktop overflow and icon/window sizing acceptance layer. The shell is
+   viewport-sized, while oversized workspaces and app contents remain scrollable. */
+#desktopIcons {
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#desktopIcons .icon img,
+#desktopIcons .icon .art,
+#desktopIcons .icon .glyph img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  max-width: 100%;
+  max-height: var(--icon-size);
+  object-fit: contain;
+  image-rendering: auto;
+}
+#windows {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#windows .window {
+  resize: both;
+  min-width: 280px;
+  min-height: 180px;
+  max-width: calc(100% - 12px);
+  max-height: calc(100% - 12px);
+}
+#windows .window .body,
+#windows .window .content,
+#windows .window .window-content,
+#windows .window .app-content {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#desktopIcons, #windows, #windows .window .body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-2) var(--glass-strong);
+}
+#desktopIcons :focus-visible,
+#windows :focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+html[dir="rtl"] #desktopIcons { direction: rtl; }
