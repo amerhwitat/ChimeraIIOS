@@ -26,11 +26,11 @@ jobs:
       - name: Install GUI packager
         run: python -m pip install --upgrade pyinstaller
       - name: Source checks
-        run: tools/mobile/build-mobile-flash-gui.sh --check
+        run: bash tools/mobile/build-mobile-flash-gui.sh --check
       - name: Packaging contract tests
         run: python -m unittest discover -s tests/mobile -v
       - name: Build standalone GUI directory
-        run: tools/mobile/build-mobile-flash-gui.sh --build
+        run: bash tools/mobile/build-mobile-flash-gui.sh --build
       - name: Upload GUI package
         uses: actions/upload-artifact@v4
         with:
