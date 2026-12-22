@@ -84,7 +84,7 @@ jobs:
           grep -Fq "[KRN ] KORONOS READY" qemu-debug.log
           # QEMU std VGA is PCI 1234:1111; require the guest to set the actual
           # Bochs VBE DISPI mode and report the resulting 800x600 framebuffer.
-          grep -Fq "[GFX ] Bochs VBE PCI driver mode-set backend ready" qemu-debug.log
+          grep -Fq "[GFX ] Native PCI display driver mode-set backend ready" qemu-debug.log
           grep -Fq "800 x 600" qemu-debug.log
       - name: Upload diagnostics
         if: always()
