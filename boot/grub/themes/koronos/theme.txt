@@ -5,8 +5,6 @@ title-text: "CHIMERA II OS"
 title-color: "#E8F4FF"
 message-color: "#A9C8E6"
 message-bg-color: "#071321"
-terminal-font: "unicode"
-terminal-box: "terminal_*.png"
 + boot_menu {
   left = 4%
   top = 24%
