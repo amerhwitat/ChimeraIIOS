@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-22",
+  "os": "ChimeraIIOS",
+  "execution_model": "freestanding x86_64 Koronos with Spit Fire → Jasper/GRUB → Koronos ELF → HAL → Live/Installer/Recovery → Aurora/Marine",
+  "scope_note": "Native Koronos is the target runtime. Keep host-side previews, hosted adapters, cooperative callback dispatchers, and kernel-task self-tests distinct from production ring-3 process scheduling and native GUI acceptance.",
+  "desktop_profiles": [
+    "Aurora",
+    "Marine",
+    "FreeXP",
+    "FreeWin11"
+  ],
+  "global_status": "inventory_and_contract_scaffold_only",
+  "feature_contracts": [
+    {
+      "id": "boot_firmware",
+      "scope": "Spit Fire/firmware handoff; BIOS and UEFI; Jasper/GRUB; ELF admission; boot menu timeout; recovery selection; signed/hashed artifacts",
+      "acceptance": "Boot matrix: BIOS+UEFI, cold boot, reboot, timeout, corrupt payload fallback.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "kernel_process",
+      "scope": "PID lifecycle; ring-3 entry/return; saved user contexts; scheduler/preemption; blocking/wakeup; signals; exit/reap; supervisor readiness",
+      "acceptance": "QEMU tests prove two independently resumable CPL3 tasks, timer preemption, syscall return, kill/reap.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "memory",
+      "scope": "physical/virtual allocators; page tables; CR3 ownership; guard pages; mmap; COW; heap; DMA-safe memory",
+      "acceptance": "Allocator stress, page-fault isolation, CR3/TLB and leak tests.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "syscalls_abi",
+      "scope": "versioned syscall table; x86-64 vector 0xEE ABI; compat ABI; usercopy validation; errno contract",
+      "acceptance": "ABI golden tests, invalid-pointer and privilege-boundary tests.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "vfs_storage",
+      "scope": "VFS; mount namespace; initramfs; block-device discovery; GPT/MBR; ext4/FAT read/write; journaling; fsck; rollback",
+      "acceptance": "Disposable-disk QEMU tests; power-loss and no-format-without-consent tests.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "installer_recovery",
+      "scope": "NIC-first inventory; partition/filesystem/boot-manager detection; dual/multi-boot plan; confirm/cancel; rollback; recovery tools",
+      "acceptance": "Snapshot disk before/after; verify cancel is non-destructive and rollback restores bootability.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "drivers",
+      "scope": "PCI/ACPI; framebuffer/GOP; GPU/display; keyboard/mouse/touch; audio; NIC/Wi-Fi; USB; storage; power/thermal",
+      "acceptance": "Per-driver capability manifest, hardware IDs, QEMU device matrix, real-hardware status separated.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "desktop_sessions",
+      "scope": "Aurora Wayland Glass; Marine; FreeXP; FreeWin11; session manager; compositor; windows; taskbar; panels; notifications; workspaces",
+      "acceptance": "Native compositor session, process-backed apps, focus/input, resize/move, multi-monitor where supported.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "input_i18n_accessibility",
+      "scope": "Arabic/English fonts; shaping; BiDi; RTL layout/input; IME; keymaps; screen reader hooks; contrast; keyboard navigation",
+      "acceptance": "Arabic/English mixed-script UI snapshots and input round-trip tests.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "apps_runtime",
+      "scope": "App catalog; launchers; process manager; settings; file manager; terminal; browser integration; package manager; permissions",
+      "acceptance": "Catalog entries resolve to installed executables; launch/exit and permission tests.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "network_services",
+      "scope": "IPv4/IPv6; DHCP/DNS; sockets; TLS; firewall; SSH/VNC; service manager; discovery; offline behavior",
+      "acceptance": "Loopback + isolated network integration tests; no claims based only on host browser preview.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "voiceconnect",
+      "scope": "Shared trust/room/discovery schemas; peer approval; public-IP lookup consent; globe peer map; chat/groups; audio/video; screen share; files; TURN/ICE; encryption; background calls; APK/IPA/desktop packaging",
+      "acceptance": "Unit tests plus two-device direct ICE and forced TURN; signing/device acceptance tracked separately.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "security_updates",
+      "scope": "Secure boot boundary; code signing; identity/keys; secrets; sandbox; capabilities; audit logs; updates; rollback",
+      "acceptance": "Threat-model tests, signature verification, least-privilege and update rollback tests.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "isa_toolchain",
+      "scope": "x86/x86-64, ARM/AArch64, RISC-V, MIPS, PowerPC catalogs; ISA.csv with English/Arabic aliases; assembler/disassembler; cross toolchains",
+      "acceptance": "Generated ISA data has source/version/license provenance and parser/schema validation.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "ai_knowledge",
+      "scope": "Local JSON knowledge/model registry; RNN/LLM adapters; retrieval; user-approved learning; bounded internet ingestion; provenance; delete/retention controls",
+      "acceptance": "Deterministic corpus tests, poisoning filters, provenance and privacy controls; training never implies runtime intelligence.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "developer_diagnostics",
+      "scope": "SDK/sysroot; debugger; logs; crash dumps; tracing; telemetry opt-in; system monitor; diagnostics bundle",
+      "acceptance": "Reproducible builds, symbolized crash test, bounded logs, opt-in telemetry test.",
+      "status": "scaffolded_contract_not_implementation"
+    },
+    {
+      "id": "release_acceptance",
+      "scope": "Reproducible ISO; manifests; checksums; SBOM; artifact retention; release notes; upgrade/install/rollback",
+      "acceptance": "Immutable hashes, fresh VM install and boot, target-specific acceptance evidence.",
+      "status": "scaffolded_contract_not_implementation"
+    }
+  ],
+  "required_evidence": [
+    "source implementation",
+    "unit/contract tests",
+    "target-specific build",
+    "BIOS+UEFI or host-mode runtime evidence as applicable",
+    "immutable artifact SHA256",
+    "explicit known-limitations report"
+  ],
+  "status_vocabulary": [
+    "not_started",
+    "scaffolded_contract_not_implementation",
+    "implemented_unverified",
+    "build_verified",
+    "runtime_verified",
+    "hardware_verified",
+    "blocked_external_dependency"
+  ],
+  "non_claims": [
+    "A manifest entry is not an implementation.",
+    "A passing host test is not native boot evidence.",
+    "A generated ISO is not accepted until fresh target boot and runtime tests pass.",
+    "External signing credentials, TURN infrastructure, and physical devices must be reported as external dependencies."
+  ]
+}
