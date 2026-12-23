@@ -1,0 +1,93 @@
+#include "chimera/cpu_local.h"
+
+namespace {
+alignas(64) chimera_cpu_local cpu_blocks[CHIMERA_CPU_LOCAL_MAX_CPUS]{};
+uint32_t configured_count = 0;
+#if defined(CHIMERA_CPU_LOCAL_HOST_TEST)
+thread_local chimera_cpu_local *host_current = nullptr;
+#endif
+
+static bool registered(uint32_t logical_id) {
+    return logical_id < configured_count &&
+           cpu_blocks[logical_id].self == &cpu_blocks[logical_id];
+}
+}
+
+extern "C" int chimera_cpu_local_init(uint32_t cpu_count, uint32_t bsp_apic_id) {
+    if (cpu_count == 0 || cpu_count > CHIMERA_CPU_LOCAL_MAX_CPUS) return -1;
+    configured_count = 0;
+    for (uint32_t i = 0; i < CHIMERA_CPU_LOCAL_MAX_CPUS; ++i)
+        cpu_blocks[i] = {};
+    configured_count = cpu_count;
+    chimera_cpu_local &bsp = cpu_blocks[0];
+    bsp.self = &bsp;
+    bsp.logical_id = 0;
+    bsp.apic_id = bsp_apic_id;
+    bsp.online = 1;
+    return 0;
+}
+
+extern "C" int chimera_cpu_local_register_ap(uint32_t logical_id, uint32_t apic_id) {
+    if (logical_id == 0 || logical_id >= configured_count) return -1;
+    for (uint32_t i = 0; i < configured_count; ++i) {
+        if (cpu_blocks[i].self == &cpu_blocks[i] && cpu_blocks[i].apic_id == apic_id)
+            return -2;
+    }
+    chimera_cpu_local &cpu = cpu_blocks[logical_id];
+    if (cpu.self == &cpu) return -3;
+    cpu.self = &cpu;
+    cpu.logical_id = logical_id;
+    cpu.apic_id = apic_id;
+    cpu.online = 0;
+    return 0;
+}
+
+extern "C" int chimera_cpu_local_bind(uint32_t logical_id) {
+    if (!registered(logical_id)) return -1;
+    chimera_cpu_local *cpu = &cpu_blocks[logical_id];
+#if defined(CHIMERA_CPU_LOCAL_HOST_TEST)
+    host_current = cpu;
+#else
+#if !defined(__x86_64__)
+    (void)cpu;
+    return -2;
+#else
+    const uint64_t base = reinterpret_cast<uint64_t>(cpu);
+    const uint32_t lo = static_cast<uint32_t>(base);
+    const uint32_t hi = static_cast<uint32_t>(base >> 32);
+    /* IA32_GS_BASE (0xC0000101): kernel GS is used directly; no SWAPGS ABI. */
+    __asm__ volatile("wrmsr" : : "c"(0xC0000101u), "a"(lo), "d"(hi) : "memory");
+#endif
+#endif
+    cpu->online = 1;
+    return 0;
+}
+
+extern "C" chimera_cpu_local *chimera_cpu_local_current(void) {
+#if defined(CHIMERA_CPU_LOCAL_HOST_TEST)
+    return host_current;
+#else
+#if defined(__x86_64__)
+    chimera_cpu_local *cpu = nullptr;
+    __asm__ volatile("movq %%gs:0, %0" : "=r"(cpu));
+    return cpu;
+#else
+    return nullptr;
+#endif
+#endif
+}
+
+extern "C" chimera_cpu_local *chimera_cpu_local_by_id(uint32_t logical_id) {
+    return registered(logical_id) ? &cpu_blocks[logical_id] : nullptr;
+}
+
+extern "C" int32_t chimera_cpu_local_id_from_apic(uint32_t apic_id) {
+    for (uint32_t i = 0; i < configured_count; ++i)
+        if (registered(i) && cpu_blocks[i].apic_id == apic_id)
+            return static_cast<int32_t>(i);
+    return -1;
+}
+
+extern "C" uint32_t chimera_cpu_local_count(void) {
+    return configured_count;
+}
