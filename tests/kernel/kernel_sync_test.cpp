@@ -86,12 +86,25 @@ int main() {
     assert(chimera_apc_deliver(tid, 1, 8) == 1);
     assert(apc_hits == 1);
 
-    assert(chimera_dpc_init() == 0);
-    chimera_dpc_id dpc = 0;
-    assert(chimera_dpc_queue(dpc_cb, nullptr, &dpc) == 0);
+    assert(chimera_dpc_init_cpu_count(2) == 0);
+    assert(chimera_dpc_cpu_count() == 2);
+    chimera_dpc_id dpc = 0, cpu1_dpc = 0, cancelled_dpc = 0;
+    assert(chimera_dpc_queue(dpc_cb, nullptr, &dpc) == 0); /* legacy CPU 0 */
+    assert(chimera_dpc_queue_on_cpu(1, dpc_cb, nullptr, &cpu1_dpc) == 0);
+    assert(chimera_dpc_queue_on_cpu(2, dpc_cb, nullptr, &cancelled_dpc) == -2);
+    assert(chimera_dpc_queue_on_cpu(1, dpc_cb, nullptr, &cancelled_dpc) == 0);
     assert(chimera_dpc_pending() == 1);
-    assert(chimera_dpc_run(8) == 1);
-    assert(dpc_hits == 1);
+    assert(chimera_dpc_pending_on_cpu(1) == 2);
+    assert(chimera_dpc_run_on_cpu(0, 8) == 1);
+    assert(dpc_hits == 2);
+    assert(chimera_dpc_pending_on_cpu(1) == 2); /* CPU 0 cannot drain CPU 1 */
+    assert(chimera_dpc_cancel_on_cpu(1, cancelled_dpc) == 0);
+    assert(chimera_dpc_cancel_on_cpu(1, cancelled_dpc) == -3);
+    assert(chimera_dpc_run_on_cpu(1, 8) == 1);
+    assert(dpc_hits == 3);
+    assert(chimera_dpc_pending_on_cpu(1) == 0);
+    assert(chimera_dpc_init_cpu_count(0) == -1);
+    assert(chimera_dpc_init_cpu_count(CHIMERA_DPC_MAX_CPUS + 1) == -1);
 
     return 0;
 }
