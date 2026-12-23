@@ -7,6 +7,9 @@ on:
       - "kernel/core/process.cpp"
       - "kernel/core/scheduler.cpp"
       - "kernel/core/dpc.cpp"
+      - "kernel/core/cpu_local.cpp"
+      - "kernel/include/chimera/cpu_local.h"
+      - "tests/kernel/cpu_local_test.cpp"
       - "kernel/core/multiboot_modules.cpp"
       - "kernel/include/chimera/dpc.h"
       - "kernel/include/chimera/multiboot_modules.h"
@@ -58,3 +61,10 @@ jobs:
             -o /tmp/chimera-kernel-sync-test
       - name: Run per-CPU DPC and kernel synchronization regression
         run: /tmp/chimera-kernel-sync-test
+
+      - name: Build and run CPU-local identity and GS-binding contract regression
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -DCHIMERA_CPU_LOCAL_HOST_TEST -Ikernel/include \
+            tests/kernel/cpu_local_test.cpp kernel/core/cpu_local.cpp \
+            -o /tmp/chimera-cpu-local-test
+          /tmp/chimera-cpu-local-test
