@@ -21,9 +21,28 @@ static void wait_task(void*) {
     last_wait = chimera_wait_one(&event_obj, task_runs == 1 ? 1u : 0u, 1u);
     if (task_runs == 2) {
         assert(chimera_mutex_init(&mutex_obj) == 0);
-        assert(chimera_wait_one(&mutex_obj, 0, 0) == CHIMERA_WAIT_SIGNALED);
-        assert(chimera_wait_one(&mutex_obj, 0, 0) == CHIMERA_WAIT_SIGNALED);
+        assert(chimera_mutex_try_enter(&mutex_obj) == 0);
+        assert(chimera_mutex_try_enter(&mutex_obj) == 0); // recursive owner
         assert(chimera_mutex_release(&mutex_obj) == 0);
+        assert(chimera_mutex_release(&mutex_obj) == 0);
+
+        // A different owner token must produce a non-blocking busy result.
+        chimera_thread_id current = 0;
+        assert(chimera_thread_current(&current) == 0);
+        mutex_obj.owner_thread = current ^ 0x80000000u;
+        mutex_obj.recursion = 1;
+        assert(chimera_mutex_try_enter(&mutex_obj) == 1);
+        mutex_obj.owner_thread = 0;
+        mutex_obj.recursion = 0;
+
+        // Refuse recursive depth overflow instead of wrapping the owner count.
+        mutex_obj.owner_thread = current;
+        mutex_obj.recursion = UINT32_MAX;
+        assert(chimera_mutex_try_enter(&mutex_obj) == 1);
+        mutex_obj.recursion = 1;
+        assert(chimera_mutex_release(&mutex_obj) == 0);
+
+        assert(chimera_wait_one(&mutex_obj, 0, 0) == CHIMERA_WAIT_SIGNALED);
         assert(chimera_mutex_release(&mutex_obj) == 0);
     }
 }
