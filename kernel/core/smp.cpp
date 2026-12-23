@@ -1,9 +1,12 @@
 #include "chimera/smp.h"
+#include "chimera/cpu_local.h"
+#include "chimera/dpc.h"
 
 /* Real AP startup and two-CPU overlap gate. The AP executes a patched assembly
  * loop against the shared state below; it does not use the BSP's C runtime. */
 
 extern "C" {
+extern void koronos_smp_ap_c_entry(SharedState *shared);
 extern uint8_t koronos_ap_trampoline_start[];
 extern uint8_t koronos_ap_trampoline_end[];
 extern uint8_t koronos_ap_trampoline_gdtr[];
@@ -20,6 +23,8 @@ extern uint8_t koronos_ap_trampoline_stack_imm[];
 extern uint8_t koronos_ap_trampoline_state_imm[];
 extern uint8_t koronos_ap_trampoline_tsc_lo_imm[];
 extern uint8_t koronos_ap_trampoline_tsc_hi_imm[];
+extern uint8_t koronos_ap_trampoline_c_entry_imm[];
+extern uint8_t koronos_ap_trampoline_c_entry_imm[];
 extern uint8_t koronos_bootstrap_pml4[];
 extern uint8_t koronos_bootstrap_gdt_ptr[];
 }
@@ -50,8 +55,10 @@ struct SharedState {
     volatile uint64_t ap_end_tsc;       /* 64 */
     volatile uint64_t bsp_observe_tsc;  /* 72 */
     volatile uint32_t ap_stopped;       /* 80 */
-    volatile uint32_t reserved2;        /* 84 */
+    volatile uint32_t ap_dpc_status;    /* 84: 0 pending, 1 AP bound, 2 callback ran */
     volatile uint64_t bsp_tsc_at_sipi;  /* 88 */
+    volatile uint32_t ap_dpc_cpu;       /* 96 */
+    volatile uint32_t reserved3;        /* 100 */
 };
 
 static_assert(__builtin_offsetof(SharedState, ap_online) == 0);
@@ -164,6 +171,8 @@ static void install_trampoline() {
             static_cast<uint32_t>(state.bsp_tsc_at_sipi));
     write32(page + trampoline_offset(koronos_ap_trampoline_tsc_hi_imm),
             static_cast<uint32_t>(state.bsp_tsc_at_sipi >> 32));
+    write64(page + trampoline_offset(koronos_ap_trampoline_c_entry_imm),
+            reinterpret_cast<uint64_t>(&koronos_smp_ap_c_entry));
 }
 
 static bool x2apic_available() {
@@ -238,6 +247,31 @@ static void send_all_except_self(uint32_t icr_low) {
 
 } // namespace
 
+static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
+    SharedState *shared = static_cast<SharedState *>(context);
+    chimera_cpu_local *current = chimera_cpu_local_current();
+    if (!shared || !current || current->logical_id != 1u ||
+        current->apic_id != shared->ap_apic_id || !current->online) {
+        if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
+        return;
+    }
+    shared->ap_dpc_cpu = current->logical_id;
+    __asm__ volatile("mfence" ::: "memory");
+    shared->ap_dpc_status = 2u;
+}
+
+extern "C" void koronos_smp_ap_c_entry(SharedState *shared) {
+    if (!shared || chimera_cpu_local_register_ap(1u, shared->ap_apic_id) != 0 ||
+        chimera_cpu_local_bind(1u) != 0) {
+        if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
+        return;
+    }
+    shared->ap_dpc_status = 1u;
+    __asm__ volatile("mfence" ::: "memory");
+    if (chimera_dpc_run_on_cpu(1u, 1u) != 1u && shared->ap_dpc_status != 2u)
+        shared->ap_dpc_status = 0xFFFFFFFFu;
+}
+
 extern "C" int koronos_smp_selftest(void) {
     if (selftest_result >= 0) return selftest_result;
     selftest_result = -1;
@@ -260,6 +294,15 @@ extern "C" int koronos_smp_selftest(void) {
     }
 
     state.bsp_apic_id = initial_apic_id();
+    if (chimera_cpu_local_init(2u, state.bsp_apic_id) != 0 ||
+        chimera_dpc_init_cpu_count(2u) != 0 ||
+        chimera_dpc_queue_on_cpu(1u, smp_ap_dpc_callback, &state,
+                                 reinterpret_cast<chimera_dpc_id *>(&state.reserved3)) != 0) {
+        debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
+        return selftest_result;
+    }
+    state.ap_dpc_status = 0u;
+    state.ap_dpc_cpu = 0xFFFFFFFFu;
     state.bsp_tsc_at_sipi = rdtsc64();
     install_trampoline();
 
@@ -305,6 +348,8 @@ extern "C" int koronos_smp_selftest(void) {
         state.ap_end_tsc = 0;
         state.bsp_observe_tsc = 0;
         state.ap_stopped = 0;
+        state.ap_dpc_status = 0u;
+        state.ap_dpc_cpu = 0xFFFFFFFFu;
         fence();
         state.bsp_tsc_at_sipi = rdtsc64();
         install_trampoline();
@@ -368,6 +413,9 @@ extern "C" int koronos_smp_selftest(void) {
         fence();
         uint64_t stop_wait = 0;
         while (!state.ap_stopped && stop_wait++ < 200000000ull) pause_cpu();
+        uint64_t dpc_wait = 0;
+        while (state.ap_dpc_status != 2u && state.ap_dpc_status != 0xFFFFFFFFu &&
+               dpc_wait++ < 200000000ull) pause_cpu();
         fence();
 
         /* QEMU TCG keeps a per-vCPU TSC, not a shared wall clock, so a raw
@@ -377,7 +425,8 @@ extern "C" int koronos_smp_selftest(void) {
                       state.ap_end_tsc != state.ap_start_tsc &&
                       state.bsp_end_tsc > state.bsp_start_tsc;
         pass = online && state.bsp_apic_id != state.ap_apic_id &&
-               state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap;
+               state.overlap_samples == ROUNDS && state.ap_saw_bsp == ROUNDS && tsc_overlap &&
+               state.ap_dpc_status == 2u && state.ap_dpc_cpu == 1u;
         if (pass) break;
     }
 
@@ -387,6 +436,8 @@ extern "C" int koronos_smp_selftest(void) {
     debug_u32("[SMP ] overlap_samples=", state.overlap_samples);
     debug_u32("[SMP ] ap_saw_bsp_rounds=", state.ap_saw_bsp);
     debug_u32("[SMP ] tsc_overlap=", tsc_overlap ? 1u : 0u);
+    debug_u32("[SMP ] ap_dpc_status=", state.ap_dpc_status);
+    debug_u32("[SMP ] ap_dpc_cpu=", state.ap_dpc_cpu);
     debug_u32("[SMP ] bsp_tsc_start_lo=", static_cast<uint32_t>(state.bsp_start_tsc));
     debug_u32("[SMP ] ap_tsc_start_lo=", static_cast<uint32_t>(state.ap_start_tsc));
     debug_u32("[SMP ] bsp_tsc_end_lo=", static_cast<uint32_t>(state.bsp_end_tsc));
