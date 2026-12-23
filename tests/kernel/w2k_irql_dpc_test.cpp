@@ -171,7 +171,7 @@ void test_isr() {
     assert(b.acks.load() == 1u && b.handlers.load() == 1u);
     assert(a.saw_dirql_mask.load());
     assert(chimera_isr_delivered_count(10u) == 1u);
-    assert(chimera_isr_defer_count(10u) == 1u);
+    assert(chimera_isr_dpc_defer_count(10u) == 1u);
     assert(chimera_dpc_object_pending(&dpc) == 1u);
     assert(chimera_dpc_run_cpu(0, 1) == 1u);
     assert(chimera_irql_query(chimera_irql_current_cpu()) == CHIMERA_IRQL_PASSIVE);
@@ -179,7 +179,7 @@ void test_isr() {
     /* Re-dispatch while the DPC already queued: duplicate object insertion
      * must be rejected, not overwrite the pending DPC. */
     assert(chimera_isr_dispatch(10u) == CHIMERA_ISR_HANDLED);
-    assert(chimera_isr_defer_count(10u) == 1u);
+    assert(chimera_isr_dpc_defer_count(10u) == 1u);
     assert(chimera_dpc_pending_cpu(0) == 1u);
     assert(chimera_dpc_run_cpu(0, 4) == 1u);
 

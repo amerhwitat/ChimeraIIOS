@@ -121,12 +121,12 @@ extern "C" int chimera_isr_dispatch(uint32_t vector) {
     }
     unlock_isr();
     if (count == 0u) {
-        g_unhandled[vector]++;
+        g_unhandled[vector] = g_unhandled[vector] + 1u;
         return CHIMERA_ISR_UNHANDLED;
     }
     const chimera_irql_t old_irql = chimera_irql_raise(dirql);
     if (old_irql == CHIMERA_IRQL_INVALID) return -1;
-    g_delivered[vector]++;
+    g_delivered[vector] = g_delivered[vector] + 1u;
     int handled = CHIMERA_ISR_UNHANDLED;
     for (uint32_t i = 0; i < count; ++i) {
         chimera_isr_object *obj = chain[i];
@@ -136,11 +136,13 @@ extern "C" int chimera_isr_dispatch(uint32_t vector) {
             handled = CHIMERA_ISR_HANDLED;
             if (obj->deferred_dpc) {
                 chimera_dpc_id ignored = 0;
-                if (chimera_dpc_object_queue(obj->deferred_dpc, &ignored) == 0) g_deferred[vector]++;
+                if (chimera_dpc_object_queue(obj->deferred_dpc, &ignored) == 0)
+                    g_deferred[vector] = g_deferred[vector] + 1u;
             }
         }
     }
-    if (handled == CHIMERA_ISR_UNHANDLED) g_unhandled[vector]++;
+    if (handled == CHIMERA_ISR_UNHANDLED)
+        g_unhandled[vector] = g_unhandled[vector] + 1u;
     chimera_irql_lower(old_irql);
     return handled;
 }
