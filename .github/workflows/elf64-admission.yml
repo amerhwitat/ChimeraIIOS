@@ -6,7 +6,9 @@ on:
       - "kernel/core/elf64.cpp"
       - "kernel/core/process.cpp"
       - "kernel/core/scheduler.cpp"
+      - "kernel/core/dpc.cpp"
       - "kernel/core/multiboot_modules.cpp"
+      - "kernel/include/chimera/dpc.h"
       - "kernel/include/chimera/multiboot_modules.h"
       - "kernel/tests/multiboot_modules_test.cpp"
       - "kernel/include/chimera/elf64.h"
@@ -46,3 +48,13 @@ jobs:
             -o /tmp/chimera-scheduler-runtime-test
       - name: Run scheduler runtime regression
         run: /tmp/chimera-scheduler-runtime-test
+      - name: Build per-CPU DPC and kernel synchronization regression
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -Ikernel/include \
+            tests/kernel/kernel_sync_test.cpp \
+            kernel/core/scheduler.cpp kernel/core/thread.cpp kernel/core/sync.cpp \
+            kernel/core/timer.cpp kernel/core/apc.cpp kernel/core/dpc.cpp \
+            kernel/core/hardware.cpp kernel/core/nbit.cpp \
+            -o /tmp/chimera-kernel-sync-test
+      - name: Run per-CPU DPC and kernel synchronization regression
+        run: /tmp/chimera-kernel-sync-test
