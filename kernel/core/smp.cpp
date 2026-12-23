@@ -296,17 +296,7 @@ extern "C" int koronos_smp_selftest(void) {
     }
 
     state.bsp_apic_id = initial_apic_id();
-    chimera_dpc_id ap_dpc_id = 0;
-    if (chimera_cpu_local_init(2u, state.bsp_apic_id) != 0 ||
-        chimera_dpc_init_cpu_count(2u) != 0 ||
-        chimera_dpc_queue_on_cpu(1u, smp_ap_dpc_callback, &state, &ap_dpc_id) != 0) {
-        debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
-        return selftest_result;
-    }
-    state.ap_dpc_status = 0u;
-    state.ap_dpc_cpu = 0xFFFFFFFFu;
     state.bsp_tsc_at_sipi = rdtsc64();
-    install_trampoline();
 
     bool use_x2apic = has_x2apic;
     bool online = false;
@@ -353,6 +343,13 @@ extern "C" int koronos_smp_selftest(void) {
         state.ap_dpc_status = 0u;
         state.ap_dpc_cpu = 0xFFFFFFFFu;
         fence();
+        chimera_dpc_id ap_dpc_id = 0;
+        if (chimera_cpu_local_init(2u, state.bsp_apic_id) != 0 ||
+            chimera_dpc_init_cpu_count(2u) != 0 ||
+            chimera_dpc_queue_on_cpu(1u, smp_ap_dpc_callback, &state, &ap_dpc_id) != 0) {
+            debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
+            break;
+        }
         state.bsp_tsc_at_sipi = rdtsc64();
         install_trampoline();
 
