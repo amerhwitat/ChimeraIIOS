@@ -6,7 +6,7 @@
  * loop against the shared state below; it does not use the BSP's C runtime. */
 
 extern "C" {
-extern void koronos_smp_ap_c_entry(SharedState *shared);
+extern void koronos_smp_ap_c_entry(void *shared);
 extern uint8_t koronos_ap_trampoline_start[];
 extern uint8_t koronos_ap_trampoline_end[];
 extern uint8_t koronos_ap_trampoline_gdtr[];
@@ -58,7 +58,6 @@ struct SharedState {
     volatile uint32_t ap_dpc_status;    /* 84: 0 pending, 1 AP bound, 2 callback ran */
     volatile uint64_t bsp_tsc_at_sipi;  /* 88 */
     volatile uint32_t ap_dpc_cpu;       /* 96 */
-    volatile uint32_t reserved3;        /* 100 */
 };
 
 static_assert(__builtin_offsetof(SharedState, ap_online) == 0);
@@ -260,7 +259,8 @@ static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
     shared->ap_dpc_status = 2u;
 }
 
-extern "C" void koronos_smp_ap_c_entry(SharedState *shared) {
+extern "C" void koronos_smp_ap_c_entry(void *opaque) {
+    SharedState *shared = static_cast<SharedState *>(opaque);
     if (!shared || chimera_cpu_local_register_ap(1u, shared->ap_apic_id) != 0 ||
         chimera_cpu_local_bind(1u) != 0) {
         if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
@@ -294,10 +294,10 @@ extern "C" int koronos_smp_selftest(void) {
     }
 
     state.bsp_apic_id = initial_apic_id();
+    chimera_dpc_id ap_dpc_id = 0;
     if (chimera_cpu_local_init(2u, state.bsp_apic_id) != 0 ||
         chimera_dpc_init_cpu_count(2u) != 0 ||
-        chimera_dpc_queue_on_cpu(1u, smp_ap_dpc_callback, &state,
-                                 reinterpret_cast<chimera_dpc_id *>(&state.reserved3)) != 0) {
+        chimera_dpc_queue_on_cpu(1u, smp_ap_dpc_callback, &state, &ap_dpc_id) != 0) {
         debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
         return selftest_result;
     }
