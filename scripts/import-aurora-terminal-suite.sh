@@ -92,7 +92,10 @@ ensure_terminal_build_dependencies() {
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
   local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
-    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev)
+    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev
+    libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+    libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
+    libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libegl1-mesa-dev libssl-dev)
   local -a missing=()
   local package
   if ! have apt-get; then
@@ -108,6 +111,23 @@ ensure_terminal_build_dependencies() {
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
       libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
+      libx11-dev) pkg-config --exists x11 2>/dev/null || missing+=("$package") ;;
+      libx11-xcb-dev) pkg-config --exists x11-xcb 2>/dev/null || missing+=("$package") ;;
+      libxcb1-dev) pkg-config --exists xcb 2>/dev/null || missing+=("$package") ;;
+      libxcb-render0-dev) pkg-config --exists xcb-render 2>/dev/null || missing+=("$package") ;;
+      libxcb-shape0-dev) pkg-config --exists xcb-shape 2>/dev/null || missing+=("$package") ;;
+      libxcb-xfixes0-dev) pkg-config --exists xcb-xfixes 2>/dev/null || missing+=("$package") ;;
+      libxcb-icccm4-dev) pkg-config --exists xcb-icccm 2>/dev/null || missing+=("$package") ;;
+      libxcb-image0-dev) pkg-config --exists xcb-image 2>/dev/null || missing+=("$package") ;;
+      libxcb-keysyms1-dev) pkg-config --exists xcb-keysyms 2>/dev/null || missing+=("$package") ;;
+      libxcb-randr0-dev) pkg-config --exists xcb-randr 2>/dev/null || missing+=("$package") ;;
+      libxcb-util-dev) pkg-config --exists xcb-util 2>/dev/null || missing+=("$package") ;;
+      libxcb-ewmh-dev) pkg-config --exists xcb-ewmh 2>/dev/null || missing+=("$package") ;;
+      libxkbcommon-dev) pkg-config --exists xkbcommon 2>/dev/null || missing+=("$package") ;;
+      libxkbcommon-x11-dev) pkg-config --exists xkbcommon-x11 2>/dev/null || missing+=("$package") ;;
+      libwayland-dev) pkg-config --exists wayland-client 2>/dev/null || missing+=("$package") ;;
+      libegl1-mesa-dev) pkg-config --exists egl 2>/dev/null || missing+=("$package") ;;
+      libssl-dev) pkg-config --exists openssl 2>/dev/null || missing+=("$package") ;;
     esac
   done
   (("${#missing[@]}" == 0)) && return 0
@@ -142,7 +162,18 @@ source_build(){
       (cd "$src" && cargo +stable build --release)
       [[ -x "$src/target/release/alacritty" ]] || { log "Alacritty build completed without producing target/release/alacritty"; return 1; }
       install -m 0755 "$src/target/release/alacritty" "$PREFIX/bin/alacritty" ;;
-    wezterm) if ! have rustup; then   log "Installing official rustup stable toolchain for WezTerm (Ubuntu archive Rust may be too old)";   have curl || { log "curl is required to bootstrap rustup"; return 1; };   curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable; fi; export PATH="$HOME/.cargo/bin:$PATH"; rustup toolchain install stable --profile minimal; (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log"); [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }; install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
+    wezterm)
+      ensure_terminal_build_dependencies || return 1
+      if ! have rustup; then
+        log "Installing official rustup stable toolchain for WezTerm (Ubuntu archive Rust may be too old)"
+        have curl || { log "curl is required to bootstrap rustup"; return 1; }
+        curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+      fi
+      export PATH="$HOME/.cargo/bin:$PATH"
+      rustup toolchain install stable --profile minimal
+      (cd "$src" && cargo +stable build --release --bin wezterm-gui 2>&1 | tee "$CACHE/wezterm-build.log")
+      [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
+      install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then

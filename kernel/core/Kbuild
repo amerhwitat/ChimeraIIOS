@@ -44,6 +44,8 @@ obj-y += smp.o
 obj-y += native_stack.o
 obj-y += native_net.o
 obj-y += install_recovery.o
+obj-y += vfs.o
+obj-y += display.o
 
 # Linux-style per-object flag override
 KORONOS_CXXFLAGS_nbit_note.o := -DCHIMERA_NBIT_IMAGE_BITS=$(CONFIG_KORONOS_NBIT_WIDTH)
