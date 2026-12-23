@@ -24,6 +24,8 @@ REQUIRED_SYMBOLS = [
     "chimera_object_model_version", "chimera_object_model_refcount_enabled",
     "chimera_compat_init", "chimera_compat_probe", "chimera_compat_recognize_syscall",
     "chimera_compat_recognize_interrupt", "chimera_interrupt_init", "chimera_interrupt_dispatch",
+    "chimera_fpu_detect", "chimera_fpu_context_init", "chimera_fpu_context_save",
+    "chimera_fpu_context_restore", "chimera_fpu_context_migrate",
     "chimera_syscall_init", "chimera_syscall_dispatch", "chimera_isa_init", "chimera_isa_count",
     "chimera_isa_find", "chimera_isa_find_opcode", "chimera_ai_model_init", "chimera_ai_event_count",
     "chimera_ai_record_event", "chimera_ai_provider", "memset", "memcpy", "memmove",

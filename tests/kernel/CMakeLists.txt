@@ -19,6 +19,19 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME chimera_kernel_sync COMMAND chimera_kernel_sync_test)
 
+add_executable(chimera_fpu_context_test
+  fpu_context_test.cpp
+  ../../kernel/core/fpu_context.cpp
+)
+target_include_directories(chimera_fpu_context_test PRIVATE
+  ${CMAKE_SOURCE_DIR}/kernel/include
+)
+target_compile_features(chimera_fpu_context_test PRIVATE cxx_std_20)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(chimera_fpu_context_test PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME chimera_fpu_context COMMAND chimera_fpu_context_test)
+
 add_executable(chimera_hardware_nbit_test
   hardware_nbit_test.cpp
   ../../kernel/core/hardware.cpp
