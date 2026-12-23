@@ -322,8 +322,8 @@ extern "C" int koronos_smp_selftest(void) {
          * halts the vCPU first, making the counter reset and the rewrite below
          * race-free; the INIT/SIPI pair further down then restarts it cleanly. */
         if (attempt > 0) {
-            if (use_x2apic) send_all_except_self(0x000C4500u);
-            else xapic_send_all_except_self(0x000C4500u);
+            if (use_x2apic) send_all_except_self(0x00084500u);
+            else xapic_send_all_except_self(0x00084500u);
             spin_delay(BOOT_DELAY);
         }
         state.ap_online = 0;
@@ -374,13 +374,13 @@ extern "C" int koronos_smp_selftest(void) {
         };
 
         const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
-        send(0x000C4500u);
+        send(0x00084500u);
         spin_delay(settle);
-        send(0x000C0500u);
+        send(0x00080500u);
         spin_delay(settle);
-        send(0x000C0600u | SIPI_VECTOR);
+        send(0x00080600u | SIPI_VECTOR);
         spin_delay(settle);
-        send(0x000C0600u | SIPI_VECTOR);
+        send(0x00080600u | SIPI_VECTOR);
 
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
