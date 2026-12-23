@@ -23,6 +23,7 @@ on:
     branches:
       - main
       - "fix/elf-admission-validation-acceptance"
+      - "kernel/percpu-dpc-queues-20261223"
 
 permissions:
   contents: read
