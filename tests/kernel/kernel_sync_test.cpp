@@ -53,6 +53,9 @@ int main() {
     chimera_waitable sem;
     uint32_t previous = 0;
     assert(chimera_semaphore_init(&sem, 0, 2) == 0);
+    /* Oversized release must fail without unsigned-underflowing the limit. */
+    assert(chimera_semaphore_release(&sem, 3, &previous) == -2);
+    assert(chimera_wait_one(&sem, 0, 0) == CHIMERA_WAIT_TIMEOUT);
     assert(chimera_semaphore_release(&sem, 1, &previous) == 0 && previous == 0);
     assert(chimera_wait_one(&sem, 0, 0) == CHIMERA_WAIT_SIGNALED);
     assert(chimera_wait_one(&sem, 0, 0) == CHIMERA_WAIT_TIMEOUT);
