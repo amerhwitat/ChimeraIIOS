@@ -2,8 +2,8 @@
 #include "chimera/cpu_local.h"
 #include "chimera/dpc.h"
 
-/* Real AP startup and two-CPU overlap gate. The AP executes a patched assembly
- * loop against the shared state below; it does not use the BSP's C runtime. */
+/* Real AP startup and two-CPU gate. The AP enters a small C lifecycle after
+ * the overlap proof, registers/binds GS-local state, and drains a BSP-queued DPC. */
 
 extern "C" {
 extern void koronos_smp_ap_c_entry(void *shared);
@@ -23,7 +23,6 @@ extern uint8_t koronos_ap_trampoline_stack_imm[];
 extern uint8_t koronos_ap_trampoline_state_imm[];
 extern uint8_t koronos_ap_trampoline_tsc_lo_imm[];
 extern uint8_t koronos_ap_trampoline_tsc_hi_imm[];
-extern uint8_t koronos_ap_trampoline_c_entry_imm[];
 extern uint8_t koronos_ap_trampoline_c_entry_imm[];
 extern uint8_t koronos_bootstrap_pml4[];
 extern uint8_t koronos_bootstrap_gdt_ptr[];
@@ -69,6 +68,9 @@ static_assert(__builtin_offsetof(SharedState, ap_saw_bsp) == 20);
 static_assert(__builtin_offsetof(SharedState, ap_apic_id) == 32);
 static_assert(__builtin_offsetof(SharedState, ap_start_tsc) == 48);
 static_assert(__builtin_offsetof(SharedState, ap_end_tsc) == 64);
+static_assert(__builtin_offsetof(SharedState, ap_dpc_status) == 84);
+static_assert(__builtin_offsetof(SharedState, bsp_tsc_at_sipi) == 88);
+static_assert(__builtin_offsetof(SharedState, ap_dpc_cpu) == 96);
 
 SharedState state;
 alignas(16) uint8_t ap_stack[16u * 1024u];
