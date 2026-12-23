@@ -345,6 +345,7 @@ extern "C" int koronos_smp_selftest(void) {
         fence();
         chimera_dpc_id ap_dpc_id = 0;
         if (chimera_cpu_local_init(2u, state.bsp_apic_id) != 0 ||
+            chimera_cpu_local_bind(0u) != 0 ||
             chimera_dpc_init_cpu_count(2u) != 0 ||
             chimera_dpc_queue_on_cpu(1u, smp_ap_dpc_callback, &state, &ap_dpc_id) != 0) {
             debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
