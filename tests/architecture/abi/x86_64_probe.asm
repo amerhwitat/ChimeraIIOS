@@ -11,6 +11,7 @@ section .text
 global chimera_abi_probe_x86_64
 global chimera_abi_callee_saved_probe
 extern chimera_abi_target_x86_64
+extern chimera_abi_thunk_x86_64
 
 ; uint64_t chimera_abi_probe_x86_64(a1, a2, a3, a4, a5, a6, a7)
 ;
@@ -47,20 +48,21 @@ chimera_abi_callee_saved_probe:
     mov r10, rdi                    ; pointer to args[8]
     push qword [r10 + 56]           ; a7
     push qword [r10 + 48]           ; a6 (RSP still % 16 == 0)
-    mov rax, [r10]                  ; target
-    mov rdi, [r10 + 8]
-    mov rsi, [r10 + 16]
-    mov rdx, [r10 + 24]
-    mov rcx, [r10 + 32]
-    mov r8, [r10 + 40]              ; a5
-    mov r9, [r10 + 48]              ; a6
+    ; Call chimera_abi_thunk_x86_64(target, a1..a7): target in RDI shifts
+    ; arguments by one relative to a direct call to the target.
+    mov rdi, [r10]                  ; target (thunk arg 1)
+    mov rsi, [r10 + 8]              ; a1
+    mov rdx, [r10 + 16]             ; a2
+    mov rcx, [r10 + 24]             ; a3
+    mov r8, [r10 + 32]              ; a4
+    mov r9, [r10 + 40]              ; a5
     mov rbx, 0x1111111111111111
     mov rbp, 0x2222222222222222
     mov r12, 0x3333333333333333
     mov r13, 0x4444444444444444
     mov r14, 0x5555555555555555
     mov r15, 0x6666666666666666
-    call rax
+    call chimera_abi_thunk_x86_64
     add rsp, 16
     xor eax, eax
     mov rcx, 0x1111111111111111
