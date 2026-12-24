@@ -13,12 +13,12 @@ global chimera_fpu_probe_store
 ; void chimera_fpu_probe_load(const uint8_t x87[10], const uint8_t xmm[16])
 chimera_fpu_probe_load:
     fninit
-    fldt [rdi]
+    fld tword [rdi]
     movdqu xmm0, [rsi]
     ret
 
 ; void chimera_fpu_probe_store(uint8_t x87[10], uint8_t xmm[16])
 chimera_fpu_probe_store:
-    fstpt [rdi]
+    fstp tword [rdi]
     movdqu [rsi], xmm0
     ret
