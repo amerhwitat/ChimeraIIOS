@@ -381,13 +381,21 @@ extern "C" int koronos_smp_selftest(void) {
         };
 
         const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
+        debug_write("[SMP ] sending INIT assert");
         send(0x000CC500u);
+        debug_write("[SMP ] INIT assert delivered");
         spin_delay(settle);
+        debug_write("[SMP ] sending INIT deassert");
         send(0x000C8500u);
+        debug_write("[SMP ] INIT deassert delivered");
         spin_delay(settle);
+        debug_write("[SMP ] sending first SIPI");
         send(0x000C0600u | SIPI_VECTOR);
+        debug_write("[SMP ] first SIPI delivered");
         spin_delay(settle);
+        debug_write("[SMP ] sending second SIPI");
         send(0x000C0600u | SIPI_VECTOR);
+        debug_write("[SMP ] second SIPI delivered");
 
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
