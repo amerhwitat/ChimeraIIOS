@@ -146,8 +146,18 @@ extern "C" int chimera_irql_lower(uint32_t previous_irql) {
     if (!cpu || previous_irql > CHIMERA_IRQL_MAX) return -1;
     uint32_t current = __atomic_load_n(&cpu->irql, __ATOMIC_ACQUIRE);
     if (previous_irql > current) return -2;
+#if !defined(CHIMERA_CPU_LOCAL_HOST_TEST) && defined(__x86_64__)
+    /* Lower the hardware threshold before publishing the restored software
+     * level. If the state CAS loses a race, restore the previous TPR. */
+    if (write_local_apic_tpr(previous_irql) != 0) return -4;
+#endif
     if (!__atomic_compare_exchange_n(&cpu->irql, &current, previous_irql, false,
-                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return -3;
+                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+#if !defined(CHIMERA_CPU_LOCAL_HOST_TEST) && defined(__x86_64__)
+        (void)write_local_apic_tpr(current);
+#endif
+        return -3;
+    }
     return 0;
 }
 
