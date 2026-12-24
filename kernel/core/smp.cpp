@@ -1,6 +1,7 @@
 #include "chimera/smp.h"
 #include "chimera/cpu_local.h"
 #include "chimera/dpc.h"
+#include "chimera/interrupt.h"
 
 /* Real AP startup and two-CPU gate. The AP enters a small C lifecycle after
  * the overlap proof, registers/binds GS-local state, and drains a BSP-queued DPC. */
@@ -271,7 +272,8 @@ static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
 extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     SharedState *shared = static_cast<SharedState *>(opaque);
     if (!shared || chimera_cpu_local_register_ap(1u, shared->ap_apic_id) != 0 ||
-        chimera_cpu_local_bind(1u) != 0) {
+        chimera_cpu_local_bind(1u) != 0 ||
+        chimera_interrupt_init_cpu(1u) != 0) {
         if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
         return;
     }
