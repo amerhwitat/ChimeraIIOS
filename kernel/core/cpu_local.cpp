@@ -19,7 +19,12 @@ static int write_local_apic_tpr(uint32_t irql) {
     uint32_t lo = 0, hi = 0;
     __asm__ volatile("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0x1Bu));
     const uint64_t apic_base = (static_cast<uint64_t>(hi) << 32) | lo;
-    if ((apic_base & (1ull << 11u)) == 0) return -4;
+    if ((apic_base & (1ull << 11u)) == 0) {
+        const uint64_t enabled = apic_base | (1ull << 11u);
+        __asm__ volatile("wrmsr" : : "c"(0x1Bu),
+                         "a"(static_cast<uint32_t>(enabled)),
+                         "d"(static_cast<uint32_t>(enabled >> 32)) : "memory");
+    }
     if (apic_base & (1ull << 10u)) {
         const uint32_t value = tpr;
         __asm__ volatile("wrmsr" : : "c"(0x808u), "a"(value), "d"(0u) : "memory");
