@@ -36,12 +36,27 @@ inline void fxrstor(const void *state) {
     __asm__ volatile("fxrstor (%0)" : : "r"(state) : "memory");
 }
 
+/* XSAVE/XRSTOR require EDX:EAX to hold the 64-bit component bitmap mask;
+ * pass the OS-enabled XCR0 bits so all active state components are saved. */
+inline uint32_t xsave_component_mask() {
+    uint32_t lo = 0, hi = 0;
+    __asm__ volatile(".byte 0x0f, 0x01, 0xd0"
+                     : "=a"(lo), "=d"(hi)
+                     : "c"(0u));
+    (void)hi;
+    return lo;
+}
+
 inline void xsave_state(void *state) {
-    __asm__ volatile("xsave (%0)" : : "r"(state) : "memory");
+    const uint32_t mask = xsave_component_mask();
+    __asm__ volatile("xsave (%2)"
+                     : : "a"(mask), "d"(0u), "r"(state) : "memory");
 }
 
 inline void xrstor_state(const void *state) {
-    __asm__ volatile("xrstor (%0)" : : "r"(state) : "memory");
+    const uint32_t mask = xsave_component_mask();
+    __asm__ volatile("xrstor (%2)"
+                     : : "a"(mask), "d"(0u), "r"(state) : "memory");
 }
 
 inline void fninit() {
