@@ -393,9 +393,13 @@ extern "C" int koronos_smp_selftest(void) {
         send(0x000C0600u | SIPI_VECTOR);
         debug_write("[SMP ] first SIPI delivered");
         spin_delay(settle);
-        debug_write("[SMP ] sending second SIPI");
-        send(0x000C0600u | SIPI_VECTOR);
-        debug_write("[SMP ] second SIPI delivered");
+        if (!state.ap_online) {
+            debug_write("[SMP ] AP not online after first SIPI; sending retry SIPI");
+            send(0x000C0600u | SIPI_VECTOR);
+            debug_write("[SMP ] retry SIPI delivered");
+        } else {
+            debug_write("[SMP ] AP online after first SIPI; skipping retry SIPI");
+        }
 
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
