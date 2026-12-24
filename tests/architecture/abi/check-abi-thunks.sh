@@ -21,10 +21,11 @@ require sha256sum
 
 echo "== Assembling and executing x86_64 SysV ABI thunk =="
 nasm -f elf64 "$ROOT/kernel/arch/x86_64/abi_thunk.asm" -o "$OUT/abi_thunk_x86_64.o"
+nasm -f elf64 "$ROOT/tests/architecture/abi/x86_64_probe.asm" -o "$OUT/abi_probe_x86_64.o"
 g++ -std=c++20 -Wall -Wextra -Werror -I "$ROOT/kernel/include" \
   "$ROOT/tests/architecture/abi_thunk_test.cpp" \
   "$ROOT/kernel/core/abi_thunks.cpp" \
-  "$OUT/abi_thunk_x86_64.o" -o "$OUT/abi_thunk_test"
+  "$OUT/abi_thunk_x86_64.o" "$OUT/abi_probe_x86_64.o" -o "$OUT/abi_thunk_test"
 "$OUT/abi_thunk_test"
 
 check_machine() {
@@ -56,5 +57,5 @@ check_machine "$OUT/abi_thunk_riscv64.o" "RISC-V" "riscv64 LP64"
   echo "X86_64_EXECUTED=1"
   echo "X86_32_AARCH64_RISCV64_CROSS_ASSEMBLED=1"
   sha256sum "$ROOT/kernel/core/abi_thunks.cpp" "$ROOT/kernel/arch/x86_64/abi_thunk.asm" \
-    "$ROOT/tests/architecture/abi"/*.S "$OUT"/*.o
+    "$ROOT/tests/architecture/abi"/* "$OUT"/*.o
 } | tee "$OUT/result.txt"
