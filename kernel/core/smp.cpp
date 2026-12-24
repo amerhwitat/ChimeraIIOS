@@ -234,12 +234,19 @@ static void xapic_send_all_except_self(uint32_t icr_low) {
 }
 
 static bool x2apic_init() {
+    debug_write("[SMP ] x2APIC: reading IA32_APIC_BASE");
     uint64_t base = rdmsr64(0x1Bu);
+    debug_write("[SMP ] x2APIC: enabling global APIC and x2APIC mode");
     base |= (1ull << 10u) | (1ull << 11u);
     wrmsr64(0x1Bu, base);
-    wrmsr64(0x808u, 0ull);
-    wrmsr64(0x80Fu, 0x1FFull);
-    return (rdmsr64(0x80Fu) & 0xFFull) == 0xFFull;
+    debug_write("[SMP ] x2APIC: IA32_APIC_BASE enabled");
+    wrmsr64(0x808u, 0ull); /* TPR: accept all priorities */
+    debug_write("[SMP ] x2APIC: TPR cleared");
+    wrmsr64(0x80Fu, 0x1FFull); /* SVR: enable, spurious vector 0xFF */
+    debug_write("[SMP ] x2APIC: SVR enabled");
+    const uint64_t svr = rdmsr64(0x80Fu);
+    debug_u32("[SMP ] x2APIC svr=", static_cast<uint32_t>(svr));
+    return (svr & 0xFFull) == 0xFFull;
 }
 
 static void send_all_except_self(uint32_t icr_low) {
