@@ -53,7 +53,7 @@ for tool in make nasm g++ ld grub-file grub-mkrescue qemu-system-x86_64 timeout 
 done
 
 mkdir -p "$OUT/isoroot/boot/grub"
-rm -f "$ISO" "$DEBUGLOG" "$SERIALL" "$RESULT" "$OUT/iso.sha256"
+rm -f "$ISO" "$DEBUGLOG" "$SERIALL" "$RESULT" "$OUT/iso.sha256" "$OUT/qemu.trace.log"
 
 echo "== Building native Koronos kernel =="
 make -C "$ROOT/kernel" -j2
@@ -92,6 +92,7 @@ timeout 180s qemu-system-x86_64 \
   -serial "file:$SERIALL" \
   -debugcon "file:$DEBUGLOG" \
   -global isa-debugcon.iobase=0xe9 \
+  -d cpu_reset,guest_errors -D "$OUT/qemu.trace.log" \
   -display none \
   -no-reboot >"$OUT/qemu.stdout" 2>"$OUT/qemu.stderr"
 qemu_rc=$?
