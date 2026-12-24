@@ -36,11 +36,11 @@ inline void fxrstor(const void *state) {
     __asm__ volatile("fxrstor (%0)" : : "r"(state) : "memory");
 }
 
-inline void xsave(void *state) {
+inline void xsave_state(void *state) {
     __asm__ volatile("xsave (%0)" : : "r"(state) : "memory");
 }
 
-inline void xrstor(const void *state) {
+inline void xrstor_state(const void *state) {
     __asm__ volatile("xrstor (%0)" : : "r"(state) : "memory");
 }
 
@@ -187,7 +187,7 @@ extern "C" int chimera_fpu_context_init(chimera_fpu_context *ctx, void *state,
 #if CHIMERA_FPU_X86
     fninit();
     if (f->flags & CHIMERA_FPU_FEATURE_SSE) ldmxcsr_default();
-    if (xsave) xsave(state);
+    if (xsave) xsave_state(state);
     else fxsave(state);
 #else
     return -9;
@@ -206,7 +206,7 @@ extern "C" int chimera_fpu_context_save(chimera_fpu_context *ctx, uint32_t cpu) 
     const uint32_t align = xsave ? CHIMERA_FPU_ALIGN_XSAVE : CHIMERA_FPU_ALIGN_FXSR;
     if (!aligned(ctx->state, align)) return -2;
 #if CHIMERA_FPU_X86
-    if (xsave) xsave(ctx->state);
+    if (xsave) xsave_state(ctx->state);
     else fxsave(ctx->state);
 #else
     return -9;
@@ -225,7 +225,7 @@ extern "C" int chimera_fpu_context_restore(chimera_fpu_context *ctx, uint32_t cp
     const uint32_t align = xsave ? CHIMERA_FPU_ALIGN_XSAVE : CHIMERA_FPU_ALIGN_FXSR;
     if (!aligned(ctx->state, align)) return -2;
 #if CHIMERA_FPU_X86
-    if (xsave) xrstor(ctx->state);
+    if (xsave) xrstor_state(ctx->state);
     else fxrstor(ctx->state);
 #else
     return -9;
