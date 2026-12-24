@@ -53,8 +53,15 @@ jobs:
             build/koronos/x86_64/koronos.elf
 
   x86_64-smp:
+    name: x86_64-smp (${{ matrix.cpu }})
     needs: x86_64-preemption
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: [max, qemu64]
+    env:
+      CHIMERA_SMP_CPU: ${{ matrix.cpu }}
     steps:
       - uses: actions/checkout@v4
       - name: Install kernel/ISO test dependencies
@@ -69,7 +76,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: koronos-smp-diagnostics
+          name: koronos-smp-diagnostics-${{ matrix.cpu }}
           path: |
             build/koronos-smp/result.txt
             build/koronos-smp/iso.sha256
