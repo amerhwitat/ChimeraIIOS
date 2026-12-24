@@ -24,6 +24,7 @@ extern "C" int chimera_cpu_local_init(uint32_t cpu_count, uint32_t bsp_apic_id) 
     bsp.logical_id = 0;
     bsp.apic_id = bsp_apic_id;
     bsp.online = 1;
+    bsp.irql = CHIMERA_IRQL_PASSIVE;
     return 0;
 }
 
@@ -39,6 +40,10 @@ extern "C" int chimera_cpu_local_register_ap(uint32_t logical_id, uint32_t apic_
     cpu.logical_id = logical_id;
     cpu.apic_id = apic_id;
     cpu.online = 0;
+    cpu.interrupt_depth = 0;
+    cpu.dpc_pending = 0;
+    cpu.current_thread = nullptr;
+    cpu.irql = CHIMERA_IRQL_PASSIVE;
     return 0;
 }
 
@@ -90,4 +95,57 @@ extern "C" int32_t chimera_cpu_local_id_from_apic(uint32_t apic_id) {
 
 extern "C" uint32_t chimera_cpu_local_count(void) {
     return configured_count;
+}
+
+extern "C" int chimera_irql_raise(uint32_t new_irql, uint32_t *previous_irql) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    if (!cpu || !previous_irql || new_irql > CHIMERA_IRQL_MAX) return -1;
+    uint32_t current = __atomic_load_n(&cpu->irql, __ATOMIC_ACQUIRE);
+    if (new_irql <= current) return -2;
+    if (!__atomic_compare_exchange_n(&cpu->irql, &current, new_irql, false,
+                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return -3;
+    *previous_irql = current;
+    return 0;
+}
+
+extern "C" int chimera_irql_lower(uint32_t previous_irql) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    if (!cpu || previous_irql > CHIMERA_IRQL_MAX) return -1;
+    uint32_t current = __atomic_load_n(&cpu->irql, __ATOMIC_ACQUIRE);
+    if (previous_irql > current) return -2;
+    if (!__atomic_compare_exchange_n(&cpu->irql, &current, previous_irql, false,
+                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return -3;
+    return 0;
+}
+
+extern "C" uint32_t chimera_irql_current(void) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    return cpu ? __atomic_load_n(&cpu->irql, __ATOMIC_ACQUIRE) : UINT32_MAX;
+}
+
+extern "C" int chimera_interrupt_enter(void) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    if (!cpu) return -1;
+    const uint32_t old = __atomic_fetch_add(&cpu->interrupt_depth, 1u, __ATOMIC_ACQ_REL);
+    if (old == UINT32_MAX) {
+        __atomic_fetch_sub(&cpu->interrupt_depth, 1u, __ATOMIC_RELEASE);
+        return -2;
+    }
+    return 0;
+}
+
+extern "C" int chimera_interrupt_leave(void) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    if (!cpu) return -1;
+    uint32_t depth = __atomic_load_n(&cpu->interrupt_depth, __ATOMIC_ACQUIRE);
+    for (;;) {
+        if (depth == 0) return -2;
+        if (__atomic_compare_exchange_n(&cpu->interrupt_depth, &depth, depth - 1u, false,
+                                        __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return 0;
+    }
+}
+
+extern "C" uint32_t chimera_interrupt_nesting(void) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    return cpu ? __atomic_load_n(&cpu->interrupt_depth, __ATOMIC_ACQUIRE) : UINT32_MAX;
 }
