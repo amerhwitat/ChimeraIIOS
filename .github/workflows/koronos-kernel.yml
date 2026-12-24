@@ -51,6 +51,12 @@ jobs:
             tests/kernel/compat_syscall_translation_test.cpp kernel/core/compat.cpp \
             -o /tmp/chimera-syscall-abi
           /tmp/chimera-syscall-abi
+      - name: Test x87/FXSAVE/XSAVE context ownership, save/restore and migration
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror -I kernel/include \
+            tests/kernel/fpu_context_test.cpp kernel/core/fpu_context.cpp \
+            -o /tmp/chimera-fpu-context
+          /tmp/chimera-fpu-context
       - name: Validate ELF64
         run: python3 tools/koronos/validate_elf.py build/koronos/x86_64/koronos.elf
       - name: Assert no unresolved symbols
