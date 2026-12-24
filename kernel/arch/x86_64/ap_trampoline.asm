@@ -129,6 +129,8 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
 .wait_go:
     cmp dword [r12 + 4], 0
     je .wait_go
+    mov al, 'i'
+    out 0xE9, al
 
     mov ecx, 1
 .round:
@@ -137,9 +139,16 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
     jb .wait_bsp
     mov dword [r12 + 16], ecx
     mov dword [r12 + 20], ecx
+    cmp ecx, 1
+    jne .round_no_marker
+    mov al, 'j'
+    out 0xE9, al
+.round_no_marker:
     inc ecx
     cmp ecx, 256
     jbe .round
+    mov al, 'k'
+    out 0xE9, al
 
     rdtsc
     shl rdx, 32
