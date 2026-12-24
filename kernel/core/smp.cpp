@@ -411,6 +411,7 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_start_tsc = state.bsp_observe_tsc;
         state.start_round = 1;
         fence();
+        debug_write("[SMP ] BSP released AP into overlap handshake");
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
             uint64_t wait = 0;
@@ -423,6 +424,8 @@ extern "C" int koronos_smp_selftest(void) {
         uint64_t final_wait = 0;
         while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
                final_wait++ < 200000000ull) pause_cpu();
+        debug_u32("[SMP ] AP round before stop=", state.ap_round);
+        debug_u32("[SMP ] AP observed BSP before stop=", state.ap_saw_bsp);
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
         state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
