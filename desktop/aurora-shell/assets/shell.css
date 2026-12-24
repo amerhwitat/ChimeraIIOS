@@ -759,3 +759,6 @@ img.glyph.art {
 
 /* VoiceConnect attached-artifact icon tiles (voice/assets/icons/apps) */
 .vc-icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
+
+/* Use the bundled Arabic families when the active locale is Arabic. */
+html[lang="ar"],html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] textarea,html[lang="ar"] select{font-family:"Noto Sans Arabic","Noto Naskh Arabic",var(--font-ui),sans-serif}
