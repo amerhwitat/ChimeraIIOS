@@ -8,6 +8,11 @@ extern "C" {
 void *koronos_preempt_current_ctx = nullptr;
 void *koronos_preempt_current_task = nullptr;
 void koronos_context_trampoline(void);
+/* Assembly helpers in arch/x86_64/fpu_probe.asm: -mno-sse prevents GCC from
+ * accepting xmm0 clobbers in inline asm, so the real x87/SSE instructions
+ * for the preemption verifier live in NASM. */
+void chimera_fpu_probe_load(const uint8_t *x87_value, const uint8_t *xmm_value);
+void chimera_fpu_probe_store(uint8_t *x87_out, uint8_t *xmm_out);
 }
 
 namespace {
@@ -138,18 +143,11 @@ static inline bool equal_bytes(const uint8_t *a, const uint8_t *b, uint32_t n) {
 }
 
 static void run_fpu_task(const uint8_t *x87_value, const uint8_t *xmm_value) {
-    __asm__ volatile("fninit\n\t"
-                     "fldt (%0)\n\t"
-                     "movdqu (%1), %%xmm0"
-                     : : "r"(x87_value), "r"(xmm_value)
-                     : "st", "xmm0", "memory");
+    chimera_fpu_probe_load(x87_value, xmm_value);
     guarded_spin(); /* timer preemption is expected here */
     uint8_t observed_x87[10];
     uint8_t observed_xmm[16];
-    __asm__ volatile("fstpt (%0)\n\t"
-                     "movdqu %%xmm0, (%1)"
-                     : : "r"(observed_x87), "r"(observed_xmm)
-                     : "st", "xmm0", "memory");
+    chimera_fpu_probe_store(observed_x87, observed_xmm);
     if (!equal_bytes(observed_x87, x87_value, 10u) ||
         !equal_bytes(observed_xmm, xmm_value, 16u)) ++fpu_failures;
     ++fpu_checks;

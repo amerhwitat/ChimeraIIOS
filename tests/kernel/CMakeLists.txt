@@ -19,6 +19,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME chimera_kernel_sync COMMAND chimera_kernel_sync_test)
 
+# FXSAVE/XSAVE and x87/SSE state probes use GNU inline assembly; build and run
+# this executable contract test with GCC/Clang on x86, not with MSVC.
+if(NOT MSVC)
 add_executable(chimera_fpu_context_test
   fpu_context_test.cpp
   ../../kernel/core/fpu_context.cpp
@@ -31,6 +34,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(chimera_fpu_context_test PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 add_test(NAME chimera_fpu_context COMMAND chimera_fpu_context_test)
+endif()
 
 add_executable(chimera_hardware_nbit_test
   hardware_nbit_test.cpp
