@@ -100,10 +100,10 @@ int main() {
      * memcmp must not occur between XRSTOR/FXRSTOR and these observations.
      * FSTPT pops ST0; reload the test value before the independent image-save
      * and migration checks below. */
-    assert(chimera_fpu_context_restore(&ctx_a, 1) == 0);
-    assert(ctx_a.owner_cpu == 1);
     uint8_t observed_x87[10] = {};
     uint8_t observed_xmm[16] = {};
+    assert(chimera_fpu_context_restore(&ctx_a, 1) == 0);
+    assert(ctx_a.owner_cpu == 1);
     store_x87(observed_x87);
     store_xmm0(observed_xmm);
     assert(std::memcmp(observed_x87, kExt80One, 10) == 0);
