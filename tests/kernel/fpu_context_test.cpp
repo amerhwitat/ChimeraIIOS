@@ -122,7 +122,7 @@ int main() {
      * stale source CPU is rejected without advancing migration state. */
     assert(chimera_fpu_context_migrate(&ctx_a, 1, 3) == 0);
     assert(ctx_a.owner_cpu == 3 && ctx_a.migrations == 1);
-    assert(ctx_a.owner_cpu == 3 && ctx_a.migrations == 1);
+    assert(chimera_fpu_context_migrate(&ctx_a, 1, 4) == -3);
     store_x87(observed_x87);
     store_xmm0(observed_xmm);
     assert(std::memcmp(observed_x87, kExt80One, 10) == 0);
