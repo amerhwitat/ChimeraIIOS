@@ -53,7 +53,7 @@ for tool in make nasm g++ ld grub-file grub-mkrescue qemu-system-x86_64 timeout 
 done
 
 mkdir -p "$OUT/isoroot/boot/grub"
-rm -f "$ISO" "$DEBUGLOG" "$SERIALL" "$RESULT" "$OUT/iso.sha256"
+rm -f "$ISO" "$DEBUGLOG" "$SERIALL" "$RESULT" "$OUT/iso.sha256" "$OUT/qemu.trace.log"
 
 echo "== Building native Koronos kernel =="
 make -C "$ROOT/kernel" -j2
@@ -92,6 +92,7 @@ timeout 180s qemu-system-x86_64 \
   -serial "file:$SERIALL" \
   -debugcon "file:$DEBUGLOG" \
   -global isa-debugcon.iobase=0xe9 \
+  -d cpu_reset,guest_errors -D "$OUT/qemu.trace.log" \
   -display none \
   -no-reboot >"$OUT/qemu.stdout" 2>"$OUT/qemu.stderr"
 qemu_rc=$?
@@ -111,6 +112,8 @@ assert_token "[PMT ] SELFTEST PASS"
 assert_token "[SMP ] SELFTEST PASS"
 assert_token "[SMP ] Native x86_64 AP startup/two-CPU overlap gate passed"
 assert_token "[SMP ] tsc_overlap=1"
+assert_token "[SMP ] ap_dpc_status=2"
+assert_token "[SMP ] ap_dpc_cpu=1"
 
 bsp_id="$(field '[SMP ] bsp_apic_id=')"
 ap_id="$(field '[SMP ] ap_apic_id=')"
@@ -118,11 +121,15 @@ online="$(field '[SMP ] ap_online=')"
 overlap="$(field '[SMP ] overlap_samples=')"
 ap_rounds="$(field '[SMP ] ap_saw_bsp_rounds=')"
 tsc_overlap="$(field '[SMP ] tsc_overlap=')"
+dpc_status="$(field '[SMP ] ap_dpc_status=')"
+dpc_cpu="$(field '[SMP ] ap_dpc_cpu=')"
 
 [[ "$online" == "1" ]] || fail "AP online=$online, expected 1"
 [[ "$overlap" == "256" ]] || fail "overlap samples=$overlap, expected 256"
 [[ "$ap_rounds" == "256" ]] || fail "AP observed BSP rounds=$ap_rounds, expected 256"
 [[ "$tsc_overlap" == "1" ]] || fail "TSC intervals did not overlap"
+[[ "$dpc_status" == "2" ]] || fail "AP C-entry DPC status=$dpc_status, expected 2"
+[[ "$dpc_cpu" == "1" ]] || fail "AP DPC callback CPU=$dpc_cpu, expected logical CPU 1"
 [[ -n "$bsp_id" && -n "$ap_id" && "$bsp_id" != "$ap_id" ]] || fail "BSP/AP APIC IDs are not distinct: bsp=$bsp_id ap=$ap_id"
 
 {
@@ -135,6 +142,8 @@ tsc_overlap="$(field '[SMP ] tsc_overlap=')"
   echo "OVERLAP_SAMPLES=$overlap"
   echo "AP_SAW_BSP_ROUNDS=$ap_rounds"
   echo "TSC_OVERLAP=$tsc_overlap"
+  echo "AP_DPC_STATUS=$dpc_status"
+  echo "AP_DPC_CPU=$dpc_cpu"
   grep -aF '[SMP ] bsp_tsc_start_lo=' "$DEBUGLOG" | tail -n 1 | tr -d '\r'
   grep -aF '[SMP ] ap_tsc_start_lo=' "$DEBUGLOG" | tail -n 1 | tr -d '\r'
   grep -aF '[SMP ] bsp_tsc_end_lo=' "$DEBUGLOG" | tail -n 1 | tr -d '\r'

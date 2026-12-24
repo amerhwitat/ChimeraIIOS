@@ -24,10 +24,13 @@ global koronos_ap_trampoline_stack_imm
 global koronos_ap_trampoline_state_imm
 global koronos_ap_trampoline_tsc_lo_imm
 global koronos_ap_trampoline_tsc_hi_imm
+global koronos_ap_trampoline_c_entry_imm
 
 koronos_ap_trampoline_start:
     cli
     cld
+    mov al, 'a'
+    out 0xE9, al
     xor ax, ax
     mov ds, ax
     mov es, ax
@@ -52,6 +55,8 @@ koronos_ap_trampoline_pml4_patch: dd 0
     mov eax, cr0
     or eax, 0x80000001
     mov cr0, eax
+    mov al, 'c'
+    out 0xE9, al
 
     ; 32-bit far jump: 66 EA offset32 selector16. Offset is patched.
     db 0x66, 0xEA
@@ -60,6 +65,8 @@ koronos_ap_trampoline_pm_jump_patch: dd 0
 
 BITS 32
 koronos_ap_trampoline_pm_entry:
+    mov al, 'd'
+    out 0xE9, al
     mov ax, 0x10
     mov ds, ax
     mov es, ax
@@ -69,6 +76,8 @@ koronos_ap_trampoline_pm_entry:
     db 0xA1
 koronos_ap_trampoline_gdtr_ptr_patch: dd 0
     db 0x0F, 0x01, 0x18
+    mov al, 'e'
+    out 0xE9, al
 
     ; 64-bit far jump: EA offset32 selector16 into the kernel GDT.
     db 0xEA
@@ -77,6 +86,8 @@ koronos_ap_trampoline_lm_jump_patch: dd 0
 
 BITS 64
 koronos_ap_trampoline_lm_entry:
+    mov al, 'f'
+    out 0xE9, al
     mov ax, 0x10
     mov ds, ax
     mov es, ax
@@ -98,6 +109,8 @@ koronos_ap_trampoline_tsc_lo_imm: dd 0
     db 0xBA
 koronos_ap_trampoline_tsc_hi_imm: dd 0
     db 0x0F, 0x30
+    mov al, 'g'
+    out 0xE9, al
 
     ; Publish AP identity and start timestamp, then acknowledge online state.
     mov eax, 1
@@ -110,21 +123,38 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
     mov qword [r12 + 48], rax
     mov dword [r12 + 0], 1
     mfence
+    mov al, 'h'
+    out 0xE9, al
 
 .wait_go:
     cmp dword [r12 + 4], 0
-    je .wait_go
+    jne .start_round
+    pause
+    jmp .wait_go
+.start_round:
+    mov al, 'i'
+    out 0xE9, al
 
     mov ecx, 1
 .round:
 .wait_bsp:
     cmp dword [r12 + 12], ecx
-    jb .wait_bsp
+    jae .round_ready
+    pause
+    jmp .wait_bsp
+.round_ready:
     mov dword [r12 + 16], ecx
     mov dword [r12 + 20], ecx
+    cmp ecx, 1
+    jne .round_no_marker
+    mov al, 'j'
+    out 0xE9, al
+.round_no_marker:
     inc ecx
     cmp ecx, 256
     jbe .round
+    mov al, 'k'
+    out 0xE9, al
 
     rdtsc
     shl rdx, 32
@@ -133,10 +163,20 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
 
 .stop:
     cmp dword [r12 + 8], 0
-    je .stop
-    mov dword [r12 + 80], 1
-    hlt
+    jne .stop_ap
+    pause
     jmp .stop
+.stop_ap:
+    mov dword [r12 + 80], 1
+    mfence
+    mov rdi, r12
+    db 0x48, 0xB8
+koronos_ap_trampoline_c_entry_imm: dq 0
+    call rax
+.halt:
+    cli
+    hlt
+    jmp .halt
 
 align 16
 koronos_ap_trampoline_gdtr:
