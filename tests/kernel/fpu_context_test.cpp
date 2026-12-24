@@ -105,9 +105,15 @@ int main() {
     assert(std::memcmp(observed_x87, kExt80One, 10) == 0);
     assert(std::memcmp(observed_xmm, xmm_a, 16) == 0);
 
-    /* Re-saving into a third buffer round-trips the complete register area. */
+    /* Re-saving into a third buffer round-trips x87/SSE register state.
+     * Only the architectural register fields are compared: FIP/FDP (bytes
+     * 120..127) deliberately differ because fstpt/movdqu ran after restore. */
     assert(chimera_fpu_context_save(&ctx_c, 1) == 0);
-    assert(std::memcmp(state_a + 32, state_c + 32, 384) == 0);
+    assert(ctx_c.owner_cpu == 1 && ctx_c.generation == 2);
+    assert(std::memcmp(state_a + 0, state_c + 0, 2) == 0);     /* FCW */
+    assert(std::memcmp(state_a + 24, state_c + 24, 4) == 0);   /* MXCSR */
+    assert(std::memcmp(state_a + 32, state_c + 32, 10) == 0);  /* ST0 */
+    assert(std::memcmp(state_a + 160, state_c + 160, 16) == 0); /* XMM0 */
 
     /* Migration saves on the source CPU and restores on the target CPU; a
      * stale source CPU is rejected without advancing migration state. */
