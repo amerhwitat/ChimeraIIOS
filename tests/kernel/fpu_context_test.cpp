@@ -16,24 +16,24 @@ namespace {
 const uint8_t kExt80One[10] = {0, 0, 0, 0, 0, 0, 0, 0x80, 0xFF, 0x3F};
 const uint8_t kExt80Alt[10] = {0, 0, 0, 0, 0, 0, 0, 0xC0, 0x00, 0x40}; /* 2.0 */
 
-void clear_x87() {
+__attribute__((always_inline)) inline void clear_x87() {
     __asm__ volatile("fninit" ::: "memory");
 }
 
-void load_x87(const uint8_t ext80[10]) {
+__attribute__((always_inline)) inline void load_x87(const uint8_t ext80[10]) {
     __asm__ volatile("fldt (%0)" : : "r"(ext80) : "st", "memory");
 }
 
-void store_x87(uint8_t ext80[10]) {
+__attribute__((always_inline)) inline void store_x87(uint8_t ext80[10]) {
     __asm__ volatile("fstpt (%0)" : : "r"(ext80) : "st", "memory");
 }
 
-void load_xmm0(const uint8_t bytes[16]) {
+__attribute__((always_inline)) inline void load_xmm0(const uint8_t bytes[16]) {
     __asm__ volatile("movdqu (%0), %%xmm0" : : "r"(bytes) : "xmm0", "memory");
 }
 
-void store_xmm0(uint8_t bytes[16]) {
-    __asm__ volatile("movdqu %%xmm0, (%0)" : : "r"(bytes) : "xmm0", "memory");
+__attribute__((always_inline)) inline void store_xmm0(uint8_t bytes[16]) {
+    __asm__ volatile("movdqu %%xmm0, (%0)" : : "r"(bytes) : "memory");
 }
 
 } // namespace
@@ -95,19 +95,13 @@ int main() {
     assert(std::memcmp(state_b + 160, xmm_b, 16) == 0);
     assert(std::memcmp(state_a + 160, state_b + 160, 16) != 0);
 
-    /* Restoring owner A must reproduce its exact x87 and XMM0 values.
-     * Re-save into a third buffer before observing registers live: fstpt pops
-     * the x87 stack, which legitimately changes ST0 and FIP/FDP in a later
-     * FXSAVE/XSAVE image. Compare FCW, MXCSR, ST0 and XMM0 register fields. */
+    /* Capture restored caller-visible registers immediately. The SysV AMD64
+     * ABI makes x87 and XMM registers caller-saved, so library calls such as
+     * memcmp must not occur between XRSTOR/FXRSTOR and these observations.
+     * FSTPT pops ST0; reload the test value before the independent image-save
+     * and migration checks below. */
     assert(chimera_fpu_context_restore(&ctx_a, 1) == 0);
     assert(ctx_a.owner_cpu == 1);
-    assert(chimera_fpu_context_save(&ctx_c, 1) == 0);
-    assert(ctx_c.owner_cpu == 1 && ctx_c.generation == 2);
-    assert(std::memcmp(state_a + 0, state_c + 0, 2) == 0);     /* FCW */
-    assert(std::memcmp(state_a + 24, state_c + 24, 4) == 0);   /* MXCSR */
-    assert(std::memcmp(state_a + 32, state_c + 32, 10) == 0);  /* ST0 */
-    assert(std::memcmp(state_a + 160, state_c + 160, 16) == 0); /* XMM0 */
-
     uint8_t observed_x87[10] = {};
     uint8_t observed_xmm[16] = {};
     store_x87(observed_x87);
@@ -115,16 +109,26 @@ int main() {
     assert(std::memcmp(observed_x87, kExt80One, 10) == 0);
     assert(std::memcmp(observed_xmm, xmm_a, 16) == 0);
 
+    load_x87(kExt80One);
+    load_xmm0(xmm_a);
+    assert(chimera_fpu_context_save(&ctx_c, 1) == 0);
+    assert(ctx_c.owner_cpu == 1 && ctx_c.generation == 2);
+    assert(std::memcmp(state_a + 0, state_c + 0, 2) == 0);       /* FCW */
+    assert(std::memcmp(state_a + 24, state_c + 24, 4) == 0);     /* MXCSR */
+    assert(std::memcmp(state_a + 32, state_c + 32, 10) == 0);    /* ST0 */
+    assert(std::memcmp(state_a + 160, state_c + 160, 16) == 0);  /* XMM0 */
+
     /* Migration saves on the source CPU and restores on the target CPU; a
      * stale source CPU is rejected without advancing migration state. */
     assert(chimera_fpu_context_migrate(&ctx_a, 1, 3) == 0);
     assert(ctx_a.owner_cpu == 3 && ctx_a.migrations == 1);
-    assert(chimera_fpu_context_migrate(&ctx_a, 1, 4) == -3);
     assert(ctx_a.owner_cpu == 3 && ctx_a.migrations == 1);
     store_x87(observed_x87);
     store_xmm0(observed_xmm);
     assert(std::memcmp(observed_x87, kExt80One, 10) == 0);
     assert(std::memcmp(observed_xmm, xmm_a, 16) == 0);
+    assert(chimera_fpu_context_migrate(&ctx_a, 1, 4) == -3);
+    assert(ctx_a.owner_cpu == 3 && ctx_a.migrations == 1);
 
     /* Synthetic feature negotiation: OSXSAVE without XCR0 SSE must stay on
      * the 16-byte-aligned FXSAVE path. */
