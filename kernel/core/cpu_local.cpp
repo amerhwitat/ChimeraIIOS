@@ -11,6 +11,26 @@ static bool registered(uint32_t logical_id) {
     return logical_id < configured_count &&
            cpu_blocks[logical_id].self == &cpu_blocks[logical_id];
 }
+
+#if !defined(CHIMERA_CPU_LOCAL_HOST_TEST) && defined(__x86_64__)
+static int write_local_apic_tpr(uint32_t irql) {
+    uint32_t tpr = irql <= CHIMERA_IRQL_DISPATCH ? 0u : (irql - CHIMERA_IRQL_DISPATCH) << 4u;
+    if (tpr > 0xF0u) tpr = 0xF0u;
+    uint32_t lo = 0, hi = 0;
+    __asm__ volatile("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0x1Bu));
+    const uint64_t apic_base = (static_cast<uint64_t>(hi) << 32) | lo;
+    if ((apic_base & (1ull << 11u)) == 0) return -4;
+    if (apic_base & (1ull << 10u)) {
+        const uint32_t value = tpr;
+        __asm__ volatile("wrmsr" : : "c"(0x808u), "a"(value), "d"(0u) : "memory");
+    } else {
+        const uintptr_t base = static_cast<uintptr_t>(apic_base & 0xFFFFF000ull);
+        if (!base) return -4;
+        *reinterpret_cast<volatile uint32_t *>(base + 0x80u) = tpr;
+    }
+    return 0;
+}
+#endif
 }
 
 extern "C" int chimera_cpu_local_init(uint32_t cpu_count, uint32_t bsp_apic_id) {
@@ -102,8 +122,16 @@ extern "C" int chimera_irql_raise(uint32_t new_irql, uint32_t *previous_irql) {
     if (!cpu || !previous_irql || new_irql > CHIMERA_IRQL_MAX) return -1;
     uint32_t current = __atomic_load_n(&cpu->irql, __ATOMIC_ACQUIRE);
     if (new_irql <= current) return -2;
+#if !defined(CHIMERA_CPU_LOCAL_HOST_TEST) && defined(__x86_64__)
+    if (write_local_apic_tpr(new_irql) != 0) return -4;
+#endif
     if (!__atomic_compare_exchange_n(&cpu->irql, &current, new_irql, false,
-                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return -3;
+                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+#if !defined(CHIMERA_CPU_LOCAL_HOST_TEST) && defined(__x86_64__)
+        (void)write_local_apic_tpr(current);
+#endif
+        return -3;
+    }
     *previous_irql = current;
     return 0;
 }
