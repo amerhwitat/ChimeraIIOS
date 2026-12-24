@@ -49,7 +49,11 @@ static bool is_exception(uint32_t v) {
 extern "C" int chimera_interrupt_init_cpu(uint32_t logical_id) {
     if (logical_id >= CHIMERA_CPU_LOCAL_MAX_CPUS) return -1;
     chimera_cpu_local *cpu = chimera_cpu_local_by_id(logical_id);
-    if (!cpu || chimera_cpu_local_current() != cpu) return -2;
+    chimera_cpu_local *current = chimera_cpu_local_current();
+    /* Preserve early BSP initialization before GS:0 is installed. APs must
+       always be bound to their own CPU-local block before loading an IDT. */
+    if ((!cpu && (logical_id != 0u || current)) ||
+        (cpu && current != cpu) || (!cpu && logical_id != 0u)) return -2;
     idt_gate64 *table = g_idt[logical_id];
     for (uint32_t i = 0; i < CHIMERA_IDT_ENTRIES; ++i) {
         const uint64_t a = (uint64_t)chimera_isr_table[i];
@@ -82,16 +86,18 @@ extern "C" int chimera_interrupt_init(void) {
 
 extern "C" int chimera_interrupt_enable(void) {
     chimera_cpu_local *cpu = chimera_cpu_local_current();
-    if (!cpu || !g_initialized[cpu->logical_id]) return -1;
+    const uint32_t logical_id = cpu ? cpu->logical_id : 0u;
+    if (logical_id >= CHIMERA_CPU_LOCAL_MAX_CPUS || !g_initialized[logical_id]) return -1;
     __asm__ volatile("sti" ::: "memory");
-    g_enabled[cpu->logical_id] = 1;
+    g_enabled[logical_id] = 1;
     return 0;
 }
 
 extern "C" int chimera_interrupt_disable(void) {
     __asm__ volatile("cli" ::: "memory");
     chimera_cpu_local *cpu = chimera_cpu_local_current();
-    if (cpu) g_enabled[cpu->logical_id] = 0;
+    const uint32_t logical_id = cpu ? cpu->logical_id : 0u;
+    if (logical_id < CHIMERA_CPU_LOCAL_MAX_CPUS) g_enabled[logical_id] = 0;
     return 0;
 }
 
