@@ -91,7 +91,7 @@ ensure_terminal_build_dependencies() {
   # text shaping must be present before Zig translate-c runs. Alacritty also
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
+  local -a packages=(pkg-config meson ninja-build python3-gi libfontconfig1-dev libfreetype6-dev gettext
     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev
     libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
     libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
@@ -110,6 +110,9 @@ ensure_terminal_build_dependencies() {
       gettext) have msgfmt || missing+=("$package") ;;
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      meson) have meson || missing+=("$package") ;;
+      ninja-build) have ninja || missing+=("$package") ;;
+      python3-gi) python3 -c 'import gi' >/dev/null 2>&1 || missing+=("$package") ;;
       libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
       libx11-dev) pkg-config --exists x11 2>/dev/null || missing+=("$package") ;;
       libx11-xcb-dev) pkg-config --exists x11-xcb 2>/dev/null || missing+=("$package") ;;
@@ -135,6 +138,25 @@ ensure_terminal_build_dependencies() {
   log "Installing missing terminal source-build dependencies: ${missing[*]}"
   apt-get update -o Acquire::Retries=5
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+}
+ensure_blueprint_compiler() {
+  local found src="$CACHE/blueprint-compiler"
+  blueprint_version_ok() {
+    local version
+    have blueprint-compiler || return 1
+    version="$(blueprint-compiler --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
+    [[ -n "$version" ]] || return 1
+    [[ "$(printf '%s\n' 0.20.0 "$version" | sort -V | head -n1)" == "0.20.0" ]]
+  }
+  export PATH="/usr/local/bin:$PATH"
+  if blueprint_version_ok; then log "blueprint-compiler $version meets Ghostty minimum"; return 0; fi
+  [[ "$(id -u)" == 0 ]] || { log "Ghostty Git builds require blueprint-compiler >=0.20.0; root privileges are needed to install it"; return 1; }
+  if ! have git || ! have meson || ! have ninja; then log "git, meson, and ninja are required to build blueprint-compiler"; return 1; fi
+  if [[ ! -d "$src/.git" ]]; then rm -rf "$src"; git clone --depth 1 https://gitlab.gnome.org/GNOME/blueprint-compiler.git "$src"; else git -C "$src" pull --ff-only; fi
+  (cd "$src" && meson setup build --prefix=/usr/local --buildtype=release --wipe && meson install -C build)
+  hash -r
+  blueprint_version_ok || { log "blueprint-compiler still does not satisfy Ghostty >=0.20.0"; return 1; }
+  log "Installed blueprint-compiler $version for Ghostty Git build"
 }
 ensure_rust_toolchain() {
   if ! have curl; then
@@ -189,6 +211,7 @@ source_build(){
       find "$src/build" -type f -name contour -perm -111 -exec cp {} "$PREFIX/bin/contour" \; -quit ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
+      ensure_blueprint_compiler || return 1
       have python3 || return 1
       local zigver venv
       if [[ -f "$src/.zig-version" ]]; then
@@ -227,7 +250,13 @@ source_build(){
       fi
       mkdir -p "$zig_python"
       "${pip_cmd[@]}" install --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
-      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build -Doptimize=ReleaseFast)
+      local -a ghostty_build_args=(-Doptimize=ReleaseFast)
+      # Use Ghostty's pinned bundled gtk4-layer-shell when system headers are absent.
+      if ! pkg-config --exists gtk4-layer-shell-0 2>/dev/null; then
+        log "gtk4-layer-shell system headers unavailable; using Ghostty bundled copy"
+        ghostty_build_args+=(-fno-sys=gtk4-layer-shell)
+      fi
+      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build "${ghostty_build_args[@]}")
       [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty build completed without producing zig-out/bin/ghostty"; return 1; }
       install -m 0755 "$src/zig-out/bin/ghostty" "$PREFIX/bin/ghostty" ;;
 
