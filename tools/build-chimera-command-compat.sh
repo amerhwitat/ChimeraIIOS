@@ -79,12 +79,12 @@ CHIMERA_C_HEADERS="$(cat <<'CHIMERA_HEADERS'
 int main(void) { return 0; }
 CHIMERA_HEADERS
 )"
-if ! printf '%s\\n' "$CHIMERA_C_HEADERS" | "$CHIMERA_CC" -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
+if ! printf '%s\n' "$CHIMERA_C_HEADERS" | "$CHIMERA_CC" -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
     if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
         echo "[CHIMERA-CMD] libc/POSIX headers missing; running opted-in dependency installer."
         bash "$(dirname "${BASH_SOURCE[0]}")/chimera-build-deps.sh"
     fi
-    if ! printf '%s\\n' "$CHIMERA_C_HEADERS" | "$CHIMERA_CC" -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
+    if ! printf '%s\n' "$CHIMERA_C_HEADERS" | "$CHIMERA_CC" -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
         echo "[CHIMERA-CMD][ERROR] Compiler exists but libc/POSIX development headers are missing (errno.h)." >&2
         echo "[CHIMERA-CMD][ERROR] Debian/Ubuntu: sudo apt-get update && sudo apt-get install -y build-essential libc6-dev" >&2
         echo "[CHIMERA-CMD][ERROR] Fedora/RHEL: sudo dnf install gcc glibc-devel; Alpine: sudo apk add build-base musl-dev" >&2
