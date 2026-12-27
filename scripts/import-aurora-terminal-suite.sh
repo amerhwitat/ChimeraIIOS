@@ -153,7 +153,11 @@ ensure_blueprint_compiler() {
   [[ "$(id -u)" == 0 ]] || { log "Ghostty Git builds require blueprint-compiler >=0.20.0; root privileges are needed to install it"; return 1; }
   if ! have git || ! have meson || ! have ninja; then log "git, meson, and ninja are required to build blueprint-compiler"; return 1; fi
   if [[ ! -d "$src/.git" ]]; then rm -rf "$src"; git clone --depth 1 https://gitlab.gnome.org/GNOME/blueprint-compiler.git "$src"; else git -C "$src" pull --ff-only; fi
-  (cd "$src" && meson setup build --prefix=/usr/local --buildtype=release --wipe && meson install -C build)
+  if [[ -d "$src/build" ]]; then
+    (cd "$src" && meson setup --wipe build --prefix=/usr/local --buildtype=release && meson install -C build)
+  else
+    (cd "$src" && meson setup build --prefix=/usr/local --buildtype=release && meson install -C build)
+  fi
   hash -r
   blueprint_version_ok || { log "blueprint-compiler still does not satisfy Ghostty >=0.20.0"; return 1; }
   log "Installed blueprint-compiler $version for Ghostty Git build"
