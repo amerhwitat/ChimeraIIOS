@@ -142,11 +142,10 @@ ensure_terminal_build_dependencies() {
 ensure_blueprint_compiler() {
   local found src="$CACHE/blueprint-compiler"
   blueprint_version_ok() {
-    local version
     have blueprint-compiler || return 1
-    version="$(blueprint-compiler --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
-    [[ -n "$version" ]] || return 1
-    [[ "$(printf '%s\n' 0.20.0 "$version" | sort -V | head -n1)" == "0.20.0" ]]
+    found="$(blueprint-compiler --version 2>/dev/null | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+' | head -n1)"
+    [[ -n "$found" ]] || return 1
+    [[ "$(printf '%s\\n' 0.20.0 "$found" | sort -V | head -n1)" == "0.20.0" ]]
   }
   export PATH="/usr/local/bin:$PATH"
   if blueprint_version_ok; then log "blueprint-compiler $version meets Ghostty minimum"; return 0; fi
