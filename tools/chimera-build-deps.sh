@@ -11,7 +11,7 @@ fi
 have(){ command -v "$1" >/dev/null 2>&1; }
 missing=()
 for cmd in docker cpio grub-mkrescue xorriso mksquashfs; do have "$cmd" || missing+=("$cmd"); done
-if ! printf '#include <errno.h>\\n#include <unistd.h>\\nint main(void){return 0;}\\n' | cc -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
+if ! printf '#include <errno.h>\n#include <unistd.h>\nint main(void){return 0;}\n' | cc -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
   missing+=("libc-development-headers")
 fi
 (("${#missing[@]}" == 0)) && { echo "All required host build tools are already available."; exit 0; }
@@ -49,7 +49,7 @@ for manager in apt dnf yum pacman zypper apk xbps-install emerge; do
   if try_provider "$manager"; then
     missing=()
     for cmd in docker cpio grub-mkrescue xorriso mksquashfs; do have "$cmd" || missing+=("$cmd"); done
-    if ! printf '#include <errno.h>\\n#include <unistd.h>\\nint main(void){return 0;}\\n' | cc -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
+    if ! printf '#include <errno.h>\n#include <unistd.h>\nint main(void){return 0;}\n' | cc -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
       missing+=("libc-development-headers")
     fi
     (("${#missing[@]}" == 0)) && { echo "[chimera-build-deps] Required tools are now available."; exit 0; }
