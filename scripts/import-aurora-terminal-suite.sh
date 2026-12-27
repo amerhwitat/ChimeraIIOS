@@ -175,8 +175,8 @@ ensure_blueprint_compiler() {
     log "blueprint-compiler launcher exists but its blueprintcompiler Python module is missing"
     return 1
   }
-  export PYTHONPATH="$(dirname "$module_dir")\${PYTHONPATH:+:$PYTHONPATH}"
-  blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: \${found:-unknown})"; return 1; }
+  export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:-}"
+  blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: ${found:-unknown})"; return 1; }
   blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
   log "Verified blueprint-compiler $found with module at $module_dir"
 }
