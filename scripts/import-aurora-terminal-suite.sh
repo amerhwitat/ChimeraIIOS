@@ -140,26 +140,45 @@ ensure_terminal_build_dependencies() {
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
 }
 ensure_blueprint_compiler() {
-  local found src="$CACHE/blueprint-compiler"
+  local found src="$CACHE/blueprint-compiler" module_dir
+  export PATH="/usr/local/bin:$PATH"
+  blueprint_module_path() {
+    local candidate
+    for candidate in /usr/local/lib/python*/site-packages/blueprintcompiler \
+                     /usr/local/lib/python*/dist-packages/blueprintcompiler \
+                     /usr/lib/python*/site-packages/blueprintcompiler \
+                     /usr/lib/python*/dist-packages/blueprintcompiler; do
+      [[ -d "$candidate" ]] && { printf '%s\n' "$candidate"; return 0; }
+    done
+    return 1
+  }
   blueprint_version_ok() {
     have blueprint-compiler || return 1
-    found="$(blueprint-compiler --version 2>/dev/null | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+' | head -n1)"
+    found="$(blueprint-compiler --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
     [[ -n "$found" ]] || return 1
-    [[ "$(printf '%s\\n' 0.20.0 "$found" | sort -V | head -n1)" == "0.20.0" ]]
+    [[ "$(printf '%s\n' 0.20.0 "$found" | sort -V | head -n1)" == "0.20.0" ]]
   }
-  export PATH="/usr/local/bin:$PATH"
-  if blueprint_version_ok; then log "blueprint-compiler $version meets Ghostty minimum"; return 0; fi
-  [[ "$(id -u)" == 0 ]] || { log "Ghostty Git builds require blueprint-compiler >=0.20.0; root privileges are needed to install it"; return 1; }
-  if ! have git || ! have meson || ! have ninja; then log "git, meson, and ninja are required to build blueprint-compiler"; return 1; fi
-  if [[ ! -d "$src/.git" ]]; then rm -rf "$src"; git clone --depth 1 https://gitlab.gnome.org/GNOME/blueprint-compiler.git "$src"; else git -C "$src" pull --ff-only; fi
-  if [[ -d "$src/build" ]]; then
-    (cd "$src" && meson setup --wipe build --prefix=/usr/local --buildtype=release && meson install -C build)
-  else
-    (cd "$src" && meson setup build --prefix=/usr/local --buildtype=release && meson install -C build)
+  if ! blueprint_version_ok; then
+    [[ "$(id -u)" == 0 ]] || { log "Ghostty Git builds require blueprint-compiler >=0.20.0; root privileges are needed to install it"; return 1; }
+    if ! have git || ! have meson || ! have ninja; then log "git, meson, and ninja are required to build blueprint-compiler"; return 1; fi
+    if [[ ! -d "$src/.git" ]]; then rm -rf "$src"; git clone --depth 1 https://gitlab.gnome.org/GNOME/blueprint-compiler.git "$src"; else git -C "$src" pull --ff-only; fi
+    if [[ -d "$src/build" ]]; then
+      (cd "$src" && meson setup --wipe build --prefix=/usr/local --buildtype=release && meson install -C build)
+    else
+      (cd "$src" && meson setup build --prefix=/usr/local --buildtype=release && meson install -C build)
+    fi
+    hash -r
   fi
-  hash -r
-  blueprint_version_ok || { log "blueprint-compiler still does not satisfy Ghostty >=0.20.0"; return 1; }
-  log "Installed blueprint-compiler $version for Ghostty Git build"
+  # Debian's /usr/bin/python3 may omit the site-packages directory selected
+  # by Meson. Add the installed module's parent to PYTHONPATH explicitly.
+  module_dir="$(blueprint_module_path)" || {
+    log "blueprint-compiler launcher exists but its blueprintcompiler Python module is missing"
+    return 1
+  }
+  export PYTHONPATH="$(dirname "$module_dir")\${PYTHONPATH:+:$PYTHONPATH}"
+  blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: \${found:-unknown})"; return 1; }
+  blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
+  log "Verified blueprint-compiler $found with module at $module_dir"
 }
 ensure_rust_toolchain() {
   if ! have curl; then
