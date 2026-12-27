@@ -82,6 +82,10 @@ jobs:
           # timer-preemption, native-stack and installer/recovery gates remain
           # separate Outstanding runtime checks and are not claimed here.
           grep -Fq "[KRN ] KORONOS READY" qemu-debug.log
+          # Real Bochs VBE DISPI mode-set evidence on QEMU stdvga: register
+          # readback and framebuffer pixel write/readback must pass.
+          grep -Eq '\[GFX \] Bochs VBE DISPI mode verified: (800x600|1024x768|640x480)x32 @ [0-9A-Fa-f]+ .*pixel readback PASS' qemu-debug.log
+          grep -Fq '[GFX ] Multiboot RGB framebuffer backend ready' qemu-debug.log
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
