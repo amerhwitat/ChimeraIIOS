@@ -1,5 +1,6 @@
 #include "chimera/input.h"
-namespace {\nstatic_assert((KORONOS_INPUT_QUEUE_CAPACITY & (KORONOS_INPUT_QUEUE_CAPACITY-1u))==0u, "input queue capacity must be a power of two");
+namespace {
+static_assert((KORONOS_INPUT_QUEUE_CAPACITY & (KORONOS_INPUT_QUEUE_CAPACITY-1u))==0u, "input queue capacity must be a power of two");
 struct QueueCell { volatile uint32_t sequence; koronos_input_event event; };
 static QueueCell queue[KORONOS_INPUT_QUEUE_CAPACITY];
 static volatile uint32_t enqueue_position=0,dequeue_position=0,dropped=0;
