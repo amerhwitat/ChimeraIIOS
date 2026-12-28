@@ -14,6 +14,12 @@ int main(){
  assert(koronos_display_init(info)==0);const auto*d=koronos_display_get_info();assert(d&&d->width==800&&d->height==600&&d->ready);
  assert(koronos_display_fill_rect(1,2,2,1,255,0,0)==0);assert(framebuffer[2u*800u+1u]==0x00FF0000u);assert(framebuffer[2u*800u+2u]==0x00FF0000u);
  assert(koronos_display_fill_rect(799,599,10,10,0,255,0)==0);assert(framebuffer[599u*800u+799u]==0x0000FF00u);
- assert(koronos_display_fill_rect(800,600,1,1,1,1,1)==0);\n uint32_t composed[800u*600u]{};composed[0]=0x00ABCDEFu;composed[799u]=0x00123456u;\n assert(koronos_display_present_xrgb8888(composed,800)==0);\n assert(framebuffer[0]==0x00ABCDEFu&&framebuffer[799u]==0x00123456u);\n assert(koronos_display_present_xrgb8888(composed,799)==-2);\n assert(koronos_display_present_xrgb8888(nullptr,800)==-2);\n assert(koronos_display_init(nullptr)==-1);assert(koronos_display_get_info()==nullptr);
+ assert(koronos_display_fill_rect(800,600,1,1,1,1,1)==0);
+ uint32_t composed[800u*600u]{};composed[0]=0x00ABCDEFu;composed[799u]=0x00123456u;
+ assert(koronos_display_present_xrgb8888(composed,800)==0);
+ assert(framebuffer[0]==0x00ABCDEFu&&framebuffer[799u]==0x00123456u);
+ assert(koronos_display_present_xrgb8888(composed,799)==-2);
+ assert(koronos_display_present_xrgb8888(nullptr,800)==-2);
+ assert(koronos_display_init(nullptr)==-1);assert(koronos_display_get_info()==nullptr);
  return 0;
 }
