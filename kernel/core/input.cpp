@@ -3,7 +3,7 @@ namespace {
 static koronos_input_event queue[KORONOS_INPUT_QUEUE_CAPACITY];
 static volatile uint32_t head=0,tail=0,dropped=0;
 static uint32_t modifiers=0;
-static bool extended=false,mouse_sync=false;
+static bool extended=false;
 static uint8_t mouse_packet[3]{},mouse_index=0,mouse_buttons=0;
 static bool enqueue(const koronos_input_event&e){
  const uint32_t h=__atomic_load_n(&head,__ATOMIC_RELAXED);
@@ -21,7 +21,7 @@ static uint8_t map_modifier(uint8_t code,bool ext){
 extern "C" int koronos_input_init(void){
  __atomic_store_n(&head,0u,__ATOMIC_RELAXED);__atomic_store_n(&tail,0u,__ATOMIC_RELAXED);
  __atomic_store_n(&dropped,0u,__ATOMIC_RELAXED);modifiers=0;extended=false;
- mouse_sync=false;mouse_index=0;mouse_buttons=0;return 0;
+ mouse_index=0;mouse_buttons=0;return 0;
 }
 extern "C" int koronos_input_ps2_keyboard_set1(uint8_t byte){
  if(byte==0xe0u){extended=true;return 0;}
