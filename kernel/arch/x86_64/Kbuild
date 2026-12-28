@@ -6,3 +6,4 @@ obj-y += user_entry.asm
 obj-y += interrupts.asm
 obj-y += context_switch.asm
 obj-y += ap_trampoline.asm
+obj-y += fpu_probe.asm

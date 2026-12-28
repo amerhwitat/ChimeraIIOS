@@ -105,6 +105,7 @@ field() {
 }
 
 assert_token "[PMT ] x86_64 CALLEE-SAVED CONTEXT SWITCH (GPR+RSP+IRETQ)"
+assert_token "[PMT ] x87/FXSAVE PER-TASK FPU CONTEXT SWITCH"
 assert_token "[PMT ] task entry id=1"
 assert_token "[PMT ] task entry id=2"
 assert_token "[PMT ] SELFTEST PASS"
@@ -117,6 +118,9 @@ timers="$(field '[PMT ] timer_preemptions=')"
 switches="$(field '[PMT ] context_switches=')"
 interleavings="$(field '[PMT ] interleavings=')"
 guards="$(field '[PMT ] guard_failures=')"
+fpu_checks="$(field '[PMT ] fpu_checks=')"
+fpu_saves="$(field '[PMT ] fpu_saves=')"
+fpu_failures="$(field '[PMT ] fpu_failures=')"
 
 [[ "$task_a" == "8" ]] || fail "task A iterations=$task_a, expected 8"
 [[ "$task_b" == "8" ]] || fail "task B iterations=$task_b, expected 8"
@@ -124,10 +128,13 @@ guards="$(field '[PMT ] guard_failures=')"
 [[ "$switches" -ge 6 ]] || fail "context switches=$switches, expected >=6"
 [[ "$interleavings" -ge 6 ]] || fail "interleavings=$interleavings, expected >=6"
 [[ "$guards" == "0" ]] || fail "stack guard failures=$guards"
+[[ "$fpu_checks" == "16" ]] || fail "FPU state checks=$fpu_checks, expected 16"
+[[ "$fpu_saves" -ge 6 ]] || fail "FPU context saves=$fpu_saves, expected >=6"
+[[ "$fpu_failures" == "0" ]] || fail "FPU context failures=$fpu_failures"
 grep -aEq '^\[PMT \] order=[AB]{16}$' "$DEBUGLOG" || fail "two-task order trace missing or malformed"
 
 {
-  echo "PASS: Koronos x86_64 preemptive context-switch/timer gate"
+  echo "PASS: Koronos x86_64 preemptive context-switch/timer/FPU gate"
   echo "QEMU_EXIT=$qemu_rc"
   echo "ISO_SHA256=$(awk '{print $1}' "$OUT/iso.sha256")"
   echo "TASK_A_ITERATIONS=$task_a"
@@ -136,6 +143,9 @@ grep -aEq '^\[PMT \] order=[AB]{16}$' "$DEBUGLOG" || fail "two-task order trace 
   echo "CONTEXT_SWITCHES=$switches"
   echo "INTERLEAVINGS=$interleavings"
   echo "GUARD_FAILURES=$guards"
+  echo "FPU_CHECKS=$fpu_checks"
+  echo "FPU_SAVES=$fpu_saves"
+  echo "FPU_FAILURES=$fpu_failures"
   grep -aF '[PMT ] order=' "$DEBUGLOG" | tail -n 1 | tr -d '\r'
 } | tee "$RESULT"
 

@@ -1,12 +1,18 @@
 #include "chimera/preemptive_sched.h"
 #include "chimera/scheduler.h"
 #include "chimera/interrupt.h"
+#include "chimera/fpu_context.h"
 
 /* Read directly by arch/x86_64/interrupts.asm and context_switch.asm. */
 extern "C" {
 void *koronos_preempt_current_ctx = nullptr;
 void *koronos_preempt_current_task = nullptr;
 void koronos_context_trampoline(void);
+/* Assembly helpers in arch/x86_64/fpu_probe.asm: -mno-sse prevents GCC from
+ * accepting xmm0 clobbers in inline asm, so the real x87/SSE instructions
+ * for the preemption verifier live in NASM. */
+void chimera_fpu_probe_load(const uint8_t *x87_value, const uint8_t *xmm_value);
+void chimera_fpu_probe_store(uint8_t *x87_out, uint8_t *xmm_out);
 }
 
 namespace {
@@ -25,12 +31,17 @@ constexpr uint32_t TASK_EXITED = 2u;
 
 struct Context {
     uint64_t rsp;        /* offset 0 is consumed by the assembly switch */
+    void *fpu_ctx;       /* per-task x87/SSE state owner */
     uint64_t stack_top;
     uint64_t stack_bottom;
 };
 
+/* Each task owns a 16/64-byte-aligned FXSAVE/XSAVE area; the owning task id
+ * travels with the state so migration cannot silently merge foreign state. */
 struct Task {
     Context ctx;
+    chimera_fpu_context fpu;
+    alignas(64) uint8_t fpu_state[CHIMERA_FPU_MAX_STATE_SIZE];
     chimera_task_fn fn;
     void *arg;
     uint32_t id;
@@ -43,14 +54,19 @@ struct Task {
     uint64_t guard_high[8];
 };
 
-Task tasks[MAX_TASKS];
+alignas(64) Task tasks[MAX_TASKS];
 Context idle_ctx;
+chimera_fpu_context idle_fpu;
+alignas(64) uint8_t idle_fpu_state[CHIMERA_FPU_MAX_STATE_SIZE];
 volatile uint32_t running = 0;
 volatile uint32_t selftest_done = 0;
 volatile uint32_t timer_ticks = 0;
 volatile uint32_t timer_preempt_count = 0;
 volatile uint32_t switch_count = 0;
 volatile uint32_t guard_failures = 0;
+volatile uint32_t fpu_failures = 0;
+volatile uint32_t fpu_checks = 0;
+volatile uint32_t fpu_saves = 0;
 volatile uint32_t task_a_runs = 0;
 volatile uint32_t task_b_runs = 0;
 volatile uint32_t interleavings = 0;
@@ -109,11 +125,39 @@ static void guarded_spin() {
     for (volatile uint32_t i = 0; i < TASK_SPIN; ++i) __asm__ volatile("pause" ::: "memory");
 }
 
+/* Distinct x87/SSE per-task values: a preemption switch must restore the
+ * outgoing task's state before the incoming task overwrites the FPU registers,
+ * and restore the outgoing task's state again when it resumes. */
+const uint8_t kFpuTaskA_x87[10] = {0, 0, 0, 0, 0, 0, 0, 0x80, 0xFF, 0x3F}; /* 1.0 */
+const uint8_t kFpuTaskB_x87[10] = {0, 0, 0, 0, 0, 0, 0, 0xC0, 0x00, 0x40}; /* 2.0 */
+const uint8_t kFpuTaskA_xmm[16] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88,
+                                    0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x01};
+const uint8_t kFpuTaskB_xmm[16] = {0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10,
+                                    0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
+
+static inline bool equal_bytes(const uint8_t *a, const uint8_t *b, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+        if (a[i] != b[i]) return false;
+    }
+    return true;
+}
+
+static void run_fpu_task(const uint8_t *x87_value, const uint8_t *xmm_value) {
+    chimera_fpu_probe_load(x87_value, xmm_value);
+    guarded_spin(); /* timer preemption is expected here */
+    uint8_t observed_x87[10];
+    uint8_t observed_xmm[16];
+    chimera_fpu_probe_store(observed_x87, observed_xmm);
+    if (!equal_bytes(observed_x87, x87_value, 10u) ||
+        !equal_bytes(observed_xmm, xmm_value, 16u)) ++fpu_failures;
+    ++fpu_checks;
+}
+
 static void task_a(void *) {
     for (uint32_t i = 0; i < TASK_ITERATIONS; ++i) {
         record('A');
         ++task_a_runs;
-        guarded_spin();
+        run_fpu_task(kFpuTaskA_x87, kFpuTaskA_xmm);
     }
 }
 
@@ -121,7 +165,7 @@ static void task_b(void *) {
     for (uint32_t i = 0; i < TASK_ITERATIONS; ++i) {
         record('B');
         ++task_b_runs;
-        guarded_spin();
+        run_fpu_task(kFpuTaskB_x87, kFpuTaskB_xmm);
     }
 }
 
@@ -169,6 +213,13 @@ static void install_frame(Task &task, chimera_task_fn fn, void *arg, uint32_t id
     task.ctx.rsp = reinterpret_cast<uint64_t>(frame);
     task.ctx.stack_top = top;
     task.ctx.stack_bottom = reinterpret_cast<uint64_t>(task.stack);
+    if (chimera_fpu_context_init(&task.fpu, task.fpu_state,
+                                 sizeof(task.fpu_state), task.id) != 0) {
+        ++fpu_failures;
+        task.ctx.fpu_ctx = nullptr;
+    } else {
+        task.ctx.fpu_ctx = &task.fpu;
+    }
 }
 
 static uint32_t next_task_index(uint32_t current_id) {
@@ -185,15 +236,23 @@ static uint64_t select_next_context() {
     Task *current = static_cast<Task *>(koronos_preempt_current_task);
     const uint32_t current_id = current ? current->id : 0u;
     const uint32_t index = next_task_index(current_id);
+    /* Save the outgoing task's x87/SSE state before the FPU is handed to the
+     * next owner, then restore the incoming task's state. The assembly switch
+     * touches only integer registers before IRETQ, so this ordering is safe. */
+    chimera_fpu_context *outgoing = current ? &current->fpu : &idle_fpu;
+    if (chimera_fpu_context_save(outgoing, 0u) == 0) ++fpu_saves;
+    else ++fpu_failures;
     /* Do not update current_ctx here: interrupts.asm stores the outgoing RSP
      * through that pointer before installing the returned context. */
     if (index == MAX_TASKS) {
         koronos_preempt_current_task = nullptr;
+        if (chimera_fpu_context_restore(&idle_fpu, 0u) != 0) ++fpu_failures;
         return reinterpret_cast<uint64_t>(&idle_ctx);
     }
     Task *next = &tasks[index];
     next->state = TASK_RUNNING;
     koronos_preempt_current_task = next;
+    if (chimera_fpu_context_restore(&next->fpu, 0u) != 0) ++fpu_failures;
     return reinterpret_cast<uint64_t>(&next->ctx);
 }
 
@@ -262,6 +321,7 @@ extern "C" uint64_t koronos_preempt_irq_handler(uint64_t vector) {
         running = 0;
         timer_stop();
         koronos_preempt_current_task = nullptr;
+        chimera_fpu_context_save(&idle_fpu, 0u);
         return reinterpret_cast<uint64_t>(&idle_ctx);
     }
     return select_next_context();
@@ -295,12 +355,20 @@ extern "C" int koronos_preemptive_selftest(void) {
 
     for (uint32_t i = 0; i < MAX_TASKS; ++i) tasks[i] = Task{};
     idle_ctx = Context{};
+    idle_fpu = chimera_fpu_context{};
+    if (chimera_fpu_detect(nullptr) != 0) ++fpu_failures;
+    if (chimera_fpu_context_init(&idle_fpu, idle_fpu_state,
+                                 sizeof(idle_fpu_state), 0u) != 0) ++fpu_failures;
+    idle_ctx.fpu_ctx = &idle_fpu;
     koronos_preempt_current_ctx = &idle_ctx;
     koronos_preempt_current_task = nullptr;
     timer_ticks = 0;
     timer_preempt_count = 0;
     switch_count = 0;
     guard_failures = 0;
+    fpu_failures = 0;
+    fpu_checks = 0;
+    fpu_saves = 0;
     task_a_runs = 0;
     task_b_runs = 0;
     interleavings = 0;
@@ -340,9 +408,12 @@ extern "C" int koronos_preemptive_selftest(void) {
                       timer_preempt_count >= 4u && switch_count >= 6u &&
                       tasks[0].state == TASK_EXITED && tasks[1].state == TASK_EXITED &&
                       switch_count < WATCHDOG_SWITCHES &&
-                      guard_failures == 0u && guards;
+                      guard_failures == 0u && guards &&
+                      fpu_checks == 2u * TASK_ITERATIONS &&
+                      fpu_saves >= 6u && fpu_failures == 0u;
 
     debug_write("[PMT ] x86_64 CALLEE-SAVED CONTEXT SWITCH (GPR+RSP+IRETQ)");
+    debug_write("[PMT ] x87/FXSAVE PER-TASK FPU CONTEXT SWITCH");
     debug_write(pass ? "[PMT ] SELFTEST PASS" : "[PMT ] SELFTEST FAIL");
     debug_u32("[PMT ] task_A_iterations=", task_a_runs);
     debug_u32("[PMT ] task_B_iterations=", task_b_runs);
@@ -350,6 +421,9 @@ extern "C" int koronos_preemptive_selftest(void) {
     debug_u32("[PMT ] context_switches=", switch_count);
     debug_u32("[PMT ] interleavings=", interleavings);
     debug_u32("[PMT ] guard_failures=", guard_failures);
+    debug_u32("[PMT ] fpu_checks=", fpu_checks);
+    debug_u32("[PMT ] fpu_saves=", fpu_saves);
+    debug_u32("[PMT ] fpu_failures=", fpu_failures);
     debug_order();
     return pass ? 0 : -1;
 }
