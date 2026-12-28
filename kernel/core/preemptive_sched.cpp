@@ -1,6 +1,7 @@
 #include "chimera/preemptive_sched.h"
 #include "chimera/scheduler.h"
 #include "chimera/interrupt.h"
+#include "chimera/dpc.h"
 
 /* Read directly by arch/x86_64/interrupts.asm and context_switch.asm. */
 extern "C" {
@@ -236,6 +237,11 @@ extern "C" uint64_t koronos_preempt_irq_handler(uint64_t vector) {
     if (vector == VECTOR_PIT) {
         out8(0x20, 0x20);
         koronos_uptime_tick();
+        /* The current native interrupt runtime has one schedulable CPU (BSP).
+         * Drain a bounded amount of its deferred work after PIC EOI and before
+         * preemption decisions. AP startup currently parks the AP after its
+         * overlap self-test, so never pretend another CPU is servicing DPCs. */
+        (void)chimera_dpc_run_on_cpu(0u, 8u);
     }
     if (!running) return 0;
 
