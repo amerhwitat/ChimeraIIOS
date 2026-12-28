@@ -250,18 +250,37 @@ source_build(){
       [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
       install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
+      # Contour is a Qt 6 application. Install its renderer/text dependencies
+      # before configuring so CMake can resolve the Qt6 component packages.
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
-          log "Installing Qt6 development files required by Contour renderer"
-          apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends qt6-base-dev qt6-base-dev-tools qt6-tools-dev || { log "Unable to install Qt6 development files"; return 1; }
+          log "Installing Qt6 development toolchain required by Contour"
+          apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools \
+            qt6-declarative-dev qt6-wayland-dev libqt6svg6-dev libqt6opengl6-dev \
+            libfontconfig1-dev libfreetype6-dev libharfbuzz-dev cmake ninja-build \
+            libxcb-cursor-dev || { log "Unable to install complete Qt6/Contour development dependencies"; return 1; }
         else
           log "Qt6Config.cmake is missing and apt-get is unavailable; Contour cannot be built"
           return 1
         fi
       fi
-      log "Building Contour without optional bundled WASI status-line extensions (native terminal remains enabled)"
-      (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF && cmake --build build -j"$(nproc)")
-      find "$src/build" -type f -name contour -perm -111 -exec cp {} "$PREFIX/bin/contour" \; -quit ;;
+      log "Configuring Contour with optional bundled WASI status-line extensions disabled"
+      (cd "$src" && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF) || {
+          log "Contour CMake configure failed; inspect $src/build/CMakeFiles/CMakeConfigureLog.yaml"
+          return 1
+        }
+      cmake --build "$src/build" --parallel "$(nproc)" --target contour || {
+        log "Contour compile/link failed; inspect $src/build/ and $CACHE"
+        return 1
+      }
+      local contour_bin=""
+      contour_bin="$(find "$src/build" -type f -name contour -perm -111 -print -quit)"
+      [[ -n "$contour_bin" ]] || { log "Contour build succeeded but no executable named contour was produced"; return 1; }
+      install -m 0755 "$contour_bin" "$PREFIX/bin/contour"
+      ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
       ensure_blueprint_compiler || return 1
