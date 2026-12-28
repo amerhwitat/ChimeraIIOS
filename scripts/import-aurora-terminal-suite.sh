@@ -222,7 +222,7 @@ BLUEPRINT_LAUNCHER
   hash -r
   blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: ${found:-unknown})"; return 1; }
   blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
-  python3 -c 'from blueprintcompiler import main; print("Blueprint Python import OK")' || {
+  env -u PYTHONPATH python3 -c 'from blueprintcompiler import main; print("Blueprint Python import OK")' || {
     log "python3 still cannot import blueprintcompiler after installing $python_site_dir/blueprint-compiler.pth"
     return 1
   }
