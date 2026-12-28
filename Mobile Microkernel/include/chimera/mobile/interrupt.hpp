@@ -75,6 +75,7 @@ public:
         if (!valid_cpu(cpu) || id == 0 || id >= MaxVectors) return false;
         HandlerEntry entry{};
         Hooks hooks{};
+        Irql previous_irql{};
         {
             Guard guard(lock_);
             entry = handlers_[cpu][id];
@@ -88,6 +89,7 @@ public:
                 ++state.pending_count;
                 return true;
             }
+            previous_irql = cpus_[cpu].current_irql;
             cpus_[cpu].current_irql = entry.level;
         }
         if (hooks.acknowledge) hooks.acknowledge(cpu, id, hooks.context);
@@ -95,7 +97,7 @@ public:
         if (hooks.end_of_interrupt) hooks.end_of_interrupt(cpu, id, hooks.context);
         {
             Guard guard(lock_);
-            cpus_[cpu].current_irql = 0;
+            cpus_[cpu].current_irql = previous_irql;
         }
         return true;
     }
