@@ -91,7 +91,7 @@ ensure_terminal_build_dependencies() {
   # text shaping must be present before Zig translate-c runs. Alacritty also
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
-  local -a packages=(pkg-config meson ninja-build python3-gi libfontconfig1-dev libfreetype6-dev gettext
+  local -a packages=(pkg-config meson ninja-build python3-gi libxml2-utils libfontconfig1-dev libfreetype6-dev gettext
     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev
     libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
     libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
@@ -108,6 +108,7 @@ ensure_terminal_build_dependencies() {
       libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
+      libxml2-utils) have xmllint || missing+=("$package") ;;
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
       meson) have meson || missing+=("$package") ;;
@@ -321,6 +322,9 @@ source_build(){
       mkdir -p "$zig_python"
       "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
       local -a ghostty_build_args=(-Doptimize=ReleaseFast)
+      # GResource XML files use xml-stripblanks; GLib requires xmllint.
+      have xmllint || { log "xmllint is required (install libxml2-utils)"; return 1; }
+      export XMLLINT="${XMLLINT:-$(command -v xmllint)}"
       # A .pc file alone is insufficient: Zig translate-c needs the actual
       # gtk4-layer-shell.h header. Prefer Ghostty's pinned bundled copy whenever
       # pkg-config metadata or the development header is absent/incomplete.
