@@ -51,8 +51,8 @@ public:
         if (!valid_cpu(cpu)) return false;
         Guard guard(lock_);
         auto& state = cpus_[cpu];
+        if (requested < state.current_irql) return false;
         previous = state.current_irql;
-        if (requested < previous) return false;
         state.current_irql = requested;
         return true;
     }
