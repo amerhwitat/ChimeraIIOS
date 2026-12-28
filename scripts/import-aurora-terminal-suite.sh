@@ -190,7 +190,7 @@ ensure_blueprint_compiler() {
   }
   [[ -n "$python_site_dir" ]] || { log "Python 3 returned an empty site-packages directory"; return 1; }
   install -d "$python_site_dir"
-  printf '%s\\n' "$(dirname "$module_dir")" > "$python_site_dir/blueprint-compiler.pth"
+  printf '%s\n' "$(dirname "$module_dir")" > "$python_site_dir/blueprint-compiler.pth"
 
   # Meson may install the Python package under /usr/local while its generated
   # launcher uses /usr/bin/python3, whose sys.path can omit that directory.
