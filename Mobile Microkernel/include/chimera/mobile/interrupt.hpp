@@ -23,13 +23,16 @@ public:
         void* context{};
     };
 
-    bool initialize(std::uint32_t cpu_count, Hooks hooks = {}) noexcept {
+    bool initialize(std::uint32_t cpu_count) noexcept { return initialize(cpu_count, Hooks{}); }
+
+    bool initialize(std::uint32_t cpu_count, Hooks hooks) noexcept {
         Guard guard(lock_);
         if (cpu_count == 0 || cpu_count > MaxCpus) return false;
         cpu_count_ = cpu_count;
         hooks_ = hooks;
         for (auto& cpu : cpus_) cpu = CpuState{};
-        for (auto& table : handlers_) table = HandlerEntry{};
+        for (auto& table : handlers_)
+            for (auto& entry : table) entry = HandlerEntry{};
         return true;
     }
 
