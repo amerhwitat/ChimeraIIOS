@@ -13,9 +13,9 @@ class VerifyIsoMediaTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "init-frames").mkdir()
-            (root / "Init.mp4").write_bytes(b"\\x00\\x00\\x00\\x18ftypisom" + b"x" * 1024)
+            (root / "Init.mp4").write_bytes(bytes.fromhex("000000186674797069736f6d") + b"x" * 1024)
             for i in range(1, 13):
-                header = b"\\x89PNG\\r\\n\\x1a\\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 800, 600)
+                header = bytes([137]) + b"PNG" + bytes([13, 10, 26, 10]) + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 800, 600)
                 (root / "init-frames" / f"frame-{i:02d}.png").write_bytes(header + b"x" * 256)
             manifest = MODULE.verify(root, 12)
             self.assertEqual(len(manifest["frames"]), 12)
