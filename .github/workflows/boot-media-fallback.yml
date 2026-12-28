@@ -1,0 +1,29 @@
+name: Boot media fallback packaging
+on:
+  push:
+    paths:
+      - "tools/build/prepare-init-media.py"
+      - ".github/workflows/boot-media-fallback.yml"
+  pull_request:
+    paths:
+      - "tools/build/prepare-init-media.py"
+      - ".github/workflows/boot-media-fallback.yml"
+permissions:
+  contents: read
+jobs:
+  media-fallback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Create a deterministic test clip
+        run: ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=640x360:rate=24:duration=2 -pix_fmt yuv420p /tmp/init-test.mp4
+      - name: Prepare SVGA video and frame fallback
+        run: |
+          python tools/build/prepare-init-media.py --input /tmp/init-test.mp4 --output /tmp/boot-media --frames 12 --width 800 --height 600
+          test -f /tmp/boot-media/Init.mp4
+          test -f /tmp/boot-media/init-media-manifest.json
+          test "$(find /tmp/boot-media/init-frames -name 'frame-*.png' | wc -l)" -eq 12
