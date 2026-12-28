@@ -5,11 +5,13 @@ on:
     paths:
       - 'kernel/**'
       - 'mobile/**'
+      - 'Mobile Microkernel/**'
       - '.github/workflows/microkernel-mobile-validation.yml'
   pull_request:
     paths:
       - 'kernel/**'
       - 'mobile/**'
+      - 'Mobile Microkernel/**'
   workflow_dispatch:
 
 concurrency:
@@ -43,6 +45,12 @@ jobs:
           grep -q 'chimera_mk_syscall' kernel/core/microkernel.cpp
           grep -q 'microkernel' kernel/build-koronos.sh
           grep -q 'microkernel' kernel/CMakeLists.txt
+      - name: Build and test mobile microkernel contracts
+        run: |
+          set -euo pipefail
+          cmake -S "Mobile Microkernel" -B /tmp/chimera-mobile-build -DCHIMERA_MOBILE_BUILD_TESTS=ON
+          cmake --build /tmp/chimera-mobile-build --parallel 2
+          ctest --test-dir /tmp/chimera-mobile-build --output-on-failure
       - name: Validate mobile safety contract
         run: |
           set -euo pipefail
