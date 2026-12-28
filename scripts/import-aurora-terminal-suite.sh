@@ -175,10 +175,41 @@ ensure_blueprint_compiler() {
     log "blueprint-compiler launcher exists but its blueprintcompiler Python module is missing"
     return 1
   }
-  export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:-}"
+  # Preserve an existing PYTHONPATH with a separator; without this, the
+  # module path is concatenated to the previous entry and Python cannot find it.
+  export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:+:$PYTHONPATH}"
+
+  # Meson may install the Python package under /usr/local while its generated
+  # launcher uses /usr/bin/python3, whose sys.path can omit that directory.
+  # Keep the generated entry point as .real and install a small stable wrapper
+  # that discovers the module directory on every invocation (including from a
+  # fresh interactive shell, where this function's exported PYTHONPATH is gone).
+  local launcher real_launcher
+  launcher="$(command -v blueprint-compiler)"
+  real_launcher="/usr/local/libexec/blueprint-compiler.real"
+  install -d /usr/local/libexec
+  if [[ "$launcher" != "$real_launcher" && -f "$launcher" ]]; then
+    install -m 0755 "$launcher" "$real_launcher"
+  fi
+  cat > /usr/local/bin/blueprint-compiler <<'BLUEPRINT_LAUNCHER'
+#!/usr/bin/env bash
+set -e
+for module_dir in /usr/local/lib/python*/site-packages/blueprintcompiler \
+                  /usr/local/lib/python*/dist-packages/blueprintcompiler \
+                  /usr/lib/python*/site-packages/blueprintcompiler \
+                  /usr/lib/python*/dist-packages/blueprintcompiler; do
+  if [[ -d "$module_dir" ]]; then
+    export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:+:$PYTHONPATH}"
+    break
+  fi
+done
+exec /usr/local/libexec/blueprint-compiler.real "$@"
+BLUEPRINT_LAUNCHER
+  chmod 0755 /usr/local/bin/blueprint-compiler
+  hash -r
   blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: ${found:-unknown})"; return 1; }
   blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
-  log "Verified blueprint-compiler $found with module at $module_dir"
+  log "Verified blueprint-compiler $found with module at $module_dir and persistent launcher wrapper"
 }
 ensure_rust_toolchain() {
   if ! have curl; then
