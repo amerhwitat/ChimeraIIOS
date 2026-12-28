@@ -57,6 +57,11 @@ volatile uint32_t task_b_runs = 0;
 volatile uint32_t interleavings = 0;
 volatile uint8_t order[64];
 volatile uint32_t order_len = 0;
+volatile uint32_t dpc_a_runs = 0;
+volatile uint32_t dpc_b_runs = 0;
+
+static void dpc_a(chimera_dpc_id, void *) { ++dpc_a_runs; }
+static void dpc_b(chimera_dpc_id, void *) { ++dpc_b_runs; }
 
 static inline void out8(uint16_t port, uint8_t value) {
     __asm__ volatile("outb %0, %1" : : "a"(value), "Nd"(port));
@@ -311,6 +316,18 @@ extern "C" int koronos_preemptive_selftest(void) {
     task_b_runs = 0;
     interleavings = 0;
     order_len = 0;
+    dpc_a_runs = 0;
+    dpc_b_runs = 0;
+    if (chimera_dpc_init_cpus(1u) != 0) {
+        debug_write("[DPC ] FAIL: BSP queue initialization");
+        return -1;
+    }
+    chimera_dpc_id dpc_a_id = 0, dpc_b_id = 0;
+    if (chimera_dpc_queue_on_cpu(0u, dpc_a, nullptr, &dpc_a_id) != 0 ||
+        chimera_dpc_queue_on_cpu(0u, dpc_b, nullptr, &dpc_b_id) != 0) {
+        debug_write("[DPC ] FAIL: unable to queue timer-dispatch probes");
+        return -1;
+    }
 
     install_frame(tasks[0], task_a, nullptr, 1u);
     install_frame(tasks[1], task_b, nullptr, 2u);
@@ -346,7 +363,9 @@ extern "C" int koronos_preemptive_selftest(void) {
                       timer_preempt_count >= 4u && switch_count >= 6u &&
                       tasks[0].state == TASK_EXITED && tasks[1].state == TASK_EXITED &&
                       switch_count < WATCHDOG_SWITCHES &&
-                      guard_failures == 0u && guards;
+                      guard_failures == 0u && guards &&
+                      dpc_a_runs == 1u && dpc_b_runs == 1u &&
+                      chimera_dpc_pending_on_cpu(0u) == 0u;
 
     debug_write("[PMT ] x86_64 CALLEE-SAVED CONTEXT SWITCH (GPR+RSP+IRETQ)");
     debug_write(pass ? "[PMT ] SELFTEST PASS" : "[PMT ] SELFTEST FAIL");
@@ -356,6 +375,7 @@ extern "C" int koronos_preemptive_selftest(void) {
     debug_u32("[PMT ] context_switches=", switch_count);
     debug_u32("[PMT ] interleavings=", interleavings);
     debug_u32("[PMT ] guard_failures=", guard_failures);
+    debug_u32("[DPC ] timer-dispatched callbacks=", dpc_a_runs + dpc_b_runs);
     debug_order();
     return pass ? 0 : -1;
 }
