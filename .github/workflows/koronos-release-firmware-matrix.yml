@@ -13,6 +13,18 @@ on:
       - "tools/runtime/check-release-firmware-matrix.py"
       - "tests/boot/verify-userspace-handoff.py"
       - ".github/workflows/koronos-release-firmware-matrix.yml"
+  push:
+    branches: [main]
+    paths:
+      - "kernel/**"
+      - "boot/iso/**"
+      - "boot/jasper/**"
+      - "iso/**"
+      - "tools/build-live-boot-binaries.sh"
+      - "tools/build-koronos-targets.sh"
+      - "tools/runtime/check-release-firmware-matrix.py"
+      - "tests/boot/verify-userspace-handoff.py"
+      - ".github/workflows/koronos-release-firmware-matrix.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
