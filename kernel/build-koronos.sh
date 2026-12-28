@@ -24,6 +24,8 @@ mkdir -p "$BUILD"
 "$ROOT/tests/kernel/run-frame-allocator-host-tests.sh"
 bash "$ROOT/tests/kernel/run-initramfs-newc-tests.sh"
 bash "$ROOT/tests/kernel/run-display-tests.sh"
+"$CXX" -std=c++17 -Wall -Wextra -Werror -I"$ROOT/kernel/include" "$ROOT/kernel/core/input.cpp" "$ROOT/tests/kernel/input_test.cpp" -o "$BUILD/input-host-test"
+"$BUILD/input-host-test"
 python3 "$ROOT/tools/isa/generate_registry.py"
 CXX="${CXX:-g++}"; NASM="${NASM:-nasm}"; LD="${LD:-ld}"
 # Koronos boot code must run on the architectural x86-64 baseline used by
