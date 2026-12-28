@@ -271,11 +271,18 @@ source_build(){
         return 1
       fi
       mkdir -p "$zig_python"
-      "${pip_cmd[@]}" install --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
+      "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
       local -a ghostty_build_args=(-Doptimize=ReleaseFast)
-      # Use Ghostty's pinned bundled gtk4-layer-shell when system headers are absent.
-      if ! pkg-config --exists gtk4-layer-shell-0 2>/dev/null; then
-        log "gtk4-layer-shell system headers unavailable; using Ghostty bundled copy"
+      # A .pc file alone is insufficient: Zig translate-c needs the actual
+      # gtk4-layer-shell.h header. Prefer Ghostty's pinned bundled copy whenever
+      # pkg-config metadata or the development header is absent/incomplete.
+      local layer_shell_header=""
+      if pkg-config --exists gtk4-layer-shell-0 2>/dev/null; then
+        layer_shell_header="$(pkg-config --variable=includedir gtk4-layer-shell-0 2>/dev/null)/gtk4-layer-shell/gtk4-layer-shell.h"
+        [[ -f "$layer_shell_header" ]] || layer_shell_header="$(pkg-config --variable=includedir gtk4-layer-shell-0 2>/dev/null)/gtk4-layer-shell.h"
+      fi
+      if ! pkg-config --exists gtk4-layer-shell-0 2>/dev/null || [[ ! -f "$layer_shell_header" ]]; then
+        log "gtk4-layer-shell development header missing; forcing Ghostty bundled dependency"
         ghostty_build_args+=(-fno-sys=gtk4-layer-shell)
       fi
       (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build "${ghostty_build_args[@]}")
