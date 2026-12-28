@@ -798,9 +798,4 @@ html[data-profile="nonos"] #desktop {inset:var(--menubar-h) 0 var(--taskbar-h) 4
 html[data-profile="nonos"] #wallpaper {background:radial-gradient(ellipse at 60% 38%,rgba(34,132,156,.22),transparent 44%),linear-gradient(140deg,#06131b,#020609 72%)}
 html[data-profile="nonos"] #taskbar {display:flex;justify-content:center;left:48px;background:rgba(3,13,20,.88);border-top-color:#17424b}
 html[data-profile="nonos"] #dock {display:none}
-html[data-profile="nonos"] #desktop::before {
-  content:"✣\\A ▤\\A ▣\\A ▥";white-space:pre;position:fixed;z-index:899;top:var(--menubar-h);bottom:var(--taskbar-h);left:0;width:48px;
-  display:flex;align-items:center;justify-content:flex-start;text-align:center;padding-top:14px;line-height:3.7;
-  color:#48dce7;background:rgba(4,17,25,.96);border-right:1px solid #17414b;font-size:20px;
-}
 html[data-profile="nonos"] .window {background:rgba(3,18,25,.96);border-color:#3acbd7}
