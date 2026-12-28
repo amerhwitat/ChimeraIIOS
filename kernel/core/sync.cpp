@@ -46,6 +46,8 @@ static int consume(chimera_waitable *o, chimera_thread_id tid) {
             o->owner_thread = tid; o->recursion = 1; return 1;
         }
         if (o->owner_thread == tid) {
+            // Do not let recursive ownership wrap to zero and appear unlocked.
+            if (o->recursion == UINT32_MAX) return 0;
             ++o->recursion; return 1;
         }
         return 0;
@@ -97,6 +99,15 @@ extern "C" int chimera_mutex_init(chimera_waitable *m) {
     *m = {};
     m->type = CHIMERA_WAITABLE_MUTEX;
     return 0;
+}
+extern "C" int chimera_mutex_try_enter(chimera_waitable *m) {
+    if (!m || m->type != CHIMERA_WAITABLE_MUTEX) return -1;
+    chimera_thread_id tid = 0;
+    if (current_id(&tid) != 0 || tid == 0) return -2;
+    lock();
+    const int acquired = consume(m, tid);
+    unlock();
+    return acquired ? 0 : 1;
 }
 extern "C" int chimera_mutex_release(chimera_waitable *m) {
     if (!m || m->type != CHIMERA_WAITABLE_MUTEX) return -1;

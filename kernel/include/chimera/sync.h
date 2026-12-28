@@ -45,6 +45,8 @@ void chimera_event_init(chimera_waitable *event, uint32_t manual_reset, uint32_t
 int chimera_event_set(chimera_waitable *event);
 int chimera_event_reset(chimera_waitable *event);
 int chimera_mutex_init(chimera_waitable *mutex);
+/* Non-blocking, owner-recursive acquisition: 0 acquired, 1 busy, negative invalid/context. */
+int chimera_mutex_try_enter(chimera_waitable *mutex);
 int chimera_mutex_release(chimera_waitable *mutex);
 int chimera_semaphore_init(chimera_waitable *semaphore, uint32_t initial_count, uint32_t maximum_count);
 int chimera_semaphore_release(chimera_waitable *semaphore, uint32_t release_count, uint32_t *previous_count);
