@@ -6,7 +6,9 @@ add_executable(chimera_kernel_sync_test
   ../../kernel/core/sync.cpp
   ../../kernel/core/timer.cpp
   ../../kernel/core/apc.cpp
+  ../../kernel/core/irql.cpp
   ../../kernel/core/dpc.cpp
+  ../../kernel/core/isr.cpp
   ../../kernel/core/hardware.cpp
   ../../kernel/core/nbit.cpp
 )
@@ -18,6 +20,21 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(chimera_kernel_sync_test PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 add_test(NAME chimera_kernel_sync COMMAND chimera_kernel_sync_test)
+
+add_executable(chimera_w2k_irql_dpc_test
+  w2k_irql_dpc_test.cpp
+  ../../kernel/core/irql.cpp
+  ../../kernel/core/dpc.cpp
+  ../../kernel/core/isr.cpp
+)
+target_include_directories(chimera_w2k_irql_dpc_test PRIVATE
+  ${CMAKE_SOURCE_DIR}/kernel/include
+)
+target_compile_features(chimera_w2k_irql_dpc_test PRIVATE cxx_std_20)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(chimera_w2k_irql_dpc_test PRIVATE -Wall -Wextra -Wpedantic -pthread)
+endif()
+add_test(NAME chimera_w2k_irql_dpc COMMAND chimera_w2k_irql_dpc_test)
 
 add_executable(chimera_hardware_nbit_test
   hardware_nbit_test.cpp

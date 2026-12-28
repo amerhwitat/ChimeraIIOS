@@ -51,6 +51,13 @@ jobs:
             tests/kernel/compat_syscall_translation_test.cpp kernel/core/compat.cpp \
             -o /tmp/chimera-syscall-abi
           /tmp/chimera-syscall-abi
+      - name: Test W2K per-CPU IRQL, DPC and ISR-to-DPC contract
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror -pthread -I kernel/include \
+            tests/kernel/w2k_irql_dpc_test.cpp \
+            kernel/core/irql.cpp kernel/core/dpc.cpp kernel/core/isr.cpp \
+            -o /tmp/chimera-w2k-irql-dpc
+          /tmp/chimera-w2k-irql-dpc
       - name: Validate ELF64
         run: python3 tools/koronos/validate_elf.py build/koronos/x86_64/koronos.elf
       - name: Assert no unresolved symbols
