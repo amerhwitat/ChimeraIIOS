@@ -28,4 +28,8 @@ if(CHIMERA_MOBILE_BUILD_TESTS)
     add_executable(chimera_mobile_platform_contract tests/platform_contract.cpp)
     target_link_libraries(chimera_mobile_platform_contract PRIVATE chimera_mobile_kernel)
     add_test(NAME chimera_mobile_platform_contract COMMAND chimera_mobile_platform_contract)
+
+    add_executable(chimera_mobile_interrupt_contract tests/interrupt_contract.cpp)
+    target_link_libraries(chimera_mobile_interrupt_contract PRIVATE chimera_mobile_kernel)
+    add_test(NAME chimera_mobile_interrupt_contract COMMAND chimera_mobile_interrupt_contract)
 endif()
