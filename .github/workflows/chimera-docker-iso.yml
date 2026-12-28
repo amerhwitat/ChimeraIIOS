@@ -96,13 +96,29 @@ jobs:
             "/boot/koronos/koronos.elf:boot/koronos/koronos.elf" \
             "/boot/grub/grub.cfg:boot/grub/grub.cfg" \
             "/boot/visual/aurora-boot.png:boot/visual/aurora-boot.png" \
-            "/boot/visual/Init.mp4:boot/visual/Init.mp4"; do
+            "/boot/visual/Init.mp4:boot/visual/Init.mp4" \
+            "/boot/visual/media-sha256.json:boot/visual/media-sha256.json" \
+            "/boot/visual/init-frames/frame-01.png:boot/visual/init-frames/frame-01.png" \
+            "/boot/visual/init-frames/frame-02.png:boot/visual/init-frames/frame-02.png" \
+            "/boot/visual/init-frames/frame-03.png:boot/visual/init-frames/frame-03.png" \
+            "/boot/visual/init-frames/frame-04.png:boot/visual/init-frames/frame-04.png" \
+            "/boot/visual/init-frames/frame-05.png:boot/visual/init-frames/frame-05.png" \
+            "/boot/visual/init-frames/frame-06.png:boot/visual/init-frames/frame-06.png" \
+            "/boot/visual/init-frames/frame-07.png:boot/visual/init-frames/frame-07.png" \
+            "/boot/visual/init-frames/frame-08.png:boot/visual/init-frames/frame-08.png" \
+            "/boot/visual/init-frames/frame-09.png:boot/visual/init-frames/frame-09.png" \
+            "/boot/visual/init-frames/frame-10.png:boot/visual/init-frames/frame-10.png" \
+            "/boot/visual/init-frames/frame-11.png:boot/visual/init-frames/frame-11.png" \
+            "/boot/visual/init-frames/frame-12.png:boot/visual/init-frames/frame-12.png"; do
             iso_path="${item%%:*}"
             local_path="${item#*:}"
             mkdir -p "$inspect/$(dirname "$local_path")"
             xorriso -osirrox on -indev docker-output/output.iso -extract "$iso_path" "$inspect/$local_path" >/dev/null
             test -s "$inspect/$local_path" || { echo "ERROR: ISO payload missing: $iso_path" >&2; exit 2; }
           done
+          cp "$inspect/boot/visual/media-sha256.json" "$inspect/boot/visual/media-sha256.from-iso.json"
+          python3 tools/verify-iso-media.py --root "$inspect/boot/visual" --frames 12
+          cmp "$inspect/boot/visual/media-sha256.from-iso.json" "$inspect/boot/visual/media-sha256.json"
           grep -q 'multiboot2 /boot/koronos/koronos.elf' "$inspect/boot/grub/grub.cfg"
           grep -q 'background_image --mode stretch /boot/visual/aurora-boot.png' "$inspect/boot/grub/grub.cfg"
       - name: Inspect ISO BIOS El Torito and UEFI metadata
