@@ -1039,11 +1039,11 @@
     record.maximized = !record.maximized;
     if (record.maximized) {
       record.prev = { left: record.node.style.left, top: record.node.style.top, width: record.node.style.width, height: record.node.style.height };
-      const top = state.profile === "gates" || state.profile === "aurora" ? "var(--menubar-h)" : "0px";
+      const top = state.profile === "gates" || state.profile === "aurora" || state.profile === "nonos" ? "var(--menubar-h)" : "0px";
       record.node.style.left = "0px";
       record.node.style.top = "calc(" + top + ")";
       record.node.style.width = "100%";
-      record.node.style.height = "calc(100% - " + top + " - " + (state.profile === "jasper" || state.profile === "marine" ? "var(--taskbar-h)" : "0px") + ")";
+      record.node.style.height = "calc(100% - " + top + " - " + (state.profile === "jasper" || state.profile === "marine" || state.profile === "sunset" || state.profile === "nonos" ? "var(--taskbar-h)" : "0px") + ")";
       record.node.classList.add("maximized");
     } else {
       const prev = record.prev || {};
@@ -1058,8 +1058,8 @@
   function snap(id, side) {
     const record = state.windows.find((win) => win.id === id);
     if (!record) return;
-    const menubar = state.profile === "gates" || state.profile === "aurora" ? 28 : 0;
-    const taskbar = state.profile === "jasper" || state.profile === "marine" ? 58 : 0;
+    const menubar = state.profile === "gates" || state.profile === "aurora" || state.profile === "nonos" ? 28 : 0;
+    const taskbar = state.profile === "jasper" || state.profile === "marine" || state.profile === "sunset" ? 44 : (state.profile === "nonos" ? 48 : 0);
     record.node.style.top = menubar + "px";
     record.node.style.height = (window.innerHeight - menubar - taskbar) + "px";
     record.node.style.left = side === "right" ? "50%" : "0px";
