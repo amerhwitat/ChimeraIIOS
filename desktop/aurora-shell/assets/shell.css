@@ -759,3 +759,48 @@ img.glyph.art {
 
 /* VoiceConnect attached-artifact icon tiles (voice/assets/icons/apps) */
 .vc-icon { flex: none; width: 16px; height: 16px; object-fit: contain; }
+
+
+/* Reference desktops: Sunset forest and NØNOS Systems workstation. */
+html[data-profile="sunset"] {
+  --accent:#49dc75; --accent-2:#8cff9e; --glass:rgba(23,45,34,.78);
+  --glass-strong:rgba(13,31,23,.96); --surface:rgba(35,68,48,.94);
+  --surface-2:rgba(44,83,56,.96); --text:#f3fff2; --text-dim:#c6e6c8;
+  --stroke:rgba(194,255,198,.22); --radius-m:7px; --radius-l:10px;
+  --taskbar-h:44px; --menubar-h:0px;
+}
+html[data-profile="sunset"] #menubar {display:none}
+html[data-profile="sunset"] #desktop {inset:0 0 var(--taskbar-h) 0;padding:12px}
+html[data-profile="sunset"] #taskbar {display:flex;justify-content:flex-start;background:rgba(20,26,39,.78);border-top-color:#ffffff22}
+html[data-profile="sunset"] #dock {display:none}
+html[data-profile="sunset"] #wallpaper {
+  background:
+    radial-gradient(circle at 54% 54%,#fff8c9 0 7px,transparent 10px),
+    radial-gradient(ellipse at 52% 72%,rgba(255,184,105,.82),transparent 31%),
+    linear-gradient(180deg,#242343 0%,#49304f 35%,#df765f 62%,#f6a65e 70%,#442e4b 100%);
+}
+html[data-profile="sunset"] .icon .glyph {
+  background:linear-gradient(160deg,#56f27a,#17b85b);color:#083a20;
+  border-radius:7px 7px 10px 10px;box-shadow:inset 0 1px 0 #ffffff9c,0 5px 12px #0005;
+}
+html[data-profile="sunset"] .icon .label {text-shadow:0 1px 4px #15152a}
+html[data-profile="nonos"] {
+  --accent:#36d7df; --accent-2:#8af7f0; --glass:rgba(3,15,22,.9);
+  --glass-strong:rgba(2,9,14,.98); --surface:rgba(5,21,29,.96);
+  --surface-2:rgba(8,31,41,.98); --text:#e8fbff; --text-dim:#9bbac4;
+  --stroke:rgba(84,222,232,.2); --stroke-strong:rgba(84,222,232,.42);
+  --radius-m:8px; --radius-l:13px; --taskbar-h:48px; --menubar-h:28px;
+}
+html[data-profile="nonos"] #menubar {display:flex;background:rgba(2,10,15,.94);border-bottom-color:#143d49}
+html[data-profile="nonos"] #menubar .mb-brand {color:#52e3ec;letter-spacing:.12em}
+html[data-profile="nonos"] #menubar .mb-brand::after {content:" SYSTEMS";color:#eafaff}
+html[data-profile="nonos"] #desktop {inset:var(--menubar-h) 0 var(--taskbar-h) 48px;background:radial-gradient(ellipse at 56% 32%,#123b4c 0,transparent 58%),linear-gradient(145deg,#02080d,#07151e 62%,#02070c);padding:22px}
+html[data-profile="nonos"] #wallpaper {background:radial-gradient(ellipse at 60% 38%,rgba(34,132,156,.22),transparent 44%),linear-gradient(140deg,#06131b,#020609 72%)}
+html[data-profile="nonos"] #taskbar {display:flex;justify-content:center;left:48px;background:rgba(3,13,20,.88);border-top-color:#17424b}
+html[data-profile="nonos"] #dock {display:none}
+html[data-profile="nonos"] #desktop::before {
+  content:"✣\\A ▤\\A ▣\\A ▥";white-space:pre;position:fixed;z-index:899;top:var(--menubar-h);bottom:var(--taskbar-h);left:0;width:48px;
+  display:flex;align-items:center;justify-content:flex-start;text-align:center;padding-top:14px;line-height:3.7;
+  color:#48dce7;background:rgba(4,17,25,.96);border-right:1px solid #17414b;font-size:20px;
+}
+html[data-profile="nonos"] .window {background:rgba(3,18,25,.96);border-color:#3acbd7}
