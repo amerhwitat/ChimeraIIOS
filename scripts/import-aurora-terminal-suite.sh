@@ -188,7 +188,7 @@ ensure_blueprint_compiler() {
   launcher="$(command -v blueprint-compiler)"
   real_launcher="/usr/local/libexec/blueprint-compiler.real"
   install -d /usr/local/libexec
-  if [[ "$launcher" != "$real_launcher" && -f "$launcher" ]]; then
+  if [[ ! -x "$real_launcher" && "$launcher" != "$real_launcher" && -f "$launcher" ]]; then
     install -m 0755 "$launcher" "$real_launcher"
   fi
   cat > /usr/local/bin/blueprint-compiler <<'BLUEPRINT_LAUNCHER'
