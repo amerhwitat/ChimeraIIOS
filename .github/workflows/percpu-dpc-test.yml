@@ -1,0 +1,28 @@
+name: Per-CPU DPC host regression
+on:
+  pull_request:
+    paths:
+      - "kernel/core/dpc.cpp"
+      - "kernel/include/chimera/dpc.h"
+      - "tests/kernel/dpc_queue_test.cpp"
+      - ".github/workflows/percpu-dpc-test.yml"
+  push:
+    branches:
+      - "test/percpu-dpc-executable-20261223"
+    paths:
+      - "kernel/core/dpc.cpp"
+      - "kernel/include/chimera/dpc.h"
+      - "tests/kernel/dpc_queue_test.cpp"
+      - ".github/workflows/percpu-dpc-test.yml"
+jobs:
+  host-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build per-CPU DPC regression
+        run: >-
+          g++ -std=c++20 -Wall -Wextra -Werror -pthread
+          -Ikernel/include tests/kernel/dpc_queue_test.cpp
+          kernel/core/dpc.cpp -o /tmp/chimera-dpc-test
+      - name: Run per-CPU DPC regression
+        run: /tmp/chimera-dpc-test
