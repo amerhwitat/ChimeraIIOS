@@ -179,6 +179,19 @@ ensure_blueprint_compiler() {
   # module path is concatenated to the previous entry and Python cannot find it.
   export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:+:$PYTHONPATH}"
 
+  # Make the module importable by ordinary "python3" invocations too, not
+  # only by the blueprint-compiler wrapper. Meson can install into a Python
+  # directory that this interpreter does not include in sys.path; a .pth file
+  # in this interpreter's active purelib directory fixes that persistently.
+  local python_site_dir
+  python_site_dir="$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" || {
+    log "Unable to determine the active Python 3 site-packages directory"
+    return 1
+  }
+  [[ -n "$python_site_dir" ]] || { log "Python 3 returned an empty site-packages directory"; return 1; }
+  install -d "$python_site_dir"
+  printf '%s\\n' "$(dirname "$module_dir")" > "$python_site_dir/blueprint-compiler.pth"
+
   # Meson may install the Python package under /usr/local while its generated
   # launcher uses /usr/bin/python3, whose sys.path can omit that directory.
   # Keep the generated entry point as .real and install a small stable wrapper
@@ -209,7 +222,11 @@ BLUEPRINT_LAUNCHER
   hash -r
   blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: ${found:-unknown})"; return 1; }
   blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
-  log "Verified blueprint-compiler $found with module at $module_dir and persistent launcher wrapper"
+  python3 -c 'from blueprintcompiler import main; print("Blueprint Python import OK")' || {
+    log "python3 still cannot import blueprintcompiler after installing $python_site_dir/blueprint-compiler.pth"
+    return 1
+  }
+  log "Verified blueprint-compiler $found; standalone Python import works via $python_site_dir"
 }
 ensure_rust_toolchain() {
   if ! have curl; then
