@@ -602,10 +602,11 @@ build_docker(){
     --change 'ENTRYPOINT ["/bin/bash", "/opt/chimera/scripts/init-chimera.sh"]'
     --change 'CMD ["/bin/bash"]'
   )
-  : > "$LOG_DIR/docker-build.log"
   # BuildKit writes tar bytes only to stdout and --progress=plain only to stderr.
   # Never merge stderr into stdout here: that would corrupt the tar stream.
-  BUILDKIT_PROGRESS=plain docker buildx build "${build_opts[@]}" --build-arg "CHIMERA_STRICT_COMMAND_PROVIDERS=${CHIMERA_STRICT_COMMAND_PROVIDERS:-0}" --build-arg "CHIMERA_STRICT_ISA_SMOKES=${CHIMERA_STRICT_ISA_SMOKES:-0}" -f "$SCRIPT_DIR/Dockerfile.comprehensive" "$SCRIPT_DIR" 2> >(tee -a "$LOG_DIR/docker-build.log" >&2) | docker import "${import_opts[@]}" - "$DOCKER_IMAGE:$DOCKER_TAG" >>"$LOG_DIR/docker-build.log" 2>&1
+  # Write both streams synchronously to the log (no async process substitution
+  # that could still be flushing when PIPESTATUS is read or cleanup runs).
+  BUILDKIT_PROGRESS=plain docker buildx build "${build_opts[@]}" --build-arg "CHIMERA_STRICT_COMMAND_PROVIDERS=${CHIMERA_STRICT_COMMAND_PROVIDERS:-0}" --build-arg "CHIMERA_STRICT_ISA_SMOKES=${CHIMERA_STRICT_ISA_SMOKES:-0}" -f "$SCRIPT_DIR/Dockerfile.comprehensive" "$SCRIPT_DIR" 2>"$LOG_DIR/docker-build.log" | docker import "${import_opts[@]}" - "$DOCKER_IMAGE:$DOCKER_TAG" >>"$LOG_DIR/docker-build.log" 2>&1
   local st=("${PIPESTATUS[@]}")
   set -e; stop_watchdog
   if (( st[0] != 0 || st[1] != 0 )); then
