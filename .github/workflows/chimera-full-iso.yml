@@ -14,6 +14,8 @@ on:
       - "scripts/**"
       - "tools/terminals/**"
       - "iso/**"
+      - "build-chimera-iso.sh"
+      - "Dockerfile.comprehensive"
       - "tools/build-live-boot-binaries.sh"
       - "tools/build-full-iso.sh"
       - "tools/build-full-iso.*"
