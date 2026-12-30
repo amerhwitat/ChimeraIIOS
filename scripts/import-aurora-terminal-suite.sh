@@ -92,7 +92,7 @@ ensure_terminal_build_dependencies() {
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
   local -a packages=(pkg-config meson ninja-build python3-gi libxml2-utils libfontconfig1-dev libfreetype6-dev gettext
-    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev
+    libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libharfbuzz-dev
     libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
     libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
     libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libegl1-mesa-dev libssl-dev)
@@ -111,6 +111,7 @@ ensure_terminal_build_dependencies() {
       libxml2-utils) have xmllint || missing+=("$package") ;;
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      libgtk4-layer-shell-dev) dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed" || missing+=("$package") ;;
       meson) have meson || missing+=("$package") ;;
       ninja-build) have ninja || missing+=("$package") ;;
       python3-gi) python3 -c 'import gi' >/dev/null 2>&1 || missing+=("$package") ;;
@@ -246,8 +247,14 @@ ensure_rust_toolchain() {
 }
 source_build(){
   require_native_build_arch || return 1;
-  local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then log "Cloning $id from $url"; git clone --depth 1 "$url" "$src"; fi
+  local id="$1" url="$2" ref="${3:-}"; local src="$CACHE/src-$id"
+  if [[ ! -d "$src" ]]; then
+    log "Cloning $id from $url${ref:+ at $ref}"
+    if [[ -n "$ref" ]]; then git clone --depth 1 --branch "$ref" "$url" "$src"; else git clone --depth 1 "$url" "$src"; fi
+  elif [[ -n "$ref" ]]; then
+    git -C "$src" fetch --depth 1 origin "refs/tags/$ref"
+    git -C "$src" checkout --detach FETCH_HEAD
+  fi
   case "$id" in
     alacritty)
       ensure_terminal_build_dependencies || return 1
@@ -360,7 +367,10 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build alacritty https://github.com/alacritty/alacritty.git || log "Alacritty source build unavailable; package/binary fallback required"
   source_build wezterm https://github.com/wezterm/wezterm.git || log "WezTerm source build unavailable; package/binary fallback required"
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
-  source_build ghostty https://github.com/ghostty-org/ghostty.git || log "Ghostty source build unavailable; package/binary fallback required"
+  # Ghostty 1.3 development now requires libadwaita 1.7, while the Ubuntu 24.04
+  # builder provides 1.5. Pin the 1.2.3 release, whose Blueprint UI files require
+  # libadwaita 1.5 and Blueprint 0.16; the installed compiler remains compatible.
+  source_build ghostty https://github.com/ghostty-org/ghostty.git v1.2.3 || log "Ghostty source build unavailable; package/binary fallback required"
 fi
 # The desktop registry is only complete when every entry resolves to a real
 # executable for this target architecture. Missing providers stop ISO staging.
