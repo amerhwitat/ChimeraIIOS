@@ -91,8 +91,8 @@ ensure_terminal_build_dependencies() {
   # text shaping must be present before Zig translate-c runs. Alacritty also
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
-  local -a packages=(pkg-config meson ninja-build python3-gi libfontconfig1-dev libfreetype6-dev gettext
-    libgtk-4-dev libadwaita-1-dev libharfbuzz-dev
+  local -a packages=(pkg-config meson ninja-build python3-gi libxml2-utils libfontconfig1-dev libfreetype6-dev gettext
+    libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libsystemd-dev libharfbuzz-dev
     libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
     libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
     libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libegl1-mesa-dev libssl-dev)
@@ -108,8 +108,11 @@ ensure_terminal_build_dependencies() {
       libfontconfig1-dev) pkg-config --exists fontconfig 2>/dev/null || missing+=("$package") ;;
       libfreetype6-dev) pkg-config --exists freetype2 2>/dev/null || missing+=("$package") ;;
       gettext) have msgfmt || missing+=("$package") ;;
+      libxml2-utils) have xmllint || missing+=("$package") ;;
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      libgtk4-layer-shell-dev) dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed" || missing+=("$package") ;;
+      libsystemd-dev) pkg-config --exists libsystemd 2>/dev/null || missing+=("$package") ;;
       meson) have meson || missing+=("$package") ;;
       ninja-build) have ninja || missing+=("$package") ;;
       python3-gi) python3 -c 'import gi' >/dev/null 2>&1 || missing+=("$package") ;;
@@ -179,6 +182,19 @@ ensure_blueprint_compiler() {
   # module path is concatenated to the previous entry and Python cannot find it.
   export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:+:$PYTHONPATH}"
 
+  # Make the module importable by ordinary "python3" invocations too (Ghostty's
+  # build invokes blueprint-compiler via Meson/CMake helpers that do not inherit
+  # this function's PYTHONPATH). A .pth file in the active purelib directory
+  # persists the module path across shells.
+  local python_site_dir
+  python_site_dir="$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" || {
+    log "Unable to determine the active Python 3 site-packages directory"
+    return 1
+  }
+  [[ -n "$python_site_dir" ]] || { log "Python 3 returned an empty site-packages directory"; return 1; }
+  install -d "$python_site_dir"
+  printf '%s\n' "$(dirname "$module_dir")" > "$python_site_dir/blueprint-compiler.pth"
+
   # Meson may install the Python package under /usr/local while its generated
   # launcher uses /usr/bin/python3, whose sys.path can omit that directory.
   # Keep the generated entry point as .real and install a small stable wrapper
@@ -209,7 +225,11 @@ BLUEPRINT_LAUNCHER
   hash -r
   blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: ${found:-unknown})"; return 1; }
   blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
-  log "Verified blueprint-compiler $found with module at $module_dir and persistent launcher wrapper"
+  env -u PYTHONPATH python3 -c 'from blueprintcompiler import main' >/dev/null 2>&1 || {
+    log "python3 still cannot import blueprintcompiler after installing $python_site_dir/blueprint-compiler.pth"
+    return 1
+  }
+  log "Verified blueprint-compiler $found with standalone Python import via $python_site_dir"
 }
 ensure_rust_toolchain() {
   if ! have curl; then
@@ -228,8 +248,14 @@ ensure_rust_toolchain() {
 }
 source_build(){
   require_native_build_arch || return 1;
-  local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then log "Cloning $id from $url"; git clone --depth 1 "$url" "$src"; fi
+  local id="$1" url="$2" ref="${3:-}"; local src="$CACHE/src-$id"
+  if [[ ! -d "$src" ]]; then
+    log "Cloning $id from $url${ref:+ at $ref}"
+    if [[ -n "$ref" ]]; then git clone --depth 1 --branch "$ref" "$url" "$src"; else git clone --depth 1 "$url" "$src"; fi
+  elif [[ -n "$ref" ]]; then
+    git -C "$src" fetch --depth 1 origin "refs/tags/$ref"
+    git -C "$src" checkout --detach FETCH_HEAD
+  fi
   case "$id" in
     alacritty)
       ensure_terminal_build_dependencies || return 1
@@ -250,6 +276,7 @@ source_build(){
       [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
       install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
+      ensure_terminal_build_dependencies || return 1
       # Contour is a Qt 6 application. Install its renderer/text dependencies
       # before configuring so CMake can resolve the Qt6 component packages.
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
@@ -323,6 +350,9 @@ source_build(){
       mkdir -p "$zig_python"
       "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
       local -a ghostty_build_args=(-Doptimize=ReleaseFast)
+      # GResource XML files use xml-stripblanks; GLib requires xmllint at build time.
+      have xmllint || { log "xmllint is required (install libxml2-utils)"; return 1; }
+      export XMLLINT="${XMLLINT:-$(command -v xmllint)}"
       # A .pc file alone is insufficient: Zig translate-c needs the actual
       # gtk4-layer-shell.h header. Prefer Ghostty's pinned bundled copy whenever
       # pkg-config metadata or the development header is absent/incomplete.
@@ -358,7 +388,11 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build alacritty https://github.com/alacritty/alacritty.git || log "Alacritty source build unavailable; package/binary fallback required"
   source_build wezterm https://github.com/wezterm/wezterm.git || log "WezTerm source build unavailable; package/binary fallback required"
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
-  source_build ghostty https://github.com/ghostty-org/ghostty.git || log "Ghostty source build unavailable; package/binary fallback required"
+  # Ghostty development (post-1.2.3) requires libadwaita >= 1.7, while the
+  # Ubuntu 24.04 builder provides 1.5. Pin the v1.2.3 release whose Blueprint
+  # UI files target libadwaita 1.5 / Blueprint 0.16; the installed compiler
+  # remains compatible.
+  source_build ghostty https://github.com/ghostty-org/ghostty.git v1.2.3 || log "Ghostty source build unavailable; package/binary fallback required"
 fi
 # The desktop registry is only complete when every entry resolves to a real
 # executable for this target architecture. Missing providers stop ISO staging.
