@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install freestanding toolchain
-        run: sudo apt-get update && sudo apt-get install -y nasm g++ binutils python3
+        run: sudo apt-get update && sudo apt-get install -y nasm g++ binutils clang python3
       - name: Build Koronos ELF64
         run: bash kernel/build-koronos.sh
       - name: Test protected-process admission
@@ -51,6 +51,8 @@ jobs:
             tests/kernel/compat_syscall_translation_test.cpp kernel/core/compat.cpp \
             -o /tmp/chimera-syscall-abi
           /tmp/chimera-syscall-abi
+      - name: Test ABI register/stack suites for all architectures
+        run: bash tests/architecture/abi/check-abi-thunks.sh
       - name: Validate ELF64
         run: python3 tools/koronos/validate_elf.py build/koronos/x86_64/koronos.elf
       - name: Assert no unresolved symbols
