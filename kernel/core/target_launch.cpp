@@ -5,6 +5,7 @@
 #include "chimera/vfs.h"
 #include "chimera/process_loader.h"
 #include "chimera/process.h"
+#include "chimera/process_supervisor.h"
 #include "chimera/user_entry.h"
 #include "chimera/address_space.h"
 #include "chimera/elf64.h"
@@ -175,7 +176,13 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
             koronos_target_log("[RUN ] ERROR: readiness rejected; PID 1 is not kernel-state RUNNING");
             return 0;
         }
+        if (koronos_supervisor_mark_ready(active_pid) != 0) {
+            koronos_target_log("[RUN ] ERROR: process supervisor rejected PID 1 readiness");
+            return 0;
+        }
         ready_seen=1;
+        if (koronos_supervisor_text_fallback_active())
+            koronos_target_log("[SUPV] PID 1 ready; text fallback remains active until display and input services are independently supervised");
         /* The startup deadline ends only after kernel-verified readiness.
            The current synchronous entry remains occupied by PID 1; this does
            not yet provide scheduling or child supervision. */
@@ -193,6 +200,7 @@ extern "C" int koronos_target_note_user_write(const char *bytes, uint64_t length
 extern "C" int koronos_launch_selected_userspace(void) {
     if (attempted) return 0;
     attempted=true;
+    koronos_supervisor_init();
     const chimera_boot_module *selected=nullptr;
     uint32_t count=0;
     for (uint32_t i=0;i<chimera_multiboot_module_count();++i) {
@@ -279,7 +287,16 @@ extern "C" int koronos_launch_selected_userspace(void) {
     active_root=root;
     syscall_ack_seen=0;
     ready_seen=0;
-    (void)chimera_process_set_state(active_pid,CHIMERA_PROCESS_RUNNING);
+    if (chimera_process_set_state(active_pid,CHIMERA_PROCESS_RUNNING) != 0 ||
+        koronos_supervisor_register(active_pid,KORONOS_SUPERVISOR_INIT) != 0) {
+        ops->destroy_address_space(nullptr,loaded.address_space);
+        (void)chimera_process_fault(active_pid,-12);
+        active_target=TARGET_NONE;
+        active_pid=0;
+        active_root=0;
+        koronos_target_log("[RUN ] ERROR: PID 1 could not be registered with the process supervisor");
+        return -12;
+    }
     // 100 Hz PIT deadline: 1,000 ticks gives user init ten seconds to return
     // and emit readiness. This is enforced by IRQ0 inside the kernel, not by
     // the outer QEMU test timeout.
@@ -300,6 +317,7 @@ extern "C" int koronos_launch_selected_userspace(void) {
     ops->destroy_address_space(nullptr,loaded.address_space);
     if (exit_code == 0) (void)chimera_process_exit(active_pid, 0);
     else (void)chimera_process_fault(active_pid, exit_code);
+    (void)koronos_supervisor_note_exit(active_pid,exit_code);
     /* Drop this process's descriptor table only after it has left ring 3. */
     koronos_syscall_release_process_fds(active_pid);
     active_target=TARGET_NONE;

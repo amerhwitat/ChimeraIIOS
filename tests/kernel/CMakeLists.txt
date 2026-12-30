@@ -118,3 +118,16 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(chimera_compat_syscall_translation_test PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 add_test(NAME chimera_compat_syscall_translation COMMAND chimera_compat_syscall_translation_test)
+
+add_executable(chimera_process_supervisor_test
+  process_supervisor_test.cpp
+  ../../kernel/core/process_supervisor.cpp
+)
+target_include_directories(chimera_process_supervisor_test PRIVATE
+  ${CMAKE_SOURCE_DIR}/kernel/include
+)
+target_compile_features(chimera_process_supervisor_test PRIVATE cxx_std_20)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(chimera_process_supervisor_test PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME chimera_process_supervisor COMMAND chimera_process_supervisor_test)

@@ -3,6 +3,10 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* A callback is a bounded cooperative work step. run_once() invokes it on the
+ * caller's stack and returns only after it returns; yield/block/exit requests
+ * are applied at that boundary. This API is not a saved-context scheduler and
+ * must not be used to claim preemptive or ring-3 process scheduling. */
 typedef void (*chimera_task_fn)(void*);
 enum { CHIMERA_TASK_READY=0, CHIMERA_TASK_RUNNING=1, CHIMERA_TASK_BLOCKED=2, CHIMERA_TASK_EXITED=3 };
 typedef struct {
