@@ -18,6 +18,7 @@
 #include "chimera/console_input.h"
 #include "chimera/native_net.h"
 #include "chimera/display.h"
+#include "chimera/dpc.h"
 
 extern "C" void koronos_outb(uint16_t port, uint8_t value);
 extern "C" void koronos_target_log(const char *message);
@@ -614,7 +615,11 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
        acknowledged, expose only the BSP as schedulable. This prevents affinity
        and diagnostics from implying that unstarted APs can run tasks. */
     chimera_sched_init(1);
-    console_write("[SCH ] Online scheduler CPUs: 1 (AP startup not implemented)");
+    const int dpc_init_rc = chimera_dpc_init_cpus(1u);
+    console_write(dpc_init_rc == 0
+        ? "[DPC ] Deferred work initialized for BSP; timer IRQ drains bounded batches"
+        : "[DPC ] ERROR: deferred-work initialization failed");
+    console_write("[SCH ] Online scheduler CPUs: 1 (AP is parked after startup self-test)");
     chimera_learning_init(f->logical_cpus);
     console_progress(35, "Scheduler and learning runtime initialized");
 

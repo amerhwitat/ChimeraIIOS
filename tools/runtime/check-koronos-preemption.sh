@@ -109,6 +109,7 @@ assert_token "[PMT ] task entry id=1"
 assert_token "[PMT ] task entry id=2"
 assert_token "[PMT ] SELFTEST PASS"
 assert_token "[PMT ] guard_failures=0"
+assert_token "[DPC ] timer-dispatched callbacks=2"
 assert_token "[PMT ] Native x86_64 context-save/timer-preemption gate passed"
 
 task_a="$(field '[PMT ] task_A_iterations=')"
@@ -117,6 +118,7 @@ timers="$(field '[PMT ] timer_preemptions=')"
 switches="$(field '[PMT ] context_switches=')"
 interleavings="$(field '[PMT ] interleavings=')"
 guards="$(field '[PMT ] guard_failures=')"
+dpcs="$(field '[DPC ] timer-dispatched callbacks=')"
 
 [[ "$task_a" == "8" ]] || fail "task A iterations=$task_a, expected 8"
 [[ "$task_b" == "8" ]] || fail "task B iterations=$task_b, expected 8"
@@ -124,6 +126,7 @@ guards="$(field '[PMT ] guard_failures=')"
 [[ "$switches" -ge 6 ]] || fail "context switches=$switches, expected >=6"
 [[ "$interleavings" -ge 6 ]] || fail "interleavings=$interleavings, expected >=6"
 [[ "$guards" == "0" ]] || fail "stack guard failures=$guards"
+[[ "$dpcs" == "2" ]] || fail "timer-dispatched DPC callbacks=$dpcs, expected 2"
 grep -aEq '^\[PMT \] order=[AB]{16}$' "$DEBUGLOG" || fail "two-task order trace missing or malformed"
 
 {
@@ -136,6 +139,7 @@ grep -aEq '^\[PMT \] order=[AB]{16}$' "$DEBUGLOG" || fail "two-task order trace 
   echo "CONTEXT_SWITCHES=$switches"
   echo "INTERLEAVINGS=$interleavings"
   echo "GUARD_FAILURES=$guards"
+  echo "TIMER_DPC_CALLBACKS=$dpcs"
   grep -aF '[PMT ] order=' "$DEBUGLOG" | tail -n 1 | tr -d '\r'
 } | tee "$RESULT"
 

@@ -91,7 +91,7 @@ ensure_terminal_build_dependencies() {
   # text shaping must be present before Zig translate-c runs. Alacritty also
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
-  local -a packages=(pkg-config libfontconfig1-dev libfreetype6-dev gettext
+  local -a packages=(pkg-config meson ninja-build python3-gi libfontconfig1-dev libfreetype6-dev gettext
     libgtk-4-dev libadwaita-1-dev libharfbuzz-dev
     libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
     libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
@@ -110,6 +110,9 @@ ensure_terminal_build_dependencies() {
       gettext) have msgfmt || missing+=("$package") ;;
       libgtk-4-dev) pkg-config --exists gtk4 2>/dev/null || missing+=("$package") ;;
       libadwaita-1-dev) pkg-config --exists libadwaita-1 2>/dev/null || missing+=("$package") ;;
+      meson) have meson || missing+=("$package") ;;
+      ninja-build) have ninja || missing+=("$package") ;;
+      python3-gi) python3 -c 'import gi' >/dev/null 2>&1 || missing+=("$package") ;;
       libharfbuzz-dev) pkg-config --exists harfbuzz 2>/dev/null || missing+=("$package") ;;
       libx11-dev) pkg-config --exists x11 2>/dev/null || missing+=("$package") ;;
       libx11-xcb-dev) pkg-config --exists x11-xcb 2>/dev/null || missing+=("$package") ;;
@@ -135,6 +138,78 @@ ensure_terminal_build_dependencies() {
   log "Installing missing terminal source-build dependencies: ${missing[*]}"
   apt-get update -o Acquire::Retries=5
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+}
+ensure_blueprint_compiler() {
+  local found src="$CACHE/blueprint-compiler" module_dir
+  export PATH="/usr/local/bin:$PATH"
+  blueprint_module_path() {
+    local candidate
+    for candidate in /usr/local/lib/python*/site-packages/blueprintcompiler \
+                     /usr/local/lib/python*/dist-packages/blueprintcompiler \
+                     /usr/lib/python*/site-packages/blueprintcompiler \
+                     /usr/lib/python*/dist-packages/blueprintcompiler; do
+      [[ -d "$candidate" ]] && { printf '%s\n' "$candidate"; return 0; }
+    done
+    return 1
+  }
+  blueprint_version_ok() {
+    have blueprint-compiler || return 1
+    found="$(blueprint-compiler --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
+    [[ -n "$found" ]] || return 1
+    [[ "$(printf '%s\n' 0.20.0 "$found" | sort -V | head -n1)" == "0.20.0" ]]
+  }
+  if ! blueprint_version_ok; then
+    [[ "$(id -u)" == 0 ]] || { log "Ghostty Git builds require blueprint-compiler >=0.20.0; root privileges are needed to install it"; return 1; }
+    if ! have git || ! have meson || ! have ninja; then log "git, meson, and ninja are required to build blueprint-compiler"; return 1; fi
+    if [[ ! -d "$src/.git" ]]; then rm -rf "$src"; git clone --depth 1 https://gitlab.gnome.org/GNOME/blueprint-compiler.git "$src"; else git -C "$src" pull --ff-only; fi
+    if [[ -d "$src/build" ]]; then
+      (cd "$src" && meson setup --wipe build --prefix=/usr/local --buildtype=release && meson install -C build)
+    else
+      (cd "$src" && meson setup build --prefix=/usr/local --buildtype=release && meson install -C build)
+    fi
+    hash -r
+  fi
+  # Debian's /usr/bin/python3 may omit the site-packages directory selected
+  # by Meson. Add the installed module's parent to PYTHONPATH explicitly.
+  module_dir="$(blueprint_module_path)" || {
+    log "blueprint-compiler launcher exists but its blueprintcompiler Python module is missing"
+    return 1
+  }
+  # Preserve an existing PYTHONPATH with a separator; without this, the
+  # module path is concatenated to the previous entry and Python cannot find it.
+  export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:+:$PYTHONPATH}"
+
+  # Meson may install the Python package under /usr/local while its generated
+  # launcher uses /usr/bin/python3, whose sys.path can omit that directory.
+  # Keep the generated entry point as .real and install a small stable wrapper
+  # that discovers the module directory on every invocation (including from a
+  # fresh interactive shell, where this function's exported PYTHONPATH is gone).
+  local launcher real_launcher
+  launcher="$(command -v blueprint-compiler)"
+  real_launcher="/usr/local/libexec/blueprint-compiler.real"
+  install -d /usr/local/libexec
+  if [[ ! -x "$real_launcher" && "$launcher" != "$real_launcher" && -f "$launcher" ]]; then
+    install -m 0755 "$launcher" "$real_launcher"
+  fi
+  cat > /usr/local/bin/blueprint-compiler <<'BLUEPRINT_LAUNCHER'
+#!/usr/bin/env bash
+set -e
+for module_dir in /usr/local/lib/python*/site-packages/blueprintcompiler \
+                  /usr/local/lib/python*/dist-packages/blueprintcompiler \
+                  /usr/lib/python*/site-packages/blueprintcompiler \
+                  /usr/lib/python*/dist-packages/blueprintcompiler; do
+  if [[ -d "$module_dir" ]]; then
+    export PYTHONPATH="$(dirname "$module_dir")${PYTHONPATH:+:$PYTHONPATH}"
+    break
+  fi
+done
+exec /usr/local/libexec/blueprint-compiler.real "$@"
+BLUEPRINT_LAUNCHER
+  chmod 0755 /usr/local/bin/blueprint-compiler
+  hash -r
+  blueprint_version_ok || { log "blueprint-compiler must be >=0.20.0 (detected: ${found:-unknown})"; return 1; }
+  blueprint-compiler --version >/dev/null 2>&1 || { log "blueprint-compiler cannot import its Python module from $module_dir"; return 1; }
+  log "Verified blueprint-compiler $found with module at $module_dir and persistent launcher wrapper"
 }
 ensure_rust_toolchain() {
   if ! have curl; then
@@ -175,20 +250,40 @@ source_build(){
       [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
       install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
+      # Contour is a Qt 6 application. Install its renderer/text dependencies
+      # before configuring so CMake can resolve the Qt6 component packages.
       if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
         if have apt-get; then
-          log "Installing Qt6 development files required by Contour renderer"
-          apt-get update -o Acquire::Retries=5 && apt-get install -y --no-install-recommends qt6-base-dev qt6-base-dev-tools qt6-tools-dev || { log "Unable to install Qt6 development files"; return 1; }
+          log "Installing Qt6 development toolchain required by Contour"
+          apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools \
+            qt6-declarative-dev qt6-wayland-dev libqt6svg6-dev libqt6opengl6-dev \
+            libfontconfig1-dev libfreetype6-dev libharfbuzz-dev cmake ninja-build \
+            libxcb-cursor-dev || { log "Unable to install complete Qt6/Contour development dependencies"; return 1; }
         else
           log "Qt6Config.cmake is missing and apt-get is unavailable; Contour cannot be built"
           return 1
         fi
       fi
-      log "Building Contour without optional bundled WASI status-line extensions (native terminal remains enabled)"
-      (cd "$src" && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF && cmake --build build -j"$(nproc)")
-      find "$src/build" -type f -name contour -perm -111 -exec cp {} "$PREFIX/bin/contour" \; -quit ;;
+      log "Configuring Contour with optional bundled WASI status-line extensions disabled"
+      (cd "$src" && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF) || {
+          log "Contour CMake configure failed; inspect $src/build/CMakeFiles/CMakeConfigureLog.yaml"
+          return 1
+        }
+      cmake --build "$src/build" --parallel "$(nproc)" --target contour || {
+        log "Contour compile/link failed; inspect $src/build/ and $CACHE"
+        return 1
+      }
+      local contour_bin=""
+      contour_bin="$(find "$src/build" -type f -name contour -perm -111 -print -quit)"
+      [[ -n "$contour_bin" ]] || { log "Contour build succeeded but no executable named contour was produced"; return 1; }
+      install -m 0755 "$contour_bin" "$PREFIX/bin/contour"
+      ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
+      ensure_blueprint_compiler || return 1
       have python3 || return 1
       local zigver venv
       if [[ -f "$src/.zig-version" ]]; then
@@ -226,8 +321,21 @@ source_build(){
         return 1
       fi
       mkdir -p "$zig_python"
-      "${pip_cmd[@]}" install --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
-      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build -Doptimize=ReleaseFast)
+      "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
+      local -a ghostty_build_args=(-Doptimize=ReleaseFast)
+      # A .pc file alone is insufficient: Zig translate-c needs the actual
+      # gtk4-layer-shell.h header. Prefer Ghostty's pinned bundled copy whenever
+      # pkg-config metadata or the development header is absent/incomplete.
+      local layer_shell_header=""
+      if pkg-config --exists gtk4-layer-shell-0 2>/dev/null; then
+        layer_shell_header="$(pkg-config --variable=includedir gtk4-layer-shell-0 2>/dev/null)/gtk4-layer-shell/gtk4-layer-shell.h"
+        [[ -f "$layer_shell_header" ]] || layer_shell_header="$(pkg-config --variable=includedir gtk4-layer-shell-0 2>/dev/null)/gtk4-layer-shell.h"
+      fi
+      if ! pkg-config --exists gtk4-layer-shell-0 2>/dev/null || [[ ! -f "$layer_shell_header" ]]; then
+        log "gtk4-layer-shell development header missing; forcing Ghostty bundled dependency"
+        ghostty_build_args+=(-fno-sys=gtk4-layer-shell)
+      fi
+      (cd "$src" && PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang build "${ghostty_build_args[@]}")
       [[ -x "$src/zig-out/bin/ghostty" ]] || { log "Ghostty build completed without producing zig-out/bin/ghostty"; return 1; }
       install -m 0755 "$src/zig-out/bin/ghostty" "$PREFIX/bin/ghostty" ;;
 

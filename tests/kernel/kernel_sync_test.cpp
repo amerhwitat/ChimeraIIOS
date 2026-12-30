@@ -35,6 +35,9 @@ static void timeout_task(void*) {
 }
 static void apc_cb(chimera_thread_id, void*) { ++apc_hits; }
 static void dpc_cb(chimera_dpc_id, void*) { ++dpc_hits; }
+static uint32_t dpc_cpu_hits[2];
+static void dpc_cpu_cb(chimera_dpc_id, void *context) { ++*static_cast<uint32_t *>(context); }
+
 
 int main() {
     chimera_sched_init(1);
@@ -105,6 +108,22 @@ int main() {
     assert(chimera_dpc_pending_on_cpu(1) == 0);
     assert(chimera_dpc_init_cpu_count(0) == -1);
     assert(chimera_dpc_init_cpu_count(CHIMERA_DPC_MAX_CPUS + 1) == -1);
+
+    /* Per-CPU DPC queues: draining one CPU must never execute another CPU's
+       deferred work. The compatibility API remains pinned to CPU 0. */
+    assert(chimera_dpc_init_cpus(2) == 0);
+    chimera_dpc_id cpu0_dpc=0,cpu1_dpc=0;
+    assert(chimera_dpc_queue_on_cpu(0,dpc_cpu_cb,&dpc_cpu_hits[0],&cpu0_dpc)==0);
+    assert(chimera_dpc_queue_on_cpu(1,dpc_cpu_cb,&dpc_cpu_hits[1],&cpu1_dpc)==0);
+    assert(chimera_dpc_pending()==2);
+    assert(chimera_dpc_pending_on_cpu(0)==1 && chimera_dpc_pending_on_cpu(1)==1);
+    assert(chimera_dpc_run_on_cpu(0,8)==1);
+    assert(dpc_cpu_hits[0]==1 && dpc_cpu_hits[1]==0);
+    assert(chimera_dpc_pending()==1);
+    assert(chimera_dpc_cancel_on_cpu(1,cpu1_dpc)==0);
+    assert(chimera_dpc_run_on_cpu(1,8)==0);
+    assert(dpc_cpu_hits[1]==0 && chimera_dpc_pending()==0);
+    assert(chimera_dpc_queue_on_cpu(2,dpc_cpu_cb,&dpc_cpu_hits[1],&cpu1_dpc)==-3);
 
     return 0;
 }
