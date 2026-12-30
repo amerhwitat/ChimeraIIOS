@@ -200,6 +200,17 @@ static void console_u32(uint32_t v) {
     console_write(&s[i]);
 }
 
+static void console_hex32_raw(uint32_t v) {
+    static const char h[] = "0123456789ABCDEF";
+    char s[9];
+    for (int i = 7; i >= 0; --i) {
+        s[i] = h[v & 15u];
+        v >>= 4;
+    }
+    s[8] = 0;
+    console_raw(s);
+}
+
 static void console_hex32(uint32_t v) {
     static const char h[] = "0123456789ABCDEF";
     char s[9];
@@ -558,7 +569,39 @@ extern "C" void koronos_boot(const koronos_boot_context *ctx) {
     } else {
         console_write("[MM  ] ERROR: bootstrap physical mapping contract is invalid");
     }
-    const int display_init = (physmap_init == 0) ? koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info))) : -1;
+    int display_init = -1;
+    chimera_bochs_vbe_mode vbe{};
+    if (physmap_init == 0) {
+        const int vbe_rc = chimera_bochs_vbe_set_mode(&vbe);
+        if (vbe_rc == 0) {
+            console_raw("[GFX ] Bochs VBE DISPI mode verified: ");
+            console_u32_raw(vbe.width);
+            console_raw("x");
+            console_u32_raw(vbe.height);
+            console_raw("x");
+            console_u32_raw(vbe.bpp);
+            console_raw(" @ ");
+            console_hex32_raw(static_cast<uint32_t>(vbe.address));
+            console_raw(" (PCI ");
+            console_hex32_raw((vbe.bdf >> 16) & 0xFFu);
+            console_raw(":");
+            console_hex32_raw((vbe.bdf >> 11) & 0x1Fu);
+            console_raw(".");
+            console_hex32_raw((vbe.bdf >> 8) & 0x7u);
+            console_raw(", ID ");
+            console_hex32_raw(vbe.id);
+            console_raw(", pixel readback PASS)");
+            console_endline();
+            display_init = koronos_display_init_bochs(&vbe);
+            if (display_init != 0) {
+                console_write("[GFX ] Bochs VBE framebuffer init failed; trying Multiboot RGB framebuffer");
+                display_init = koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info)));
+            }
+        } else {
+            console_write("[GFX ] Bochs VBE mode-set unavailable; trying Multiboot RGB framebuffer");
+            display_init = koronos_display_init(reinterpret_cast<const void*>(static_cast<uintptr_t>(ctx->boot_info)));
+        }
+    }
     if (display_init == 0) {
         const koronos_display_info *display = koronos_display_get_info();
         console_write("[GFX ] Multiboot RGB framebuffer backend ready");

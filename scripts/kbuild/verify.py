@@ -14,6 +14,7 @@ REQUIRED_SYMBOLS = [
     "koronos_frame_allocator_init",
     "koronos_newc_walk", "koronos_initramfs_mount", "koronos_initramfs_lookup", "koronos_initramfs_read",
     "koronos_vfs_mount_initramfs", "koronos_vfs_lookup", "koronos_vfs_read", "koronos_vfs_readdir",
+    "chimera_bochs_vbe_probe", "chimera_bochs_vbe_set_mode", "koronos_display_init_bochs",
     "koronos_display_init", "koronos_display_get_info", "koronos_display_fill_rect",
     "koronos_idle_loop", "chimera_multiboot_scan", "chimera_thread_create", "chimera_wait_one",
     "chimera_timer_tick", "chimera_apc_deliver", "chimera_dpc_run", "chimera_hardware_probe",

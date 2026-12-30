@@ -28,6 +28,24 @@ extern "C" int koronos_display_init(const void*multiboot2_info){
  info.ready=1;
  return 0;
 }
+extern "C" int koronos_display_init_bochs(const chimera_bochs_vbe_mode*mode){
+    info={};pixels=nullptr;
+    if(!mode||mode->bpp!=32u||mode->width<320u||mode->height<200u||
+       mode->width>8192u||mode->height>8192u||mode->pitch!=mode->width*4u)
+        return -1;
+    const uint64_t total_bytes=static_cast<uint64_t>(mode->pitch)*mode->height;
+    if(!total_bytes||total_bytes>0xFFFFFFFFull)return -2;
+    info.framebuffer_physical=mode->address;
+    info.pitch=mode->pitch;info.width=mode->width;info.height=mode->height;
+    info.bpp=32u;info.format=1u;
+    info.red_position=16u;info.red_mask=8u;
+    info.green_position=8u;info.green_mask=8u;
+    info.blue_position=0u;info.blue_mask=8u;
+    pixels=static_cast<volatile uint32_t*>(koronos_phys_to_virt(info.framebuffer_physical,total_bytes));
+    if(!pixels)return -3;
+    info.ready=1;
+    return 0;
+}
 extern "C" const koronos_display_info*koronos_display_get_info(void){return info.ready?&info:nullptr;}
 extern "C" int koronos_display_fill_rect(uint32_t x,uint32_t y,uint32_t width,uint32_t height,uint8_t r,uint8_t g,uint8_t b){
  if(!info.ready||!pixels) return -1;
