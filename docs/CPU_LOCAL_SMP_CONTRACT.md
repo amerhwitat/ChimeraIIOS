@@ -9,7 +9,11 @@ scheduler/DPC code.
 The first machine word of `chimera_cpu_local` is a self pointer and is read as
 `GS:0`. The current x86-64 implementation writes IA32_GS_BASE (0xC0000101)
 directly; it does not use SWAPGS. Interrupt entry/exit code must preserve this
-contract. Logical IDs are dense in [0, cpu_count), while APIC IDs are hardware
+contract. Before GS binding, `chimera_cpu_local_current()` never dereferences
+GS:0: it resolves the executing CPU from IA32_GS_BASE only if that points to a
+registered block, otherwise from the local APIC ID (x2APIC MSR 0x802 or CPUID
+initial APIC ID), returning `nullptr` before `chimera_cpu_local_init` completes.
+Logical IDs are dense in [0, cpu_count), while APIC IDs are hardware
 identifiers and must not be used as array indexes.
 
 ## Per-CPU priority and interrupt nesting

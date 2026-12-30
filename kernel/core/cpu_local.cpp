@@ -35,6 +35,22 @@ static int write_local_apic_tpr(uint32_t irql) {
     }
     return 0;
 }
+
+/* Resolve the hardware APIC ID without relying on GS or a bound CPU-local
+ * block. This is safe during early BSP boot, before IA32_GS_BASE is written,
+ * and on an AP that has not yet bound its own GS base. */
+static uint32_t current_apic_id() {
+    uint32_t lo = 0, hi = 0;
+    __asm__ volatile("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0x1Bu));
+    const uint64_t apic_base = (static_cast<uint64_t>(hi) << 32) | lo;
+    if (apic_base & (1ull << 10u)) {
+        __asm__ volatile("rdmsr" : "=a"(lo) : "c"(0x802u));
+        return lo;
+    }
+    uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
+    __asm__ volatile("cpuid" : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx) : "a"(1u));
+    return (ebx >> 24) & 0xFFu;
+}
 #endif
 }
 
@@ -98,9 +114,20 @@ extern "C" chimera_cpu_local *chimera_cpu_local_current(void) {
     return host_current;
 #else
 #if defined(__x86_64__)
-    chimera_cpu_local *cpu = nullptr;
-    __asm__ volatile("movq %%gs:0, %0" : "=r"(cpu));
-    return cpu;
+    if (__atomic_load_n(&configured_count, __ATOMIC_ACQUIRE) == 0u) return nullptr;
+    /* Fast path: GS is bound to a registered CPU-local block (no SWAPGS ABI). */
+    uint32_t lo = 0, hi = 0;
+    __asm__ volatile("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0xC0000101u));
+    const uint64_t gs_base = (static_cast<uint64_t>(hi) << 32) | lo;
+    const uintptr_t first = reinterpret_cast<uintptr_t>(cpu_blocks);
+    if (gs_base >= first &&
+        gs_base < first + sizeof(cpu_blocks)) {
+        chimera_cpu_local *cpu = reinterpret_cast<chimera_cpu_local *>(static_cast<uintptr_t>(gs_base));
+        if (cpu->self == cpu) return cpu;
+    }
+    /* Before GS binding, identify the current CPU from its local APIC ID. */
+    const int32_t logical = chimera_cpu_local_id_from_apic(current_apic_id());
+    return logical >= 0 ? &cpu_blocks[logical] : nullptr;
 #else
     return nullptr;
 #endif
