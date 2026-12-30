@@ -219,6 +219,16 @@ chimera_copy_if_distinct "$KERNEL" "$DIST/boot/koronos/koronos.elf"
 # Bootloader source/artifacts and Jasper recovery configuration.
 cp "$ROOT/boot/spitfire/sf0_mbr.asm" "$ROOT/boot/spitfire/sf1_longmode.asm" "$ROOT/boot/spitfire/sf2_loader.cpp" "$ROOT/boot/spitfire/sf2_loader.h" "$ROOT/boot/spitfire/spitfire.ld" "$DIST/boot/spitfire/"
 cp "$ROOT/boot/spitfire/sfu_uefi.c" "$ROOT/boot/spitfire/sfu_uefi.h" "$ROOT/boot/spitfire/sfu_uefi.ld" "$DIST/EFI/CHIMERA/"
+# Package the exact UEFI chain selected by build-boot-artifacts.sh. In the
+# GNU-EFI case BOOTX64 is Spit Fire and CHIMERA/grubx64 is the second stage;
+# otherwise BOOTX64 remains the standalone GRUB fallback.
+if [[ -s "$BOOT_ART/uefi/BOOTX64.EFI" ]]; then
+  install -m 0644 "$BOOT_ART/uefi/BOOTX64.EFI" "$DIST/EFI/BOOT/BOOTX64.EFI"
+fi
+if [[ -s "$BOOT_ART/uefi/grubx64.efi" ]]; then
+  install -m 0644 "$BOOT_ART/uefi/grubx64.efi" "$DIST/EFI/CHIMERA/grubx64.efi"
+fi
+
 cp "$ROOT/boot/iso/grub.cfg" "$DIST/boot/grub/grub.cfg"
 cp "$ROOT/boot/loader-menu.cfg" "$DIST/boot/loader-menu.cfg"
 cp "$ROOT/boot/jasper/jasper.cfg" "$DIST/boot/jasper/jasper.cfg"

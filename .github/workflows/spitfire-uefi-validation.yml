@@ -1,0 +1,47 @@
+name: Spit Fire UEFI Validation
+
+on:
+  pull_request:
+    paths:
+      - "boot/spitfire/**"
+      - "boot/iso/prepare-layout.sh"
+      - "tools/build-boot-artifacts.sh"
+      - "tests/boot/test_uefi_layout.py"
+      - ".github/workflows/spitfire-uefi-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "boot/spitfire/**"
+      - "boot/iso/prepare-layout.sh"
+      - "tools/build-boot-artifacts.sh"
+      - "tests/boot/test_uefi_layout.py"
+      - ".github/workflows/spitfire-uefi-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3-pytest
+      - name: Python source contract tests
+        run: python3 -m pytest -q tests/boot/test_uefi_layout.py
+      - name: Shell syntax
+        run: bash -n boot/spitfire/build-spitfire-uefi.sh tools/build-boot-artifacts.sh boot/iso/prepare-layout.sh
+
+  gnu-efi-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GNU-EFI toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc binutils gnu-efi file
+      - name: Build and inspect Spit Fire EFI application
+        run: |
+          bash boot/spitfire/build-spitfire-uefi.sh build/uefi-test
+          test -s build/uefi-test/spitfire-uefi.efi
+          file build/uefi-test/spitfire-uefi.efi
+          file build/uefi-test/spitfire-uefi.efi | grep -qi 'PE32+.*EFI application'
