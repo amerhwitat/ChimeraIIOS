@@ -264,22 +264,20 @@ static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
 
 extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     SharedState *shared = static_cast<SharedState *>(opaque);
+    if (!shared) return;
     out8(0xE9, 'A');
-    int rc = shared ? chimera_cpu_local_register_ap(1u, shared->ap_apic_id) : -1;
+    int rc = chimera_cpu_local_register_ap(1u, shared->ap_apic_id);
     out8(0xE9, 'B');
-    if (rc == 0) {
-        /* Load AP IDT before writing GS_BASE so a fault is diagnosable instead
-         * of triple-faulting on an AP with no IDT. interrupt_init_cpu() uses
-         * the APIC-ID fallback in chimera_cpu_local_current(). */
-        rc = chimera_interrupt_init_cpu(1u);
-        out8(0xE9, 'D');
-    }
     if (rc == 0) {
         rc = chimera_cpu_local_bind(1u);
         out8(0xE9, 'C');
     }
+    if (rc == 0) {
+        rc = chimera_interrupt_init_cpu(1u);
+        out8(0xE9, 'D');
+    }
     if (rc != 0) {
-        if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
+        shared->ap_dpc_status = 0xFFFFFFFFu;
         return;
     }
     shared->ap_dpc_status = 1u;
