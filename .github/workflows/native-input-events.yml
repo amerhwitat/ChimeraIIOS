@@ -1,0 +1,26 @@
+name: Native PS2 input event contract
+on:
+  push:
+    paths:
+      - "kernel/core/input.cpp"
+      - "kernel/include/chimera/input.h"
+      - "tests/kernel/input_test.cpp"
+      - ".github/workflows/native-input-events.yml"
+  pull_request:
+    paths:
+      - "kernel/core/input.cpp"
+      - "kernel/include/chimera/input.h"
+      - "tests/kernel/input_test.cpp"
+      - ".github/workflows/native-input-events.yml"
+permissions:
+  contents: read
+jobs:
+  input-events:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test PS2 set-1 and mouse packet decoding
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Werror -Ikernel/include kernel/core/input.cpp tests/kernel/input_test.cpp -o /tmp/koronos-input-test
+          /tmp/koronos-input-test
