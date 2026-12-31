@@ -263,15 +263,26 @@ static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
 
 extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     SharedState *shared = static_cast<SharedState *>(opaque);
-    if (!shared || chimera_cpu_local_register_ap(1u, shared->ap_apic_id) != 0 ||
-        chimera_cpu_local_bind(1u) != 0 ||
-        chimera_interrupt_init_cpu(1u) != 0) {
+    debug_write("[AP ] C-entry reached");
+    int rc = shared ? chimera_cpu_local_register_ap(1u, shared->ap_apic_id) : -1;
+    debug_u32("[AP ] register_ap=", static_cast<uint32_t>(rc));
+    if (rc == 0) {
+        rc = chimera_cpu_local_bind(1u);
+        debug_u32("[AP ] bind=", static_cast<uint32_t>(rc));
+    }
+    if (rc == 0) {
+        rc = chimera_interrupt_init_cpu(1u);
+        debug_u32("[AP ] idt=", static_cast<uint32_t>(rc));
+    }
+    if (rc != 0) {
         if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
         return;
     }
     shared->ap_dpc_status = 1u;
     __asm__ volatile("mfence" ::: "memory");
-    if (chimera_dpc_run_on_cpu(1u, 1u) != 1u && shared->ap_dpc_status != 2u)
+    const uint32_t ran = chimera_dpc_run_on_cpu(1u, 1u);
+    debug_u32("[AP ] dpc_ran=", ran);
+    if (ran != 1u && shared->ap_dpc_status != 2u)
         shared->ap_dpc_status = 0xFFFFFFFFu;
 }
 
