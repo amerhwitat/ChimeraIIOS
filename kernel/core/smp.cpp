@@ -137,6 +137,10 @@ static void write32(volatile uint8_t *address, uint32_t value) {
     for (uint32_t i = 0; i < 4u; ++i) address[i] = static_cast<uint8_t>(value >> (8u * i));
 }
 
+static void write64(volatile uint8_t *address, uint64_t value) {
+    for (uint32_t i = 0; i < 8u; ++i) address[i] = static_cast<uint8_t>(value >> (8u * i));
+}
+
 static uintptr_t trampoline_offset(const uint8_t *symbol) {
     return static_cast<uintptr_t>(symbol - koronos_ap_trampoline_start);
 }
