@@ -1,0 +1,22 @@
+name: Native compositor surface core
+on:
+  push:
+    paths:
+      - "desktop/native/chm_compositor*"
+      - ".github/workflows/native-compositor.yml"
+  pull_request:
+    paths:
+      - "desktop/native/chm_compositor*"
+      - ".github/workflows/native-compositor.yml"
+permissions:
+  contents: read
+jobs:
+  compositor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test clipped alpha compositor
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror desktop/native/chm_compositor_tests.cpp -o /tmp/chm-compositor-tests
+          /tmp/chm-compositor-tests

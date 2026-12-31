@@ -39,3 +39,25 @@ extern "C" int koronos_display_fill_rect(uint32_t x,uint32_t y,uint32_t width,ui
  for(uint32_t row=0;row<height;++row)for(uint32_t col=0;col<width;++col)pixels[(y+row)*stride+x+col]=color;
  return 0;
 }
+
+extern "C" int koronos_display_present_xrgb8888(const uint32_t*source,uint32_t source_pitch_pixels){
+ if(!info.ready||!pixels)return -1;
+ if(!source||source_pitch_pixels<info.width)return -2;
+ const uint64_t source_bytes=static_cast<uint64_t>(source_pitch_pixels)*info.height*sizeof(uint32_t);
+ if(source_bytes>0xFFFFFFFFull)return -3;
+ const uint32_t stride=info.pitch/4u;
+ for(uint32_t y=0;y<info.height;++y){
+  const uint32_t*row=source+static_cast<uint64_t>(y)*source_pitch_pixels;
+  for(uint32_t x=0;x<info.width;++x){
+   const uint32_t color=row[x];
+   const uint8_t r=static_cast<uint8_t>((color>>16)&0xffu);
+   const uint8_t g=static_cast<uint8_t>((color>>8)&0xffu);
+   const uint8_t b=static_cast<uint8_t>(color&0xffu);
+   pixels[static_cast<uint64_t>(y)*stride+x]=
+    component(r,info.red_position,info.red_mask)|
+    component(g,info.green_position,info.green_mask)|
+    component(b,info.blue_position,info.blue_mask);
+  }
+ }
+ return 0;
+}
