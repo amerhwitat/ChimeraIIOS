@@ -1,3 +1,32 @@
+#if defined(_MSC_VER)
+#include <intrin.h>
+#define __ATOMIC_RELAXED 0
+#define __ATOMIC_ACQUIRE 1
+#define __ATOMIC_RELEASE 2
+#define __ATOMIC_ACQ_REL 3
+static inline uint32_t chimera_atomic_load(const volatile uint32_t *ptr, int) {
+    return static_cast<uint32_t>(_InterlockedOr(
+        reinterpret_cast<volatile long *>(const_cast<uint32_t *>(ptr)), 0L));
+}
+static inline bool chimera_atomic_cas(volatile uint32_t *ptr, uint32_t *expected,
+                                     uint32_t desired, int, int) {
+    const long observed = _InterlockedCompareExchange(
+        reinterpret_cast<volatile long *>(ptr), static_cast<long>(desired),
+        static_cast<long>(*expected));
+    if (static_cast<uint32_t>(observed) == *expected) return true;
+    *expected = static_cast<uint32_t>(observed);
+    return false;
+}
+static inline uint32_t chimera_atomic_add(volatile uint32_t *ptr, uint32_t value, int) {
+    return static_cast<uint32_t>(_InterlockedExchangeAdd(
+        reinterpret_cast<volatile long *>(ptr), static_cast<long>(value)));
+}
+#define __atomic_load_n(ptr, order) chimera_atomic_load((ptr), (order))
+#define __atomic_compare_exchange_n(ptr, expected, desired, weak, success, failure) \
+    chimera_atomic_cas((ptr), (expected), (desired), (success), (failure))
+#define __atomic_fetch_add(ptr, value, order) chimera_atomic_add((ptr), (value), (order))
+#define __atomic_fetch_sub(ptr, value, order) chimera_atomic_add((ptr), 0u - (value), (order))
+#endif
 #include "chimera/cpu_local.h"
 
 namespace {

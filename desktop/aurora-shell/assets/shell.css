@@ -676,7 +676,8 @@ button:focus-visible,.dock a:focus-visible,.icon:focus-visible,.shortcut:focus-v
   button,.dock a,.icon,.shortcut,.app-launcher,.tb-btn,[role="button"]{transition:none}
   button:not(:disabled):hover,.dock a:hover,.icon:hover,.shortcut:hover,.app-launcher:hover,.tb-btn:hover,[role="button"]:hover{transform:none}
 }
-/* Arabic/RTL layout: use logical alignment and mirror directional rails. */
+/* Arabic/RTL layout: prefer an Arabic-capable UI font and mirror directional rails. */
+html[dir="rtl"] body { font-family: "Noto Sans Arabic", var(--font-ui); }
 html[dir="rtl"] #menubar,
 html[dir="rtl"] #desktop,
 html[dir="rtl"] #taskbar,

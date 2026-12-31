@@ -3,8 +3,7 @@
 #include "chimera/dpc.h"
 #include "chimera/interrupt.h"
 
-/* Real AP startup and two-CPU gate. The AP enters a small C lifecycle after
- * the overlap proof, registers/binds GS-local state, and drains a BSP-queued DPC. */
+/* Real AP startup, two-CPU overlap gate, and AP CPU-local/DPC lifecycle. */
 
 extern "C" {
 extern void koronos_smp_ap_c_entry(void *shared);
@@ -138,10 +137,6 @@ static void write32(volatile uint8_t *address, uint32_t value) {
     for (uint32_t i = 0; i < 4u; ++i) address[i] = static_cast<uint8_t>(value >> (8u * i));
 }
 
-static void write64(volatile uint8_t *address, uint64_t value) {
-    for (uint32_t i = 0; i < 8u; ++i) address[i] = static_cast<uint8_t>(value >> (8u * i));
-}
-
 static uintptr_t trampoline_offset(const uint8_t *symbol) {
     return static_cast<uintptr_t>(symbol - koronos_ap_trampoline_start);
 }
@@ -235,19 +230,12 @@ static void xapic_send_all_except_self(uint32_t icr_low) {
 }
 
 static bool x2apic_init() {
-    debug_write("[SMP ] x2APIC: reading IA32_APIC_BASE");
     uint64_t base = rdmsr64(0x1Bu);
-    debug_write("[SMP ] x2APIC: enabling global APIC and x2APIC mode");
     base |= (1ull << 10u) | (1ull << 11u);
     wrmsr64(0x1Bu, base);
-    debug_write("[SMP ] x2APIC: IA32_APIC_BASE enabled");
-    wrmsr64(0x808u, 0ull); /* TPR: accept all priorities */
-    debug_write("[SMP ] x2APIC: TPR cleared");
-    wrmsr64(0x80Fu, 0x1FFull); /* SVR: enable, spurious vector 0xFF */
-    debug_write("[SMP ] x2APIC: SVR enabled");
-    const uint64_t svr = rdmsr64(0x80Fu);
-    debug_u32("[SMP ] x2APIC svr=", static_cast<uint32_t>(svr));
-    return (svr & 0xFFull) == 0xFFull;
+    wrmsr64(0x808u, 0ull);
+    wrmsr64(0x80Fu, 0x1FFull);
+    return (rdmsr64(0x80Fu) & 0xFFull) == 0xFFull;
 }
 
 static void send_all_except_self(uint32_t icr_low) {
@@ -306,6 +294,7 @@ extern "C" int koronos_smp_selftest(void) {
 
     state.bsp_apic_id = initial_apic_id();
     state.bsp_tsc_at_sipi = rdtsc64();
+    install_trampoline();
 
     bool use_x2apic = has_x2apic;
     bool online = false;
@@ -331,8 +320,8 @@ extern "C" int koronos_smp_selftest(void) {
          * halts the vCPU first, making the counter reset and the rewrite below
          * race-free; the INIT/SIPI pair further down then restarts it cleanly. */
         if (attempt > 0) {
-            if (use_x2apic) send_all_except_self(0x000CC500u);
-            else xapic_send_all_except_self(0x000CC500u);
+            if (use_x2apic) send_all_except_self(0x000C4500u);
+            else xapic_send_all_except_self(0x000C4500u);
             spin_delay(BOOT_DELAY);
         }
         state.ap_online = 0;
@@ -383,25 +372,13 @@ extern "C" int koronos_smp_selftest(void) {
         };
 
         const uint64_t settle = BOOT_DELAY * static_cast<uint64_t>(attempt + 1);
-        debug_write("[SMP ] sending INIT assert");
-        send(0x000CC500u);
-        debug_write("[SMP ] INIT assert delivered");
+        send(0x000C4500u);
         spin_delay(settle);
-        debug_write("[SMP ] sending INIT deassert");
-        send(0x000C8500u);
-        debug_write("[SMP ] INIT deassert delivered");
+        send(0x000C0500u);
         spin_delay(settle);
-        debug_write("[SMP ] sending first SIPI");
         send(0x000C0600u | SIPI_VECTOR);
-        debug_write("[SMP ] first SIPI delivered");
         spin_delay(settle);
-        if (!state.ap_online) {
-            debug_write("[SMP ] AP not online after first SIPI; sending retry SIPI");
-            send(0x000C0600u | SIPI_VECTOR);
-            debug_write("[SMP ] retry SIPI delivered");
-        } else {
-            debug_write("[SMP ] AP online after first SIPI; skipping retry SIPI");
-        }
+        send(0x000C0600u | SIPI_VECTOR);
 
         uint64_t spins = 0;
         while (!state.ap_online && spins++ < ONLINE_TIMEOUT) pause_cpu();
@@ -413,7 +390,6 @@ extern "C" int koronos_smp_selftest(void) {
         state.bsp_start_tsc = state.bsp_observe_tsc;
         state.start_round = 1;
         fence();
-        debug_write("[SMP ] BSP released AP into overlap handshake");
         for (uint32_t round = 1u; round <= ROUNDS; ++round) {
             state.bsp_round = round;
             uint64_t wait = 0;
@@ -426,8 +402,6 @@ extern "C" int koronos_smp_selftest(void) {
         uint64_t final_wait = 0;
         while ((state.ap_round < ROUNDS || state.ap_saw_bsp < ROUNDS || state.ap_end_tsc == 0) &&
                final_wait++ < 200000000ull) pause_cpu();
-        debug_u32("[SMP ] AP round before stop=", state.ap_round);
-        debug_u32("[SMP ] AP observed BSP before stop=", state.ap_saw_bsp);
         if (state.ap_round > ROUNDS) state.ap_round = ROUNDS;
         if (state.ap_saw_bsp > ROUNDS) state.ap_saw_bsp = ROUNDS;
         state.overlap_samples = state.ap_round < state.ap_saw_bsp ? state.ap_round : state.ap_saw_bsp;
