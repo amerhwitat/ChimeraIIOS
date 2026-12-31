@@ -128,14 +128,18 @@ extern "C" int chimera_cpu_local_bind(uint32_t logical_id) {
     (void)cpu;
     return -2;
 #else
+    __asm__ volatile("outb %0, $0xE9" : : "a"((uint8_t)'1'));
     const uint64_t base = reinterpret_cast<uint64_t>(cpu);
     const uint32_t lo = static_cast<uint32_t>(base);
     const uint32_t hi = static_cast<uint32_t>(base >> 32);
+    __asm__ volatile("outb %0, $0xE9" : : "a"((uint8_t)'2'));
     /* IA32_GS_BASE (0xC0000101): kernel GS is used directly; no SWAPGS ABI. */
     __asm__ volatile("wrmsr" : : "c"(0xC0000101u), "a"(lo), "d"(hi) : "memory");
+    __asm__ volatile("outb %0, $0xE9" : : "a"((uint8_t)'3'));
 #endif
 #endif
     cpu->online = 1;
+    __asm__ volatile("outb %0, $0xE9" : : "a"((uint8_t)'4'));
     return 0;
 }
 
