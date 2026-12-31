@@ -268,12 +268,15 @@ extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     int rc = shared ? chimera_cpu_local_register_ap(1u, shared->ap_apic_id) : -1;
     out8(0xE9, 'B');
     if (rc == 0) {
-        rc = chimera_cpu_local_bind(1u);
-        out8(0xE9, 'C');
-    }
-    if (rc == 0) {
+        /* Load AP IDT before writing GS_BASE so a fault is diagnosable instead
+         * of triple-faulting on an AP with no IDT. interrupt_init_cpu() uses
+         * the APIC-ID fallback in chimera_cpu_local_current(). */
         rc = chimera_interrupt_init_cpu(1u);
         out8(0xE9, 'D');
+    }
+    if (rc == 0) {
+        rc = chimera_cpu_local_bind(1u);
+        out8(0xE9, 'C');
     }
     if (rc != 0) {
         if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
