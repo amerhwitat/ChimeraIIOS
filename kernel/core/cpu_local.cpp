@@ -1,3 +1,5 @@
+#include "chimera/cpu_local.h"
+
 #if defined(_MSC_VER)
 #include <intrin.h>
 #define __ATOMIC_RELAXED 0
@@ -27,7 +29,6 @@ static inline uint32_t chimera_atomic_add(volatile uint32_t *ptr, uint32_t value
 #define __atomic_fetch_add(ptr, value, order) chimera_atomic_add((ptr), (value), (order))
 #define __atomic_fetch_sub(ptr, value, order) chimera_atomic_add((ptr), 0u - (value), (order))
 #endif
-#include "chimera/cpu_local.h"
 
 namespace {
 alignas(64) chimera_cpu_local cpu_blocks[CHIMERA_CPU_LOCAL_MAX_CPUS]{};
