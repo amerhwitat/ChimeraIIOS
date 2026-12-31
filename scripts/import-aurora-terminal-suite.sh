@@ -92,10 +92,17 @@ ensure_terminal_build_dependencies() {
   # consumes fontconfig/freetype. Keep these as build-host development
   # packages; runtime target providers are still independently ELF-verified.
   local -a packages=(pkg-config meson ninja-build python3-gi libxml2-utils libfontconfig1-dev libfreetype6-dev gettext
-    libgtk-4-dev libadwaita-1-dev libgtk4-layer-shell-dev libsystemd-dev libharfbuzz-dev
+    libgtk-4-dev libadwaita-1-dev libsystemd-dev libharfbuzz-dev
     libx11-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
     libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-util-dev libxcb-ewmh-dev
     libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libegl1-mesa-dev libssl-dev)
+  # libgtk4-layer-shell-dev is not packaged in Ubuntu 24.04; Ghostty falls back
+  # to its bundled copy via -fno-sys=gtk4-layer-shell when the header is absent.
+  # Only request it when the active apt repositories actually offer it, so a
+  # missing optional package cannot abort the whole dependency install batch.
+  if apt-cache show libgtk4-layer-shell-dev >/dev/null 2>&1; then
+    packages+=(libgtk4-layer-shell-dev)
+  fi
   local -a missing=()
   local package
   if ! have apt-get; then
