@@ -92,7 +92,7 @@ timeout 180s qemu-system-x86_64 \
   -serial "file:$SERIALL" \
   -debugcon "file:$DEBUGLOG" \
   -global isa-debugcon.iobase=0xe9 \
-  -d int,cpu_reset,guest_errors -D "$OUT/qemu.trace.log" \
+  -d in_asm,int,cpu_reset,guest_errors -D "$OUT/qemu.trace.log" \
   -display none \
   -no-reboot >"$OUT/qemu.stdout" 2>"$OUT/qemu.stderr"
 qemu_rc=$?
