@@ -292,7 +292,7 @@ source_build(){
           apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools \
-            qt6-declarative-dev qt6-wayland-dev libqt6svg6-dev libqt6opengl6-dev \
+            qt6-declarative-dev qt6-wayland-dev qt6-multimedia-dev libqt6svg6-dev libqt6opengl6-dev \
             libfontconfig1-dev libfreetype6-dev libharfbuzz-dev cmake ninja-build \
             libxcb-cursor-dev || { log "Unable to install complete Qt6/Contour development dependencies"; return 1; }
         else
