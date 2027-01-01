@@ -114,7 +114,9 @@ extern "C" int chimera_semaphore_init(chimera_waitable *s, uint32_t initial, uin
 extern "C" int chimera_semaphore_release(chimera_waitable *s, uint32_t n, uint32_t *previous) {
     if (!s || s->type != CHIMERA_WAITABLE_SEMAPHORE || n == 0) return -1;
     lock();
-    if (s->count > s->limit - n) { unlock(); return -2; }
+    /* Check n before subtracting it from limit: unsigned subtraction would
+       wrap when a caller releases more permits than the semaphore maximum. */
+    if (n > s->limit || s->count > s->limit - n) { unlock(); return -2; }
     if (previous) *previous = s->count;
     s->count += n;
     for (uint32_t i=0;i<n;++i) wake_one(s);
