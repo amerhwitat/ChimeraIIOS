@@ -59,6 +59,40 @@ else
 fi
 
 echo "[CHIMERA-CMD] C compiler: $CHIMERA_CC"
+# Check the complete hosted C toolchain, not merely the compiler executable.
+# chimera-cmd.c uses libc/POSIX headers and must fail before staging work if absent.
+CHIMERA_C_HEADERS="$(cat <<'CHIMERA_HEADERS'
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/utsname.h>
+#include <unistd.h>
+#include <dirent.h>
+#include <time.h>
+#include <ctype.h>
+int main(void) { return 0; }
+CHIMERA_HEADERS
+)"
+if ! printf '%s\n' "$CHIMERA_C_HEADERS" | "$CHIMERA_CC" -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
+    if [[ "${CHIMERA_INSTALL_BUILD_DEPS:-0}" == 1 ]]; then
+        echo "[CHIMERA-CMD] libc/POSIX headers missing; running opted-in dependency installer."
+        bash "$(dirname "${BASH_SOURCE[0]}")/chimera-build-deps.sh"
+    fi
+    if ! printf '%s\n' "$CHIMERA_C_HEADERS" | "$CHIMERA_CC" -std=c11 -x c -fsyntax-only - >/dev/null 2>&1; then
+        echo "[CHIMERA-CMD][ERROR] Compiler exists but libc/POSIX development headers are missing (errno.h)." >&2
+        echo "[CHIMERA-CMD][ERROR] Debian/Ubuntu: sudo apt-get update && sudo apt-get install -y build-essential libc6-dev" >&2
+        echo "[CHIMERA-CMD][ERROR] Fedora/RHEL: sudo dnf install gcc glibc-devel; Alpine: sudo apk add build-base musl-dev" >&2
+        echo "[CHIMERA-CMD][ERROR] Or rerun with --install-build-deps to opt in to dependency installation." >&2
+        exit 1
+    fi
+fi
+unset CHIMERA_C_HEADERS
 ROOT="${CHIMERA_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BUILD="$ROOT/build"
 SRC="$ROOT/src/chimera-command-compat"
