@@ -51,6 +51,7 @@ koronos_ap_trampoline_pml4_patch: dd 0
     or eax, 0x100
     wrmsr
     mov eax, cr0
+    and eax, 0x9FFFFFFF           ; clear CD/NW inherited from INIT reset state
     or eax, 0x80000001
     mov cr0, eax
 
