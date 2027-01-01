@@ -250,35 +250,48 @@ source_build(){
       [[ -x "$src/target/release/wezterm-gui" ]] || { log "WezTerm did not produce target/release/wezterm-gui; see $CACHE/wezterm-build.log"; return 1; }
       install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
-      # Contour is a Qt 6 application. Install its renderer/text dependencies
-      # before configuring so CMake can resolve the Qt6 component packages.
-      if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
-        if have apt-get; then
-          log "Installing Qt6 development toolchain required by Contour"
-          apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools \
-            qt6-declarative-dev qt6-wayland-dev libqt6svg6-dev libqt6opengl6-dev \
-            libfontconfig1-dev libfreetype6-dev libharfbuzz-dev cmake ninja-build \
-            libxcb-cursor-dev || { log "Unable to install complete Qt6/Contour development dependencies"; return 1; }
-        else
-          log "Qt6Config.cmake is missing and apt-get is unavailable; Contour cannot be built"
-          return 1
-        fi
-      fi
-      log "Configuring Contour with optional bundled WASI status-line extensions disabled"
-      (cd "$src" && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF) || {
-          log "Contour CMake configure failed; inspect $src/build/CMakeFiles/CMakeConfigureLog.yaml"
+      # Follow Contour's maintained Ubuntu dependency recipe. The project now
+      # requires Qt Quick/QML, Multimedia, ShaderTools, Cairo, libunicode and
+      # GSL in addition to the basic Qt6 widgets packages; the former minimal
+      # package list allowed CMake to start but could not produce the GUI target.
+      if ! have apt-get; then log "apt-get is required to provision Contour build dependencies"; return 1; fi
+      log "Installing Contour's Ubuntu Qt6/C++23 build dependencies"
+      apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        build-essential cmake ninja-build pkg-config extra-cmake-modules g++ \
+        libc6-dev libcairo2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev \
+        libssh2-1-dev libpng-dev libssl-dev zlib1g-dev libsystemd-dev libutempter-dev \
+        libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libyaml-cpp-dev \
+        libgl1-mesa-dev libglvnd-dev libqt6opengl6-dev qt6-base-dev qt6-base-dev-tools \
+        qt6-base-private-dev qt6-declarative-dev qt6-multimedia-dev qt6-qpa-plugins \
+        qt6-shadertools-dev qt6-svg-dev qt6-wayland-dev qt6-wayland-dev-tools \
+        libwayland-dev wayland-protocols \
+        qml6-module-qt-labs-platform qml6-module-qtqml-workerscript \
+        qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+        qml6-module-qtmultimedia qml6-module-qtquick-templates \
+        qml6-module-qtquick-window catch2 libxcb-cursor-dev || {
+          log "Unable to install Contour's complete Ubuntu build dependencies"; return 1;
+        }
+      # Contour's own dependency preparer fetches the exact libunicode and GSL
+      # versions expected by the checked-out source tree.
+      (cd "$src" && PREPARE_ONLY_EMBEDS=ON QTVER=6 sh scripts/install-deps.sh) || {
+        log "Contour embedded dependency preparation failed"; return 1;
+      }
+      log "Configuring Contour with its maintained gcc-release preset"
+      (cd "$src" && cmake --preset gcc-release -DCONTOUR_TESTING=OFF \
+        -DCONTOUR_INSTALL_TOOLS=OFF -DPEDANTIC_COMPILER=OFF \
+        -DPEDANTIC_COMPILER_WERROR=OFF -DCONTOUR_EXTENSIONS=OFF \
+        -DCONTOUR_EXTENSIONS_BUNDLED=OFF -DCONTOUR_WITH_SYSTEMD=OFF) || {
+          log "Contour CMake preset configuration failed; inspect $src/out/gcc-release/CMakeFiles/CMakeConfigureLog.yaml"
           return 1
         }
-      cmake --build "$src/build" --parallel "$(nproc)" --target contour || {
-        log "Contour compile/link failed; inspect $src/build/ and $CACHE"
+      cmake --build "$src/out/gcc-release" --parallel "$(nproc)" --target contour || {
+        log "Contour compile/link failed; inspect $src/out/gcc-release/ and $CACHE"
         return 1
       }
       local contour_bin=""
-      contour_bin="$(find "$src/build" -type f -name contour -perm -111 -print -quit)"
-      [[ -n "$contour_bin" ]] || { log "Contour build succeeded but no executable named contour was produced"; return 1; }
+      contour_bin="$(find "$src/out/gcc-release" -type f -name contour -perm -111 -print -quit)"
+      [[ -n "$contour_bin" ]] || { log "Contour build completed but its documented gcc-release output contains no executable named contour"; return 1; }
       install -m 0755 "$contour_bin" "$PREFIX/bin/contour"
       ;;
     ghostty)
