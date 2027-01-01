@@ -369,6 +369,8 @@ extern "C" int koronos_smp_selftest(void) {
             debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
             break;
         }
+        out8(0xE9, 'P');
+        debug_u32(" count=", chimera_cpu_local_count());
         state.bsp_tsc_at_sipi = rdtsc64();
         install_trampoline();
 
