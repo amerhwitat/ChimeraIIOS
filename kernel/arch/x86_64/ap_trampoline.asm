@@ -24,6 +24,7 @@ global koronos_ap_trampoline_stack_imm
 global koronos_ap_trampoline_state_imm
 global koronos_ap_trampoline_tsc_lo_imm
 global koronos_ap_trampoline_tsc_hi_imm
+global koronos_ap_trampoline_c_entry_imm
 
 koronos_ap_trampoline_start:
     cli
@@ -50,6 +51,7 @@ koronos_ap_trampoline_pml4_patch: dd 0
     or eax, 0x100
     wrmsr
     mov eax, cr0
+    and eax, 0x9FFFFFFF           ; clear CD/NW inherited from INIT reset state
     or eax, 0x80000001
     mov cr0, eax
 
@@ -135,8 +137,15 @@ koronos_ap_trampoline_tsc_hi_imm: dd 0
     cmp dword [r12 + 8], 0
     je .stop
     mov dword [r12 + 80], 1
+    mfence
+    mov rdi, r12
+    db 0x48, 0xB8
+koronos_ap_trampoline_c_entry_imm: dq 0
+    call rax
+.halt:
+    cli
     hlt
-    jmp .stop
+    jmp .halt
 
 align 16
 koronos_ap_trampoline_gdtr:

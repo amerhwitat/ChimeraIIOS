@@ -118,3 +118,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(chimera_compat_syscall_translation_test PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 add_test(NAME chimera_compat_syscall_translation COMMAND chimera_compat_syscall_translation_test)
+
+add_executable(chimera_cpu_local_test
+  cpu_local_test.cpp
+  ../../kernel/core/cpu_local.cpp
+)
+target_include_directories(chimera_cpu_local_test PRIVATE
+  ${CMAKE_SOURCE_DIR}/kernel/include
+)
+target_compile_features(chimera_cpu_local_test PRIVATE cxx_std_20)
+target_compile_definitions(chimera_cpu_local_test PRIVATE CHIMERA_CPU_LOCAL_HOST_TEST)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(chimera_cpu_local_test PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME chimera_cpu_local COMMAND chimera_cpu_local_test)

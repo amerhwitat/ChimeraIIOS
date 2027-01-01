@@ -2,6 +2,7 @@
 #include "chimera/interrupt.h"
 #include "chimera/compat.h"
 #include "chimera/console_input.h"
+#include "chimera/cpu_local.h"
 
 /* Defined by kernel/arch/x86_64/interrupts.asm.  Keep this declaration at
  * global scope: placing it inside the anonymous namespace gives the symbol
@@ -25,10 +26,10 @@ struct idt_ptr64 {
     uint64_t base;
 } __attribute__((packed));
 
-static idt_gate64 g_idt[CHIMERA_IDT_ENTRIES];
-static idt_ptr64 g_idtr;
-static volatile uint32_t g_initialized = 0;
-static volatile uint32_t g_enabled = 0;
+alignas(16) static idt_gate64 g_idt[CHIMERA_CPU_LOCAL_MAX_CPUS][CHIMERA_IDT_ENTRIES];
+static idt_ptr64 g_idtr[CHIMERA_CPU_LOCAL_MAX_CPUS];
+static volatile uint32_t g_initialized[CHIMERA_CPU_LOCAL_MAX_CPUS] = {};
+static volatile uint32_t g_enabled[CHIMERA_CPU_LOCAL_MAX_CPUS] = {};
 static volatile uint32_t g_exceptions = 0;
 static volatile uint32_t g_irqs = 0;
 static volatile uint32_t g_soft = 0;
@@ -45,10 +46,18 @@ static bool is_exception(uint32_t v) {
 
 } // namespace
 
-extern "C" int chimera_interrupt_init(void) {
+extern "C" int chimera_interrupt_init_cpu(uint32_t logical_id) {
+    if (logical_id >= CHIMERA_CPU_LOCAL_MAX_CPUS) return -1;
+    chimera_cpu_local *cpu = chimera_cpu_local_by_id(logical_id);
+    chimera_cpu_local *current = chimera_cpu_local_current();
+    /* Preserve early BSP initialization before GS:0 is installed. APs must
+       always be bound to their own CPU-local block before loading an IDT. */
+    if ((!cpu && (logical_id != 0u || current)) ||
+        (cpu && current != cpu) || (!cpu && logical_id != 0u)) return -2;
+    idt_gate64 *table = g_idt[logical_id];
     for (uint32_t i = 0; i < CHIMERA_IDT_ENTRIES; ++i) {
         const uint64_t a = (uint64_t)chimera_isr_table[i];
-        idt_gate64 &g = g_idt[i];
+        idt_gate64 &g = table[i];
         g.offset_low = (uint16_t)(a & 0xFFFFu);
         g.selector = 0x08u;
         g.ist = 0;
@@ -60,32 +69,46 @@ extern "C" int chimera_interrupt_init(void) {
         g.offset_high = (uint32_t)(a >> 32);
         g.reserved = 0;
     }
-    g_idtr.limit = (uint16_t)(sizeof(g_idt) - 1u);
-    g_idtr.base = (uint64_t)g_idt;
-    lidt(&g_idtr);
-    g_initialized = 1;
-    g_enabled = 0;
+    idt_ptr64 &idtr = g_idtr[logical_id];
+    idtr.limit = (uint16_t)(sizeof(g_idt[logical_id]) - 1u);
+    idtr.base = (uint64_t)table;
+    lidt(&idtr);
+    g_initialized[logical_id] = 1;
+    g_enabled[logical_id] = 0;
     return 0;
 }
 
+extern "C" int chimera_interrupt_init(void) {
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    const uint32_t logical_id = cpu ? cpu->logical_id : 0u;
+    return chimera_interrupt_init_cpu(logical_id);
+}
+
 extern "C" int chimera_interrupt_enable(void) {
-    if (!g_initialized) return -1;
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    const uint32_t logical_id = cpu ? cpu->logical_id : 0u;
+    if (logical_id >= CHIMERA_CPU_LOCAL_MAX_CPUS || !g_initialized[logical_id]) return -1;
     __asm__ volatile("sti" ::: "memory");
-    g_enabled = 1;
+    g_enabled[logical_id] = 1;
     return 0;
 }
 
 extern "C" int chimera_interrupt_disable(void) {
     __asm__ volatile("cli" ::: "memory");
-    g_enabled = 0;
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    const uint32_t logical_id = cpu ? cpu->logical_id : 0u;
+    if (logical_id < CHIMERA_CPU_LOCAL_MAX_CPUS) g_enabled[logical_id] = 0;
     return 0;
 }
 
 extern "C" int chimera_interrupt_get_snapshot(chimera_interrupt_snapshot *out) {
     if (!out) return -1;
     out->abi = CHIMERA_INTERRUPT_ABI;
-    out->initialized = g_initialized;
-    out->enabled = g_enabled;
+    chimera_cpu_local *cpu = chimera_cpu_local_current();
+    const uint32_t logical_id = cpu ? cpu->logical_id : 0u;
+    if (logical_id >= CHIMERA_CPU_LOCAL_MAX_CPUS) return -2;
+    out->initialized = g_initialized[logical_id];
+    out->enabled = g_enabled[logical_id];
     out->idt_entries = CHIMERA_IDT_ENTRIES;
     out->exception_count = g_exceptions;
     out->hardware_irq_count = g_irqs;

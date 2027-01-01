@@ -27,6 +27,8 @@ typedef struct chimera_interrupt_snapshot {
 } chimera_interrupt_snapshot;
 
 int chimera_interrupt_init(void);
+/* Must be called on the target CPU after CPU-local GS binding. */
+int chimera_interrupt_init_cpu(uint32_t logical_id);
 int chimera_interrupt_enable(void);
 int chimera_interrupt_disable(void);
 int chimera_interrupt_get_snapshot(chimera_interrupt_snapshot *out);
