@@ -570,12 +570,55 @@ build_docker(){
   [[ -f "$SCRIPT_DIR/Dockerfile.comprehensive" ]] || { log_error 'Dockerfile.comprehensive not found'; exit 1; }
   # Reclaim stale Docker storage before allocating space for a fresh image.
   docker_cleanup_unused "before Docker image build"
+  # Stream the runtime stage's root filesystem out of BuildKit and import it as
+  # one local image layer. Per-layer OCI image export (`docker build -t`) stalls
+  # at "#50 exporting layers" on hosted Azure runners whose overlay driver
+  # reports `Native Overlay Diff: false`, while BuildKit's rootfs tar stream and
+  # `docker export` complete in seconds there. Keep ENV/WORKDIR/EXPOSE/ENTRYPOINT/
+  # CMD/LABEL in sync with Dockerfile.comprehensive's runtime stage so --iso-only
+  # and push_docker_image see the same runtime image metadata as before.
   start_watchdog "Docker BuildKit image build"; set +e
-  local build_opts=()
-  docker buildx version >/dev/null 2>&1 && build_opts=(--progress=plain)
+  local build_opts=(--target runtime --output type=tar,dest=-)
+  docker buildx version >/dev/null 2>&1 && build_opts+=(--progress=plain)
   [[ "${CHIMERA_DOCKER_NO_CACHE:-0}" == 1 ]] && build_opts+=(--no-cache)
-  BUILDKIT_PROGRESS=plain docker build "${build_opts[@]}" --build-arg "CHIMERA_STRICT_COMMAND_PROVIDERS=${CHIMERA_STRICT_COMMAND_PROVIDERS:-0}" --build-arg "CHIMERA_STRICT_ISA_SMOKES=${CHIMERA_STRICT_ISA_SMOKES:-0}" -f "$SCRIPT_DIR/Dockerfile.comprehensive" -t "$DOCKER_IMAGE:$DOCKER_TAG" -t "$DOCKER_IMAGE:latest" "$SCRIPT_DIR" 2>&1 | tee "$LOG_DIR/docker-build.log"
-  local rc="${PIPESTATUS[0]}"; set -e; stop_watchdog; ((rc==0)) || { log_error "Docker build failed; full log: $LOG_DIR/docker-build.log"; exit "$rc"; }
+  local import_opts=(
+    --change "ENV DEBIAN_FRONTEND=noninteractive"
+    --change "ENV CHIMERA_BUILD=1"
+    --change "ENV CHIMERA_COMPREHENSIVE=1"
+    --change "ENV CHIMERA_ENV=runtime"
+    --change "ENV BUILD_REPOS_DIR=/build/repos"
+    --change "ENV INSTALL_DIR=/opt/chimera"
+    --change "ENV APPS_DIR=/opt/chimera/applications"
+    --change "ENV SRC_DIR=/src/chimera"
+    --change "ENV PIP_BREAK_SYSTEM_PACKAGES=1"
+    --change "ENV VIRTUAL_ENV=/opt/chimera/venv"
+    --change "ENV PATH=/opt/chimera/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    --change "WORKDIR /workspace"
+    --change "EXPOSE 8000 8080 9000 9001 5000 3000"
+    --change 'LABEL maintainer="Amer Abdullah Suleiman Hwitat <amer.hwitat@proton.me>"'
+    --change 'LABEL description="Comprehensive Chimera II OS - All GitHub Repositories Integrated"'
+    --change 'LABEL version="1.0.0"'
+    --change 'LABEL location="Amman 11814/Jordan"'
+    --change 'ENTRYPOINT ["/bin/bash", "/opt/chimera/scripts/init-chimera.sh"]'
+    --change 'CMD ["/bin/bash"]'
+  )
+  # BuildKit writes tar bytes only to stdout and --progress=plain only to stderr.
+  # Never merge stderr into stdout here: that would corrupt the tar stream.
+  # Write both streams synchronously to the log (no async process substitution
+  # that could still be flushing when PIPESTATUS is read or cleanup runs).
+  BUILDKIT_PROGRESS=plain docker buildx build "${build_opts[@]}" --build-arg "CHIMERA_STRICT_COMMAND_PROVIDERS=${CHIMERA_STRICT_COMMAND_PROVIDERS:-0}" --build-arg "CHIMERA_STRICT_ISA_SMOKES=${CHIMERA_STRICT_ISA_SMOKES:-0}" -f "$SCRIPT_DIR/Dockerfile.comprehensive" "$SCRIPT_DIR" 2>"$LOG_DIR/docker-build.log" | docker import "${import_opts[@]}" - "$DOCKER_IMAGE:$DOCKER_TAG" >>"$LOG_DIR/docker-build.log" 2>&1
+  local st=("${PIPESTATUS[@]}")
+  set -e; stop_watchdog
+  if (( st[0] != 0 || st[1] != 0 )); then
+    tail -n 80 "$LOG_DIR/docker-build.log" >&2 || true
+    log_error "Docker build/import failed (buildx=${st[0]} import=${st[1]}); full log: $LOG_DIR/docker-build.log"
+    exit 1
+  fi
+  docker image inspect "$DOCKER_IMAGE:$DOCKER_TAG" >/dev/null 2>&1 || { log_error "Imported Docker image missing: $DOCKER_IMAGE:$DOCKER_TAG"; exit 1; }
+  if [[ "$DOCKER_TAG" != "latest" ]]; then
+    docker tag "$DOCKER_IMAGE:$DOCKER_TAG" "$DOCKER_IMAGE:latest" || { log_error "Failed to tag $DOCKER_IMAGE:latest"; exit 1; }
+  fi
+  tail -n 5 "$LOG_DIR/docker-build.log" || true
 }
 
 export_rootfs(){

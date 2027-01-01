@@ -46,6 +46,19 @@ class BuildPipelineContractTests(unittest.TestCase):
         self.assertIn('docker export "$cname"', self.script)
         self.assertNotIn('chimera_export_docker_rootfs "$DOCKER_IMAGE:$DOCKER_TAG"', self.script)
 
+    def test_docker_image_streams_runtime_rootfs_tar_into_docker_import(self):
+        start = self.script.index('build_docker(){')
+        end = self.script.index('\nexport_rootfs(){', start)
+        body = self.script[start:end]
+        self.assertIn('--target runtime --output type=tar,dest=-', body)
+        self.assertIn('docker buildx build "${build_opts[@]}"', body)
+        self.assertIn('docker import "${import_opts[@]}" - "$DOCKER_IMAGE:$DOCKER_TAG"', body)
+        self.assertIn('ENTRYPOINT ["/bin/bash", "/opt/chimera/scripts/init-chimera.sh"]', body)
+        self.assertIn('docker tag "$DOCKER_IMAGE:$DOCKER_TAG" "$DOCKER_IMAGE:latest"', body)
+        # stderr carries BuildKit progress and must never enter the tar pipe.
+        self.assertNotIn('2>&1 | docker import', body)
+        self.assertNotIn('-t "$DOCKER_IMAGE:$DOCKER_TAG" -t "$DOCKER_IMAGE:latest"', body)
+
     def test_optional_isa_research_uses_defined_logger(self):
         self.assertNotRegex(self.script, r"\blog_warn\s")
         self.assertIn('log_warning "Online ISA research failed;', self.script)
