@@ -139,7 +139,9 @@ extern "C" int chimera_cpu_local_bind(uint32_t logical_id) {
 #endif
 #endif
     cpu->online = 1;
+#if !defined(CHIMERA_CPU_LOCAL_HOST_TEST) && defined(__x86_64__)
     __asm__ volatile("outb %0, $0xE9" : : "a"((uint8_t)'4'));
+#endif
     return 0;
 }
 
