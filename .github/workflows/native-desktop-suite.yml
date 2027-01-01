@@ -37,7 +37,9 @@ jobs:
       - name: Validate desktop session launcher syntax
         run: bash -n desktop/x11/start-session.sh tools/desktop/set-default-desktop.sh
       - name: Install native build tools
-        run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config
+        run: sudo apt-get update && sudo apt-get install --yes build-essential cmake python3 libgtk-4-dev librsvg2-common xvfb libgl1-mesa-dev libglfw3-dev libopencv-dev mesa-utils pkg-config python3-pytest
+      - name: Test Arabic RTL, opacity and desktop drag/drop contracts
+        run: python3 -m pytest -q tests/desktop/test_arabic_desktop_contract.py tests/desktop/test_aurora_opacity_drag_drop.py
       - name: Compile Aurora native desktop components
         env:
           CHIMERA_DESKTOP_BUILD_DIR: ${{ runner.temp }}/chimera-desktop
@@ -117,7 +119,6 @@ jobs:
             $(pkg-config --libs gtk4) -o "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell"
           xvfb-run -a "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell" --desktop=aurora --self-test
           xvfb-run -a "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell" --desktop=marine --self-test
-          xvfb-run -a "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell" --desktop=freexp --self-test
           xvfb-run -a "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell" --desktop=freexp --self-test
           xvfb-run -a "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell" --desktop=freewin11 --self-test
           if "$CHIMERA_DESKTOP_BUILD_DIR/bin/chimera-desktop-shell" --desktop=invalid --self-test; then
