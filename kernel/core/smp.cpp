@@ -256,7 +256,6 @@ static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
         if (shared) shared->ap_dpc_status = 0xFFFFFFFFu;
         return;
     }
-    out8(0xE9, 'G');
     shared->ap_dpc_cpu = current->logical_id;
     __asm__ volatile("mfence" ::: "memory");
     shared->ap_dpc_status = 2u;
@@ -265,18 +264,12 @@ static void smp_ap_dpc_callback(chimera_dpc_id, void *context) {
 extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     SharedState *shared = static_cast<SharedState *>(opaque);
     if (!shared) return;
-    out8(0xE9, 'A');
     int rc = chimera_cpu_local_register_ap(1u, shared->ap_apic_id);
-    out8(0xE9, 'B');
-    out8(0xE9, '0' + static_cast<uint8_t>(chimera_cpu_local_count()));
-    out8(0xE9, '0' + static_cast<uint8_t>(shared->ap_apic_id & 0xFu));
     if (rc == 0) {
         rc = chimera_cpu_local_bind(1u);
-        out8(0xE9, 'C');
     }
     if (rc == 0) {
         rc = chimera_interrupt_init_cpu(1u);
-        out8(0xE9, 'D');
     }
     if (rc != 0) {
         shared->ap_dpc_status = 0xFFFFFFFFu;
@@ -284,9 +277,7 @@ extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     }
     shared->ap_dpc_status = 1u;
     __asm__ volatile("mfence" ::: "memory");
-    out8(0xE9, 'E');
     const uint32_t ran = chimera_dpc_run_on_cpu(1u, 1u);
-    out8(0xE9, 'F');
     if (ran != 1u && shared->ap_dpc_status != 2u)
         shared->ap_dpc_status = 0xFFFFFFFFu;
 }
@@ -369,8 +360,6 @@ extern "C" int koronos_smp_selftest(void) {
             debug_write("[SMP ] FAIL: CPU-local/DPC bootstrap setup failed");
             break;
         }
-        out8(0xE9, 'P');
-        debug_u32(" count=", chimera_cpu_local_count());
         state.bsp_tsc_at_sipi = rdtsc64();
         install_trampoline();
 
