@@ -395,11 +395,13 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build alacritty https://github.com/alacritty/alacritty.git || log "Alacritty source build unavailable; package/binary fallback required"
   source_build wezterm https://github.com/wezterm/wezterm.git || log "WezTerm source build unavailable; package/binary fallback required"
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
-  # Ghostty development (post-1.2.3) requires libadwaita >= 1.7, while the
-  # Ubuntu 24.04 builder provides 1.5. Pin the v1.2.3 release whose Blueprint
-  # UI files target libadwaita 1.5 / Blueprint 0.16; the installed compiler
-  # remains compatible.
-  source_build ghostty https://github.com/ghostty-org/ghostty.git v1.2.3 || log "Ghostty source build unavailable; package/binary fallback required"
+  # Ghostty 1.4.x requires GTK 4.18 / libadwaita 1.7, while the Ubuntu 24.04
+  # builder provides GTK 4.14 / libadwaita 1.5. Pin v1.3.1: its release notes
+  # keep the GTK 4.14 / libadwaita 1.5 requirement, and its build.zig.zon hosts
+  # every Zig dependency on deps.files.ghostty.org. The v1.2.3 pin failed
+  # deterministically on a 404 iTerm2-Color-Schemes themes release asset and an
+  # unreachable Codeberg git dependency (EndOfStream).
+  source_build ghostty https://github.com/ghostty-org/ghostty.git v1.3.1 || log "Ghostty source build unavailable; package/binary fallback required"
 fi
 # The desktop registry is only complete when every entry resolves to a real
 # executable for this target architecture. Missing providers stop ISO staging.
