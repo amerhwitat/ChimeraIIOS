@@ -268,6 +268,8 @@ extern "C" void koronos_smp_ap_c_entry(void *opaque) {
     out8(0xE9, 'A');
     int rc = chimera_cpu_local_register_ap(1u, shared->ap_apic_id);
     out8(0xE9, 'B');
+    out8(0xE9, '0' + static_cast<uint8_t>(chimera_cpu_local_count()));
+    out8(0xE9, '0' + static_cast<uint8_t>(shared->ap_apic_id & 0xFu));
     if (rc == 0) {
         rc = chimera_cpu_local_bind(1u);
         out8(0xE9, 'C');
