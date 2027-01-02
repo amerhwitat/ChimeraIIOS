@@ -295,12 +295,32 @@ source_build(){
       DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${contour_packages[@]}" || {
         log "Unable to install Contour's complete Qt6 build dependencies"; return 1;
       }
+      # Current Contour requires CMake >= 3.25 and its Linux preset uses
+      # preset schema v6. Ubuntu 22.04's archive CMake is 3.22, so provision
+      # a compatible isolated CMake instead of failing before configuration.
+      local cmake_version
+      cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
+      if [[ "$(printf '%s\n' 3.25 "$cmake_version" | sort -V | head -n1)" != "3.25" ]]; then
+        log "System CMake $cmake_version is too old for Contour; installing isolated CMake 3.x"
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip || {
+          log "Unable to install pip for the Contour CMake toolchain"; return 1;
+        }
+        python3 -m pip install --disable-pip-version-check --no-warn-script-location \
+          --target "$CACHE/contour-cmake" 'cmake>=3.25,<4' || {
+            log "Unable to provision CMake >=3.25 for Contour"; return 1;
+          }
+        export PATH="$CACHE/contour-cmake/bin:$PATH"
+      fi
+      cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
+      [[ "$(printf '%s\n' 3.25 "$cmake_version" | sort -V | head -n1)" == "3.25" ]] || {
+        log "Contour requires CMake >=3.25; active version is $cmake_version"; return 1;
+      }
       # Contour's own dependency preparer fetches the exact libunicode and GSL
       # versions expected by the checked-out source tree.
       (cd "$src" && PREPARE_ONLY_EMBEDS=ON QTVER=6 sh scripts/install-deps.sh) || {
         log "Contour embedded dependency preparation failed"; return 1;
       }
-      log "Configuring Contour with its maintained gcc-release preset"
+      log "Configuring Contour with its maintained gcc-release preset using CMake $cmake_version"
       (cd "$src" && cmake --preset gcc-release -DCONTOUR_TESTING=OFF \
         -DCONTOUR_INSTALL_TOOLS=OFF -DPEDANTIC_COMPILER=OFF \
         -DPEDANTIC_COMPILER_WERROR=OFF -DCONTOUR_EXTENSIONS=OFF \
