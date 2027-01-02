@@ -1,0 +1,439 @@
+{
+  "schema": "CHM-COMMAND-TRANSLATION-1",
+  "product": "Chimera II OS",
+  "scope": "Common command translation map for Linux, Windows, and macOS shells. Best-effort; flag semantics can differ. Unmapped commands pass through unchanged.",
+  "targets": [
+    "linux",
+    "windows",
+    "macos"
+  ],
+  "translations": [
+    {
+      "canonical": "list_files",
+      "linux": "ls",
+      "macos": "ls",
+      "windows": "dir",
+      "notes": "List directory contents"
+    },
+    {
+      "canonical": "change_dir",
+      "linux": "cd",
+      "macos": "cd",
+      "windows": "cd",
+      "notes": "Change directory"
+    },
+    {
+      "canonical": "print_working_dir",
+      "linux": "pwd",
+      "macos": "pwd",
+      "windows": "cd",
+      "notes": "Print current directory"
+    },
+    {
+      "canonical": "copy",
+      "linux": "cp",
+      "macos": "cp",
+      "windows": "copy",
+      "notes": "Copy files"
+    },
+    {
+      "canonical": "copy_recursive",
+      "linux": "cp -R",
+      "macos": "cp -R",
+      "windows": "xcopy /E /I",
+      "notes": "Copy directories recursively"
+    },
+    {
+      "canonical": "move",
+      "linux": "mv",
+      "macos": "mv",
+      "windows": "move",
+      "notes": "Move/rename"
+    },
+    {
+      "canonical": "remove_file",
+      "linux": "rm",
+      "macos": "rm",
+      "windows": "del",
+      "notes": "Remove file"
+    },
+    {
+      "canonical": "remove_dir",
+      "linux": "rm -rf",
+      "macos": "rm -rf",
+      "windows": "rmdir /S /Q",
+      "notes": "Remove directory tree"
+    },
+    {
+      "canonical": "make_dir",
+      "linux": "mkdir -p",
+      "macos": "mkdir -p",
+      "windows": "mkdir",
+      "notes": "Create directory"
+    },
+    {
+      "canonical": "cat",
+      "linux": "cat",
+      "macos": "cat",
+      "windows": "type",
+      "notes": "Print file contents"
+    },
+    {
+      "canonical": "view_pager",
+      "linux": "less",
+      "macos": "less",
+      "windows": "more",
+      "notes": "Page through output"
+    },
+    {
+      "canonical": "find_files",
+      "linux": "find . -name",
+      "macos": "find . -name",
+      "windows": "dir /S /B",
+      "notes": "Find files by name"
+    },
+    {
+      "canonical": "search_text",
+      "linux": "grep -R",
+      "macos": "grep -R",
+      "windows": "findstr /S /N",
+      "notes": "Search text in files"
+    },
+    {
+      "canonical": "clear_screen",
+      "linux": "clear",
+      "macos": "clear",
+      "windows": "cls",
+      "notes": "Clear terminal"
+    },
+    {
+      "canonical": "echo",
+      "linux": "echo",
+      "macos": "echo",
+      "windows": "echo",
+      "notes": "Print text"
+    },
+    {
+      "canonical": "env",
+      "linux": "env",
+      "macos": "env",
+      "windows": "set",
+      "notes": "Show environment variables"
+    },
+    {
+      "canonical": "set_env",
+      "linux": "export",
+      "macos": "export",
+      "windows": "set",
+      "notes": "Set environment variable"
+    },
+    {
+      "canonical": "which",
+      "linux": "which",
+      "macos": "which",
+      "windows": "where",
+      "notes": "Locate command"
+    },
+    {
+      "canonical": "process_list",
+      "linux": "ps aux",
+      "macos": "ps aux",
+      "windows": "tasklist",
+      "notes": "List processes"
+    },
+    {
+      "canonical": "kill_process",
+      "linux": "kill",
+      "macos": "kill",
+      "windows": "taskkill /PID",
+      "notes": "Terminate process by id"
+    },
+    {
+      "canonical": "kill_process_force",
+      "linux": "kill -9",
+      "macos": "kill -9",
+      "windows": "taskkill /F /PID",
+      "notes": "Force terminate process"
+    },
+    {
+      "canonical": "network_config",
+      "linux": "ip addr",
+      "macos": "ifconfig",
+      "windows": "ipconfig",
+      "notes": "Show network interfaces"
+    },
+    {
+      "canonical": "network_routes",
+      "linux": "ip route",
+      "macos": "netstat -rn",
+      "windows": "route print",
+      "notes": "Show routes"
+    },
+    {
+      "canonical": "ping",
+      "linux": "ping -c 4",
+      "macos": "ping -c 4",
+      "windows": "ping -n 4",
+      "notes": "Ping host"
+    },
+    {
+      "canonical": "dns_lookup",
+      "linux": "dig",
+      "macos": "dig",
+      "windows": "nslookup",
+      "notes": "DNS lookup"
+    },
+    {
+      "canonical": "curl",
+      "linux": "curl",
+      "macos": "curl",
+      "windows": "curl",
+      "notes": "HTTP transfer"
+    },
+    {
+      "canonical": "download",
+      "linux": "wget",
+      "macos": "curl -O",
+      "windows": "curl -O",
+      "notes": "Download file"
+    },
+    {
+      "canonical": "archive_extract",
+      "linux": "unzip",
+      "macos": "unzip",
+      "windows": "tar -xf",
+      "notes": "Extract archive"
+    },
+    {
+      "canonical": "archive_create",
+      "linux": "zip -r",
+      "macos": "zip -r",
+      "windows": "tar -a -c -f",
+      "notes": "Create archive"
+    },
+    {
+      "canonical": "tar_create",
+      "linux": "tar -czf",
+      "macos": "tar -czf",
+      "windows": "tar -czf",
+      "notes": "Create tar.gz"
+    },
+    {
+      "canonical": "tar_extract",
+      "linux": "tar -xzf",
+      "macos": "tar -xzf",
+      "windows": "tar -xzf",
+      "notes": "Extract tar.gz"
+    },
+    {
+      "canonical": "disk_usage",
+      "linux": "du -sh",
+      "macos": "du -sh",
+      "windows": "dir /S",
+      "notes": "Disk usage (approximate on Windows)"
+    },
+    {
+      "canonical": "disk_free",
+      "linux": "df -h",
+      "macos": "df -h",
+      "windows": "wmic logicaldisk get size,freespace,caption",
+      "notes": "Free disk space"
+    },
+    {
+      "canonical": "system_info",
+      "linux": "uname -a",
+      "macos": "uname -a",
+      "windows": "ver",
+      "notes": "System version/info"
+    },
+    {
+      "canonical": "hostname",
+      "linux": "hostname",
+      "macos": "hostname",
+      "windows": "hostname",
+      "notes": "Host name"
+    },
+    {
+      "canonical": "whoami",
+      "linux": "whoami",
+      "macos": "whoami",
+      "windows": "whoami",
+      "notes": "Current user"
+    },
+    {
+      "canonical": "permissions",
+      "linux": "chmod",
+      "macos": "chmod",
+      "windows": "icacls",
+      "notes": "Change permissions/ACL"
+    },
+    {
+      "canonical": "owner",
+      "linux": "chown",
+      "macos": "chown",
+      "windows": "icacls /setowner",
+      "notes": "Change owner"
+    },
+    {
+      "canonical": "symlink",
+      "linux": "ln -s",
+      "macos": "ln -s",
+      "windows": "mklink",
+      "notes": "Create symbolic link"
+    },
+    {
+      "canonical": "open_file",
+      "linux": "xdg-open",
+      "macos": "open",
+      "windows": "start",
+      "notes": "Open file/URL with default app"
+    },
+    {
+      "canonical": "package_install",
+      "linux": "apt-get install",
+      "macos": "brew install",
+      "windows": "winget install",
+      "notes": "Install package (manager-specific)"
+    },
+    {
+      "canonical": "package_search",
+      "linux": "apt-cache search",
+      "macos": "brew search",
+      "windows": "winget search",
+      "notes": "Search packages"
+    },
+    {
+      "canonical": "service_list",
+      "linux": "systemctl list-units --type=service",
+      "macos": "launchctl list",
+      "windows": "sc query",
+      "notes": "List services"
+    },
+    {
+      "canonical": "service_start",
+      "linux": "systemctl start",
+      "macos": "launchctl start",
+      "windows": "sc start",
+      "notes": "Start service"
+    },
+    {
+      "canonical": "service_stop",
+      "linux": "systemctl stop",
+      "macos": "launchctl stop",
+      "windows": "sc stop",
+      "notes": "Stop service"
+    },
+    {
+      "canonical": "reboot",
+      "linux": "shutdown -r now",
+      "macos": "sudo shutdown -r now",
+      "windows": "shutdown /r /t 0",
+      "notes": "Reboot system"
+    },
+    {
+      "canonical": "shutdown",
+      "linux": "shutdown -h now",
+      "macos": "sudo shutdown -h now",
+      "windows": "shutdown /s /t 0",
+      "notes": "Shutdown system"
+    },
+    {
+      "canonical": "sleep",
+      "linux": "sleep",
+      "macos": "sleep",
+      "windows": "timeout /t",
+      "notes": "Pause/sleep"
+    },
+    {
+      "canonical": "date",
+      "linux": "date",
+      "macos": "date",
+      "windows": "date /t",
+      "notes": "Show date/time"
+    },
+    {
+      "canonical": "tail",
+      "linux": "tail -n 50",
+      "macos": "tail -n 50",
+      "windows": "powershell -Command Get-Content -Tail 50",
+      "notes": "Show file tail"
+    },
+    {
+      "canonical": "head",
+      "linux": "head -n 50",
+      "macos": "head -n 50",
+      "windows": "powershell -Command Get-Content -TotalCount 50",
+      "notes": "Show file head"
+    },
+    {
+      "canonical": "touch",
+      "linux": "touch",
+      "macos": "touch",
+      "windows": "type nul >",
+      "notes": "Create empty file / update timestamp"
+    },
+    {
+      "canonical": "list_drives",
+      "linux": "lsblk",
+      "macos": "diskutil list",
+      "windows": "wmic logicaldisk get name",
+      "notes": "List disks/drives"
+    },
+    {
+      "canonical": "current_user_id",
+      "linux": "id",
+      "macos": "id",
+      "windows": "whoami /all",
+      "notes": "User identity details"
+    },
+    {
+      "canonical": "text_replace",
+      "linux": "sed -i",
+      "macos": "sed -i ''",
+      "windows": "powershell -Command (Get-Content f) -replace 'a','b' | Set-Content f",
+      "notes": "In-place text replace (syntax differs)"
+    },
+    {
+      "canonical": "copy_clipboard",
+      "linux": "xclip -selection clipboard",
+      "macos": "pbcopy",
+      "windows": "clip",
+      "notes": "Copy stdin to clipboard"
+    },
+    {
+      "canonical": "paste_clipboard",
+      "linux": "xclip -selection clipboard -o",
+      "macos": "pbpaste",
+      "windows": "powershell -Command Get-Clipboard",
+      "notes": "Paste clipboard"
+    },
+    {
+      "canonical": "superuser",
+      "linux": "sudo",
+      "macos": "sudo",
+      "windows": "runas /user:Administrator",
+      "notes": "Elevate privileges"
+    },
+    {
+      "canonical": "file_stat",
+      "linux": "stat",
+      "macos": "stat",
+      "windows": "dir /Q",
+      "notes": "File metadata"
+    },
+    {
+      "canonical": "md5",
+      "linux": "md5sum",
+      "macos": "md5",
+      "windows": "certutil -hashfile",
+      "notes": "Hash file (args differ)"
+    },
+    {
+      "canonical": "sha256",
+      "linux": "sha256sum",
+      "macos": "shasum -a 256",
+      "windows": "certutil -hashfile",
+      "notes": "Hash file SHA-256 (args differ)"
+    }
+  ]
+}
