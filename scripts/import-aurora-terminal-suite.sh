@@ -256,12 +256,19 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2" ref="${3:-}"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then
+  if [[ ! -d "$src/.git" ]]; then
     log "Cloning $id from $url${ref:+ at $ref}"
+    rm -rf "$src"
     if [[ -n "$ref" ]]; then git clone --depth 1 --branch "$ref" "$url" "$src"; else git clone --depth 1 "$url" "$src"; fi
+  elif [[ "$id" == contour ]]; then
+    # A cached shallow checkout can otherwise keep retrying the same broken
+    # revision forever after the importer itself has been updated.
+    log "Refreshing cached Contour source to the current upstream revision"
+    git -C "$src" fetch --depth 1 origin || { log "Unable to refresh cached Contour source"; return 1; }
+    git -C "$src" reset --hard FETCH_HEAD || { log "Unable to reset cached Contour source"; return 1; }
   elif [[ -n "$ref" ]]; then
-    git -C "$src" fetch --depth 1 origin "refs/tags/$ref"
-    git -C "$src" checkout --detach FETCH_HEAD
+    git -C "$src" fetch --depth 1 origin "refs/tags/$ref" || { log "Unable to refresh cached $ref tag for $id"; return 1; }
+    git -C "$src" checkout --detach FETCH_HEAD || { log "Unable to check out $ref for $id"; return 1; }
   fi
   case "$id" in
     alacritty)
@@ -284,36 +291,129 @@ source_build(){
       install -m 0755 "$src/target/release/wezterm-gui" "$PREFIX/bin/wezterm" ;;
     contour)
       ensure_terminal_build_dependencies || return 1
-      # Contour is a Qt 6 application. Install its renderer/text dependencies
-      # before configuring so CMake can resolve the Qt6 component packages.
-      if ! find /usr /opt -name Qt6Config.cmake -print -quit 2>/dev/null | grep -q .; then
-        if have apt-get; then
-          log "Installing Qt6 development toolchain required by Contour"
-          apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-tools-dev-tools \
-            qt6-declarative-dev qt6-wayland-dev libqt6svg6-dev libqt6opengl6-dev \
-            libfontconfig1-dev libfreetype6-dev libharfbuzz-dev cmake ninja-build \
-            libxcb-cursor-dev || { log "Unable to install complete Qt6/Contour development dependencies"; return 1; }
-        else
-          log "Qt6Config.cmake is missing and apt-get is unavailable; Contour cannot be built"
-          return 1
-        fi
+      # Follow Contour's maintained Ubuntu dependency recipe. The project now
+      # requires Qt Quick/QML, Multimedia, ShaderTools, Cairo, libunicode and
+      # GSL in addition to the basic Qt6 widgets packages; the former minimal
+      # package list allowed CMake to start but could not produce the GUI target.
+      if ! have apt-get; then log "apt-get is required to provision Contour build dependencies"; return 1; fi
+      log "Installing Contour's Ubuntu Qt6/C++23 build dependencies"
+      apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
+      local -a contour_packages=(
+        build-essential cmake ninja-build pkg-config extra-cmake-modules g++
+        libc6-dev libcairo2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev
+        libssh2-1-dev libpng-dev libssl-dev zlib1g-dev libsystemd-dev libutempter-dev
+        libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libyaml-cpp-dev
+        libgl1-mesa-dev libglvnd-dev libqt6opengl6-dev qt6-base-dev qt6-base-dev-tools
+        qt6-base-private-dev qt6-declarative-dev qt6-multimedia-dev qt6-qpa-plugins
+        qt6-shadertools-dev qt6-svg-dev qt6-wayland-dev
+        libwayland-dev wayland-protocols
+        qml6-module-qt-labs-platform qml6-module-qtqml-workerscript
+        qml6-module-qtquick-controls qml6-module-qtquick-layouts
+        qml6-module-qtmultimedia qml6-module-qtquick-templates
+        qml6-module-qtquick-window catch2 libxcb-cursor-dev
+      )
+      # Ubuntu shipped qt6-wayland-dev-tools only through 24.10; newer
+      # releases include qtwaylandscanner in qt6-wayland-dev. Debian also
+      # does not use this Ubuntu-only package split.
+      local distro_id release_id
+      distro_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+      release_id="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
+      if [[ "$distro_id" == ubuntu ]]; then
+        case "$release_id" in
+          22.04|22.10|23.04|23.10|24.04|24.10) contour_packages+=(qt6-wayland-dev-tools) ;;
+        esac
       fi
-      log "Configuring Contour with optional bundled WASI status-line extensions disabled"
-      (cd "$src" && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCONTOUR_EXTENSIONS_BUNDLED=OFF) || {
-          log "Contour CMake configure failed; inspect $src/build/CMakeFiles/CMakeConfigureLog.yaml"
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${contour_packages[@]}" || {
+        log "Unable to install Contour's complete Qt6 build dependencies"; return 1;
+      }
+      # Current Contour requires CMake >= 3.25 and its Linux preset uses
+      # preset schema v6. Ubuntu 22.04's archive CMake is 3.22, so provision
+      # a compatible isolated CMake instead of failing before configuration.
+      local cmake_version
+      cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
+      if [[ "$(printf '%s\n' 3.25 "$cmake_version" | sort -V | head -n1)" != "3.25" ]]; then
+        log "System CMake $cmake_version is too old for Contour; installing isolated CMake 3.x"
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip || {
+          log "Unable to install pip for the Contour CMake toolchain"; return 1;
+        }
+        python3 -m pip install --disable-pip-version-check --no-warn-script-location \
+          --target "$CACHE/contour-cmake" 'cmake>=3.25,<4' || {
+            log "Unable to provision CMake >=3.25 for Contour"; return 1;
+          }
+        # pip --target installs both the cmake Python module and its launcher
+        # under this cache root; expose the module so the launcher can import it.
+        export PYTHONPATH="$CACHE/contour-cmake${PYTHONPATH:+:$PYTHONPATH}"
+        export PATH="$CACHE/contour-cmake/bin:$PATH"
+      fi
+      cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
+      [[ "$(printf '%s\n' 3.25 "$cmake_version" | sort -V | head -n1)" == "3.25" ]] || {
+        log "Contour requires CMake >=3.25; active version is $cmake_version"; return 1;
+      }
+      # Contour's own dependency preparer fetches the exact libunicode and GSL
+      # versions expected by the checked-out source tree.
+      (cd "$src" && PREPARE_ONLY_EMBEDS=ON QTVER=6 sh scripts/install-deps.sh) || {
+        log "Contour embedded dependency preparation failed"; return 1;
+      }
+      log "Configuring Contour with its maintained gcc-release preset using CMake $cmake_version"
+      (cd "$src" && cmake --preset gcc-release -DCONTOUR_TESTING=OFF \
+        -DCONTOUR_INSTALL_TOOLS=OFF -DPEDANTIC_COMPILER=OFF \
+        -DPEDANTIC_COMPILER_WERROR=OFF -DCONTOUR_EXTENSIONS=OFF \
+        -DCONTOUR_EXTENSIONS_BUNDLED=OFF -DCONTOUR_WITH_SYSTEMD=OFF) || {
+          log "Contour CMake preset configuration failed; inspect $src/out/gcc-release/CMakeFiles/CMakeConfigureLog.yaml"
           return 1
         }
-      cmake --build "$src/build" --parallel "$(nproc)" --target contour || {
-        log "Contour compile/link failed; inspect $src/build/ and $CACHE"
+      cmake --build "$src/out/gcc-release" --parallel "$(nproc)" --target contour || {
+        log "Contour compile/link failed; inspect $src/out/gcc-release/ and $CACHE"
         return 1
       }
       local contour_bin=""
-      contour_bin="$(find "$src/build" -type f -name contour -perm -111 -print -quit)"
-      [[ -n "$contour_bin" ]] || { log "Contour build succeeded but no executable named contour was produced"; return 1; }
+      contour_bin="$(find "$src/out/gcc-release" -type f -name contour -perm -111 -print -quit)"
+      [[ -n "$contour_bin" ]] || { log "Contour build completed but its documented gcc-release output contains no executable named contour"; return 1; }
       install -m 0755 "$contour_bin" "$PREFIX/bin/contour"
+      ;;
+    ptyxis)
+      # Ptyxis is not available in every build-host archive (notably older
+      # Ubuntu releases), so build the real upstream GTK4 terminal instead
+      # of allowing the registry entry to remain an unresolved placeholder.
+      if ! have apt-get; then log "apt-get is required to provision Ptyxis build dependencies"; return 1; fi
+      apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Ptyxis dependencies"; return 1; }
+      local -a ptyxis_packages=(
+        build-essential pkg-config gettext appstream desktop-file-utils
+        meson ninja-build libglib2.0-dev libgtk-4-dev libadwaita-1-dev
+        libjson-glib-dev libportal-gtk4-dev libvte-2.91-gtk4-dev
+      )
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${ptyxis_packages[@]}" || {
+        log "Unable to install Ptyxis GTK4/libadwaita/VTE build dependencies"; return 1;
+      }
+      local meson_version
+      meson_version="$(meson --version 2>/dev/null || printf '0.0.0')"
+      if [[ "$(printf '%s\\n' 1.0.0 "$meson_version" | sort -V | head -n1)" != "1.0.0" ]]; then
+        log "System Meson $meson_version is too old for Ptyxis; installing isolated Meson"
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip || {
+          log "Unable to install pip for the Ptyxis Meson toolchain"; return 1;
+        }
+        python3 -m pip install --disable-pip-version-check --no-warn-script-location \
+          --target "$CACHE/ptyxis-meson" 'meson>=1.0,<2' || {
+            log "Unable to provision Meson >=1.0 for Ptyxis"; return 1;
+          }
+        export PYTHONPATH="$CACHE/ptyxis-meson${PYTHONPATH:+:$PYTHONPATH}"
+        export PATH="$CACHE/ptyxis-meson/bin:$PATH"
+      fi
+      meson_version="$(meson --version)"
+      [[ "$(printf '%s\\n' 1.0.0 "$meson_version" | sort -V | head -n1)" == "1.0.0" ]] || {
+        log "Ptyxis requires Meson >=1.0; active version is $meson_version"; return 1;
+      }
+      log "Configuring upstream Ptyxis with Meson $meson_version"
+      (cd "$src" && meson setup _build --prefix=/usr --buildtype=release) || {
+        log "Ptyxis Meson configuration failed; inspect $src/_build/meson-logs/meson-log.txt"; return 1;
+      }
+      meson compile -C "$src/_build" --jobs "$(nproc)" || {
+        log "Ptyxis compile failed; inspect $src/_build/meson-logs"; return 1;
+      }
+      local ptyxis_bin=""
+      ptyxis_bin="$(find "$src/_build" -type f -name ptyxis -perm -111 -print -quit)"
+      [[ -n "$ptyxis_bin" ]] || { log "Ptyxis build completed without producing an executable named ptyxis"; return 1; }
+      install -m 0755 "$ptyxis_bin" "$PREFIX/bin/ptyxis"
       ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
@@ -355,7 +455,18 @@ source_build(){
         return 1
       fi
       mkdir -p "$zig_python"
-      "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
+      # PyPI yanked ziglang 0.17.0 because its upload was incomplete and
+      # explicitly recommends 0.17.1. Use the compatible bug-fix release
+      # when Ghostty's pin still names the yanked 0.17.0 version.
+      local zig_install_version="$zigver"
+      if [[ "$zigver" == "0.17.0" ]]; then
+        zig_install_version="0.17.1"
+        log "Ghostty requests yanked Zig $zigver; using PyPI's replacement $zig_install_version"
+      fi
+      "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zig_install_version"
+      PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang version | grep -F "$zig_install_version" >/dev/null || {
+        log "Installed Zig package does not report expected version $zig_install_version"; return 1;
+      }
       local -a ghostty_build_args=(-Doptimize=ReleaseFast)
       # GResource XML files use xml-stripblanks; GLib requires xmllint at build time.
       have xmllint || { log "xmllint is required (install libxml2-utils)"; return 1; }
@@ -402,6 +513,7 @@ if [[ "$MODE" != "binary-only" ]]; then
   # deterministically on a 404 iTerm2-Color-Schemes themes release asset and an
   # unreachable Codeberg git dependency (EndOfStream).
   source_build ghostty https://github.com/ghostty-org/ghostty.git v1.3.1 || log "Ghostty source build unavailable; package/binary fallback required"
+  source_build ptyxis https://gitlab.gnome.org/chergert/ptyxis.git || log "Ptyxis source build unavailable; package/binary fallback required"
 fi
 # The desktop registry is only complete when every entry resolves to a real
 # executable for this target architecture. Missing providers stop ISO staging.

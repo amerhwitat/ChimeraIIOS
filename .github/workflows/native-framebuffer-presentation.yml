@@ -1,0 +1,26 @@
+name: Native framebuffer presentation
+on:
+  push:
+    paths:
+      - "kernel/core/display.cpp"
+      - "kernel/include/chimera/display.h"
+      - "tests/kernel/display_test.cpp"
+      - ".github/workflows/native-framebuffer-presentation.yml"
+  pull_request:
+    paths:
+      - "kernel/core/display.cpp"
+      - "kernel/include/chimera/display.h"
+      - "tests/kernel/display_test.cpp"
+      - ".github/workflows/native-framebuffer-presentation.yml"
+permissions:
+  contents: read
+jobs:
+  framebuffer-presentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the real framebuffer backend with a fake physical map
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Werror -Ikernel/include kernel/core/display.cpp tests/kernel/display_test.cpp -o /tmp/koronos-display-test
+          /tmp/koronos-display-test

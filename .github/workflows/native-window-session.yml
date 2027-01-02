@@ -1,0 +1,22 @@
+name: Native window and session core
+on:
+  push:
+    paths:
+      - "desktop/native/chm_window_manager*"
+      - ".github/workflows/native-window-session.yml"
+  pull_request:
+    paths:
+      - "desktop/native/chm_window_manager*"
+      - ".github/workflows/native-window-session.yml"
+permissions:
+  contents: read
+jobs:
+  native-window-session:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and exercise native session/window core
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror desktop/native/chm_window_manager_tests.cpp -o /tmp/chm-window-manager-tests
+          /tmp/chm-window-manager-tests
