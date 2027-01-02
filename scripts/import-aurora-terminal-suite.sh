@@ -340,6 +340,50 @@ source_build(){
       [[ -n "$contour_bin" ]] || { log "Contour build completed but its documented gcc-release output contains no executable named contour"; return 1; }
       install -m 0755 "$contour_bin" "$PREFIX/bin/contour"
       ;;
+    ptyxis)
+      # Ptyxis is not available in every build-host archive (notably older
+      # Ubuntu releases), so build the real upstream GTK4 terminal instead
+      # of allowing the registry entry to remain an unresolved placeholder.
+      if ! have apt-get; then log "apt-get is required to provision Ptyxis build dependencies"; return 1; fi
+      apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Ptyxis dependencies"; return 1; }
+      local -a ptyxis_packages=(
+        build-essential pkg-config gettext appstream desktop-file-utils
+        meson ninja-build libglib2.0-dev libgtk-4-dev libadwaita-1-dev
+        libjson-glib-dev libportal-gtk4-dev libvte-2.91-gtk4-dev
+      )
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${ptyxis_packages[@]}" || {
+        log "Unable to install Ptyxis GTK4/libadwaita/VTE build dependencies"; return 1;
+      }
+      local meson_version
+      meson_version="$(meson --version 2>/dev/null || printf '0.0.0')"
+      if [[ "$(printf '%s\\n' 1.0.0 "$meson_version" | sort -V | head -n1)" != "1.0.0" ]]; then
+        log "System Meson $meson_version is too old for Ptyxis; installing isolated Meson"
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip || {
+          log "Unable to install pip for the Ptyxis Meson toolchain"; return 1;
+        }
+        python3 -m pip install --disable-pip-version-check --no-warn-script-location \
+          --target "$CACHE/ptyxis-meson" 'meson>=1.0,<2' || {
+            log "Unable to provision Meson >=1.0 for Ptyxis"; return 1;
+          }
+        export PYTHONPATH="$CACHE/ptyxis-meson${PYTHONPATH:+:$PYTHONPATH}"
+        export PATH="$CACHE/ptyxis-meson/bin:$PATH"
+      fi
+      meson_version="$(meson --version)"
+      [[ "$(printf '%s\\n' 1.0.0 "$meson_version" | sort -V | head -n1)" == "1.0.0" ]] || {
+        log "Ptyxis requires Meson >=1.0; active version is $meson_version"; return 1;
+      }
+      log "Configuring upstream Ptyxis with Meson $meson_version"
+      (cd "$src" && meson setup _build --prefix=/usr --buildtype=release) || {
+        log "Ptyxis Meson configuration failed; inspect $src/_build/meson-logs/meson-log.txt"; return 1;
+      }
+      meson compile -C "$src/_build" --jobs "$(nproc)" || {
+        log "Ptyxis compile failed; inspect $src/_build/meson-logs"; return 1;
+      }
+      local ptyxis_bin=""
+      ptyxis_bin="$(find "$src/_build" -type f -name ptyxis -perm -111 -print -quit)"
+      [[ -n "$ptyxis_bin" ]] || { log "Ptyxis build completed without producing an executable named ptyxis"; return 1; }
+      install -m 0755 "$ptyxis_bin" "$PREFIX/bin/ptyxis"
+      ;;
     ghostty)
       ensure_terminal_build_dependencies || return 1
       ensure_blueprint_compiler || return 1
@@ -429,6 +473,7 @@ if [[ "$MODE" != "binary-only" ]]; then
   source_build wezterm https://github.com/wezterm/wezterm.git || log "WezTerm source build unavailable; package/binary fallback required"
   source_build contour https://github.com/contour-terminal/contour.git || log "Contour source build unavailable; package/binary fallback required"
   source_build ghostty https://github.com/ghostty-org/ghostty.git || log "Ghostty source build unavailable; package/binary fallback required"
+  source_build ptyxis https://gitlab.gnome.org/chergert/ptyxis.git || log "Ptyxis source build unavailable; package/binary fallback required"
 fi
 # The desktop registry is only complete when every entry resolves to a real
 # executable for this target architecture. Missing providers stop ISO staging.
