@@ -309,6 +309,9 @@ source_build(){
           --target "$CACHE/contour-cmake" 'cmake>=3.25,<4' || {
             log "Unable to provision CMake >=3.25 for Contour"; return 1;
           }
+        # pip --target installs both the cmake Python module and its launcher
+        # under this cache root; expose the module so the launcher can import it.
+        export PYTHONPATH="$CACHE/contour-cmake${PYTHONPATH:+:$PYTHONPATH}"
         export PATH="$CACHE/contour-cmake/bin:$PATH"
       fi
       cmake_version="$(cmake --version | sed -n '1s/^cmake version //p')"
