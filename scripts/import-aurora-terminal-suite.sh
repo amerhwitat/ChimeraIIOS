@@ -229,7 +229,17 @@ ensure_rust_toolchain() {
 source_build(){
   require_native_build_arch || return 1;
   local id="$1" url="$2"; local src="$CACHE/src-$id"
-  if [[ ! -d "$src" ]]; then log "Cloning $id from $url"; git clone --depth 1 "$url" "$src"; fi
+  if [[ ! -d "$src/.git" ]]; then
+    log "Cloning $id from $url"
+    rm -rf "$src"
+    git clone --depth 1 "$url" "$src"
+  elif [[ "$id" == contour ]]; then
+    # A cached shallow checkout can otherwise keep retrying the same broken
+    # revision forever after the importer itself has been updated.
+    log "Refreshing cached Contour source to the current upstream revision"
+    git -C "$src" fetch --depth 1 origin || { log "Unable to refresh cached Contour source"; return 1; }
+    git -C "$src" reset --hard FETCH_HEAD || { log "Unable to reset cached Contour source"; return 1; }
+  fi
   case "$id" in
     alacritty)
       ensure_terminal_build_dependencies || return 1
@@ -257,21 +267,34 @@ source_build(){
       if ! have apt-get; then log "apt-get is required to provision Contour build dependencies"; return 1; fi
       log "Installing Contour's Ubuntu Qt6/C++23 build dependencies"
       apt-get update -o Acquire::Retries=5 || { log "apt metadata refresh failed for Contour dependencies"; return 1; }
-      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        build-essential cmake ninja-build pkg-config extra-cmake-modules g++ \
-        libc6-dev libcairo2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev \
-        libssh2-1-dev libpng-dev libssl-dev zlib1g-dev libsystemd-dev libutempter-dev \
-        libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libyaml-cpp-dev \
-        libgl1-mesa-dev libglvnd-dev libqt6opengl6-dev qt6-base-dev qt6-base-dev-tools \
-        qt6-base-private-dev qt6-declarative-dev qt6-multimedia-dev qt6-qpa-plugins \
-        qt6-shadertools-dev qt6-svg-dev qt6-wayland-dev qt6-wayland-dev-tools \
-        libwayland-dev wayland-protocols \
-        qml6-module-qt-labs-platform qml6-module-qtqml-workerscript \
-        qml6-module-qtquick-controls qml6-module-qtquick-layouts \
-        qml6-module-qtmultimedia qml6-module-qtquick-templates \
-        qml6-module-qtquick-window catch2 libxcb-cursor-dev || {
-          log "Unable to install Contour's complete Ubuntu build dependencies"; return 1;
-        }
+      local -a contour_packages=(
+        build-essential cmake ninja-build pkg-config extra-cmake-modules g++
+        libc6-dev libcairo2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev
+        libssh2-1-dev libpng-dev libssl-dev zlib1g-dev libsystemd-dev libutempter-dev
+        libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev libyaml-cpp-dev
+        libgl1-mesa-dev libglvnd-dev libqt6opengl6-dev qt6-base-dev qt6-base-dev-tools
+        qt6-base-private-dev qt6-declarative-dev qt6-multimedia-dev qt6-qpa-plugins
+        qt6-shadertools-dev qt6-svg-dev qt6-wayland-dev
+        libwayland-dev wayland-protocols
+        qml6-module-qt-labs-platform qml6-module-qtqml-workerscript
+        qml6-module-qtquick-controls qml6-module-qtquick-layouts
+        qml6-module-qtmultimedia qml6-module-qtquick-templates
+        qml6-module-qtquick-window catch2 libxcb-cursor-dev
+      )
+      # Ubuntu shipped qt6-wayland-dev-tools only through 24.10; newer
+      # releases include qtwaylandscanner in qt6-wayland-dev. Debian also
+      # does not use this Ubuntu-only package split.
+      local distro_id release_id
+      distro_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+      release_id="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
+      if [[ "$distro_id" == ubuntu ]]; then
+        case "$release_id" in
+          22.04|22.10|23.04|23.10|24.04|24.10) contour_packages+=(qt6-wayland-dev-tools) ;;
+        esac
+      fi
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${contour_packages[@]}" || {
+        log "Unable to install Contour's complete Qt6 build dependencies"; return 1;
+      }
       # Contour's own dependency preparer fetches the exact libunicode and GSL
       # versions expected by the checked-out source tree.
       (cd "$src" && PREPARE_ONLY_EMBEDS=ON QTVER=6 sh scripts/install-deps.sh) || {
@@ -334,7 +357,18 @@ source_build(){
         return 1
       fi
       mkdir -p "$zig_python"
-      "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zigver"
+      # PyPI yanked ziglang 0.17.0 because its upload was incomplete and
+      # explicitly recommends 0.17.1. Use the compatible bug-fix release
+      # when Ghostty's pin still names the yanked 0.17.0 version.
+      local zig_install_version="$zigver"
+      if [[ "$zigver" == "0.17.0" ]]; then
+        zig_install_version="0.17.1"
+        log "Ghostty requests yanked Zig $zigver; using PyPI's replacement $zig_install_version"
+      fi
+      "${pip_cmd[@]}" install --root-user-action=ignore --disable-pip-version-check --no-warn-script-location --upgrade --target "$zig_python" "ziglang==$zig_install_version"
+      PYTHONPATH="$zig_python${PYTHONPATH:+:$PYTHONPATH}" python3 -m ziglang version | grep -F "$zig_install_version" >/dev/null || {
+        log "Installed Zig package does not report expected version $zig_install_version"; return 1;
+      }
       local -a ghostty_build_args=(-Doptimize=ReleaseFast)
       # A .pc file alone is insufficient: Zig translate-c needs the actual
       # gtk4-layer-shell.h header. Prefer Ghostty's pinned bundled copy whenever
